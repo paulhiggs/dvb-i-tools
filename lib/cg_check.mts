@@ -2039,20 +2039,12 @@ export default class ContentGuideCheck {
 				const MemberOf_index = MemberOf.attrAnyNsValueOr(tva.a_index);
 				if (MemberOf_index) {
 					const index = valUnsignedInt(MemberOf_index);
-					if (index >= 1) {
-						if (indexes && DuplicatedValue(indexes, index))
-							errs.addError({
-								code: "GI043",
-								message: `duplicated ${tva.a_index.attribute(`${GroupInformation.name}.${tva.e_MemberOf}`)} values (${index})`,
-								fragment: MemberOf,
-								key: keys.k_DuplicateValue,
-							});
-					} else
+					if (indexes && index >= 0 && DuplicatedValue(indexes, index))
 						errs.addError({
-							code: "GIB44",
-							message: `${tva.a_index.attribute(`${GroupInformation.name}.${tva.e_MemberOf}`)} must be an integer >= 1 (parsed ${index})`,
+							code: "GI043",
+							message: `duplicated ${tva.a_index.attribute(`${GroupInformation.name}.${tva.e_MemberOf}`)} values (${index})`,
 							fragment: MemberOf,
-							key: keys.k_InvalidValue,
+							key: keys.k_DuplicateValue,
 						});
 				}
 				const crid = MemberOf.attrAnyNsValueOr(tva.a_crid);
