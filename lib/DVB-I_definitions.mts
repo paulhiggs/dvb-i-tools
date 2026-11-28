@@ -86,6 +86,8 @@ export const dvbi = new class {
 	MAX_EXPLANATORY_TEXT_LENGTH: number = 160
 
 	MAX_CREDITS_ITEMS: number = 40
+	// "The DVB-I client shall be capable of handling page sizes containing up to a maximum of 30 results" (A177r8 clause 6.9)
+	MAX_PAGE_RESULTS: number = 30
 
 	XML_AIT_CONTENT_TYPE: string = "application/vnd.dvb.ait+xml"
 	HTML5_APP: string = "text/html"
