@@ -1288,18 +1288,18 @@ export default class ContentGuideCheck {
 						ValidatePromotionalStillImage(RelatedMaterial, "Box Set Contents", new FoundDocumentItems(false), errs, "MC012");
 						break;
 					default:
-						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set List`, "MC011"));
+						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set Contents`, "MC011"));
 				}
 			}
 		});
 		if (countImage.length > 1)
 			errs.addError({
 				code: "MC023",
-				message: `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specified for a Box Set Box Set Contents`,
+				message: `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specified for a Box Set Contents`,
 				multiElementError: countImage,
 			});
 
-		if (hasPagination) this.#ValidateRelatedMaterial_Pagination(BasicDescription, "Box Set List", errs);
+		if (hasPagination) this.#ValidateRelatedMaterial_Pagination(BasicDescription, "Box Set Contents", errs);
 	}
 
 	/**
@@ -1550,7 +1550,7 @@ export default class ContentGuideCheck {
 					case CG_REQUEST_SCHEDULE_TIME:
 						checkTopElementsAndCardinality(BasicDescription, [], tvaEC.BasicDescription, false, errs, "BD050");
 						break;
-					case CG_REQUEST_BS_CONTENTS: // clause 6.10.5.6 table 47a
+					case CG_REQUEST_BS_CONTENTS: // clause 6.10.5.6 table 46a (47a in earlier revisions)
 						checkTopElementsAndCardinality(
 							BasicDescription,
 							[
@@ -1565,7 +1565,8 @@ export default class ContentGuideCheck {
 							"BD090"
 						);
 						this.#ValidateTitle(BasicDescription, false, false, errs, "BD091");
-						this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [], errs, "BD092");
+						// the Synopsis is optional for Box Set Contents, where it is mandatory for Box Set Lists (table 46a, issue #157)
+						this.#ValidateSynopsis(BasicDescription, [], [tva.SYNOPSIS_MEDIUM_LABEL], errs, "BD092");
 						this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD093");
 						this.#ValidateRelatedMaterial_BoxSetContents(BasicDescription, errs);
 						break;
@@ -2305,7 +2306,7 @@ export default class ContentGuideCheck {
 			o: {childCount: number}|null = null) : void {
 		if (!parameterCheck("CheckGroupInformation", ProgramDescription, tva.e_ProgramDescription, errs, "CGI000")) return;
 		if (requestType == CG_REQUEST_BS_CONTENTS) {
-			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, o);
+			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, options, o);
 			return;
 		}
 
@@ -2370,15 +2371,19 @@ export default class ContentGuideCheck {
 
 	/**
 	 * find and validate any <GroupInformation> elements in the <GroupInformationTable> for a Boxset Contents response
+	 * (A177 clause 6.8.4.3): the Contents group, which represents the whole box set (the one without a <MemberOf>), and any
+	 * series groups, which are members of it. Each group is validated against table 63 and its <BasicDescription> against
+	 * table 46a (issue #157)
 	 *
-	 * @param {XmlElement} ProgramDescription  the element containing the <ProgramInformationTable>
-	 * @param {string}     requestType         the type of content guide request being checked
+	 * @param {XmlElement}           ProgramDescription  the element containing the <ProgramInformationTable>
+	 * @param {string}               requestType         the type of content guide request being checked
 	 * @param {CaseInsensitiveSet}   groupIds            buffer to recieve the group ids parsed (null if not needed)
-	 * @param {ErrorList}  errs                errors found in validaton
-	 * @param {number}     _o.childCount       the value from the @numItems attribute of the "category group" (not used)
+	 * @param {ErrorList}            errs                errors found in validaton
+	 * @param {CG_Validator_Options} options             the endpoints of the document
+	 * @param {number}               _o.childCount       the value from the @numItems attribute of the "category group" (not used)
 	 */
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	/* private */ #CheckGroupInformationBoxsetContents(ProgramDescription: XmlElement, requestType: string, groupIds: CaseInsensitiveSet | null, errs: ErrorList, _o: {childCount: number}|null) : void {
+	/* private */ #CheckGroupInformationBoxsetContents(ProgramDescription: XmlElement, requestType: string, groupIds: CaseInsensitiveSet | null, errs: ErrorList, options: CG_Validator_Options | undefined, _o: {childCount: number}|null) : void {
 		if (!parameterCheck("CheckGroupInformationBoxsetContents", ProgramDescription, tva.e_ProgramDescription, errs, "GIC000")) return;
 
 		if (requestType != CG_REQUEST_BS_CONTENTS) {
@@ -2398,14 +2403,11 @@ export default class ContentGuideCheck {
 
 		GetNodeLanguage(GroupInformationTable, false, errs, "GIC102");
 
-		// Check all category groups (main and descendant)
-		// find which GroupInformation element is the "category group"
+		// find which GroupInformation element is the "contents group"
 		let contentsGroup: XmlElement | null= null;
 		GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
 			// this GroupInformation element is the "contents group" if it does not contain a <MemberOf> element
 			if (GroupInformation.countChildElements(tva.e_MemberOf) == 0) {
-				// this GroupInformation element is not a member of another GroupInformation so it must be the "contents group"
-				checkTopElementsAndCardinality(GroupInformation, [{ name: tva.e_GroupType }, { name: tva.e_BasicDescription }], tvaEC.GroupInformation, false, errs, "GIC111");
 				if (contentsGroup)
 					errs.addError({
 						code: "GIC112",
@@ -2414,16 +2416,8 @@ export default class ContentGuideCheck {
 						key: ERROR_KEY,
 					});
 				else contentsGroup = GroupInformation;
-			} else
-				checkTopElementsAndCardinality(
-					GroupInformation,
-					[{ name: tva.e_GroupType }, { name: tva.e_BasicDescription }, { name: tva.e_MemberOf }],
-					tvaEC.GroupInformation,
-					false,
-					errs,
-					"GIC113"
-				);
-			if (groupIds && GroupInformation.attrAnyNs(tva.a_groupId)) 
+			}
+			if (groupIds && GroupInformation.attrAnyNs(tva.a_groupId))
 				groupIds.add(GroupInformation.attrAnyNs(tva.a_groupId)!.value);
 		});
 		if (!contentsGroup)
@@ -2434,33 +2428,12 @@ export default class ContentGuideCheck {
 				key: ERROR_KEY,
 			});
 
-		// each series group (GroupInformation that includes a <Memberof> child element) must descend from the Contents group
-		if (contentsGroup) {
-			const cg = contentsGroup as XmlElement
-			const cgCRID = cg.attrAnyNsValueOr(tva.a_groupId, "none")!
-			GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
-				if (GroupInformation.line != cg.line) {
-					const MemberOf = GroupInformation.getAnyNs(tva.e_MemberOf);
-					if (MemberOf) {
-						const MemberOf_crid = MemberOf.attrAnyNsValueOr(tva.a_crid);
-						if (MemberOf_crid && MemberOf_crid != cgCRID)
-							errs.addError({
-								code: "GIC120",
-								message: `series group must have ${tva.a_crid.attribute(tva.e_MemberOf)} referring to the category group`,
-								fragment: MemberOf,
-								key: ERROR_KEY,
-							});
-						const MemberOf_type = MemberOf.attrAnyNsValueOr(tva.a_type);
-						if (MemberOf_type && MemberOf_type != tva.t_MemberOfType)
-							errs.addError({
-								code: "GIC121",
-								message: `${attribute(`xsi:${tva.a_type}`)} must be ${tva.t_MemberOfType.quote()} for ${GroupInformation.name}.${MemberOf.name}`,
-								fragment: MemberOf,
-							});
-					}
-				}
-			});
-		}
+		// each group against table 63 (attributes GIB031, children GIB032, and the <MemberOf> of a series group, which refers
+		// to the Contents group GIB041-GIB046), and its <BasicDescription> against table 46a (BD090-BD093)
+		const indexes = new Set<number>();
+		GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) =>
+			this.#ValidateGroupInformation(GroupInformation, requestType, contentsGroup, indexes, null, errs, options)
+		);
 	}
 
 	/**
