@@ -2285,7 +2285,6 @@ export default class ServiceListCheck {
 				if (siEpURL && serviceID) {
 					const NowNextURL = withImageVariant(`${siEpURL}?sid=${serviceID}&now_next=true`)
 					const cg_errors = nestedTraversal(errs, NowNextURL, CG_REQUEST_SCHEDULE_NOWNEXT, "Now/Next")
-	/*dbg*/console.log(` ${NowNextURL} Now/Next lookup for serviceID ${serviceID}`)
 					if (cg_errors) this.#content_guide_validator.validateContentGuide(
 						myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
 						NowNextURL, 
@@ -2319,7 +2318,6 @@ export default class ServiceListCheck {
 							// inclusive=true also asks for the events that started before the window (A177r8 clause 6.5.2.2)
 							const TimestampInterval = withImageVariant(`${siEpURL}?sid=${serviceID}&start=${start_sec}&end=${end_sec}&inclusive=true`)
 							const cg_errors = nestedTraversal(errs, TimestampInterval, CG_REQUEST_SCHEDULE_TIME, `Timestamp filtered schedule: ${start}-${end}`)
-	/*dbg*/console.log(`traverse:: ${TimestampInterval} Timestamp ${start}-${end} lookup for serviceID ${serviceID}`)
 							if (cg_errors) this.#content_guide_validator.validateContentGuide(
 								myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
 								TimestampInterval, 
@@ -2335,7 +2333,6 @@ export default class ServiceListCheck {
 				// valudate boxset categories via GroupInfoEndpoint, either global or with service id specified
 				if (giEpURL) {
 					if (serviceID) {
-	/*dbg*/console.log(`traverse:: ${giEpURL} Boxset categories lookup for serviceID ${serviceID}`)
 //						const BSCategoriesSvcURL = `${giEpURL}categories?sid=${serviceID}&page_size=all`
 						const BSCategoriesSvcURL = withImageVariant(`${giEpURL}categories?sid=${serviceID}`)
 						const cg_errors = nestedTraversal(errs, BSCategoriesSvcURL, CG_REQUEST_BS_CATEGORIES, `Boxset Categories for ${serviceID}`)
@@ -2347,7 +2344,6 @@ export default class ServiceListCheck {
 							{ ...cgOptions })
 					}
 
-	/*dbg*/console.log(`traverse:: ${giEpURL} Boxset categories lookup endpoint`)
 //					const BSCategoriesAllURL = `${giEpURL}categories&page_size=all`
 					const BSCategoriesAllURL = withImageVariant(`${giEpURL}categories`)
 					const cg_errors = nestedTraversal(errs, BSCategoriesAllURL, CG_REQUEST_BS_CATEGORIES, "Boxset Categories for all services")
