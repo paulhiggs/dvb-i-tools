@@ -517,6 +517,9 @@ const openScopes: ValidationScope[] = []; // scopes whose synchronous rules are 
 
 export class ValidationScope {
 	readonly depth: number; // 0 for the document being validated, 1 for a document it references, ...
+	// the depth counted against maxTraversalDepth: the depth, except that the next page of a paginated response (A177 clause
+	// 6.9) is at the depth of the first page, so that every page of the response can be traversed
+	readonly traversalDepth: number;
 	readonly budget: TraversalBudget; // shared by all the scopes of one validation
 	// the signature policies that @verificationPolicy references are resolved against: those defined by the document being
 	// validated (a service list or registry), or else those of the document that traversed into it
@@ -527,8 +530,9 @@ export class ValidationScope {
 	#tasks: DeferredTask[] = [];
 	#open = true;
 
-	private constructor(parent: ValidationScope | undefined, options: ValidationOptions) {
+	private constructor(parent: ValidationScope | undefined, options: ValidationOptions, nextPage: boolean) {
 		this.depth = parent ? parent.depth + 1 : 0;
+		this.traversalDepth = parent ? parent.traversalDepth + (nextPage ? 0 : 1) : 0;
 		this.signaturePolicies = parent?.signaturePolicies;
 		this.revision = parent?.revision;
 		if (parent) this.budget = parent.budget;
@@ -544,9 +548,11 @@ export class ValidationScope {
 	 *
 	 * @param {ValidationOptions} options  the choices of the request, for the outermost validation. A nested validation (of a
 	 *                                     traversed document) uses the choices of the validation it belongs to, and ignores these
+	 * @param {boolean}           nextPage  the document is the next page of a paginated response (A177 clause 6.9), whose
+	 *                                      traversal depth is that of the page that refers to it
 	 */
-	static open(options: ValidationOptions = {}): ValidationScope {
-		const scope = new ValidationScope(runningScope.getStore(), options);
+	static open(options: ValidationOptions = {}, nextPage = false): ValidationScope {
+		const scope = new ValidationScope(runningScope.getStore(), options, nextPage);
 		openScopes.push(scope);
 		return scope;
 	}
@@ -705,14 +711,16 @@ export function deferRetrieval<T>(retrieve: () => Promise<T>, complete: (retriev
  * claimTraversal() when its retrieval is performed, so that documents referenced by traversed documents
  * (e.g. Program Information in a schedule) are not starved by the requests made by the outermost document
  *
- * @param {string} url  the URL of the document to be traversed into
+ * @param {string}  url       the URL of the document to be traversed into
+ * @param {boolean} nextPage  the document is the next page of the paginated response being validated (A177 clause 6.9),
+ *                            which is at the traversal depth of that response
  * @returns {TraversalRefusal | null} null if the traversal can be scheduled, otherwise the reason it cannot
  */
-export function allowTraversal(url: string): TraversalRefusal | null {
+export function allowTraversal(url: string, nextPage = false): TraversalRefusal | null {
 	const scope = openScopes.at(-1);
 	if (!scope) return refusal("TRAV000", url, "traversal requested outside a validation");
 	const depth = scope.budget.request.maxTraversalDepth;
-	if (scope.depth + 1 > depth) return refusal("TRAV002", url, `maximum traversal depth (${depth}) reached`);
+	if (scope.traversalDepth + (nextPage ? 0 : 1) > depth) return refusal("TRAV002", url, `maximum traversal depth (${depth}) reached`);
 	return null;
 }
 
@@ -738,12 +746,13 @@ export function repeatedTraversal(url: string): TraversalRequest | undefined {
  * A request that is refused because of the traversal depth is not recorded, so the URL can still be traversed when it
  * is referenced from a shallower document
  *
- * @param {string}           url      the URL of the document to be traversed into
- * @param {TraversalRequest} request  records the results of the traversal
+ * @param {string}           url       the URL of the document to be traversed into
+ * @param {TraversalRequest} request   records the results of the traversal
+ * @param {boolean}          nextPage  the document is the next page of a paginated response (see allowTraversal())
  */
-export function recordTraversal(url: string, request: TraversalRequest): void {
+export function recordTraversal(url: string, request: TraversalRequest, nextPage = false): void {
 	const scope = openScopes.at(-1);
-	if (!scope || allowTraversal(url)) return;
+	if (!scope || allowTraversal(url, nextPage)) return;
 	request.references = 1;
 	scope.budget.requested.set(normaliseURL(url), request);
 }

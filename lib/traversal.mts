@@ -20,12 +20,14 @@ import { currentObserver, recordTraversal, repeatedTraversal } from "./safe_fetc
  * @param {string}    url          the URL of the document to be traversed into
  * @param {string}    type         the type of document or request
  * @param {string}    description  a printable description of the document
+ * @param {boolean}   nextPage     the document is the next page of the paginated response whose results are errs (A177
+ *                                 clause 6.9): it is traversed at the depth of that response
  * @returns {ErrorList | null} the error list to validate the document into, or null if the URL was already requested
  */
-export function nestedTraversal(errs: ErrorList, url: string, type: string, description: string): ErrorList | null {
+export function nestedTraversal(errs: ErrorList, url: string, type: string, description: string, nextPage = false): ErrorList | null {
 	if (repeatedTraversal(url)) return null
 	const nested = ErrorList.summaryOnly(url, type, description)
-	recordTraversal(url, nested)
+	recordTraversal(url, nested, nextPage)
 	errs.addNested(nested)
 	currentObserver()?.requested?.(nested, errs)
 	return nested

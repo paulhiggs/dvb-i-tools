@@ -302,10 +302,17 @@ export type CG_ScheduleWindow = {
 	scheduleWindow?: ScheduleWindow
 }
 
+// a document requested by following the "next" pagination link of a More Episodes or Box Set response (A177 clause 6.9).
+// It is traversed at the depth of the page that refers to it, so that every page of the response is validated. It applies
+// only to that document: the documents it refers to are not next pages
+export type CG_Pagination = {
+	nextPage?: boolean
+}
+
 // the choices of a content guide validation (see ValidationRequest), and the endpoints of this document. For a document
 // reached by traversal, the choices of the validation that traversed into it are used, and only the endpoints (and the
-// schedule window) are its own
-export type CG_Validator_Options = ValidationOptions & CG_Endpoints & CG_ScheduleWindow
+// schedule window and pagination) are its own
+export type CG_Validator_Options = ValidationOptions & CG_Endpoints & CG_ScheduleWindow & CG_Pagination
 
 
 export default class ContentGuideCheck {
@@ -1717,7 +1724,6 @@ export default class ContentGuideCheck {
 			if (currentRequest().traverse && options?.progInfo_ep) {
 				const piURL = withImageVariant(`${options?.progInfo_ep}?pid=${programCRID}`)
 				const piErrs = nestedTraversal(errs, piURL, CG_REQUEST_PROGRAM, "Program Information")
-	/*dbg*/console.log(`traverse:: DPI of ${piURL}`)
 				if (piErrs) this.validateContentGuide(ProgramInformation, piURL, CG_REQUEST_PROGRAM, piErrs, {} )
 			}
 
@@ -1726,7 +1732,6 @@ export default class ContentGuideCheck {
 			if (currentRequest().traverse && options?.mEpisodes_ep && requestType != CG_REQUEST_MORE_EPISODES) {
 				const mepURL = withImageVariant(`${options?.mEpisodes_ep}?pid=${programCRID}`)
 				const mepErrs = nestedTraversal(errs, mepURL, CG_REQUEST_MORE_EPISODES, `More Episodes for ${programCRID}`)
-	/*dbg*/console.log(`traverse:: More Episodes of ${mepURL}`)
 				if (mepErrs) this.validateContentGuide(ProgramInformation, mepURL, CG_REQUEST_MORE_EPISODES, mepErrs, options )
 			}
 		}
@@ -1938,20 +1943,7 @@ export default class ContentGuideCheck {
 							clause: "A177 table 63",
 							description: "This shall always be set to true.",
 						});
-					//look for any "next pagination links" and traverse into them
-					const BasicDescription = GroupInformation.getAnyNs(tva.e_BasicDescription)
-					if (currentRequest().traverse && options?.grpInfo_ep && BasicDescription)
-						BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (rm) => {
-							if (getHowRelated(rm) == dvbi.PAGINATION_NEXT_URI) {
-								// with the image variant of the validation, which the server should have kept (issue #153)
-								const pageURL = getMediaUri(rm), paginationURL = pageURL ? paginationWithImageVariant(pageURL, rm, errs) : null
-								if (paginationURL) {
-									const paginationErrs = nestedTraversal(errs, paginationURL, CG_REQUEST_BS_CATEGORIES, "Box Set Categories (pagination)")
-	/*dbg*/console.log(`traverse:: Next pagination for Box Set Categories of ${paginationURL}`)
-									if (paginationErrs) this.validateContentGuide(rm, paginationURL, CG_REQUEST_BS_CATEGORIES, paginationErrs, options)
-								}
-							}
-						})
+					this.#traverseNextPage(GroupInformation, CG_REQUEST_BS_CATEGORIES, "Box Set Categories", errs, options);
 				} else {
 					checkAttributes(GroupInformation, [tva.a_groupId], [tva.a_lang], tvaEA.GroupInformation, errs, "GIB014");
 					checkTopElementsAndCardinality(
@@ -1967,7 +1959,6 @@ export default class ContentGuideCheck {
 					if (list_groupId && currentRequest().traverse && options?.grpInfo_ep) {
 						const bslURL = withImageVariant(`${options.grpInfo_ep}?groupId=${list_groupId}`)
 						const bslErrs = nestedTraversal(errs, bslURL, CG_REQUEST_BS_LISTS, "Box Set List")
-	/*dbg*/console.log(`traverse:: Box Set List of ${bslURL}`)
 						if (bslErrs) this.validateContentGuide(GroupInformation, bslURL, CG_REQUEST_BS_LISTS, bslErrs, options )
 					}
 				}
@@ -1993,20 +1984,7 @@ export default class ContentGuideCheck {
 							clause: "A177 table 63",
 							description: "This shall always be set to true.",
 						});
-					//look for any "next pagination links" and traverse into them
-					const BasicDescription = GroupInformation.getAnyNs(tva.e_BasicDescription)
-					if (currentRequest().traverse && options?.grpInfo_ep && BasicDescription)
-						BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (rm) => {
-							if (getHowRelated(rm) == dvbi.PAGINATION_NEXT_URI) {
-								// with the image variant of the validation, which the server should have kept (issue #153)
-								const pageURL = getMediaUri(rm), paginationURL = pageURL ? paginationWithImageVariant(pageURL, rm, errs) : null
-								if (paginationURL) {
-									const paginationErrs = nestedTraversal(errs, paginationURL, CG_REQUEST_BS_LISTS, "Box Set Lists (pagination)")
-	/*dbg*/console.log(`traverse:: Next pagination for Box Set Lists of ${paginationURL}`)
-									if (paginationErrs) this.validateContentGuide(rm, paginationURL, CG_REQUEST_BS_LISTS, paginationErrs, options)
-								}
-							}
-						})	
+					this.#traverseNextPage(GroupInformation, CG_REQUEST_BS_LISTS, "Box Set Lists", errs, options);
 				} else {
 					checkAttributes(GroupInformation, [tva.a_groupId], [tva.a_lang, tva.a_serviceIDRef], tvaEA.GroupInformation, errs, "GIB024");
 					checkTopElementsAndCardinality(
@@ -2022,7 +2000,6 @@ export default class ContentGuideCheck {
 					if (list_groupId && currentRequest().traverse && options?.grpInfo_ep) {
 						const bscURL = withImageVariant(`${options.grpInfo_ep}contents?groupId=${list_groupId}`)
 						const bscErrs = nestedTraversal(errs, bscURL, CG_REQUEST_BS_CONTENTS, "Box Set Contents")
-	/*dbg*/console.log(`traverse:: Box Set Contents of ${bscURL}`)
 						if (bscErrs) this.validateContentGuide(GroupInformation, bscURL, CG_REQUEST_BS_CONTENTS, bscErrs, options)
 					}
 				}
@@ -2037,22 +2014,6 @@ export default class ContentGuideCheck {
 					errs,
 					"GIB032"
 				);
-				if (isParentGroup) {
-					//look for any "next pagination links" and traverse into them
-					const BasicDescription = GroupInformation.getAnyNs(tva.e_BasicDescription)
-					if (currentRequest().traverse && options?.grpInfo_ep && BasicDescription)
-						BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (rm) => {
-							if (getHowRelated(rm) == dvbi.PAGINATION_NEXT_URI) {
-								// with the image variant of the validation, which the server should have kept (issue #153)
-								const pageURL = getMediaUri(rm), paginationURL = pageURL ? paginationWithImageVariant(pageURL, rm, errs) : null
-								if (paginationURL) {
-									const paginationErrs = nestedTraversal(errs, paginationURL, CG_REQUEST_BS_CONTENTS, "Box Set Contents (pagination)")
-	/*dbg*/console.log(`traverse:: Next pagination for Box Set Contents of ${paginationURL}`)
-									if (paginationErrs) this.validateContentGuide(rm, paginationURL, CG_REQUEST_BS_CONTENTS, paginationErrs, options)
-								}
-							}
-						})	
-				}
 				break;
 		}
 
@@ -2215,6 +2176,30 @@ export default class ContentGuideCheck {
 	}
 
 	/**
+	 * traverse into the next page of a paginated More Episodes or Box Set response (A177 clause 6.9): the <RelatedMaterial>
+	 * of the group's <BasicDescription> whose <HowRelated> is the "next" pagination link. Each page then refers to the one
+	 * after it, so every page of the response is validated, including its programmes. The next page is traversed at the depth
+	 * of this page, so the number of pages is not limited by the traversal depth (only by the number of documents)
+	 *
+	 * @param {XmlElement}           GroupInformation  the group that carries the pagination links
+	 * @param {string}               requestType       the type of request of this page, which is that of the next page
+	 * @param {string}               label             a printable name of the request type
+	 * @param {ErrorList}            errs              the results of this page
+	 * @param {CG_Validator_Options} options           the endpoints of this page, which are those of the next page
+	 */
+	/* private */ #traverseNextPage(GroupInformation: XmlElement, requestType: string, label: string, errs: ErrorList, options: CG_Validator_Options | undefined): void {
+		if (!currentRequest().traverse) return;
+		GroupInformation.getAnyNs(tva.e_BasicDescription)?.forEachNamedChildElement(tva.e_RelatedMaterial, (rm) => {
+			if (getHowRelated(rm) != dvbi.PAGINATION_NEXT_URI) return;
+			// with the image variant of the validation, which the server should have kept (issue #153)
+			const pageURL = getMediaUri(rm), nextURL = pageURL ? paginationWithImageVariant(pageURL, rm, errs) : null;
+			if (!nextURL) return;
+			const pageErrs = nestedTraversal(errs, nextURL, requestType, `${label} (next page)`, true);
+			if (pageErrs) this.validateContentGuide(rm, nextURL, requestType, pageErrs, { ...options, nextPage: true });
+		});
+	}
+
+	/**
 	 * validate the <GroupInformation> element against the profile for the given request/response type
 	 *
 	 * @param {XmlElement}  GroupInformation   the element whose children should be checked
@@ -2254,6 +2239,7 @@ export default class ContentGuideCheck {
 				break;
 			case CG_REQUEST_MORE_EPISODES:
 				this.#ValidateGroupInformationMoreEpisodes(GroupInformation, requestType, categoryGroup, groupsFound, errs);
+				this.#traverseNextPage(GroupInformation, CG_REQUEST_MORE_EPISODES, "More Episodes", errs, options);
 				break;
 		}
 
@@ -2305,7 +2291,7 @@ export default class ContentGuideCheck {
 			o: {childCount: number}|null = null) : void {
 		if (!parameterCheck("CheckGroupInformation", ProgramDescription, tva.e_ProgramDescription, errs, "CGI000")) return;
 		if (requestType == CG_REQUEST_BS_CONTENTS) {
-			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, o);
+			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, options, o);
 			return;
 		}
 
@@ -2378,7 +2364,7 @@ export default class ContentGuideCheck {
 	 * @param {number}     _o.childCount       the value from the @numItems attribute of the "category group" (not used)
 	 */
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	/* private */ #CheckGroupInformationBoxsetContents(ProgramDescription: XmlElement, requestType: string, groupIds: CaseInsensitiveSet | null, errs: ErrorList, _o: {childCount: number}|null) : void {
+	/* private */ #CheckGroupInformationBoxsetContents(ProgramDescription: XmlElement, requestType: string, groupIds: CaseInsensitiveSet | null, errs: ErrorList, options: CG_Validator_Options | undefined, _o: {childCount: number}|null) : void {
 		if (!parameterCheck("CheckGroupInformationBoxsetContents", ProgramDescription, tva.e_ProgramDescription, errs, "GIC000")) return;
 
 		if (requestType != CG_REQUEST_BS_CONTENTS) {
@@ -2437,6 +2423,8 @@ export default class ContentGuideCheck {
 		// each series group (GroupInformation that includes a <Memberof> child element) must descend from the Contents group
 		if (contentsGroup) {
 			const cg = contentsGroup as XmlElement
+			// the Contents group carries the pagination links (A177 clause 6.9)
+			this.#traverseNextPage(cg, CG_REQUEST_BS_CONTENTS, "Box Set Contents", errs, options);
 			const cgCRID = cg.attrAnyNsValueOr(tva.a_groupId, "none")!
 			GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
 				if (GroupInformation.line != cg.line) {
@@ -3774,11 +3762,16 @@ export default class ContentGuideCheck {
 	 *                      traverse              validate referenced DVB-I documents
 	 *                      progInfo_ep           URL to the detailed program information endpoint
 	 *                      grpInfo_ep            URL to the group information endpoint
+	 *                      nextPage              the document is the next page of a paginated response (A177 clause 6.9)
 	 */
 	async doValidateContentGuide(CGtext: string, requestType: string, errs: ErrorList, options: CG_Validator_Options = {}) : Promise<void> {
 		this.#numRequests++;
+		// a next page is traversed at the depth of the page that refers to it. That applies to this document only, not to
+		// the documents it refers to
+		const { nextPage, ...documentOptions } = options;
+		options = documentOptions;
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
-		using scope = ValidationScope.open(options);
+		using scope = ValidationScope.open(options, nextPage);
 		// the choices of the whole validation: for a traversed document, those of the validation that traversed into it
 		const request = currentRequest();
 
@@ -3908,7 +3901,8 @@ export default class ContentGuideCheck {
 					errs,
 					"CG051"
 				);
-				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, undefined, o);
+				// with the endpoints, which the next page (A177 clause 6.9) is validated with
+				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options, o);
 				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options, o);
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs, o);
 				break;
@@ -3975,7 +3969,7 @@ export default class ContentGuideCheck {
 		const limitReached = (code: string) => {
 			if (window && TRAVERSAL_LIMITS.includes(code)) window.coverage.skipped(window);
 		};
-		const limited = allowTraversal(requestUrl);
+		const limited = allowTraversal(requestUrl, options.nextPage);
 		if (limited) {
 			limitReached(limited.code);
 			errs.addError({
