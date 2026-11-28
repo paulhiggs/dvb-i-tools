@@ -2177,6 +2177,47 @@ export default class ContentGuideCheck {
 	}
 
 	/**
+	 * check that a page requested with the "next" pagination link of the page before it has results (A177 clause 6.9): the
+	 * links "shall be used to determine whether there are further pages of results available", and the "Next" and "Last"
+	 * links "shall be omitted from the last page". A next page without results means that the page before it was the last
+	 * page, and should not have had those links (issue #156). The results of a page are its programmes (More Episodes, Box
+	 * Set Contents), or the groups that are members of the parent group (Box Set Categories: the categories; Box Set Lists:
+	 * the box sets)
+	 *
+	 * @param {XmlElement} ProgramDescription  the <ProgramDescription> of the page
+	 * @param {string}     requestType         the type of request of the page
+	 * @param {ErrorList}  errs                the results of the page
+	 */
+	/* private */ #checkNextPageResults(ProgramDescription: XmlElement, requestType: string, errs: ErrorList): void {
+		let results = 0, kind: string;
+		switch (requestType) {
+			case CG_REQUEST_MORE_EPISODES:
+			case CG_REQUEST_BS_CONTENTS:
+				kind = "programmes";
+				ProgramDescription.getAnyNs(tva.e_ProgramInformationTable)?.forEachNamedChildElement(tva.e_ProgramInformation, () => results++);
+				break;
+			case CG_REQUEST_BS_CATEGORIES:
+			case CG_REQUEST_BS_LISTS:
+				kind = requestType == CG_REQUEST_BS_CATEGORIES ? "categories" : "box sets";
+				ProgramDescription.getAnyNs(tva.e_GroupInformationTable)?.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
+					if (GroupInformation.hasChild(tva.e_MemberOf)) results++;
+				});
+				break;
+			default:
+				return;
+		}
+		if (results == 0)
+			errs.addError({
+				code: "VP030",
+				message: `this page has no ${kind}, although the "next" pagination link of the page before it refers to it: that page is the last page, and should not have "next" and "last" links`,
+				line: ProgramDescription.line,
+				key: "pagination",
+				clause: "A177 clause 6.9",
+				description: `the "Next" and "Last" pagination links shall be omitted from the last page, and their presence is used to determine whether there are further pages of results`,
+			});
+	}
+
+	/**
 	 * traverse into the next page of a paginated More Episodes or Box Set response (A177 clause 6.9): the <RelatedMaterial>
 	 * of the group's <BasicDescription> whose <HowRelated> is the "next" pagination link. Each page then refers to the one
 	 * after it, so every page of the response is validated, including its programmes. The next page is traversed at the depth
@@ -3912,6 +3953,7 @@ export default class ContentGuideCheck {
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs, o);
 				break;
 		}
+		if (nextPage) this.#checkNextPageResults(ProgramDescription, requestType, errs);
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
 		await scope.finish();
