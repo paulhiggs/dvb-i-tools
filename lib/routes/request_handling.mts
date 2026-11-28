@@ -31,13 +31,15 @@ export type DocumentResult = { document?: string; parseErr?: string[] }
  * the document to validate: retrieved from the url query parameter (GET), or the body of the request (POST)
  *
  * @param {express.Request} req  the request
+ * @param {string}          url  for a GET, the URL to request: by default the url query parameter, which a route may have
+ *                               completed (e.g. with the default format of a Box Set Contents request, issue #162)
  * @returns {DocumentResult} the document, or why it could not be obtained
  */
-export async function getDocument(req: express.Request) : Promise<DocumentResult> {
+export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined) : Promise<DocumentResult> {
 	if (req.method == "GET") {
-		const { response: resp, error } = await safeFetch(req.query.url as string)
+		const { response: resp, error } = await safeFetch(url as string)
 		if (resp?.ok) return { document: resp.text() }
-		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${req.query.url}`] }
+		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`] }
 		return { parseErr: error ? [error] : undefined }
 	}
 	if (req.method == "POST")

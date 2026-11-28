@@ -35,6 +35,8 @@ import type { ValidationOptions } from "./safe_fetch.mts"
 import { cg_InvalidHrefValue, NoChildElement, keys, CStermUsage } from "./common_errors.mts"
 import { checkAttributes, checkTopElementsAndCardinality, SchemaCheck, SchemaLoad, SchemaVersionCheck } from "./schema_checks.mts"
 import { checkImageVariantRevision, paginationWithImageVariant, refusedImageVariant, withImageVariant } from "./image_variants.mts"
+import { boxSetFormat, FORMAT_GROUPED, FORMAT_PAGINATED, withBoxSetFormat } from "./box_set_format.mts"
+import type { BoxSetFormat } from "./box_set_format.mts"
 import type { ElementCardinalityType } from "./schema_checks.mts"
 import { checkLanguage, GetNodeLanguage, checkXMLLangs } from "./multilingual_element.mts"
 import document_logger from "./logger.mts"
@@ -312,7 +314,15 @@ export type CG_Pagination = {
 // the choices of a content guide validation (see ValidationRequest), and the endpoints of this document. For a document
 // reached by traversal, the choices of the validation that traversed into it are used, and only the endpoints (and the
 // schedule window and pagination) are its own
-export type CG_Validator_Options = ValidationOptions & CG_Endpoints & CG_ScheduleWindow & CG_Pagination
+// the request a document is the response to (issue #162): the URL it was requested with, given by the traversal and by the
+// routes for a document given by URL, and for a Box Set Contents response, the format of the request that its rules depend
+// on, which is worked out from the URL by doValidateContentGuide(). Both are values of this document only
+export type CG_Request = {
+	documentUrl?: string
+	boxSetFormat?: BoxSetFormat
+}
+
+export type CG_Validator_Options = ValidationOptions & CG_Endpoints & CG_ScheduleWindow & CG_Pagination & CG_Request
 
 
 export default class ContentGuideCheck {
@@ -1999,7 +2009,8 @@ export default class ContentGuideCheck {
 					//traverse:: validate the Box Set Contents 
 					const list_groupId = GroupInformation.attrAnyNsValueOr(tva.a_groupId)
 					if (list_groupId && currentRequest().traverse && options?.grpInfo_ep) {
-						const bscURL = withImageVariant(`${options.grpInfo_ep}contents?groupId=${list_groupId}`)
+						// with the default format explicitly, so that the response to the default is checked as such (issue #162)
+						const bscURL = withImageVariant(withBoxSetFormat(`${options.grpInfo_ep}contents?groupId=${list_groupId}`))
 						const bscErrs = nestedTraversal(errs, bscURL, CG_REQUEST_BS_CONTENTS, "Box Set Contents")
 						if (bscErrs) this.validateContentGuide(GroupInformation, bscURL, CG_REQUEST_BS_CONTENTS, bscErrs, options)
 					}
@@ -2456,6 +2467,70 @@ export default class ContentGuideCheck {
 		GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) =>
 			this.#ValidateGroupInformation(GroupInformation, requestType, contentsGroup, indexes, null, errs, options)
 		);
+
+		// the format of the request (issue #162): known from the URL the document was requested with, the default
+		// (paginated) when it has no format, and unknown for a document without a URL
+		const CLAUSE = "A177r8bis clause 6.8.4.2, 6.8.4.3";
+		const format = options?.boxSetFormat;
+		const groups: XmlElement[] = [];
+		GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => groups.push(GroupInformation));
+		// "If a paginated response is selected then only a single GroupInformation element, of which all ProgramInformation
+		// elements are members, is allowed"
+		if (format == FORMAT_PAGINATED)
+			groups.slice(1).forEach((GroupInformation) =>
+				errs.addError({
+					code: "GIC113",
+					message: `only a single ${tva.e_GroupInformation.elementize()} is permitted in a paginated Box Set Contents response (the request has format=${FORMAT_PAGINATED}, or no format), but ${groups.length} are given`,
+					line: GroupInformation.line,
+					key: ERROR_KEY,
+					clause: CLAUSE,
+				})
+			);
+
+		// every ProgramInformation belongs to the Contents group, and "Where the second level of grouping is used, all
+		// ProgramInformation elements shall belong to both the parent and one of the second level groups". Series groups are
+		// only allowed with format=grouped, so they are checked whenever they are given, unless the request is paginated
+		// (which GIC113 reports)
+		const contents = contentsGroup as XmlElement | null;
+		const contentsCRID = contents?.attrAnyNsValueOr(tva.a_groupId)?.toLowerCase();
+		if (!contentsCRID) return;
+		const seriesCRIDs = new Set(
+			groups
+				.filter((GroupInformation) => GroupInformation !== contents && GroupInformation.hasChild(tva.e_MemberOf))
+				.map((GroupInformation) => GroupInformation.attrAnyNsValueOr(tva.a_groupId)?.toLowerCase())
+				.filter((crid): crid is string => crid != undefined)
+		);
+		ProgramDescription.getAnyNs(tva.e_ProgramInformationTable)?.forEachNamedChildElement(tva.e_ProgramInformation, (ProgramInformation) => {
+			const memberOf: string[] = [];
+			ProgramInformation.forEachNamedChildElement(tva.e_MemberOf, (MemberOf) => {
+				const crid = MemberOf.attrAnyNsValueOr(tva.a_crid);
+				if (crid) memberOf.push(crid.toLowerCase());
+			});
+			const programme = (ProgramInformation.attrAnyNsValueOr(tva.a_programId) ?? "").quote();
+			if (!memberOf.includes(contentsCRID))
+				errs.addError({
+					code: "GIC116",
+					message: `${tva.e_ProgramInformation.elementize()} ${programme} is not a member of the Contents group ${contents!.attrAnyNsValueOr(tva.a_groupId)!.quote()}`,
+					line: ProgramInformation.line,
+					key: ERROR_KEY,
+					clause: CLAUSE,
+					description: "One Results Group GroupInformation fragment shall represent the whole Box Set to which all ProgramInformation elements will belong",
+				});
+			if (format == FORMAT_PAGINATED || seriesCRIDs.size == 0) return;
+			const series = memberOf.filter((crid) => seriesCRIDs.has(crid));
+			if (series.length != 1)
+				errs.addError({
+					code: series.length == 0 ? "GIC117" : "GIC118",
+					message:
+						series.length == 0
+							? `${tva.e_ProgramInformation.elementize()} ${programme} is not a member of any of the series groups of the grouped Box Set Contents response`
+							: `${tva.e_ProgramInformation.elementize()} ${programme} is a member of ${series.length} series groups, but belongs to only one of them in a grouped Box Set Contents response`,
+					line: ProgramInformation.line,
+					key: ERROR_KEY,
+					clause: CLAUSE,
+					description: `With format=${FORMAT_GROUPED}, where the second level of grouping is used, all ProgramInformation elements shall belong to both the parent and one of the second level groups`,
+				});
+		});
 	}
 
 	/**
@@ -3775,7 +3850,11 @@ export default class ContentGuideCheck {
 		this.#numRequests++;
 		// a next page is traversed at the depth of the page that refers to it. That applies to this document only, not to
 		// the documents it refers to
-		const { nextPage, ...documentOptions } = options;
+		const { nextPage, documentUrl, ...documentOptions } = options;
+		// the format of a Box Set Contents request, from the URL it was requested with: unknown without a URL (issue #162)
+		delete documentOptions.boxSetFormat;
+		const format = requestType == CG_REQUEST_BS_CONTENTS && documentUrl ? boxSetFormat(documentUrl) : undefined;
+		if (format) documentOptions.boxSetFormat = format;
 		options = documentOptions;
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options, nextPage);
@@ -4019,7 +4098,7 @@ export default class ContentGuideCheck {
 			if (resp) {
 				if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation);
 				if (resp.ok)
-					await this.doValidateContentGuide(resp.text(), requestType, errs, options);
+					await this.doValidateContentGuide(resp.text(), requestType, errs, { ...options, documentUrl: requestUrl });
 				// a 400 for a valid image variant is a finding of its own (issue #153)
 				else errs.addError((await refusedImageVariant(resp.status, requestUrl, Location)) ?? {
 					code: `VCG002`,

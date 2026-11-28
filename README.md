@@ -636,6 +636,19 @@ accepted valies for `<type>`
 - `bsLists` - Content guide fragment contains a Box Set Lists response according to DVB A177 clause 6.8.3.3
 - `bsContents` - Content guide fragment contains a Box Set Contents response according to DVB A177 clause 6.8.3.3
 
+##### The format of a Box Set Contents request
+
+A Box Set Contents request has an optional `format` parameter (A177r8bis clause 6.8.4.2): `paginated` (the default) asks for a response with a single `GroupInformation`, of which every `ProgramInformation` is a member, and `grouped` for one that may also have series groups, each a member of the Contents group (issue #162). The rules of the response depend on it, so the validator uses the format of the request:
+- The URL of a Box Set Contents document given to `/validate_cg` (with `type=bsContents`) or to the /check form is requested with `format=paginated` added when it has no `format`, so that the response to the default is checked as such. A `format` that is not `paginated` or `grouped` is answered with `400` (or an error on the form), and the document is not requested.
+- The Box Set Contents requests made when traversing a Box Set Lists response are `<GroupInfoEndpoint>contents?groupId=<group>&format=paginated`. A next page (A177 clause 6.9) is requested with the URL of its `next` link, and checked with the format of that URL.
+- A document that is POSTed or uploaded has no URL, so its format is not known.
+
+The findings:
+- `GIC113` the request is paginated (no `format`, or `format=paginated`), and the response has more than one `GroupInformation`: once for each after the first
+- `GIC116` a `ProgramInformation` is not a member of the Contents group (for any format)
+- `GIC117` the response has series groups, and a `ProgramInformation` is not a member of any of them. Series groups are only allowed with `format=grouped`, so this is checked whenever they are given, even when the format is not known, but not for a paginated request (where `GIC113` reports them)
+- `GIC118` the response has series groups, and a `ProgramInformation` is a member of more than one of them ("all ProgramInformation elements shall belong to both the parent and one of the second level groups", clause 6.8.4.3)
+
 #### Service list registry validation endpoints
 *todo writeup needed*
 

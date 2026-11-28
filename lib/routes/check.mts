@@ -21,7 +21,8 @@ import { ProgressReport } from "../progress.mts"
 import { HasProperty } from "../utils.mts"
 import ServiceListCheck from "../sl_check.mts"
 import PlaylistCheck from "../playlist_check.mts"
-import ContentGuideCheck from "../cg_check.mts"
+import ContentGuideCheck, { CG_REQUEST_BS_CONTENTS } from "../cg_check.mts"
+import { boxSetRequest } from "../box_set_format.mts"
 import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
@@ -106,6 +107,10 @@ async function DVB_I_check(
 			parseErr = [`the maximum depth of traversal must be a positive whole number, not ${maxDepthField.quote()}`]
 		// the image_variant of the URL must be one of table 8 of A177, for the documents it applies to (issue #153)
 		else if (doclocation == MODE_URL && [MODE_SL, MODE_SLR, MODE_CG].includes(testtype) && imageVariantOf(XMLurl).parseErr) parseErr = imageVariantOf(XMLurl).parseErr
+		// the format of a Box Set Contents request must be paginated or grouped (A177 clause 6.8.4.2, issue #162)
+		else if (doclocation == MODE_URL && testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS && boxSetRequest(XMLurl).parseErr) parseErr = boxSetRequest(XMLurl).parseErr
+		// the URL the document is requested with: for a Box Set Contents request, with the default format when it has none
+		const requestUrl = doclocation != MODE_URL ? undefined : testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS ? (boxSetRequest(XMLurl).url ?? XMLurl) : XMLurl;
 
 		const form: FormState = {
 			mode: available[testtype] ? testtype : defaults.mode,
@@ -151,7 +156,7 @@ async function DVB_I_check(
 				case MODE_URL:
 					{
 						errs.setLocation(XMLurl)
-						const { response: resp, error } = await safeFetch(XMLurl);
+						const { response: resp, error } = await safeFetch(requestUrl!);
 						if (error)
 							parseErr = [error];
 						if (resp) {
@@ -177,13 +182,13 @@ async function DVB_I_check(
 				case MODE_CG:
 					errs.setType(`Content Guide-${requestType}`)
 					if (cgcheck) 
-						await cgcheck.doValidateContentGuide(VVxml!, requestType, errs, request);
+						await cgcheck.doValidateContentGuide(VVxml!, requestType, errs, { ...request, documentUrl: requestUrl });
 					break;
 				case MODE_SL:
 					errs.setType("Service List")
 					if (slcheck) 
 						// with its URL, for the image variants that a market requires (issue #153)
-						await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: doclocation == MODE_URL ? XMLurl : undefined });
+						await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: requestUrl });
 					break;
 				case MODE_PL:
 					errs.setType("Playlist")

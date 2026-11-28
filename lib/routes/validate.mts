@@ -12,6 +12,8 @@
 import express from "express"
 
 import { MODE_SL, MODE_PL, MODE_CG, MODE_SLR, MODE_AIT } from "../ui.mts"
+import { CG_REQUEST_BS_CONTENTS } from "../cg_check.mts"
+import { boxSetRequest } from "../box_set_format.mts"
 import ErrorList from "../error_list.mts"
 import type { ValidationOptions } from "../safe_fetch.mts"
 import document_logger, { createPrefix } from "../logger.mts"
@@ -24,8 +26,8 @@ import { checkMethod, getDocument, imageVariantOf, recordOutcome, report, reques
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const xmlBody = (maxBytes: number): express.RequestHandler => express.text({ type: "application/xml", limit: maxBytes });
 
-// validates a document with the choices of the request
-type Validation = (document: string, errs: ErrorList, options: ValidationOptions, req: express.Request) => Promise<void>
+// validates a document with the choices of the request, and the URL it was requested with (undefined for a POST)
+type Validation = (document: string, errs: ErrorList, options: ValidationOptions, req: express.Request, documentUrl: string | undefined) => Promise<void>
 
 /**
  * validate a document given by URL (GET) or in the request body (POST), and send the results
@@ -54,9 +56,17 @@ async function validateDocument(
 			if (variant.parseErr) request = { parseErr: variant.parseErr, status: 400 };
 		}
 	}
-	const { document, parseErr } = request.options ? await getDocument(req) : { document: undefined, parseErr: request.parseErr };
+	// the URL the document is requested with: for a Box Set Contents request, with the default format when it has none, and a
+	// format that is not paginated or grouped is refused (A177 clause 6.8.4.2, issue #162)
+	let documentUrl = req.method == "GET" && typeof req.query.url == "string" ? req.query.url : undefined;
+	if (request.options && documentUrl && mode == MODE_CG && req.query.type == CG_REQUEST_BS_CONTENTS) {
+		const boxSet = boxSetRequest(documentUrl);
+		if (boxSet.parseErr) request = { parseErr: boxSet.parseErr, status: 400 };
+		else documentUrl = boxSet.url;
+	}
+	const { document, parseErr } = request.options ? await getDocument(req, documentUrl) : { document: undefined, parseErr: request.parseErr };
 
-	if (document && request.options) await validate(document, errs, request.options, req);
+	if (document && request.options) await validate(document, errs, request.options, req, documentUrl);
 	recordOutcome(res, errs, parseErr);
 	if (request.parseErr && request.status) res.status(request.status);
 	await report(req, res, jsonResponse, errs, motd, parseErr);
@@ -85,10 +95,11 @@ export function validateRouter(config: ValidatorConfig, services: ValidatorServi
 	const traversal = { allowed: allowTraversal };
 
 	// the URL of a service list is a value of the document, for the image variants that a market requires (issue #153)
-	if (config.features.sl) endpoints("/validate_sl", MODE_SL, (document, errs, options, req) => slcheck!.doValidateServiceList(document, errs, { ...options, documentUrl: req.method == "GET" && typeof req.query.url == "string" ? req.query.url : undefined }), traversal);
+	if (config.features.sl) endpoints("/validate_sl", MODE_SL, (document, errs, options, _req, documentUrl) => slcheck!.doValidateServiceList(document, errs, { ...options, documentUrl }), traversal);
 	if (config.features.pl) endpoints("/validate_pl", MODE_PL, (document, errs, options) => plcheck!.doValidatePlaylist(document, errs, options));
-	// the content guide request type (Time, NowNext, ...) is the type query parameter
-	if (config.features.cg) endpoints("/validate_cg", MODE_CG, (document, errs, options, req) => cgcheck!.doValidateContentGuide(document, req.query.type as string, errs, options));
+	// the content guide request type (Time, NowNext, ...) is the type query parameter, and the URL of the document is a value of
+	// the document, for the rules that depend on the request (issue #162)
+	if (config.features.cg) endpoints("/validate_cg", MODE_CG, (document, errs, options, req, documentUrl) => cgcheck!.doValidateContentGuide(document, req.query.type as string, errs, { ...options, documentUrl }));
 	if (config.features.slr) endpoints("/validate_slr", MODE_SLR, (document, errs, options) => slrcheck!.doValidateServiceListRegistry(document, errs, options), traversal);
 	// how the XML AIT is used (linked, deeplink or template) is the role query parameter
 	if (config.features.ait) endpoints("/validate_ait", MODE_AIT, (document, errs, options, req) => aitcheck!.doValidateXmlAit(document, req.query.role as string | undefined, errs, options));
