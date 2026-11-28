@@ -2180,6 +2180,75 @@ export default class ContentGuideCheck {
 	}
 
 	/**
+	 * the results of a page of a paginated response (A177 clause 6.9): its programmes (More Episodes, Box Set Contents), or
+	 * the groups that are members of the parent group (Box Set Categories: the categories; Box Set Lists: the box sets)
+	 *
+	 * @param {XmlElement} ProgramDescription  the <ProgramDescription> of the page
+	 * @param {string}     requestType         the type of request of the page
+	 * @returns {object | undefined} the number of results and what they are, or undefined for a request type that is not paginated
+	 */
+	/* private */ #pageResults(ProgramDescription: XmlElement, requestType: string): { results: number; kind: string } | undefined {
+		let results = 0;
+		switch (requestType) {
+			case CG_REQUEST_MORE_EPISODES:
+			case CG_REQUEST_BS_CONTENTS:
+				ProgramDescription.getAnyNs(tva.e_ProgramInformationTable)?.forEachNamedChildElement(tva.e_ProgramInformation, () => results++);
+				return { results, kind: "programmes" };
+			case CG_REQUEST_BS_CATEGORIES:
+			case CG_REQUEST_BS_LISTS:
+				ProgramDescription.getAnyNs(tva.e_GroupInformationTable)?.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
+					if (GroupInformation.hasChild(tva.e_MemberOf)) results++;
+				});
+				return { results, kind: requestType == CG_REQUEST_BS_CATEGORIES ? "categories" : "box sets" };
+			default:
+				return undefined;
+		}
+	}
+
+	/**
+	 * check the number of results of a page of a paginated response (A177r8 clause 6.9, VP031): "The DVB-I client shall be
+	 * capable of handling page sizes containing up to a maximum of 30 results". More are allowed when the request asked for
+	 * them with page_size (a number above 30, or all), which the server "should attempt" to honour, and for a Box Set Contents
+	 * response that is grouped (format=grouped, or with series groups when the format is not known), which is not paginated
+	 * (clause 6.8.4.2: "either a response which supports grouping ... or a paginated response")
+	 *
+	 * @param {XmlElement}           ProgramDescription  the <ProgramDescription> of the page
+	 * @param {string}               requestType         the type of request of the page
+	 * @param {ErrorList}            errs                the results of the page
+	 * @param {CG_Validator_Options} options             the options of the document (its boxSetFormat)
+	 * @param {string}               documentUrl         the URL the document was requested with, for its page_size
+	 */
+	/* private */ #checkPageSize(ProgramDescription: XmlElement, requestType: string, errs: ErrorList, options: CG_Validator_Options, documentUrl: string | undefined): void {
+		const page = this.#pageResults(ProgramDescription, requestType);
+		if (!page || page.results <= dvbi.MAX_PAGE_RESULTS) return;
+		// the page_size of the request: all, or a number of results
+		let pageSize: string | undefined;
+		try {
+			pageSize = documentUrl ? (new URL(documentUrl).searchParams.get("page_size") ?? undefined) : undefined;
+		} catch {
+			pageSize = undefined;
+		}
+		if (pageSize == "all") return;
+		const asked = pageSize != undefined && /^[1-9][0-9]*$/.test(pageSize) ? Number(pageSize) : undefined;
+		if (asked != undefined && page.results <= asked) return;
+		if (requestType == CG_REQUEST_BS_CONTENTS) {
+			let seriesGroups = false;
+			ProgramDescription.getAnyNs(tva.e_GroupInformationTable)?.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
+				if (GroupInformation.hasChild(tva.e_MemberOf)) seriesGroups = true;
+			});
+			if (options.boxSetFormat == FORMAT_GROUPED || (options.boxSetFormat == undefined && seriesGroups)) return;
+		}
+		errs.addError({
+			code: "VP031",
+			message: `this page has ${page.results} ${page.kind}, more than the ${dvbi.MAX_PAGE_RESULTS} results of a page that a DVB-I client is required to handle${asked != undefined ? ` (the request has page_size=${asked})` : ""}`,
+			line: ProgramDescription.line,
+			key: "pagination",
+			clause: "A177r8 clause 6.9",
+			description: `The DVB-I client shall be capable of handling page sizes containing up to a maximum of ${dvbi.MAX_PAGE_RESULTS} results`,
+		});
+	}
+
+	/**
 	 * check that a page requested with the "next" pagination link of the page before it has results (A177 clause 6.9): the
 	 * links "shall be used to determine whether there are further pages of results available", and the "Next" and "Last"
 	 * links "shall be omitted from the last page". A next page without results means that the page before it was the last
@@ -2192,23 +2261,9 @@ export default class ContentGuideCheck {
 	 * @param {ErrorList}  errs                the results of the page
 	 */
 	/* private */ #checkNextPageResults(ProgramDescription: XmlElement, requestType: string, errs: ErrorList): void {
-		let results = 0, kind: string;
-		switch (requestType) {
-			case CG_REQUEST_MORE_EPISODES:
-			case CG_REQUEST_BS_CONTENTS:
-				kind = "programmes";
-				ProgramDescription.getAnyNs(tva.e_ProgramInformationTable)?.forEachNamedChildElement(tva.e_ProgramInformation, () => results++);
-				break;
-			case CG_REQUEST_BS_CATEGORIES:
-			case CG_REQUEST_BS_LISTS:
-				kind = requestType == CG_REQUEST_BS_CATEGORIES ? "categories" : "box sets";
-				ProgramDescription.getAnyNs(tva.e_GroupInformationTable)?.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => {
-					if (GroupInformation.hasChild(tva.e_MemberOf)) results++;
-				});
-				break;
-			default:
-				return;
-		}
+		const page = this.#pageResults(ProgramDescription, requestType);
+		if (!page) return;
+		const { results, kind } = page;
 		if (results == 0)
 			errs.addError({
 				code: "VP030",
@@ -4025,6 +4080,8 @@ export default class ContentGuideCheck {
 				break;
 		}
 		if (nextPage) this.#checkNextPageResults(ProgramDescription, requestType, errs);
+		// the number of results of a page (A177 clause 6.9)
+		this.#checkPageSize(ProgramDescription, requestType, errs, options, documentUrl);
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
 		await scope.finish();

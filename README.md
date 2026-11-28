@@ -649,6 +649,13 @@ The findings:
 - `GIC117` the response has series groups, and a `ProgramInformation` is not a member of any of them. Series groups are only allowed with `format=grouped`, so this is checked whenever they are given, even when the format is not known, but not for a paginated request (where `GIC113` reports them)
 - `GIC118` the response has series groups, and a `ProgramInformation` is a member of more than one of them ("all ProgramInformation elements shall belong to both the parent and one of the second level groups", clause 6.8.4.3)
 
+##### The size of a page
+
+More Episodes, Box Set Categories, Box Set Lists and Box Set Contents responses can be paginated (A177r8 clause 6.9): "The DVB-I client shall be capable of handling page sizes containing up to a maximum of 30 results". The results of a page are its programmes (More Episodes, Box Set Contents), its categories (Box Set Categories) or its box sets (Box Set Lists): the groups that are members of the parent group.
+- `VP031` a page has more than 30 results
+
+A client can ask for another page size with `page_size=<number>` or `page_size=all`, which the server "should attempt" to provide. So when the URL the document was requested with has `page_size=all`, or a number above 30, that many results are allowed. A `page_size` below 30 does not lower the limit, as the server may apply its own pagination. A grouped Box Set Contents response (`format=grouped`, or with series groups when the format is not known) is not paginated, so it is not checked.
+
 #### Service list registry validation endpoints
 *todo writeup needed*
 
