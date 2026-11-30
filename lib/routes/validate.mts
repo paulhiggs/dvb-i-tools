@@ -19,14 +19,18 @@ import type { ValidationOptions } from "../safe_fetch.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
-import { checkMethod, getDocument, imageVariantOf, recordOutcome, report, requestFromQuery } from "./request_handling.mts"
+import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, report, requestFromQuery } from "./request_handling.mts"
+import { isHTTPURL } from "../pattern_checks.mts"
+
+// initialise string formatting extensions
+import {} from "../string-extensions.mts"
 
 // a document to validate may be sent as the body of a POST, up to the largest document the server accepts (by default
 // MAX_DOCUMENT_BYTES, or server.maxDocumentBytes of the configuration, issue #147). A larger one is answered with 413
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const xmlBody = (maxBytes: number): express.RequestHandler => express.text({ type: "application/xml", limit: maxBytes });
 
-// validates a document with the choices of the request, and the URL it was requested with (undefined for a POST)
+// validates a document with the choices of the request, and the URL it was requested with (the url= of a GET or a POST)
 type Validation = (document: string, errs: ErrorList, options: ValidationOptions, req: express.Request, documentUrl: string | undefined) => Promise<void>
 
 /**
@@ -49,16 +53,20 @@ async function validateDocument(
 	let request = requestFromQuery(req, log_prefix, errs, traversal);
 	// the image variant of the URL applies to the requests for service lists, registry responses and content guides, and
 	// must be one of table 8 of A177 (issue #153)
+	// the URL of the document: for a GET, the URL to retrieve; for a POST, the URL the document was requested with, which is
+	// context only and never retrieved (issue #163). Both give the request that the rules of the document depend on
+	let documentUrl = documentUrlOf(req);
+	if (request.options && req.method == "POST" && documentUrl && !isHTTPURL(documentUrl))
+		request = { parseErr: [`the url ${documentUrl.quote()} of a POST must be the http(s) URL the document was requested with`], status: 400 };
 	if (request.options) {
 		if (![MODE_SL, MODE_SLR, MODE_CG].includes(mode)) request.options.imageVariant = undefined;
-		else if (req.method == "GET") {
-			const variant = imageVariantOf(typeof req.query.url == "string" ? req.query.url : undefined);
+		else {
+			const variant = imageVariantOf(documentUrl);
 			if (variant.parseErr) request = { parseErr: variant.parseErr, status: 400 };
 		}
 	}
-	// the URL the document is requested with: for a Box Set Contents request, with the default format when it has none, and a
-	// format that is not paginated or grouped is refused (A177 clause 6.8.4.2, issue #162)
-	let documentUrl = req.method == "GET" && typeof req.query.url == "string" ? req.query.url : undefined;
+	// for a Box Set Contents request, the URL has the default format when it has none, and a format that is not paginated or
+	// grouped is refused (A177 clause 6.8.4.2, issue #162)
 	if (request.options && documentUrl && mode == MODE_CG && req.query.type == CG_REQUEST_BS_CONTENTS) {
 		const boxSet = boxSetRequest(documentUrl);
 		if (boxSet.parseErr) request = { parseErr: boxSet.parseErr, status: 400 };

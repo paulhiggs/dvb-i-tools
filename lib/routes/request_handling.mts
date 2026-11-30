@@ -70,13 +70,32 @@ export function imageChecking(value: unknown) : ImageChecking {
 	const v = typeof value == "string" ? value.toLowerCase() : "";
 	return (IMAGE_CHECKING as string[]).includes(v) ? (v as ImageChecking) : "yes";
 }
-export const getImageChecking = (req: express.Request) : ImageChecking => imageChecking(req.method == "GET" ? req.query?.images : req.header("X-images"));
-
-// a parameter of a /validate_* request: from the query of a GET, or from an X- header of a POST (whose body is the document)
+/**
+ * a parameter of a /validate_* request: from the query, for a GET and for a POST (whose body is the document), as the two
+ * differ only in where the document comes from (issue #163). For a POST, the X- header of the parameter (X-market,
+ * X-traverse, X-max-traversal, …) is a deprecated alias, used only when the query does not have the parameter
+ *
+ * @param {express.Request} req   the request
+ * @param {string}          name  the name of the parameter in the query, e.g. max_traversal (X-max-traversal)
+ * @returns {string | undefined} its value, or undefined when it is not given
+ */
 const requestParameter = (req: express.Request, name: string): string | undefined => {
-	const value = req.method == "GET" ? req.query?.[name] : req.header(`X-${name.replace(/_/g, "-")}`);
-	return typeof value == "string" ? value : undefined;
+	const query = req.query?.[name];
+	if (typeof query == "string") return query;
+	if (req.method != "POST") return undefined;
+	const header = req.header(`X-${name.replace(/_/g, "-")}`);
+	return typeof header == "string" ? header : undefined;
 };
+export const getImageChecking = (req: express.Request) : ImageChecking => imageChecking(requestParameter(req, "images"));
+
+/**
+ * the URL of the document of a /validate_* request: for a GET, the URL to retrieve; for a POST, the URL the document in
+ * the body was requested with, which is context only and never retrieved (issue #163)
+ *
+ * @param {express.Request} req  the request
+ * @returns {string | undefined} the url query parameter, or undefined when it is not given
+ */
+export const documentUrlOf = (req: express.Request): string | undefined => (typeof req.query?.url == "string" && req.query.url.trim().length > 0 ? req.query.url.trim() : undefined);
 const isTrue = (value: string | undefined): boolean => value != undefined && ["true", "on", "yes", "1"].includes(value.trim().toLowerCase());
 const isFalse = (value: string | undefined): boolean => value != undefined && ["false", "off", "no", "0"].includes(value.trim().toLowerCase());
 
@@ -134,10 +153,11 @@ export function imageVariantOf(url: string | undefined): { imageVariant?: string
 export type RequestResult = { options: ValidationOptions; parseErr?: undefined } | { options?: undefined; parseErr: string[]; status?: number }
 
 /**
- * the choices of a validation requested through a /validate_* endpoint, from the query (GET) or the X- headers (POST):
+ * the choices of a validation requested through a /validate_* endpoint, from the query, for a GET and for a POST (issue
+ * #163; the X- headers named below are deprecated aliases for a POST):
  * - the market (market / X-market, or the deprecated variants / X-variants) and image checking (images / X-images). A market
  *   that is not defined is answered with 400, as the validation cannot be made for it
- * - the image variant: the image_variant of the URL of the document (a GET), issue #153
+ * - the image variant: the image_variant of the URL of the document (url=, for a POST the URL it was requested with), #153
  * - turning off the checks of references against their signature policies: connection_certificates=false
  *   (X-connection-certificates) and response_signatures=false (X-response-signatures)
  * - for a document that can traverse (a service list or service list registry): traversal (traverse / X-traverse) and its
@@ -156,7 +176,7 @@ export function requestFromQuery(req: express.Request, log_prefix: string | unde
 		log_prefix,
 		report_schema_version: true,
 		market,
-		imageVariant: req.method == "GET" && typeof req.query?.url == "string" ? imageVariantOf(req.query.url).imageVariant : undefined,
+		imageVariant: imageVariantOf(documentUrlOf(req)).imageVariant,
 		images: getImageChecking(req),
 		aits: isTrue(requestParameter(req, "aits")),
 		connectionCertificates: !isFalse(requestParameter(req, "connection_certificates")),
@@ -206,7 +226,7 @@ export function requestFromCheckForm(form: FormState, testtype: string, log_pref
 		report_schema_version: true,
 		market: list && form.market.length > 0 ? form.market : undefined,
 		// the image variant of the URL, for the requests for service lists, registry responses and content guides (issue #153)
-		imageVariant: refersToAITs && form.entry == MODE_URL ? imageVariantOf(form.url).imageVariant : undefined,
+		imageVariant: refersToAITs ? imageVariantOf(form.entry == MODE_URL ? form.url : form.requestedFrom || undefined).imageVariant : undefined,
 		traverse: list && form.traverse,
 		maxTraversal,
 		maxTraversalDepth,

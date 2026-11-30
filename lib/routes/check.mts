@@ -23,6 +23,7 @@ import ServiceListCheck from "../sl_check.mts"
 import PlaylistCheck from "../playlist_check.mts"
 import ContentGuideCheck, { CG_REQUEST_BS_CONTENTS } from "../cg_check.mts"
 import { boxSetRequest } from "../box_set_format.mts"
+import { isHTTPURL } from "../pattern_checks.mts"
 import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
@@ -51,6 +52,7 @@ async function DVB_I_check(
 		mode: mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : MODE_CG) : mode,
 		entry: linktype == MODE_UNSPECIFIED ? MODE_URL : linktype,
 		url: "",
+		requestedFrom: "",
 		cgmode: cgcheck?.supportedRequests[0].value,
 		aitrole: AIT_ROLE_LINKED,
 		market: "",
@@ -80,7 +82,12 @@ async function DVB_I_check(
 			XMLurl = field("XMLurl"),
 			maxTraversalField = field("maxTraversal").trim(),
 			maxDepthField = field("maxDepth").trim(),
-			marketField = field("market").trim();
+			marketField = field("market").trim(),
+			// for an uploaded file, the URL it was requested from: context only, never retrieved (issue #163)
+			requestedFrom = field("requestedFrom").trim();
+		// the URL of the document, which gives the request that its rules depend on: the URL to retrieve, or the URL an uploaded
+		// file was requested from
+		const contextUrl = doclocation == MODE_URL ? XMLurl : requestedFrom.length > 0 ? requestedFrom : undefined;
 		// traversal is only offered (and only done) when the server is started with --allow_traversal. Then the most
 		// documents to traverse: a positive whole number or "unlimited", given when traversal is selected
 		const traverseSelected = allow_traversal && req.body.traverse == "on",
@@ -106,16 +113,18 @@ async function DVB_I_check(
 		else if (traverse && maxDepthField.length > 0 && maxDepth == undefined)
 			parseErr = [`the maximum depth of traversal must be a positive whole number, not ${maxDepthField.quote()}`]
 		// the image_variant of the URL must be one of table 8 of A177, for the documents it applies to (issue #153)
-		else if (doclocation == MODE_URL && [MODE_SL, MODE_SLR, MODE_CG].includes(testtype) && imageVariantOf(XMLurl).parseErr) parseErr = imageVariantOf(XMLurl).parseErr
+		else if (doclocation == MODE_FILE && contextUrl && !isHTTPURL(contextUrl)) parseErr = [`the URL ${contextUrl.quote()} that the file was requested from must be an http(s) URL`]
+		else if (contextUrl && [MODE_SL, MODE_SLR, MODE_CG].includes(testtype) && imageVariantOf(contextUrl).parseErr) parseErr = imageVariantOf(contextUrl).parseErr
 		// the format of a Box Set Contents request must be paginated or grouped (A177 clause 6.8.4.2, issue #162)
-		else if (doclocation == MODE_URL && testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS && boxSetRequest(XMLurl).parseErr) parseErr = boxSetRequest(XMLurl).parseErr
+		else if (contextUrl && testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS && boxSetRequest(contextUrl).parseErr) parseErr = boxSetRequest(contextUrl).parseErr
 		// the URL the document is requested with: for a Box Set Contents request, with the default format when it has none
-		const requestUrl = doclocation != MODE_URL ? undefined : testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS ? (boxSetRequest(XMLurl).url ?? XMLurl) : XMLurl;
+		const requestUrl = !contextUrl ? undefined : testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS ? (boxSetRequest(contextUrl).url ?? contextUrl) : contextUrl;
 
 		const form: FormState = {
 			mode: available[testtype] ? testtype : defaults.mode,
 			entry: doclocation == MODE_URL || doclocation == MODE_FILE ? doclocation : defaults.entry,
 			url: XMLurl,
+			requestedFrom,
 			cgmode: requestType.length > 0 ? requestType : defaults.cgmode,
 			aitrole: aitRole.length > 0 ? aitRole : defaults.aitrole,
 			market: findMarket(marketField)?.id ?? "",

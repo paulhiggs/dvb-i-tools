@@ -246,7 +246,7 @@ Unless **Image checking** is **No** (see below), every validation made through t
 - **Yes** (the default): each image is retrieved once and checked as below.
 - **Yes and scaled**: each image is also requested at half its width with `?w=<width>` to check that the server scales it (A177r8 clause 5.2.8.2.2). This doubles the image requests.
 
-For the `/validate_*` endpoints, add `images=no`, `images=yes` or `images=scaled` to the query of a `GET` request, or send the header `X-images` with a `POST`. Without it, images are checked (`yes`).
+For the `/validate_*` endpoints, add `images=no`, `images=yes` or `images=scaled` to the query of the request, for a `GET` or a `POST` (see [GET and POST](#get-and-post)). Without it, images are checked (`yes`).
 
 Referenced resources that are not images (applications, program URLs...) have their signature policy (`@verificationPolicy`) and content digest (`@integrity`) checked, with the same single retrieval.
 
@@ -302,7 +302,7 @@ For each reference with a defined policy, every validation made through the serv
 
 The connection is also checked for endpoints that are not traversed.
 
-Either check can be turned off for a validation. **Signature policy checks** on the form chooses **Both** (the default), **Certificates only** (the connection), **Signatures only** (the `X-JWS-Signature`) or **None**. For the `/validate_*` endpoints, add `connection_certificates=false` and/or `response_signatures=false` to the query of a `GET`, or send the headers `X-connection-certificates: false` and/or `X-response-signatures: false` with a `POST`. A request can only turn a check off: neither check runs when the server does not make it.
+Either check can be turned off for a validation. **Signature policy checks** on the form chooses **Both** (the default), **Certificates only** (the connection), **Signatures only** (the `X-JWS-Signature`) or **None**. For the `/validate_*` endpoints, add `connection_certificates=false` and/or `response_signatures=false` to the query of the request, for a `GET` or a `POST`. A request can only turn a check off: neither check runs when the server does not make it.
 
 Findings are errors when the policy's `Enforcement` is `required`, warnings for `warn`, and information for `vendor`.
 
@@ -334,7 +334,7 @@ A validation can be made for a **market**: the settings of a market deployment o
 
 A validation is made for one market, or none (A177 itself). It applies to every document the validation traverses into. The market is chosen with:
 - **Market** on the /check form (for service lists and service list registries)
-- `market=<id>` in the query of a `GET` to a `/validate_*` endpoint, or the header `X-market: <id>` with a `POST`. The id can be in any case. An empty value is no market
+- `market=<id>` in the query of a `GET` or a `POST` to a `/validate_*` endpoint. The id can be in any case. An empty value is no market
 - `variants=<id>` / `X-variants: <id>`, the earlier names, which are **deprecated** but still accepted. When both are given, `market` is used
 
 A market that is not defined is answered with `400` and a `parseErr` naming the markets that are, since the validation cannot be made for it. (Before markets, an unknown `variants=` value was ignored.)
@@ -463,13 +463,40 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 
 An uploaded file can be up to 10 MB, the same limit as a document sent in the body of a `POST` to the `/validate_*` endpoints. A larger file is answered with `413`. The form does not use cookies or sessions: it shows the choices just submitted with the results, and the defaults when it is opened again.
 
+#### GET and POST
+
+Each `/validate_*` endpoint takes the document in one of two ways, with the same query string (issue #163):
+- **`GET`**: `url=` is the URL of the document, which the validator retrieves.
+- **`POST`**: the document is the body of the request (`Content-Type: application/xml`), and `url=`, if given, is the URL it was requested with. That URL is **not retrieved**: it is the request the document is the response to, which some rules depend on.
+
+Every other choice is a query parameter, for both: `type` (`/validate_cg`), `role` (`/validate_ait`), `market`, `images`, `aits`, `traverse`, `max_traversal`, `max_depth`, `connection_certificates`, `response_signatures`, and `results`, `nested` and `depth` for the JSON results. For example:
+
+```sh
+# validate a published service list
+curl "<server>/validate_sl_json?url=https%3A%2F%2Fexample.com%2Fsl.xml%3Fimage_variant%3D16x9_colour_dark&market=DE"
+# validate the same service list from a file, saying where it was requested from
+curl -X POST -H "Content-Type: application/xml" --data-binary @sl.xml      "<server>/validate_sl_json?url=https%3A%2F%2Fexample.com%2Fsl.xml%3Fimage_variant%3D16x9_colour_dark&market=DE"
+```
+
+The URL of a `POST` must be an http(s) URL, or the request is answered with `400`. It gives the same as the URL of a `GET`:
+- the image variant of its `image_variant` (see [Image variants](#image-variants)), refused with `400` when it is not one of table 8
+- for a Box Set Contents request, the `format`, refused with `400` when it is not `paginated` or `grouped`, and `paginated` when there is none (see [The format of a Box Set Contents request](#the-format-of-a-box-set-contents-request))
+- for a paginated content guide request, its `page_size` (see [The size of a page](#the-size-of-a-page))
+- for a service list, the URL from which the image variants that a market requires are requested (`MKT014`)
+
+A `POST` without `url=` has no request, so these rules are not checked: there is no image variant, the format of a Box Set Contents request is not known, a page has the limit of 30 results, and a service list with service logos for a market that requires image variants has `MKT017`.
+
+On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
+
+The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.
+
 #### Service list validation endpoints
 
-`<server>/validate_sl?url=<service_list_url>&market=DE` gives the validation results of the service list in the "url"-parameter as HTML, same format as the /check validation. Also accepts POST request with the servicelist in the request body with content type "application/xml". The url query parameter in the POST request can be used to show the name of the list in the resulting HTML.
-The optional `market=` query parameter (with a GET) or `X-market` header (with a POST) validates for a market (see [Markets](#markets)).
+`<server>/validate_sl?url=<service_list_url>&market=DE` gives the validation results of the service list in the "url"-parameter as HTML, same format as the /check validation. Also accepts a POST request with the service list in the request body with content type "application/xml", where `url=` is the URL it was requested with (see [GET and POST](#get-and-post)).
+The optional `market=` query parameter validates for a market (see [Markets](#markets)).
 
-`<server>/validate_sl_json?url=<service_list_url>&market=DE` validates the list in the "url"-parameter and gives the number of fatals, errors, warnings and informationals as JSON. Also accepts POST request with the servicelist in the request body with content type "application/xml" instead of the url query parameter.
-The optional `market=` query parameter (with a GET) or `X-market` header (with a POST) validates for a market (see [Markets](#markets)).
+`<server>/validate_sl_json?url=<service_list_url>&market=DE` validates the list in the "url"-parameter and gives the number of fatals, errors, warnings and informationals as JSON. Also accepts a POST request with the service list in the request body (see [GET and POST](#get-and-post)).
+The optional `market=` query parameter validates for a market (see [Markets](#markets)).
 Example response:
 
 ```json
@@ -500,9 +527,9 @@ The response also includes `timing`: how long the validation took, and the retri
 ##### Traversal from the validation endpoints
 
 The service list and service list registry endpoints (`/validate_sl`, `/validate_sl_json`, `/validate_slr`, `/validate_slr_json`) can traverse into the documents they reference, as **Traverse referenced documents** does on the form:
-- `traverse=true`: in the query of a `GET`, or the header `X-traverse: true` with a `POST`.
-- `max_traversal=<number|unlimited>`: the most documents to traverse (default 100). In the query, or the header `X-max-traversal` with a `POST`. An invalid value is reported in `parseErr`, and the document is not validated.
-- `max_depth=<number>`: the most levels deep to traverse, a positive whole number (default, and at most, 10: a larger value is lowered to 10). In the query, or the header `X-max-depth` with a `POST`. An invalid value is reported in `parseErr`, and the document is not validated.
+- `traverse=true`: in the query, for a `GET` or a `POST`.
+- `max_traversal=<number|unlimited>`: the most documents to traverse (default 100). In the query. An invalid value is reported in `parseErr`, and the document is not validated.
+- `max_depth=<number>`: the most levels deep to traverse, a positive whole number (default, and at most, 10: a larger value is lowered to 10). In the query. An invalid value is reported in `parseErr`, and the document is not validated.
 
 The other limits on retrievals (concurrency, the timeout, the size limit and private addresses) are set when the server is started, and cannot be changed by a request.
 
@@ -580,8 +607,8 @@ Two query parameters narrow the tree. Leaving documents out is counted in `omitt
 }
 ```
 
-`<server>/validate_sl_json?url=<service_list_url>&results=all` validates the list in the "url"-parameter and gives the complete validation results as JSON. The marked-up copy of the document (`markupXML`) is not included. The HTTP status is 200 whenever the request is accepted, including when the document cannot be retrieved: check for `parseErr` in the response. Also accepts POST request with the servicelist in the request body with content type "application/xml" instead of the url query parameter. 
-The optional `market=` query parameter (with a GET) or `X-market` header (with a POST) validates for a market (see [Markets](#markets)).
+`<server>/validate_sl_json?url=<service_list_url>&results=all` validates the list in the "url"-parameter and gives the complete validation results as JSON. The marked-up copy of the document (`markupXML`) is not included. The HTTP status is 200 whenever the request is accepted, including when the document cannot be retrieved: check for `parseErr` in the response. Also accepts a POST request with the service list in the request body (see [GET and POST](#get-and-post)). 
+The optional `market=` query parameter validates for a market (see [Markets](#markets)).
 Example response:
 
 ```json
@@ -619,11 +646,11 @@ Type-parameter for all content guide validation requests is one of the following
 - Box Set Lists: `bsLists`
 - Box Set Contents: `bsContents`
 
-`<server>/validate_cg?url=<content_guide_url>&type=<type>` gives the validation results of the content guide data in the "url"-parameter as HTML, same format as the /check validation. Also accepts POST request with the content guide data in the request body with content type "application/xml". The url query parameter in the POST request can be used to show the name of the list in the resulting HTML
+`<server>/validate_cg?url=<content_guide_url>&type=<type>` gives the validation results of the content guide data in the "url"-parameter as HTML, same format as the /check validation. Also accepts a POST request with the content guide data in the request body with content type "application/xml", where `url=` is the URL it was requested with (see [GET and POST](#get-and-post))
 
-`<server>/validate_gc_json?url=<content_guide_url>&type=<type>` validates the content guide data in the "url"-parameter and gives the number of errors, warnings and informationals as JSON. Also accepts POST request with the content guide fragment in the request body with content type "application/xml" instead of the url query parameter. The response is in the same format as `<server>/validate_sl__json?url=<service_list_url>` request
+`<server>/validate_gc_json?url=<content_guide_url>&type=<type>` validates the content guide data in the "url"-parameter and gives the number of errors, warnings and informationals as JSON. Also accepts a POST request with the content guide fragment in the request body (see [GET and POST](#get-and-post)). The response is in the same format as `<server>/validate_sl__json?url=<service_list_url>` request
 
-`<server>/validate_cg_json?url=<content_guide_url>&results=all&type=<type>` validates the content guide document in "url"-parameter and gives the complete validation results as JSON. Also accepts POST request with the content guide fragment in the request body with content type "application/xml" instead of the url query parameter. The response is in the same format as `<server>/validate_sl_json?url=<service_list_url>&results=all` request
+`<server>/validate_cg_json?url=<content_guide_url>&results=all&type=<type>` validates the content guide document in "url"-parameter and gives the complete validation results as JSON. Also accepts a POST request with the content guide fragment in the request body (see [GET and POST](#get-and-post)). The response is in the same format as `<server>/validate_sl_json?url=<service_list_url>&results=all` request
 
 accepted valies for `<type>`
 
@@ -689,7 +716,7 @@ The codes:
 - `AIT027-1` (information) the launch location has a signature policy (`<applicationLocation mhp:verificationPolicy>`, `urn:dvb:mhp:2026`), but the AIT was not reached from a service list, so it is not checked; `AIT027-2` (warning) the policy is not defined by the service list that refers to the AIT; `AIT027-3` (warning) the launch location is not an `https` URL
   When the referring service list defines the policy (with `aits`), the response of each launch location (`<URLBase>` followed by `<applicationLocation>`) is retrieved once and checked against it, as for any other reference with a signature policy (A177r8 clause 7.6.2.1): its `X-JWS-Signature` (`JWS001` to `JWS010`, when response signatures are checked) and the certificate chain of its server (when connection certificates are checked). The findings are on the `<applicationLocation>`, with the results of the AIT. The launch location is requested with the validator's own `User-Agent` and without the query parameters that a client adds (A177r8 clause 5.2.3.2.5), so a server that answers a DVB-I client differently may give a different result.
 
-The XML AITs that service lists and content guides refer to are also validated when the request asks for it: **Validate referenced XML AITs** on the /check form (for service lists, registries and content guides), or `aits=true` in the query of a `GET` (`X-aits: true` with a `POST`) to the `/validate_sl`, `/validate_cg` and `/validate_slr` endpoints. It is off by default, as every On Demand programme can refer to its own AIT. The role comes from the element that refers to the AIT:
+The XML AITs that service lists and content guides refer to are also validated when the request asks for it: **Validate referenced XML AITs** on the /check form (for service lists, registries and content guides), or `aits=true` in the query of a `GET` or a `POST` to the `/validate_sl`, `/validate_cg` and `/validate_slr` endpoints. It is off by default, as every On Demand programme can refer to its own AIT. The role comes from the element that refers to the AIT:
 
 - `linked`: the `<MediaUri contentType="application/vnd.dvb.ait+xml">` of a linked application in a service list
 - `deeplink`: `<OnDemandProgram><ProgramURL>`, and the `<MediaUri>` of a restart link
@@ -720,7 +747,17 @@ The pages load their stylesheet and script from `<server>/ui/validator.css` and 
 
 ## Acknowledgements
 
-A 2026 code review of this repository, and the fixes that came out of it (output escaping, a single fetch policy for retrieved documents, resource clean-up, schema validator reuse, TypeScript and CI checks, and Docker and server start-up fixes), were carried out with help from [Claude](https://claude.com/claude-code), an AI assistant by Anthropic.
+The development of this repository is carried out with [Claude](https://claude.com/claude-code), an AI assistant by Anthropic. It began in 2026 with a code review and the fixes that came out of it: output escaping, a single fetch policy for retrieved documents, resource clean-up, schema validator reuse, TypeScript and CI checks, and Docker and server start-up fixes.
+
+Claude now takes part in every aspect of the ongoing development:
+- the analysis of the A177 specification and of related profiles, such as the DTVP DVB-I Implementation Profile for Germany
+- the design and implementation of new checks, for example markets, traversal and schedule coverage, XML AIT validation, image variants and pagination
+- the test suite
+- the runs on real service lists, such as the DTVP/BMT test cases
+- the documentation
+- the records kept in the GitHub issues
+
+The direction of the work, the decisions and the acceptance of every change remain with the maintainer.
 
 *Copyright (c) 2021-2026, Paul Higgs*<br/>
 *All rights reserved*

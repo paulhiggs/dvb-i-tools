@@ -123,6 +123,8 @@ legend { padding: 0; margin-bottom: 8px; font-size: var(--step--1); font-weight:
 .source-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
 .source-row .seg span { padding: 8px 12px; }
 .field input { width: 100%; font: inherit; font-family: var(--font-mono); font-size: var(--step--1); padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); color: var(--fg); }
+.field-file input + input { margin-top: 6px; }
+.field-file .hint { display: block; margin-top: 4px; }
 @supports selector(:has(*)) {
 	.field-file { display: none; }
 	form:has(#radFile:checked) .field-url { display: none; }
@@ -668,6 +670,7 @@ export type FormState = {
 	mode: string // the type of document
 	entry: string // where the document comes from: URL or file
 	url: string
+	requestedFrom: string // for an uploaded file, the URL it was requested from, or "" (issue #163)
 	cgmode?: string // the content guide request type
 	aitrole?: string // the role of an XML AIT (linked, deeplink or template)
 	market: string // the id of the market to validate for, or "" for none (the A177 baseline)
@@ -828,7 +831,7 @@ export async function drawForm(
 <fieldset><legend>Document</legend><div class="source-row">
 <div class="seg" role="group" aria-label="Document source">${segmentChoice("doclocation", modes.url, "radURL", "URL", form.entry == modes.url)}${segmentChoice("doclocation", modes.file, "radFile", "File", form.entry == modes.file)}</div>
 <div class="field field-url"><input type="url" id="XMLurl" name="XMLurl" aria-label="Document URL" placeholder="https://example.com/servicelist.xml" value="${form.url}"></div>
-<div class="field field-file"><input type="file" id="XMLfile" name="XMLfile" aria-label="Document file"></div>
+<div class="field field-file"><input type="file" id="XMLfile" name="XMLfile" aria-label="Document file"><input type="url" id="requestedFrom" name="requestedFrom" aria-label="The URL the file was requested from" aria-describedby="requestedFrom-hint" placeholder="Requested from (optional): https://example.com/servicelist.xml" value="${form.requestedFrom}"><span class="hint" id="requestedFrom-hint">The URL the file was requested from, if it is the response to a request. It is not retrieved, but gives the request that some rules depend on, such as its image_variant, or the format and page_size of a content guide request.</span></div>
 </div></fieldset>
 <fieldset class="cg-type"><legend>Content guide query type</legend><div class="seg">${requestTypes}</div></fieldset>
 <fieldset class="ait-role"><legend>How the XML AIT is used</legend><div class="seg">${aitRoles}</div><span class="hint">A linked application of a service or service list, a content deep link (OnDemandProgram ProgramURL or restart), or a Template XML AIT. The rules of A177 differ for each.</span></fieldset>
