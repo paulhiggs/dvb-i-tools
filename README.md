@@ -519,6 +519,7 @@ A document given by URL (a `GET`, or a URL on the /check form) is the response t
 - `RSP003` (warning) a service list registry response is not delivered as an XML media type (`application/xml`, `text/xml` or a `+xml` type) (A177r8 clause 5.1.3.2)
 - `RSP002` (warning) a content guide response traversed into from a service list is not delivered with the `@contentType` of its endpoint (`ScheduleInfoEndpoint`, `ProgramInfoEndpoint`, `GroupInfoEndpoint` or `MoreEpisodesEndpoint`). A content guide document given to `/validate_cg` has no endpoint, so it is not checked.
 - an XML AIT given by URL has `AIT020` and, for a Template AIT, `AIT021`, as when it is referenced (see [XML AIT validation endpoints](#xml-ait-validation-endpoints))
+- `RSP004` (warning) a playlist is not delivered with the `@contentType` of the `UriBasedLocation` that refers to it, or, given by URL, as `application/vnd.dvb.dash-playlist+xml` (`application/xml` before A177r8) (A177r8bis clause 5.2.7.2, issue #174)
 
 #### Service list validation endpoints
 
@@ -556,7 +557,7 @@ The response also includes `timing`: how long the validation took, and the retri
 
 ##### Traversal from the validation endpoints
 
-The service list and service list registry endpoints (`/validate_sl`, `/validate_sl_json`, `/validate_slr`, `/validate_slr_json`) can traverse into the documents they reference, as **Traverse referenced documents** does on the form:
+The service list and service list registry endpoints (`/validate_sl`, `/validate_sl_json`, `/validate_slr`, `/validate_slr_json`) can traverse into the documents they reference (service lists, content guide documents and playlists), as **Traverse referenced documents** does on the form:
 - `traverse=true`: in the query, for a `GET` or a `POST`.
 - `max_traversal=<number|unlimited>`: the most documents to traverse (default 100). In the query. An invalid value is reported in `parseErr`, and the document is not validated.
 - `max_depth=<number>`: the most levels deep to traverse, a positive whole number (default, and at most, 10: a larger value is lowered to 10). In the query. An invalid value is reported in `parseErr`, and the document is not validated.
@@ -717,7 +718,18 @@ A client can ask for another page size with `page_size=<number>` or `page_size=a
 *todo writeup needed*
 
 #### Playlist validation endpoints
-*todo writeup needed*
+
+`<server>/validate_pl?url=<playlist_url>` gives the validation results of the playlist (A177r8bis clause 5.7.1) in the "url"-parameter as HTML, and `<server>/validate_pl_json?url=<playlist_url>` as JSON, in the same format as `/validate_sl_json`. Both also accept a POST request with the playlist in the request body with content type "application/xml" (see [GET and POST](#get-and-post)). On the /check form, choose **Playlist**.
+
+A playlist is requested by a plain GET of its URL: A177 defines no query parameters for it, and an `image_variant` does not apply. No rule depends on the request, so a POST needs no `url=`. A playlist given by URL has its `Content-Type` checked (`RSP004`, see [The response of a document](#the-response-of-a-document)).
+
+A service list validated with traversal (`traverse=true`) also validates the playlist of each DASH service instance whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml` (`application/xml` before A177r8), as a traversed document (issue #174). An MPD (`application/dash+xml`) is not retrieved.
+- `PL012` a `PlaylistEntry` is not an HTTP(S) URL
+- `PL014-1` (information) a `PlaylistEntry` has a `@verificationPolicy`, but the playlist was not reached from a service list, whose signature policies it names, so it is not checked
+- `PL014-2` (warning) the `@verificationPolicy` of a `PlaylistEntry` is not a signature policy of the service list that refers to the playlist; `PL014-3` (warning) a signature applies only to an https URL
+- `VPL001` the playlist cannot be retrieved; `VPL002` its request does not return a `2xx` status
+
+`@verificationPolicy` is allowed on a `PlaylistEntry` from A177r8bis (`dvbi-types:uriWithVerificationPolicy`). The A177r8 schema the validator uses does not allow it yet, so it is also reported as an XSD error (`PL005`).
 
 #### XML AIT validation endpoints
 

@@ -5,25 +5,34 @@
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  * 
- * Check a play list
+ * Check a play list (A177r8bis clause 5.7.1). A playlist is given to /validate_pl or /check, or reached from the
+ * UriBasedLocation of a DASH service instance of a service list validated with traversal (issue #174)
  */
 
-import ErrorList, { APPLICATION } from "./error_list.mts"
-import { dvbi} from "./DVB-I_definitions.mts"
+import type { XmlDocument, XmlElement } from "libxml2-wasm"
+
+import ErrorList, { APPLICATION, WARNING } from "./error_list.mts"
+import { dvbi, slVersions } from "./DVB-I_definitions.mts"
 import { InvalidURL, keys } from "./common_errors.mts"
 import { SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.mts"
 import { LoadSLschemas, SL_GetSchema, SL_SchemaVersion } from "./sl_data_versions.mts"
 import document_logger from "./logger.mts"
 import { isHTTPURL } from "./pattern_checks.mts"
-import { currentRequest, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
+import { allowTraversal, currentRequest, deferRetrieval, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
+import { checkReferencedResource } from "./resource_checks.mts"
+import { checkPlaylistResponse, documentResponseOf } from "./request_checks.mts"
+import type { DocumentResponse } from "./request_checks.mts"
+import { traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
+import { FoundDocumentItems } from "./sl_check.mts"
 import { marketSummary, refusedRevision } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 
 import type { StatsType, LoadOptions } from "./globals.mts"
 
-// the choices of a playlist validation (see ValidationRequest)
-export type PL_Validator_Options = ValidationOptions
+// the choices of a playlist validation (see ValidationRequest), and the values of this playlist: the URL and the response it
+// was retrieved from, and for a traversed playlist the @contentType of the UriBasedLocation that refers to it (issue #174)
+export type PL_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse; contentType?: string }
 
 export default class PlaylistCheck {
 	#numRequests;
@@ -106,7 +115,13 @@ export default class PlaylistCheck {
 		// the market settings of its revision apply to the findings of the playlist (issue #119)
 		setDocumentRevision(SL_SchemaVersion(ns));
 		// a revision that the market does not permit is reported, and the playlist is not validated (decision 29)
-		if (refusedRevision(SL_SchemaVersion(ns), PL.root, errs)) return;
+		if (refusedRevision(SL_SchemaVersion(ns), PL.root as XmlElement, errs)) return;
+		// the Content-Type of the response it came in, when it has one (issue #174): the @contentType of its reference, or the
+		// media type of a playlist in its revision
+		if (options.documentResponse) {
+			const expected = options.contentType ?? (SL_SchemaVersion(ns) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST);
+			checkPlaylistResponse(options.documentResponse, expected, options.contentType != undefined, options.documentUrl, PL.root as XmlElement, errs);
+		}
 
 		if (!this.#doSchemaVerification(PL as XmlDocument, errs, "PL005", request.report_schema_version)) {
 			errs.addError({
@@ -118,12 +133,16 @@ export default class PlaylistCheck {
 		}
 		const Playlist = PL.root as XmlElement;
 
-		// <Playlist><PlaylistEntry>
+		// <Playlist><PlaylistEntry>: the URL of a DVB-DASH MPD. In A177r8bis it is a uriWithVerificationPolicy, whose
+		// @verificationPolicy is one of the signature policies of the service list that refers to the playlist (issue #174). It has
+		// no @integrity, so the content digest check (PL013) only applies to one that the schema reports
+		const documentInfo = new FoundDocumentItems(false);
 		Playlist.forEachNamedChildElement(dvbi.e_PlaylistEntry, (PlaylistEntry) => {
 			if (!isHTTPURL(PlaylistEntry.content))
 				errs.addError(
 					InvalidURL(PlaylistEntry.content, PlaylistEntry, dvbi.e_PlaylistEntry.elementize(), "PL012")
 				);
+			checkReferencedResource(PlaylistEntry, documentInfo, errs, { digest: "PL013", policy: "PL014" });
 		});
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
@@ -137,20 +156,35 @@ export default class PlaylistCheck {
 
 
 	/**
-	 * validate the playlist and record any errors
+	 * validate a playlist that a service list refers to (issue #174), as a traversed document: retrieved after the rules of
+	 * the service list have been checked, within the limits of the traversal
 	 *
-	 * @param {string} PLtext  The playlist text to be validated
-	 * @returns {ErrorList} Errors found in validaton
+	 * @param {XmlElement} Location     the <URI> of the UriBasedLocation that refers to the playlist
+	 * @param {string}     requestUrl   the URL of the playlist
+	 * @param {string}     contentType  the @contentType of the UriBasedLocation
+	 * @param {ErrorList}  errs         the results of the traversed playlist (from nestedTraversal())
 	 */
-	/*public*/ 
-	/* validatePlaylist(PLtext: string) : Promise<ErrorList> {
-		const errs = new ErrorList();
-		this.doValidatePlaylist(PLtext, errs);
-
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		return new Promise((resolve, reject) => {
-			resolve(errs);
+	/* public */ validatePlaylist(Location: XmlElement, requestUrl: string, contentType: string, errs: ErrorList): void {
+		const limited = allowTraversal(requestUrl);
+		if (limited) {
+			errs.addError({ code: limited.code, type: WARNING, message: limited.message, fragment: Location, key: keys.k_Traversal });
+			traversalSkipped(errs);
+			return;
+		}
+		deferRetrieval(() => retrieveTraversal(requestUrl), async ({ refused, response: resp, error }) => {
+			if (refused) {
+				errs.addError({ code: refused.code, type: WARNING, message: refused.message, fragment: Location, key: keys.k_Traversal });
+				traversalSkipped(errs);
+				return;
+			}
+			traversalStarted(errs);
+			if (error)
+				errs.addError({ code: "VPL001", message: `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal });
+			if (resp) {
+				if (resp.ok) await this.doValidatePlaylist(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), contentType });
+				else errs.addError({ code: "VPL002", message: `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_Traversal });
+			}
+			traversalFinished(errs);
 		});
 	}
-	*/
 }
