@@ -50,6 +50,9 @@ export const traversalFinished = (errs: ErrorList): void => currentObserver()?.f
 // the maximum number of documents (TRAV003)
 export const TRAVERSAL_LIMITS = ["TRAV002", "TRAV003"];
 
+// the type of the results of a traversed playlist (issue #174)
+export const PLAYLIST_TYPE = "PL";
+
 /**
  * the reason a referenced document was skipped (not retrieved) because a traversal limit was reached: the depth (TRAV002)
  * or the maximum number of documents (TRAV003). A skipped document is recorded with only that warning

@@ -16,11 +16,12 @@ import { sats } from "./DVB_definitions.mts"
 import { slVersions, cgVersions, dvbi, dvbisld, dvbiEC, dvbiEA, XMLdocumentType, validApplicationTypes } from "./DVB-I_definitions.mts"
 import type { A177Revision } from "./revisions.mts"
 import type XmlAitCheck from "./ait_check.mts"
+import type PlaylistCheck from "./playlist_check.mts"
 import type { AIT_Reference } from "./ait_check.mts"
 import { AIT_ROLE_LINKED } from "./MHP_definitions.mts"
 
 import ErrorList, { WARNING, APPLICATION, INFORMATION } from "./error_list.mts"
-import { nestedTraversal, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
+import { nestedTraversal, PLAYLIST_TYPE, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
 import type { ReportedErrorType, ErrorDescriptionType } from "./error_list.mts"
 import { unEntity, DuplicatedValue, parameterCheck, HexOrDecValue, DefaultProperty, HasProperty } from "./utils.mts"
 import { isPostcode, isASCII, isHTTPURL, isHTTPPathURL, isRTSPURL, isTAGURI, isUUIDformat, isDomainName } from "./pattern_checks.mts"
@@ -316,6 +317,7 @@ export type ValidatorOptions = LoadOptions & {
 	videofmts?: ClassificationScheme
 	devicetypes?: ClassificationScheme
 	aitcheck?: XmlAitCheck // validates the XML AITs that the documents refer to (issue #134)
+	plcheck?: PlaylistCheck // validates the playlists that DASH service instances refer to (issue #174)
 }
 
 // the choices of a service list validation (see ValidationRequest). For a service list reached by traversal, the choices of
@@ -348,6 +350,7 @@ export default class ServiceListCheck {
 
 	#content_guide_validator?: ContentGuideCheck
 	#aitCheck?: XmlAitCheck
+	#playlistCheck?: PlaylistCheck
 
 	constructor(opts: ValidatorOptions, cg_checker?: ContentGuideCheck) {
 
@@ -389,6 +392,7 @@ export default class ServiceListCheck {
 
 		this.#content_guide_validator = cg_checker
 		this.#aitCheck = opts?.aitcheck
+		this.#playlistCheck = opts?.plcheck
 	}
 
 	stats() : StatsType {
@@ -1893,6 +1897,13 @@ export default class ServiceListCheck {
 							key: "invalid resource URL",
 						});
 					checkReferencedResource(uri, documentInfo, errs, { digest: "SI176", policy: "SI177" });
+					// a playlist (A177r8bis clause 5.2.7.2) is validated as a traversed document (issue #174)
+					const playlistType = SL_SchemaVersion(documentNamespace) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST;
+					if (uriContentType == playlistType && currentRequest().traverse && this.#playlistCheck && isHTTPURL(uri.content)) {
+						const playlistURL = uri.content.trim();
+						const plErrs = nestedTraversal(errs, playlistURL, PLAYLIST_TYPE, `Playlist of service ${thisServiceId}`);
+						if (plErrs) this.#playlistCheck.validatePlaylist(uri, playlistURL, uriContentType, plErrs);
+					}
 				}
 			}
 

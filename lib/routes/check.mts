@@ -209,7 +209,7 @@ async function DVB_I_check(
 				case MODE_PL:
 					errs.setType("Playlist")
 					if (plcheck) 
-						await plcheck.doValidatePlaylist(VVxml!, errs, request);
+						await plcheck.doValidatePlaylist(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
 					break;
 				case MODE_SLR:
 					errs.setType("Service List Registry")

@@ -322,7 +322,10 @@ curl -X POST -H "Content-Type: application/xml" --data-binary "@testsuite/test-0
 { "fatals": 0, "errors": 0, "warnings": 0, "informationals": 0, "suppressed": 0, "...": "..." }
 ```
 
-By GET, `url=` is the URL of the playlist. A playlist has no `image_variant`: its URL is requested as it is.
+By GET, `url=` is the URL of the playlist, and its `Content-Type` is checked (`RSP004`). A playlist has no `image_variant`: its URL is requested as it is, and no rule depends on the request, so a POST needs no `url=`.
+
+- A service list validated with `traverse=true` also validates the playlists of its DASH service instances (those whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml`), each as a traversed document, linked from the results to its own `/validate_pl` validation ([Playlist validation endpoints](README.md#playlist-validation-endpoints), issue #174).
+- There is no GET example here: none of the public service lists used in this file has a playlist.
 
 ## XML AITs: `/validate_ait`
 

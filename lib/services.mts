@@ -101,7 +101,10 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 				aitcheck,
 			});
 
-		// the service list checker traverses into content guide documents with the content guide checker
+		if (pl) plcheck = new PlaylistCheck(load);
+
+		// the service list checker traverses into content guide documents with the content guide checker, and into playlists with
+		// the playlist checker (issue #174)
 		if (sl)
 			slcheck = new ServiceListCheck(
 				{
@@ -120,11 +123,10 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 					appfmts: linkedApplicationTypes,
 					devicetypes: deviceTypes,
 					aitcheck,
+					plcheck,
 				},
 				cgcheck
 			);
-
-		if (pl) plcheck = new PlaylistCheck(load);
 
 		// the registry checker traverses into service lists with the service list checker
 		if (slr)

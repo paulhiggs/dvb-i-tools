@@ -106,7 +106,7 @@ export function validateRouter(config: ValidatorConfig, services: ValidatorServi
 
 	// the URL of a service list is a value of the document, for the image variants that a market requires (issue #153)
 	if (config.features.sl) endpoints("/validate_sl", MODE_SL, (document, errs, options, _req, documentUrl, documentResponse) => slcheck!.doValidateServiceList(document, errs, { ...options, documentUrl, documentResponse }), traversal);
-	if (config.features.pl) endpoints("/validate_pl", MODE_PL, (document, errs, options) => plcheck!.doValidatePlaylist(document, errs, options));
+	if (config.features.pl) endpoints("/validate_pl", MODE_PL, (document, errs, options, _req, documentUrl, documentResponse) => plcheck!.doValidatePlaylist(document, errs, { ...options, documentUrl, documentResponse }));
 	// the content guide request type (Time, NowNext, ...) is the type query parameter, and the URL of the document is a value of
 	// the document, for the rules that depend on the request (issue #162)
 	if (config.features.cg) endpoints("/validate_cg", MODE_CG, (document, errs, options, req, documentUrl) => cgcheck!.doValidateContentGuide(document, req.query.type as string, errs, { ...options, documentUrl }));

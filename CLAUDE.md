@@ -64,7 +64,7 @@ Each document type has one checker class. The class is constructed once and reus
 - `ContentGuideCheck` in [lib/cg_check.mts](lib/cg_check.mts)
 - `PlaylistCheck` in [lib/playlist_check.mts](lib/playlist_check.mts)
 - `ServiceListRegistryCheck` in [lib/slr_check.mts](lib/slr_check.mts)
-- `XmlAitCheck` in [lib/ait_check.mts](lib/ait_check.mts), with names in `MHP_definitions.mts` (#134). `doValidateXmlAit(text, role, errs, options)` takes the role of the AIT (`linked`, `deeplink` or `template`), as the A177 rules differ for each. Its schemas are in `schemas/ts102809/2009/` and `2026/`, each folder with the imports its `mis_xmlait*.xsd` expects (keep them there, unchanged). The service list and content guide checkers get it as `opts.aitcheck`, and hand the AITs their documents refer to to `validateReferencedAit()` when the request has `aits`, which validates them like a traversed document
+- `XmlAitCheck` in [lib/ait_check.mts](lib/ait_check.mts), with names in `MHP_definitions.mts` (#134). `doValidateXmlAit(text, role, errs, options)` takes the role of the AIT (`linked`, `deeplink` or `template`), as the A177 rules differ for each. Its schemas are in `schemas/ts102809/2009/` and `2026/`, each folder with the imports its `mis_xmlait*.xsd` expects (keep them there, unchanged). The service list checker also gets `PlaylistCheck` as `opts.plcheck`, and validates the playlist a DASH service instance refers to as a traversed document with `validatePlaylist()` (#174). The service list and content guide checkers get it as `opts.aitcheck`, and hand the AITs their documents refer to to `validateReferencedAit()` when the request has `aits`, which validates them like a traversed document
 
 The public entry points are `doValidateServiceList(text, errs, options)`, `doValidateContentGuide(text, type, errs, options)` and the matching methods on the other classes. `ServiceListCheck` holds a `ContentGuideCheck` so that it can validate content guide documents it traverses into.
 
@@ -129,7 +129,7 @@ Other context is also carried by the scope:
   - The observer is told when the outermost document's own rules have been checked, and when each traversed document is requested, started, finished or skipped (the `traversal*()` calls in `traversal.mts`).
   - Its `cancelled` flag stops the validation.
   - `ProgressReport` in [lib/progress.mts](lib/progress.mts) uses this for the live view of `/check` (`Accept: application/x-ndjson`).
-  - A new place that traverses into a document must call `traversalStarted()`, `traversalFinished()` and `traversalSkipped()`, as `validateContentGuide()` and `validateServiceList()` do.
+  - A new place that traverses into a document must call `traversalStarted()`, `traversalFinished()` and `traversalSkipped()`, as `validateContentGuide()`, `validateServiceList()` and `validatePlaylist()` do.
 
 The public `doValidate…(text, errs, options)` methods keep their option names (`SL_Validator_Options` and the others are `ValidationOptions`), so the testsuite can call them directly.
 

@@ -25,6 +25,7 @@ import type { CGRequestType } from "./cg_check.mts"
 import { CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_WINDOW, CG_REQUEST_PROGRAM, CG_REQUEST_MORE_EPISODES, CG_REQUEST_BS_CATEGORIES, CG_REQUEST_BS_LISTS, CG_REQUEST_BS_CONTENTS } from "./cg_check.mts"
 
 import { AIT_ROLES, AIT_TYPE_PREFIX } from "./MHP_definitions.mts"
+import { PLAYLIST_TYPE } from "./traversal.mts"
 import { HasProperty } from "./utils.mts"
 import { HTML, html, join as joinHTML, raw, text } from "./html.mts"
 import { isHTTPURL } from "./pattern_checks.mts"
@@ -437,6 +438,9 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 			switch (nest.type) {
 				case "SL":
 					validator=`${req.protocol}://${req.host}/validate_sl?url=${encodeURIComponent(nest.source)}${forMarket}`
+					break
+				case PLAYLIST_TYPE:
+					validator=`${req.protocol}://${req.host}/validate_pl?url=${encodeURIComponent(nest.source)}${forMarket}`
 					break
 				case CG_REQUEST_SCHEDULE_TIME:
 				case CG_REQUEST_SCHEDULE_NOWNEXT:

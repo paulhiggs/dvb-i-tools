@@ -133,3 +133,28 @@ export function checkContentGuideResponse(contentType: string | null, expected: 
 		description: "The @contentType of a content guide endpoint in the service list gives the media type of its responses",
 	});
 }
+
+/**
+ * the Content-Type of a playlist (RSP004, issue #174): the @contentType of the UriBasedLocation that refers to it, for a
+ * traversed playlist, or the media type of a playlist (A177r8bis clause 5.2.7.2: application/vnd.dvb.dash-playlist+xml, and
+ * application/xml before A177r8), for one given by URL
+ *
+ * @param {DocumentResponse} response  the response the playlist came in
+ * @param {string}           expected  the media type it should have
+ * @param {boolean}          signalled true if the media type is the @contentType of the reference
+ * @param {string}           url       the URL it was retrieved from, for the message
+ * @param {XmlElement}       root      the root element of the playlist
+ * @param {ErrorList}        errs      where the finding is reported
+ */
+export function checkPlaylistResponse(response: DocumentResponse, expected: string, signalled: boolean, url: string | undefined, root: XmlElement, errs: ErrorList): void {
+	if (mediaTypeOf(response.contentType) == mediaTypeOf(expected)) return;
+	errs.addError({
+		type: WARNING,
+		code: "RSP004",
+		message: `the playlist${url ? ` ${url.quote()}` : ""} is delivered with Content-Type ${(response.contentType ?? "(none)").quote()}, not ${expected.quote()}${signalled ? ", the @contentType of the UriBasedLocation that refers to it" : ""}`,
+		line: root.line,
+		key: "Content-Type",
+		clause: "A177r8bis clause 5.2.7.2",
+		description: "The @contentType of the UriBasedLocation gives the media type of a playlist: application/vnd.dvb.dash-playlist+xml (application/xml before A177r8)",
+	});
+}
