@@ -43,6 +43,7 @@ Each `/validate_*` endpoint takes the document in one of two ways, with the same
 |---|---|---|
 | the document | retrieved from `url=` | the body of the request, with `Content-Type: application/xml` |
 | `url=` | the URL to retrieve | the URL the document was requested with: **never retrieved**, but it gives the request that some rules depend on |
+| the response | its `Content-Type` (and caching, for a Template AIT) is checked: `RSP001`, `RSP003`, `AIT020`, `AIT021` ([The response of a document](README.md#the-response-of-a-document)) | none, so these are not checked |
 | every other choice | the query | the query |
 
 A `GET` is easiest with `curl -G`, which encodes each `--data-urlencode` parameter and adds it to the query:
@@ -340,7 +341,7 @@ curl -G "<server>/validate_ait_json" --data-urlencode "role=deeplink" --data-url
 
 - `AIT015`: this deep-link AIT has three applications with different `appId`s (2, 200 and 3), but A177r8 clause 5.2.4.3 needs them all to be the same.
 - `AIT006a`: the AIT uses the 2009 namespace, which `urn:dvb:mhp:2026` replaces (the German market suppresses it).
-- When an AIT is validated because a document refers to it (`aits=true`), its `Content-Type` (`AIT020`) and, for a template, its caching headers are checked too. These are not checked for an AIT validated on its own.
+- Its `Content-Type` is checked (`AIT020`, a warning when it is not `application/vnd.dvb.ait+xml`), and for a template its caching headers (`AIT021`), as when a document refers to it (`aits=true`). A POSTed AIT has no response, so neither is checked ([The response of a document](README.md#the-response-of-a-document), issue #172).
 
 ## The form: `/check`
 

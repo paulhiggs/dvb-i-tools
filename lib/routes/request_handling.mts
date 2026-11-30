@@ -20,12 +20,16 @@ import { safeFetch, IMAGE_CHECKING, currentFetchPolicy, parseTraversalLimit } fr
 import type { ImageChecking, ValidationOptions } from "../safe_fetch.mts"
 import { definedMarkets, findMarket } from "../markets.mts"
 import { IMAGE_VARIANTS, isImageVariant, urlImageVariant } from "../image_variants.mts"
+import { documentResponseOf } from "../request_checks.mts"
+import type { DocumentResponse } from "../request_checks.mts"
 
 // initialise string formatting extensions
 import {} from "../string-extensions.mts"
 
 // a document to validate, or why it could not be obtained
-export type DocumentResult = { document?: string; parseErr?: string[] }
+// a document to validate, or why it could not be obtained, and for a document retrieved by URL, the response it came in
+// (issue #172)
+export type DocumentResult = { document?: string; parseErr?: string[]; response?: DocumentResponse }
 
 /**
  * the document to validate: retrieved from the url query parameter (GET), or the body of the request (POST)
@@ -38,7 +42,7 @@ export type DocumentResult = { document?: string; parseErr?: string[] }
 export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined) : Promise<DocumentResult> {
 	if (req.method == "GET") {
 		const { response: resp, error } = await safeFetch(url as string)
-		if (resp?.ok) return { document: resp.text() }
+		if (resp?.ok) return { document: resp.text(), response: documentResponseOf(resp) }
 		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`] }
 		return { parseErr: error ? [error] : undefined }
 	}

@@ -24,6 +24,8 @@ import PlaylistCheck from "../playlist_check.mts"
 import ContentGuideCheck, { CG_REQUEST_BS_CONTENTS } from "../cg_check.mts"
 import { boxSetRequest } from "../box_set_format.mts"
 import { isHTTPURL } from "../pattern_checks.mts"
+import { documentResponseOf } from "../request_checks.mts"
+import type { DocumentResponse } from "../request_checks.mts"
 import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
@@ -69,6 +71,8 @@ async function DVB_I_check(
 		await drawForm(req, res, FormArguments, defaults, (cgcheck && cgcheck.supportedRequests) ? cgcheck.supportedRequests : null, motd, undefined, undefined);
 	else {
 		let VVxml: string | null = null;
+		// the response the document came in, when it is retrieved by URL (issue #172)
+		let documentResponse: DocumentResponse | undefined;
 		// why the document could not be obtained or validated, or why the form is not valid
 		let parseErr: string[] | undefined;
 
@@ -169,7 +173,10 @@ async function DVB_I_check(
 						if (error)
 							parseErr = [error];
 						if (resp) {
-							if (resp.ok) VVxml = resp.text();
+							if (resp.ok) {
+								VVxml = resp.text();
+								documentResponse = documentResponseOf(resp);
+							}
 							else parseErr = [`error (${resp.status}:${resp.statusText}) handling ${XMLurl}`];
 						}
 					}
@@ -197,7 +204,7 @@ async function DVB_I_check(
 					errs.setType("Service List")
 					if (slcheck) 
 						// with its URL, for the image variants that a market requires (issue #153)
-						await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: requestUrl });
+						await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
 					break;
 				case MODE_PL:
 					errs.setType("Playlist")
@@ -207,12 +214,12 @@ async function DVB_I_check(
 				case MODE_SLR:
 					errs.setType("Service List Registry")
 					if (slrcheck) 
-						await slrcheck.doValidateServiceListRegistry(VVxml!, errs, request);
+						await slrcheck.doValidateServiceListRegistry(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
 					break;
 				case MODE_AIT:
 					errs.setType(AIT_TYPE_PREFIX + form.aitrole)
 					if (aitcheck)
-						await aitcheck.doValidateXmlAit(VVxml!, form.aitrole, errs, request);
+						await aitcheck.doValidateXmlAit(VVxml!, form.aitrole, errs, { ...request, documentUrl: requestUrl, documentResponse });
 					break;
 			}
 		});

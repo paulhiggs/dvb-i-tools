@@ -9,12 +9,13 @@
  * requires, the format of a Box Set Contents request, the page_size of a paginated request (issue #163). The request is the
  * URL the document was requested with: the url= of a GET or a POST, the URL or the Requested from field of the /check form,
  * or the URL the validator built when it traversed. A document without it (POSTed without url=, or uploaded without
- * Requested from) is validated without those rules, and its results say so (REQ001)
+ * Requested from) is validated without those rules, and its results say so (REQ001). The response a document came in, when
+ * it has one, is checked too (RSP001, issue #172)
  */
 
 import type { XmlElement } from "libxml2-wasm"
 
-import ErrorList, { INFORMATION } from "./error_list.mts"
+import ErrorList, { INFORMATION, WARNING } from "./error_list.mts"
 import { isOutermostDocument } from "./safe_fetch.mts"
 
 // initialise string formatting extensions
@@ -40,5 +41,95 @@ export function reportNoRequest(checks: string[], root: XmlElement, errs: ErrorL
 		line: root.line,
 		key: REQUEST_KEY,
 		description: "Give the URL the document was requested with as url= (for a POST to a /validate_* endpoint) or as Requested from (for a file on the /check form). It is not retrieved",
+	});
+}
+
+// the response a document came in (issue #172): its headers, which some rules apply to. A value of the document, given by
+// the routes for a document given by URL, and by the traversal for a traversed document. A POSTed document has none
+export type DocumentResponse = Readonly<{
+	contentType: string | null; // the Content-Type header
+	expires: string | null; // the Expires header
+	cacheControl: string | null; // the Cache-Control header
+}>;
+
+// the response of a retrieval, as a DocumentResponse
+export const documentResponseOf = (response: { contentType: string | null; expires: string | null; cacheControl: string | null }): DocumentResponse =>
+	Object.freeze({ contentType: response.contentType, expires: response.expires, cacheControl: response.cacheControl });
+
+// the media type of a Content-Type, without its parameters (e.g. "; charset=utf-8"), in lower case
+export const mediaTypeOf = (contentType: string | null | undefined): string => (contentType ?? "").split(";")[0].trim().toLowerCase();
+
+// the media types of a service list (A177r8 clause 5.1.2): application/xml, or application/vnd.dvb.dvbisl+xml for a
+// device that is not identified as a DVB-I client (clause 4.6.2), as the validator's own User-Agent is not
+const SERVICE_LIST_MEDIA_TYPES = ["application/xml", "application/vnd.dvb.dvbisl+xml"];
+
+/**
+ * the Content-Type of a service list (RSP001, issue #172): "A Service List shall be made available using HTTP ... using
+ * the Media Type application/xml, however in certain situations such as the Service List being provided to a device that is
+ * not identified as a DVB-I client according to clause 4.6.2, the Media Type may be application/vnd.dvb.dvbisl+xml"
+ *
+ * @param {DocumentResponse} response  the response the service list came in
+ * @param {string}           url       the URL it was retrieved from, for the message
+ * @param {XmlElement}       root      the root element of the service list
+ * @param {ErrorList}        errs      where the finding is reported
+ */
+export function checkServiceListResponse(response: DocumentResponse, url: string | undefined, root: XmlElement, errs: ErrorList): void {
+	if (SERVICE_LIST_MEDIA_TYPES.includes(mediaTypeOf(response.contentType))) return;
+	errs.addError({
+		code: "RSP001",
+		message: `the service list${url ? ` ${url.quote()}` : ""} is delivered with Content-Type ${(response.contentType ?? "(none)").quote()}, not ${SERVICE_LIST_MEDIA_TYPES.map((t) => t.quote()).join(" or ")}`,
+		line: root.line,
+		key: "Content-Type",
+		clause: "A177r8 clause 5.1.2",
+		description: "A Service List shall be made available using HTTP using the Media Type application/xml, or application/vnd.dvb.dvbisl+xml for a device that is not identified as a DVB-I client",
+	});
+}
+
+// an XML media type: application/xml, text/xml, or a type with the +xml suffix (RFC 7303)
+const isXMLMediaType = (mediaType: string): boolean => ["application/xml", "text/xml"].includes(mediaType) || mediaType.endsWith("+xml");
+
+/**
+ * the Content-Type of a service list registry response (RSP003, issue #172). A177r8 clause 5.1.3.2 does not give a media
+ * type, but the "Query response shall be in the form of an XML document", so one that is not delivered as XML is a warning
+ *
+ * @param {DocumentResponse} response  the response
+ * @param {string}           url       the URL of the query, for the message
+ * @param {XmlElement}       root      the root element of the response
+ * @param {ErrorList}        errs      where the finding is reported
+ */
+export function checkRegistryResponse(response: DocumentResponse, url: string | undefined, root: XmlElement, errs: ErrorList): void {
+	if (isXMLMediaType(mediaTypeOf(response.contentType))) return;
+	errs.addError({
+		type: WARNING,
+		code: "RSP003",
+		message: `the service list registry response${url ? ` to ${url.quote()}` : ""} is delivered with Content-Type ${(response.contentType ?? "(none)").quote()}, which is not an XML media type (such as "application/xml")`,
+		line: root.line,
+		key: "Content-Type",
+		clause: "A177r8 clause 5.1.3.2",
+		description: "The query response shall be in the form of an XML document",
+	});
+}
+
+/**
+ * the Content-Type of a content guide response, against the @contentType of the endpoint it was requested from (RSP002,
+ * issue #172). A177 gives no media type for content guide responses, but the service list declares the type of each
+ * endpoint (the required @contentType of ScheduleInfoEndpoint, ProgramInfoEndpoint, GroupInfoEndpoint and
+ * MoreEpisodesEndpoint)
+ *
+ * @param {string | null} contentType  the Content-Type of the response
+ * @param {string}        expected     the @contentType of the endpoint
+ * @param {string}        url          the URL of the request, for the message
+ * @param {XmlElement}    Location     the element of the referring document, for the report
+ * @param {ErrorList}     errs         where the finding is reported
+ */
+export function checkContentGuideResponse(contentType: string | null, expected: string, url: string, Location: XmlElement, errs: ErrorList): void {
+	if (mediaTypeOf(contentType) == mediaTypeOf(expected)) return;
+	errs.addError({
+		type: WARNING,
+		code: "RSP002",
+		message: `the response to ${url.quote()} is delivered with Content-Type ${(contentType ?? "(none)").quote()}, not the ${expected.quote()} that the service list gives for its endpoint`,
+		fragment: Location,
+		key: "Content-Type",
+		description: "The @contentType of a content guide endpoint in the service list gives the media type of its responses",
 	});
 }

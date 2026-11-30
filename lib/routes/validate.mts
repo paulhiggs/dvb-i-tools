@@ -21,6 +21,7 @@ import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
 import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, report, requestFromQuery } from "./request_handling.mts"
 import { isHTTPURL } from "../pattern_checks.mts"
+import type { DocumentResponse } from "../request_checks.mts"
 
 // initialise string formatting extensions
 import {} from "../string-extensions.mts"
@@ -30,8 +31,9 @@ import {} from "../string-extensions.mts"
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const xmlBody = (maxBytes: number): express.RequestHandler => express.text({ type: "application/xml", limit: maxBytes });
 
-// validates a document with the choices of the request, and the URL it was requested with (the url= of a GET or a POST)
-type Validation = (document: string, errs: ErrorList, options: ValidationOptions, req: express.Request, documentUrl: string | undefined) => Promise<void>
+// validates a document with the choices of the request, the URL it was requested with (the url= of a GET or a POST), and for
+// a GET the response it came in (issue #172)
+type Validation = (document: string, errs: ErrorList, options: ValidationOptions, req: express.Request, documentUrl: string | undefined, documentResponse: DocumentResponse | undefined) => Promise<void>
 
 /**
  * validate a document given by URL (GET) or in the request body (POST), and send the results
@@ -72,9 +74,9 @@ async function validateDocument(
 		if (boxSet.parseErr) request = { parseErr: boxSet.parseErr, status: 400 };
 		else documentUrl = boxSet.url;
 	}
-	const { document, parseErr } = request.options ? await getDocument(req, documentUrl) : { document: undefined, parseErr: request.parseErr };
+	const { document, parseErr, response } = request.options ? await getDocument(req, documentUrl) : { document: undefined, parseErr: request.parseErr, response: undefined };
 
-	if (document && request.options) await validate(document, errs, request.options, req, documentUrl);
+	if (document && request.options) await validate(document, errs, request.options, req, documentUrl, response);
 	recordOutcome(res, errs, parseErr);
 	if (request.parseErr && request.status) res.status(request.status);
 	await report(req, res, jsonResponse, errs, motd, parseErr);
@@ -103,13 +105,13 @@ export function validateRouter(config: ValidatorConfig, services: ValidatorServi
 	const traversal = { allowed: allowTraversal };
 
 	// the URL of a service list is a value of the document, for the image variants that a market requires (issue #153)
-	if (config.features.sl) endpoints("/validate_sl", MODE_SL, (document, errs, options, _req, documentUrl) => slcheck!.doValidateServiceList(document, errs, { ...options, documentUrl }), traversal);
+	if (config.features.sl) endpoints("/validate_sl", MODE_SL, (document, errs, options, _req, documentUrl, documentResponse) => slcheck!.doValidateServiceList(document, errs, { ...options, documentUrl, documentResponse }), traversal);
 	if (config.features.pl) endpoints("/validate_pl", MODE_PL, (document, errs, options) => plcheck!.doValidatePlaylist(document, errs, options));
 	// the content guide request type (Time, NowNext, ...) is the type query parameter, and the URL of the document is a value of
 	// the document, for the rules that depend on the request (issue #162)
 	if (config.features.cg) endpoints("/validate_cg", MODE_CG, (document, errs, options, req, documentUrl) => cgcheck!.doValidateContentGuide(document, req.query.type as string, errs, { ...options, documentUrl }));
-	if (config.features.slr) endpoints("/validate_slr", MODE_SLR, (document, errs, options) => slrcheck!.doValidateServiceListRegistry(document, errs, options), traversal);
+	if (config.features.slr) endpoints("/validate_slr", MODE_SLR, (document, errs, options, _req, documentUrl, documentResponse) => slrcheck!.doValidateServiceListRegistry(document, errs, { ...options, documentUrl, documentResponse }), traversal);
 	// how the XML AIT is used (linked, deeplink or template) is the role query parameter
-	if (config.features.ait) endpoints("/validate_ait", MODE_AIT, (document, errs, options, req) => aitcheck!.doValidateXmlAit(document, req.query.role as string | undefined, errs, options));
+	if (config.features.ait) endpoints("/validate_ait", MODE_AIT, (document, errs, options, req, documentUrl, documentResponse) => aitcheck!.doValidateXmlAit(document, req.query.role as string | undefined, errs, { ...options, documentUrl, documentResponse }));
 	return router;
 }
