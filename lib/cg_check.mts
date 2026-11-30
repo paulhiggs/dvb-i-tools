@@ -67,7 +67,8 @@ import { FoundDocumentItems} from "./sl_check.mts"
 import ClassificationScheme from "./classification_scheme.mts";
 import type { StatsType, LoadOptions } from "./globals.mts"
 
-import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
+import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, isOutermostDocument, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
+import { reportNoRequest } from "./request_checks.mts"
 import { contentGuideRevision, marketSummary } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 
@@ -2180,6 +2181,77 @@ export default class ContentGuideCheck {
 	}
 
 	/**
+	 * compare the request type given for a document with the URL it was requested with (REQ002, issue #163): a warning for a
+	 * clear contradiction, as the type cannot be relied on from the URL (the paths of the endpoints are each server's own).
+	 * Only the outermost document is checked: the validator builds the URLs of the documents it traverses into itself, and a
+	 * next page is the server's own link
+	 *
+	 * - NowNext: now_next=true, and no start or end (A177r8 clause 6.5.2.3)
+	 * - Window: now_next=window
+	 * - Time: start and end, and no now_next (6.5.2.2)
+	 * - ProgInfo, MoreEpisodes: pid (6.5.3, 6.5.4)
+	 * - bsCategories: a path that ends with categories (6.8.2.2)
+	 * - bsLists: groupId, and a path that does not end with categories or contents (6.8.3.2)
+	 * - bsContents: groupId, and a path that ends with contents (6.8.4.2)
+	 *
+	 * @param {string}     requestType  the type of request given
+	 * @param {string}     documentUrl  the URL the document was requested with
+	 * @param {XmlElement} root         the root element of the document
+	 * @param {ErrorList}  errs         where the finding is reported
+	 */
+	/* private */ #checkTypeAgainstURL(requestType: string, documentUrl: string, root: XmlElement, errs: ErrorList): void {
+		if (!isOutermostDocument()) return;
+		let url: URL;
+		try {
+			url = new URL(documentUrl);
+		} catch {
+			return;
+		}
+		const has = (name: string) => url.searchParams.has(name) || url.searchParams.has(`${name}[]`);
+		const nowNext = url.searchParams.get("now_next"),
+			path = url.pathname.replace(/\/+$/, ""),
+			last = path.slice(path.lastIndexOf("/") + 1);
+		let problem: string | undefined;
+		switch (requestType) {
+			case CG_REQUEST_SCHEDULE_NOWNEXT:
+				if (nowNext == "window") problem = "it has now_next=window, which is a Window request";
+				else if (nowNext != "true") problem = has("start") || has("end") ? "it has start and end, which is a timestamp (Time) request" : "it has no now_next=true";
+				break;
+			case CG_REQUEST_SCHEDULE_WINDOW:
+				if (nowNext != "window") problem = nowNext == "true" ? "it has now_next=true, which is a NowNext request" : "it has no now_next=window";
+				break;
+			case CG_REQUEST_SCHEDULE_TIME:
+				if (nowNext != null) problem = `it has now_next=${nowNext}, which is a ${nowNext == "window" ? "Window" : "NowNext"} request`;
+				else if (!has("start") || !has("end")) problem = "it does not have both start and end";
+				break;
+			case CG_REQUEST_PROGRAM:
+			case CG_REQUEST_MORE_EPISODES:
+				if (!has("pid")) problem = "it has no pid";
+				break;
+			case CG_REQUEST_BS_CATEGORIES:
+				if (last != "categories") problem = "its path does not end with categories";
+				break;
+			case CG_REQUEST_BS_LISTS:
+				if (last == "categories" || last == "contents") problem = `its path ends with ${last}, which is a Box Set ${last == "categories" ? "Categories" : "Contents"} request`;
+				else if (!has("groupId")) problem = "it has no groupId";
+				break;
+			case CG_REQUEST_BS_CONTENTS:
+				if (last != "contents") problem = "its path does not end with contents";
+				else if (!has("groupId")) problem = "it has no groupId";
+				break;
+		}
+		if (problem)
+			errs.addError({
+				type: WARNING,
+				code: "REQ002",
+				message: `the request type ${requestType.quote()} does not match the URL that the document was requested with (${documentUrl}): ${problem}`,
+				line: root.line,
+				key: "request",
+				description: "The request type is given with the document, as it cannot be relied on from the URL. A type that contradicts the URL may be the wrong one, and the document is checked against the rules of the type given",
+			});
+	}
+
+	/**
 	 * the results of a page of a paginated response (A177 clause 6.9): its programmes (More Episodes, Box Set Contents), or
 	 * the groups that are members of the parent group (Box Set Categories: the categories; Box Set Lists: the box sets)
 	 *
@@ -4082,6 +4154,18 @@ export default class ContentGuideCheck {
 		if (nextPage) this.#checkNextPageResults(ProgramDescription, requestType, errs);
 		// the number of results of a page (A177 clause 6.9)
 		this.#checkPageSize(ProgramDescription, requestType, errs, options, documentUrl);
+		// the request of the document (issue #163): without its URL, the checks that depend on it and apply to this document
+		// are reported as not made (REQ001); with it, the request type is compared with the URL (REQ002)
+		if (!documentUrl) {
+			const notChecked: string[] = [];
+			let groups = 0;
+			ProgramDescription.getAnyNs(tva.e_GroupInformationTable)?.forEachNamedChildElement(tva.e_GroupInformation, () => groups++);
+			if (requestType == CG_REQUEST_BS_CONTENTS && groups > 1)
+				notChecked.push(`the format of the Box Set Contents request, of which a paginated response has only one ${tva.e_GroupInformation.elementize()} (GIC113)`);
+			const page = this.#pageResults(ProgramDescription, requestType);
+			if (page && page.results > dvbi.MAX_PAGE_RESULTS) notChecked.push(`the page_size of the request: the limit of ${dvbi.MAX_PAGE_RESULTS} results is applied (VP031)`);
+			reportNoRequest(notChecked, CG.root as XmlElement, errs);
+		} else this.#checkTypeAgainstURL(requestType, documentUrl, CG.root as XmlElement, errs);
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
 		await scope.finish();
