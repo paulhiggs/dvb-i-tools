@@ -22,7 +22,7 @@ Validators for DVB-I XML documents defined in DVB Bluebook A177 (revisions r0 to
   - [lib/server.mts](lib/server.mts): `startWorkers()` for `--workers`, and `startServer()` for the HTTP/HTTPS listeners and the HTTP-to-HTTPS redirect. On `SIGTERM`/`SIGINT` it sets `app.locals.stopping` (so `/healthz` reports `stopping`), closes the servers, calls `stopAllValidations()` (`safe_fetch.mts`) and exits within `SHUTDOWN_GRACE_MS`. With workers, `restartWorkersOnExit()` passes the signal on and stops restarting them.
   - [lib/request_logging.mts](lib/request_logging.mts): the morgan request log.
 - [csr.ts](csr.ts): a standalone SLR server with only the `/query` endpoint. Its options come from `commandLineOptions("csr")`, with `csr.json`.
-- [README.md](README.md) documents the command-line options and HTTP endpoints. Update it when you change either of them.
+- [README.md](README.md) documents the command-line options and HTTP endpoints. Update it when you change either of them, and [EXAMPLE_USE.md](EXAMPLE_USE.md) too, which has annotated GET and POST examples of each endpoint (#168): a changed endpoint or option is shown there, and an example whose request or response changes is run again.
 
 ## Commands
 
