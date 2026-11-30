@@ -459,6 +459,8 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 
 ### Use
 
+[EXAMPLE_USE.md](EXAMPLE_USE.md) has annotated examples of each endpoint, by `GET` and by `POST`, with what comes back.
+
 `<server>/check` gives a basic/primitive UI. Select the valildation type (Service List or Content Guide) and provide either a URL or local file. Press "Validate!" button. Await results!
 
 An uploaded file can be up to 10 MB, the same limit as a document sent in the body of a `POST` to the `/validate_*` endpoints. A larger file is answered with `413`. The form does not use cookies or sessions: it shows the choices just submitted with the results, and the defaults when it is opened again.
