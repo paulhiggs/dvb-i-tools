@@ -66,7 +66,7 @@ What `url=` gives a `POST` (as it does a `GET`):
 - for a paginated content guide request, its `page_size` ([The size of a page](README.md#the-size-of-a-page))
 - for a service list, the URL that the image variants a market requires are requested from (`MKT014`)
 
-A `POST` without `url=` has no request, so none of these are known.
+A `POST` without `url=` has no request, so none of these are known. When one of them applies to the document, its results say which checks were not made, with `REQ001` (information), e.g. for the grouped Box Set Contents example below sent without `url=`: "the URL that this document was requested with is not known (it was sent without url=, or uploaded without Requested from), so these checks, which depend on the request, were not made: the format of the Box Set Contents request, of which a paginated response has only one `<GroupInformation>` (GIC113)".
 
 The `X-` headers that a `POST` used before (`X-market`, `X-images`, `X-traverse`, …) are deprecated, but still read when the query does not have the parameter. These two requests are the same:
 
@@ -210,6 +210,8 @@ curl -X POST -H "Content-Type: application/xml" \
 ## Content guides: `/validate_cg`
 
 Every content guide request needs its `type`, as the rules differ for each and it cannot be relied on from the URL ([Content guide validation endpoints](README.md#content-guide-validation-endpoints)). The examples use the endpoints of a content guide server, `cg.example.tv`, that a service list refers to.
+
+With a URL, a `type` that clearly contradicts it is a warning, `REQ002`: for example `type=NowNext` with a URL that has `start` and `end` but no `now_next` gives "the request type "NowNext" does not match the URL that the document was requested with (…): it has start and end, which is a timestamp (Time) request" ([GET and POST](README.md#get-and-post)).
 
 | `type` | The request (`url=`) | Result |
 |---|---|---|
