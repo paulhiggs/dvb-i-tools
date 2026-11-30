@@ -92,6 +92,7 @@ import ContentGuideCheck, { CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIM
 import { allowTraversal, currentFetchPolicy, currentMarket, currentRequest, currentValidation, setDocumentRevision, deferRetrieval, deferTask, retrieveTraversal, safeFetch, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES, scheduleCoverage } from "./schedule_coverage.mts"
 import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlImageVariant, withImageVariant, withoutImageVariant } from "./image_variants.mts"
+import { reportNoRequest } from "./request_checks.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
 
 /**
@@ -2667,13 +2668,8 @@ export default class ServiceListCheck {
 		// there is nothing to compare when no service has a service logo (serviceLogoRequired reports that)
 		if (withLogos.length == 0) return;
 		if (!documentUrl || !isHTTPURL(documentUrl)) {
-			errs.addError({
-				type: INFORMATION,
-				code: "MKT017",
-				message: `the service list has no URL, so it is not requested with the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires`,
-				line: ServiceList.line,
-				key: MARKET,
-			});
+			// without the URL of the service list, it cannot be requested in the variants (REQ001, issue #163)
+			reportNoRequest([`the service list in the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires (MKT014-MKT016)`], ServiceList, errs);
 			return;
 		}
 		const imagesChecked = currentFetchPolicy().checkImages && currentRequest().images != "no";
