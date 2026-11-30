@@ -487,10 +487,21 @@ The URL of a `POST` must be an http(s) URL, or the request is answered with `400
 - for a service list, the URL from which the image variants that a market requires are requested (`MKT014`)
 
 A `POST` without `url=` has no request, so these rules are not checked: there is no image variant, the format of a Box Set Contents request is not known, and a page has the limit of 30 results. When one of these applies to the document, the results say which checks were not made:
-- `REQ001` (information) the URL the document was requested with is not known, so these checks were not made: the service list in the image variants a market requires (for a service list with service logos), the format of a Box Set Contents request (for a response with more than one `GroupInformation`), or the `page_size` of a paginated request (for a page of more than 30 results)
+- `REQ001` (information) the URL the document was requested with is not known, so these checks were not made: the service list in the image variants a market requires (for a service list with service logos), the format of a Box Set Contents request (for a response with more than one `GroupInformation`), or the `page_size` of a paginated request (for a page of more than 30 results), and the checks of a content guide response against its request (`REQ003`-`REQ009`, below) that apply to it
 
 With the URL, the content guide request type (`type`) is compared with it, as a type that contradicts the URL may be the wrong one:
 - `REQ002` (warning) the request type does not match the URL: `NowNext` needs `now_next=true`, `Window` `now_next=window`, `Time` both `start` and `end` (and no `now_next`), `ProgInfo` and `MoreEpisodes` a `pid`, `bsCategories` a path that ends with `categories`, `bsLists` a `groupId` and a path that does not end with `categories` or `contents`, and `bsContents` a `groupId` and a path that ends with `contents`. Only the document given is checked, not those it traverses into.
+
+With the URL, a content guide response is also checked against the parameters of its request (issue #173), whether it is the document given or one the validator traversed into. Each is an error, as A177 says what the response "shall" contain, except `REQ005`. A response with empty tables (the answer to an unknown `sid` or `pid`) has none of them:
+- `REQ003` the `Schedule@serviceIDRef` of a schedule (`Time`, `NowNext`, `Window`) is not the `sid` (A177r8bis clause 6.5.2.2, 6.5.3)
+- `REQ004` an event of a timestamp filtered schedule (`Time`) does not have `PublishedStartTime` ≥ `start` and < `end`. With `inclusive=true`, an event that overlaps the window is also accepted, as a server need not support it (A177r8bis clause 6.5.2.1)
+- `REQ005` (warning, for the document given only) the `start` and `end` of the request are not on a 3-hour boundary, not 6 or 12 hours apart, or more than 28 days before or after today, so a server should have answered it with `400` (A177r8bis clause 6.5.2.1)
+- `REQ006` the `ProgramInformation@programId` of a Programme Information response is not the `pid` (A177r8bis clause 6.6.2)
+- `REQ007` the parent group of a Box Set Lists response, or the Results Group of a Box Set Contents response, is not the `groupId` (A177r8bis clause 6.8.3.3, 6.8.4.3)
+- `REQ008` with `sid[]`, a box set of a Box Set Lists response is for another service (A177r8bis clause 6.8.3.2)
+- `REQ009` with `type=ondemand`, a Box Set Contents response has a `BroadcastEvent`, or with `type=linear`, an `OnDemandProgram` (A177r8bis clause 6.8.4.2)
+
+Without the URL, `REQ001` lists those of these checks that the document has something for. The parameters of a service list registry query are not checked yet (see issue #173).
 
 On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
 

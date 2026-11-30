@@ -68,7 +68,7 @@ import ClassificationScheme from "./classification_scheme.mts";
 import type { StatsType, LoadOptions } from "./globals.mts"
 
 import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, isOutermostDocument, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
-import { checkContentGuideResponse, reportNoRequest } from "./request_checks.mts"
+import { checkContentGuideResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.mts"
 import { contentGuideRevision, marketSummary } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 
@@ -2285,6 +2285,244 @@ export default class ContentGuideCheck {
 	}
 
 	/**
+	 * the response against the parameters of its request (issue #173). Each is a "shall" of A177r8bis, so a response that
+	 * contradicts its request is an error. These apply to a traversed document too, whose URL the validator built:
+	 * - REQ003: the Schedule@serviceIDRef of a schedule (Time, NowNext, Window) is the sid (6.5.2.2, 6.5.3)
+	 * - REQ004: the events of a timestamp filtered schedule are in the window of start and end, or with inclusive=true
+	 *           (which the server need not support) overlap it (6.5.2.1)
+	 * - REQ005 (warning, the outermost document only): the start and end of the request meet 6.5.2.1, which a server
+	 *           answers with 400 when they do not
+	 * - REQ006: the ProgramInformation@programId of a Programme Information response is the pid (6.6.2)
+	 * - REQ007: the parent group of a Box Set Lists response (6.8.3.3) and the Results Group of a Box Set Contents response
+	 *           (6.8.4.3) is the groupId
+	 * - REQ008: the box sets of a Box Set Lists response with sid[] are for those services (6.8.3.2)
+	 * - REQ009: the results of a Box Set Contents response with type=ondemand or linear are of that type (6.8.4.2)
+	 * An unknown sid or pid is answered with empty tables, which none of these report
+	 *
+	 * @param {XmlElement} ProgramDescription  the <ProgramDescription> of the response
+	 * @param {string}     requestType         the type of request
+	 * @param {string}     documentUrl         the URL the document was requested with
+	 * @param {ErrorList}  errs                where the findings are reported
+	 */
+	/* private */ #checkAgainstRequest(ProgramDescription: XmlElement, requestType: string, documentUrl: string, errs: ErrorList): void {
+		let url: URL;
+		try {
+			url = new URL(documentUrl);
+		} catch {
+			return;
+		}
+		const params = url.searchParams;
+		const all = (name: string) => [...params.getAll(name), ...params.getAll(`${name}[]`)];
+		const report = (code: string, message: string, line: number | undefined, clause: string, description: string, type?: string) =>
+			errs.addError({ ...(type ? { type } : {}), code, message: `${message} (requested with ${documentUrl})`, line, key: REQUEST_KEY, clause, description });
+		const children = (parent: XmlElement | null | undefined, name: string) => {
+			const found: XmlElement[] = [];
+			parent?.forEachNamedChildElement(name, (child) => found.push(child));
+			return found;
+		};
+		const ProgramLocationTable = ProgramDescription.getAnyNs(tva.e_ProgramLocationTable);
+		const schedules = children(ProgramLocationTable, tva.e_Schedule);
+
+		switch (requestType) {
+			case CG_REQUEST_SCHEDULE_TIME:
+			case CG_REQUEST_SCHEDULE_NOWNEXT:
+			case CG_REQUEST_SCHEDULE_WINDOW: {
+				// "only a single occurrence of the sid parameter shall be passed"
+				const sid = params.get("sid");
+				if (sid)
+					schedules.forEach((Schedule) => {
+						const ref = Schedule.attrAnyNsValueOr(tva.a_serviceIDRef);
+						if (ref && ref != sid)
+							report(
+								"REQ003",
+								`${tva.a_serviceIDRef.attribute(tva.e_Schedule)} ${ref.quote()} is not the service requested (sid=${sid})`,
+								Schedule.line,
+								"A177r8bis clause 6.5.2.2, 6.5.3",
+								"The schedule of a request is for the single service of its sid parameter"
+							);
+					});
+				if (requestType == CG_REQUEST_SCHEDULE_TIME) this.#checkScheduleWindow(schedules, params, report);
+				break;
+			}
+			case CG_REQUEST_PROGRAM: {
+				const pid = params.get("pid");
+				if (pid)
+					children(ProgramDescription.getAnyNs(tva.e_ProgramInformationTable), tva.e_ProgramInformation).forEach((ProgramInformation) => {
+						const programId = ProgramInformation.attrAnyNsValueOr(tva.a_programId);
+						if (programId && programId.toLowerCase() != pid.toLowerCase())
+							report(
+								"REQ006",
+								`${tva.a_programId.attribute(tva.e_ProgramInformation)} ${programId.quote()} is not the programme requested (pid=${pid})`,
+								ProgramInformation.line,
+								"A177r8bis clause 6.6.2",
+								"The ProgramInformation of a Programme Information response is the programme of its pid parameter"
+							);
+					});
+				break;
+			}
+			case CG_REQUEST_BS_LISTS:
+			case CG_REQUEST_BS_CONTENTS: {
+				const groups = children(ProgramDescription.getAnyNs(tva.e_GroupInformationTable), tva.e_GroupInformation);
+				// the parent group (Box Set Lists) or Results Group of the whole box set (Box Set Contents): the group that is not
+				// a member of another
+				const parent = groups.find((GroupInformation) => !GroupInformation.hasChild(tva.e_MemberOf));
+				const groupId = params.get("groupId"),
+					parentId = parent?.attrAnyNsValueOr(tva.a_groupId);
+				const lists = requestType == CG_REQUEST_BS_LISTS;
+				if (groupId && parent && parentId && parentId.toLowerCase() != groupId.toLowerCase())
+					report(
+						"REQ007",
+						`the ${lists ? "parent group" : "Results Group"} ${tva.a_groupId.attribute(tva.e_GroupInformation)} ${parentId.quote()} is not the ${lists ? "Box Set category" : "Box Set"} requested (groupId=${groupId})`,
+						parent.line,
+						lists ? "A177r8bis clause 6.8.3.2, 6.8.3.3" : "A177r8bis clause 6.8.4.2, 6.8.4.3",
+						lists
+							? "The parent group of a Box Set Lists response represents the category of its groupId parameter"
+							: "The Results Group of a Box Set Contents response represents the whole Box Set of its groupId parameter"
+					);
+				if (lists) {
+					const sids = all("sid");
+					if (sids.length > 0)
+						groups
+							.filter((GroupInformation) => GroupInformation !== parent)
+							.forEach((GroupInformation) => {
+								const ref = GroupInformation.attrAnyNsValueOr(tva.a_serviceIDRef);
+								if (ref && !sids.includes(ref))
+									report(
+										"REQ008",
+										`the Box Set ${(GroupInformation.attrAnyNsValueOr(tva.a_groupId) ?? "").quote()} is for the service ${ref.quote()}, which is not one of those requested (sid[]=${sids.join(", ")})`,
+										GroupInformation.line,
+										"A177r8bis clause 6.8.3.2",
+										"Box Sets shall be filtered by the Content Guide Server based on the service identifiers provided in the query"
+									);
+							});
+				} else {
+					// "results_type: (Optional) shall carry a value of ondemand or linear to filter the results to OnDemand or
+					// BroadcastEvent respectively"
+					const type = params.get("type");
+					const excluded = type == "ondemand" ? tva.e_BroadcastEvent : type == "linear" ? tva.e_OnDemandProgram : undefined;
+					if (excluded)
+						children(ProgramLocationTable, excluded).forEach((location) =>
+							report(
+								"REQ009",
+								`${excluded.elementize()} is not a result of the request, which has type=${type}`,
+								location.line,
+								"A177r8bis clause 6.8.4.2",
+								"type=ondemand filters the results to OnDemandProgram, and type=linear to BroadcastEvent"
+							)
+						);
+				}
+				break;
+			}
+		}
+	}
+
+	/**
+	 * the checks of #checkAgainstRequest() that apply to a response, for REQ001 when its URL is not known: only those with
+	 * something in the response to check
+	 *
+	 * @param {XmlElement} ProgramDescription  the <ProgramDescription> of the response
+	 * @param {string}     requestType         the type of request
+	 * @returns {string[]} the checks not made, each with its codes
+	 */
+	/* private */ #requestChecksNotMade(ProgramDescription: XmlElement, requestType: string): string[] {
+		const has = (parent: XmlElement | null | undefined, name: string) => parent?.hasChild(name) ?? false;
+		const PLT = ProgramDescription.getAnyNs(tva.e_ProgramLocationTable),
+			GIT = ProgramDescription.getAnyNs(tva.e_GroupInformationTable);
+		let schedule = false,
+			events = false;
+		PLT?.forEachNamedChildElement(tva.e_Schedule, (Schedule) => {
+			schedule = true;
+			if (Schedule.hasChild(tva.e_ScheduleEvent)) events = true;
+		});
+		switch (requestType) {
+			case CG_REQUEST_SCHEDULE_TIME:
+				return schedule ? [`the service${events ? " and the window" : ""} of the request (REQ003${events ? ", REQ004, REQ005" : ""})`] : [];
+			case CG_REQUEST_SCHEDULE_NOWNEXT:
+			case CG_REQUEST_SCHEDULE_WINDOW:
+				return schedule ? ["the service of the request (REQ003)"] : [];
+			case CG_REQUEST_PROGRAM:
+				return has(ProgramDescription.getAnyNs(tva.e_ProgramInformationTable), tva.e_ProgramInformation) ? ["the programme of the request (REQ006)"] : [];
+			case CG_REQUEST_BS_LISTS:
+				return has(GIT, tva.e_GroupInformation) ? ["the category and the services of the request (REQ007, REQ008)"] : [];
+			case CG_REQUEST_BS_CONTENTS:
+				return has(GIT, tva.e_GroupInformation) ? [`the box set${has(PLT, tva.e_BroadcastEvent) || has(PLT, tva.e_OnDemandProgram) ? " and the type" : ""} of the request (REQ007${has(PLT, tva.e_BroadcastEvent) || has(PLT, tva.e_OnDemandProgram) ? ", REQ009" : ""})`] : [];
+		}
+		return [];
+	}
+
+	/**
+	 * the events of a timestamp filtered schedule against the start and end of its request (REQ004), and for the outermost
+	 * document, the start and end against the limits of A177r8bis clause 6.5.2.1 (REQ005)
+	 */
+	/* private */ #checkScheduleWindow(
+			schedules: XmlElement[],
+			params: URLSearchParams,
+			report: (code: string, message: string, line: number | undefined, clause: string, description: string, type?: string) => void) : void {
+		const CLAUSE = "A177r8bis clause 6.5.2.1";
+		const unixtime = (name: string) => {
+			const value = params.get(name);
+			return value != null && /^\d+$/.test(value) ? Number(value) : undefined;
+		};
+		const start = unixtime("start"),
+			end = unixtime("end");
+		if (start == undefined || end == undefined) return;
+
+		// the request (the outermost document only: during traversal the validator builds it)
+		if (isOutermostDocument()) {
+			const DAY = 86400,
+				LIMIT_DAYS = 28;
+			const today = Math.floor(Date.now() / 1000 / DAY) * DAY;
+			const problems: string[] = [];
+			if (start % 10800 != 0) problems.push("start is not a multiple of 10 800 (0:00, 3:00 ... 21:00)");
+			if (end % 10800 != 0) problems.push("end is not a multiple of 10 800 (0:00, 3:00 ... 21:00)");
+			if (![21600, 43200].includes(end - start)) problems.push("end is not 6 or 12 hours after start");
+			if (start < today - LIMIT_DAYS * DAY) problems.push(`start is more than ${LIMIT_DAYS} days before the start of today`);
+			if (end > today + DAY + LIMIT_DAYS * DAY) problems.push(`end is more than ${LIMIT_DAYS} days after the end of today`);
+			if (problems.length > 0)
+				report(
+					"REQ005",
+					`the request does not meet the limits on start and end: ${problems.join("; ")}, so a Content Guide Server should answer it with 400 (Bad Request)`,
+					undefined,
+					CLAUSE,
+					"In the case that a request is received using a start or end Unix time that does not match the format and restrictions defined, a Content Guide Server shall return a 400 (Bad Request) HTTP response status",
+					WARNING
+				);
+		}
+
+		// "The returned document shall only contain ScheduleEvent elements with PublishedStartTime equal to or greater than
+		// start_unixtime, and PublishedStartTime prior to end_unixtime". With inclusive=true, "if supported by the Content Guide
+		// Server", the events end after start_unixtime instead, which every event of the window also does
+		const inclusive = params.get("inclusive") == "true";
+		const iso = (seconds: number) => Temporal.Instant.fromEpochMilliseconds(seconds * 1000).toString();
+		const window = `[${iso(start)}, ${iso(end)})`;
+		schedules.forEach((Schedule) =>
+			Schedule.forEachNamedChildElement(tva.e_ScheduleEvent, (ScheduleEvent) => {
+				const startTime = ScheduleEvent.getAnyNs(tva.e_PublishedStartTime)?.content,
+					duration = ScheduleEvent.getAnyNs(tva.e_PublishedDuration)?.content;
+				let eventStart: number, eventEnd: number | undefined;
+				try {
+					eventStart = Temporal.Instant.from(startTime!).epochMilliseconds / 1000;
+					eventEnd = duration ? eventStart + Temporal.Duration.from(duration).total({ unit: "seconds" }) : undefined;
+				} catch {
+					return; // an invalid time or duration is reported by the rules of the event
+				}
+				const inWindow = eventStart >= start && eventStart < end;
+				const overlaps = eventStart < end && eventEnd != undefined && eventEnd > start;
+				if (inWindow || (inclusive && overlaps)) return;
+				report(
+					"REQ004",
+					`the event at ${startTime} is not in the window of the request ${window}${inclusive ? ", and does not overlap it (inclusive=true)" : ""}`,
+					ScheduleEvent.line,
+					CLAUSE,
+					inclusive
+						? "With inclusive=true, the returned document shall only contain ScheduleEvent elements with PublishedStartTime prior to end_unixtime and end time greater than start_unixtime"
+						: "The returned document shall only contain ScheduleEvent elements with PublishedStartTime equal to or greater than start_unixtime and prior to end_unixtime"
+				);
+			})
+		);
+	}
+
+	/**
 	 * the results of a page of a paginated response (A177 clause 6.9): its programmes (More Episodes, Box Set Contents), or
 	 * the groups that are members of the parent group (Box Set Categories: the categories; Box Set Lists: the box sets)
 	 *
@@ -4197,8 +4435,13 @@ export default class ContentGuideCheck {
 				notChecked.push(`the format of the Box Set Contents request, of which a paginated response has only one ${tva.e_GroupInformation.elementize()} (GIC113)`);
 			const page = this.#pageResults(ProgramDescription, requestType);
 			if (page && page.results > dvbi.MAX_PAGE_RESULTS) notChecked.push(`the page_size of the request: the limit of ${dvbi.MAX_PAGE_RESULTS} results is applied (VP031)`);
+			notChecked.push(...this.#requestChecksNotMade(ProgramDescription, requestType));
 			reportNoRequest(notChecked, CG.root as XmlElement, errs);
-		} else this.#checkTypeAgainstURL(requestType, documentUrl, CG.root as XmlElement, errs);
+		} else {
+			this.#checkTypeAgainstURL(requestType, documentUrl, CG.root as XmlElement, errs);
+			// the response against the parameters of its request (issue #173)
+			this.#checkAgainstRequest(ProgramDescription, requestType, documentUrl, errs);
+		}
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
 		await scope.finish();
