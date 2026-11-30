@@ -144,7 +144,7 @@ XML is handled by `libxml2-wasm`. [libxml2-wasm-extensions.mts](libxml2-wasm-ext
 - Element, attribute and namespace names come from constant objects (`dvbi`, `tva`, `mpeg7`, `dvb`…) in the `*_definitions.mts` files. Use these instead of string literals.
 - The allowed child elements and attributes for each element are listed in `dvbiEC`/`dvbiEA` and `tvaEC`/`tvaEA`. `checkTopElementsAndCardinality` and `checkAttributes` check against these lists.
 - Classification schemes, ISO countries and IANA languages are loaded from `res/` by default, or from the network with `--urls`. The local paths and remote URLs are both listed in [lib/data_locations.mts](lib/data_locations.mts). The loaders are in `classification_scheme_loaders.mts`.
-- `registries/slepr-main.xml` is the master SLEPR document. [lib/slepr.mts](lib/slepr.mts) prunes it to answer `/query`.
+- `registries/slepr-main.xml` is the master SLEPR document. [lib/slepr.mts](lib/slepr.mts) prunes it to answer `/query`, with the query parsing and matching of [lib/slr_query.mts](lib/slr_query.mts), which `slr_check.mts` also uses to check a registry response against its query (`#checkAgainstQuery()`, `REQ010`-`REQ012`, #173). Change the matching there, so that the two agree.
 
 ### UI
 

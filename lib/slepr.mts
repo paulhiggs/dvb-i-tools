@@ -12,37 +12,26 @@ import { readFile } from "fs"
 import chalk from "chalk"
 import { XmlDocument, XmlError } from "libxml2-wasm"
 
-import { datatypeIs, HasProperty } from "./utils.mts"
+import { HasProperty } from "./utils.mts"
 import { tva } from "./TVA_definitions.mts"
 import { dvbi, dvbisld } from "./DVB-I_definitions.mts"
 
 import { fetch_options, read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import handleErrors from "./fetch_err_handler.mts"
-import { isHTTPURL, isTVAAudioLanguageType } from "./pattern_checks.mts"
+import { isHTTPURL } from "./pattern_checks.mts"
 import { LoadLanguages, LoadCountries, LoadGenres } from "./classification_scheme_loaders.mts"
 import IANAlanguages from "./IANA_languages.mts"
 import ISOcountries from "./ISO_countries.mts"
 import ClassificationScheme from "./classification_scheme.mts"
-import { IMAGE_VARIANT_PARAMETER, isImageVariant } from "./image_variants.mts"
+import { isInlineImage, offeringMismatch, parseRegistryQuery, providerMatches, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
+import type { RegistryQueryValues } from "./slr_query.mts"
 
 let masterSLEPR = "";
 const EMPTY_SLEPR = (err?: string) =>
 	`<ServiceListEntryPoints xmlns="urn:dvb:metadata:servicelistdiscovery:2024">${err ? `\n<!--${err} -->\n` : ""}<ServiceListRegistryEntity><Name>EMPTY</Name></ServiceListRegistryEntity></ServiceListEntryPoints>`;
 // the registry document itself is not returned to the client, the problem is logged on the server
 const REGISTRY_ERROR = (message: string) => `<Error><Message>${message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Message></Error>`;
-
-const RFC2397_PREFIX = "data:";
-
-// permitted query parameters
-const allowed_arguments = [dvbi.e_ProviderName, dvbisld.a_regulatorListFlag, dvbi.e_Language, dvbi.e_TargetCountry, dvbi.e_Genre, dvbi.e_Delivery, dvbisld.q_inlineImages, IMAGE_VARIANT_PARAMETER];
-
-const DVB_DASH_DELIVERY = "dvb-dash",
-	DVB_T_DELIVERY = "dvb-t",
-	DVB_S_DELIVERY = "dvb-s",
-	DVB_C_DELIVERY = "dvb-c",
-	DVB_IPTV_DELIVERY = "dvb-iptv",
-	DVB_APPLICATION_DELIVERY = "application";
 
 export const DEFAULT_PROCESSING = "default";
 const ITALY_PROCESSING = "italy";
@@ -159,84 +148,10 @@ export default class SLEPR {
 		this.#registryFilename = filename;
 	}
 
-	/* private */ #checkQuery(query: RegistryQuery, params: Record<string, string | string[]>): string[] {
-		const parseErr: string[] = [];
-		if (query) {
-
-		type checkFn = (value: string) => boolean
-
-			const checkIt = (argument: string | string[], argName: string, checkFunction: checkFn) => {
-				if (argument)
-					switch (datatypeIs(argument)) {
-						case "string":
-							if (!checkFunction(argument as string)) 
-								parseErr.push(`invalid ${argName} [${argument}]`);
-							break;
-						case "array":
-							(argument as string[]).forEach((item: string) => {
-								if (!checkFunction(item)) 
-									parseErr.push(`invalid ${argName} [${item}]`);
-							});
-							break;
-						default:
-							parseErr.push(`invalid type [${datatypeIs(argument)}] for ${argName}`);
-							break;
-					}
-			};
-
-			const queryParams = query
-			for (const key in queryParams) {
-				// accept both "Delivery=dvb-t" and the array form "Delivery[]=dvb-t". Express 5's default (simple) query
-				// parser keeps the "[]" in the name, and repeated arguments of either form are combined
-				const name = key.endsWith("[]") ? key.slice(0, -2) : key;
-				if (allowed_arguments.includes(name)) {
-					const value = queryParams[key];
-					const values = Array.isArray(value) ? (value as string[]) : [value as string];
-					params[name] = [...((params[name] as string[] | undefined) ?? []), ...values];
-				}
-				else parseErr.push(`invalid argument - ${key}`);
-			}
-
-
-			const checkBoolean = (bool: string) => ["true", "false"].includes(bool);
-			checkIt(params.regulatorListFlag, dvbisld.a_regulatorListFlag, checkBoolean);
-			if (params.regulatorListFlag?.length > 1)
-				parseErr.push(`only a single &regulatorListFlag can be specified`);
-
-			checkIt(params.inlineImages, dvbisld.q_inlineImages, checkBoolean);
-			if (params.inlineImages?.length > 1)
-				parseErr.push(`only a single &inlineImages can be specified`);
-
-			// the image variant (A177r8 clause 5.2.8.2.1, issue #153): one of the values of table 8, which is accepted. The registry
-			// has no images of other variants, so the response is the same without it
-			checkIt(params[IMAGE_VARIANT_PARAMETER], IMAGE_VARIANT_PARAMETER, isImageVariant);
-			if (params[IMAGE_VARIANT_PARAMETER]?.length > 1) parseErr.push(`only a single &${IMAGE_VARIANT_PARAMETER} can be specified`);
-
-			//TargetCountry(s)
-			const checkTargetCountry: checkFn = (country) => this.#knownCountries.isISO3166code(country, false);
-			checkIt(params.TargetCountry, dvbi.e_TargetCountry, checkTargetCountry);
-
-			//Language(s)
-			const checkLanguage: checkFn = (language) => isTVAAudioLanguageType(language);
-			checkIt(params.Language, dvbi.e_Language, checkLanguage);
-
-			//DeliverySystems(s)
-			const checkDelivery: checkFn = (system) => [DVB_DASH_DELIVERY, DVB_T_DELIVERY, DVB_S_DELIVERY, DVB_C_DELIVERY, DVB_IPTV_DELIVERY, DVB_APPLICATION_DELIVERY].includes(system);
-			checkIt(params.Delivery, dvbi.e_Delivery, checkDelivery);
-
-			// Genre(s)
-			const checkGenre: checkFn = (genre) => this.#knownGenres.has(genre);
-			checkIt(params.Genre, dvbi.e_Genre, checkGenre);
-
-			if (params.inlineImages && !datatypeIs(params.inlineImages, "string")) parseErr.push(`invalid type for ${dvbisld.q_inlineImages} [${typeof query.inlineImages}]`);
-
-			/* value space of this argument is not checked
-			//Provider Name(s)
-			const checkProvider: checkFn = (provider) => true;
-			checkIt(params.ProviderName, dvbi.e_ProviderName, checkProvider) 
-			*/
-		}
-		return parseErr;
+	/* private */ #parseQuery(query: RegistryQuery): { values: RegistryQueryValues; parseErr: string[] } {
+		const parsed = parseRegistryQuery(Object.entries(query ?? {}));
+		const parseErr = registryQueryProblems(parsed, { isCountry: (country) => this.#knownCountries.isISO3166code(country, false), isGenre: (genre) => this.#knownGenres.has(genre) });
+		return { values: parsed.values, parseErr };
 	}
 
 	/**
@@ -263,8 +178,7 @@ export default class SLEPR {
 		const requestedVersion = (UASinfo.ok && UASinfo.version! >= 6) ? UASinfo.version! : -1;
 		// set when the response depends on the A177 version in the User-Agent
 		let byUserAgent = false;
-		const queryParams: Record<string, string> = {};
-		const parseErr = this.#checkQuery(query, queryParams);
+		const { values: queryParams, parseErr } = this.#parseQuery(query);
 		if (parseErr.length > 0)
 			// the errors echo the query values supplied by the client, so they must not be interpreted as HTML (the response
 			// is sent with X-Content-Type-Options: nosniff)
@@ -285,15 +199,8 @@ export default class SLEPR {
 			let prov,
 				p = 0
 			const providerCleanup: XmlElement[] = []
-			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) {
-				const Provider: XmlElement | null = prov.getAnyNs(dvbisld.e_Provider)
-				let provName,
-					n = 0,
-					matchedProvider = false;
-				while (!matchedProvider && Provider && (provName = Provider.getAnyNs(dvbi.e_Name, ++n)) != null)
-					if (queryParams.ProviderName.includes(provName.content)) matchedProvider = true;
-				if (!matchedProvider) providerCleanup.push(prov);
-			}
+			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null)
+				if (!providerMatches(prov, queryParams)) providerCleanup.push(prov);
 			providerCleanup.forEach((provider) => provider.remove());
 		}
 
@@ -365,12 +272,8 @@ export default class SLEPR {
 				while ((serv = prov.getAnyNs(dvbisld.e_ServiceListOffering, ++s)) != null) {
 					let removeService = false;
 
-					// remove services that do not match the specified regulator list flag
-					if (queryParams.regulatorListFlag) {
-						// The regulatorListFlag has been specified in the query, so it has to match. Default in instance document is "false"
-						const flag = serv.attrAnyNsValueOr(dvbisld.a_regulatorListFlag, "false") as string;
-						if (queryParams.regulatorListFlag[0] != flag) removeService = true;
-					}
+					// remove services that do not match the query (slr_query.mts)
+					if (offeringMismatch(serv, queryParams)) removeService = true;
 
 					if (!removeService && this.#processingMode == DEFAULT_PROCESSING && requestedVersion != -1) {
 						const versionURI = `urn:dvb:metadata:dvbi:standardversion:${requestedVersion}`;
@@ -390,74 +293,6 @@ export default class SLEPR {
 						}
 					}
 
-					// remove remaining services that do not match the specified language
-					if (!removeService && queryParams.Language) {
-						let lang,
-							l = 0,
-							keepService = false,
-							hasLanguage = false;
-						while (!keepService && (lang = serv.getAnyNs(dvbi.e_Language, ++l)) != null) {
-							if (queryParams.Language.includes(lang.content)) keepService = true;
-							hasLanguage = true;
-						}
-						if (hasLanguage && !keepService) removeService = true;
-					}
-
-					// remove remaining services that do not match the specified target country
-					if (!removeService && queryParams.TargetCountry) {
-						let targetCountry,
-							c = 0,
-							keepService = false,
-							hasCountry = false;
-						while (!keepService && (targetCountry = serv.getAnyNs(dvbi.e_TargetCountry, ++c))) {
-							// note that the <TargetCountry> element can signal multiple values. Its XML pattern is "\c\c\c(,\c\c\c)*"
-							/* jslint -W083 */
-							targetCountry.content.split(",").forEach((country) => {
-								if (queryParams.TargetCountry.includes(country)) keepService = true;
-							});
-							/* jslint +W083 */
-							hasCountry = true;
-						}
-						if (hasCountry && !keepService) removeService = true;
-					}
-
-					// remove remaining services that do not match the specified genre
-					if (!removeService && queryParams.Genre) {
-						let genre,
-							g = 0,
-							keepService = false,
-							hasGenre = false;
-						while (!keepService && (genre = serv.getAnyNs(dvbi.e_Genre, ++g))) {
-							if (queryParams.Genre.includes(genre.content)) keepService = true;
-							hasGenre = true;
-						}
-						if (hasGenre && !keepService) removeService = true;
-					}
-
-					// remove remaining services that do not have the requested delivery modes
-					if (!removeService && queryParams.Delivery) {
-						const delivery = serv.getAnyNs(dvbi.e_Delivery);
-
-						if (!delivery) removeService = true;
-						else {
-							// check that there is a 'delivery system' for at least one of those requested
-							let keepService = false;
-
-							if (
-								(queryParams.Delivery.includes(DVB_DASH_DELIVERY) && delivery.hasChild(dvbisld.e_DASHDelivery)) ||
-								(queryParams.Delivery.includes(DVB_T_DELIVERY) && delivery.hasChild(dvbisld.e_DVBTDelivery)) ||
-								(queryParams.Delivery.includes(DVB_C_DELIVERY) && delivery.hasChild(dvbisld.e_DVBCDelivery)) ||
-								(queryParams.Delivery.includes(DVB_S_DELIVERY) && delivery.hasChild(dvbisld.e_DVBSDelivery)) ||
-								(queryParams.Delivery.includes( DVB_IPTV_DELIVERY) && (delivery.hasChild(dvbisld.e_RTSPDelivery) || delivery.hasChild(dvbisld.e_MulticastTSDelivery))) ||
-								(queryParams.Delivery.includes( DVB_APPLICATION_DELIVERY) && delivery.hasChild(dvbisld.e_ApplicationDelivery))
-							) {
-								keepService = true;
-							}
-
-							if (!keepService) removeService = true;
-						}
-					}
-
 					if (removeService) servicesToRemove.push(serv);
 				}
 			}
@@ -473,7 +308,7 @@ export default class SLEPR {
 		}
 		providersToRemove.forEach((provider) => provider.remove());
 
-		const keepInlineImages = queryParams.inlineImages && queryParams.inlineImages[0].toLowerCase() == "true" ? true : false;
+		const keepInlineImages = wantsInlineImages(queryParams);
 		if (!keepInlineImages) {
 			// remove any 'data:' URLs from RelatedMaterial elements. if there are no remaining MediaLocator elements, then remove the RelatedMaterial
 			let prov,
@@ -494,7 +329,7 @@ export default class SLEPR {
 								mu = 0;
 							const discardURIs = [];
 							while ((mediaUri = mediaLocator.getAnyNs(tva.e_MediaUri, ++mu)) != null)
-								if (mediaUri.content.toLowerCase().startsWith(RFC2397_PREFIX.toLowerCase())) discardURIs.push(mediaUri);
+								if (isInlineImage(mediaUri.content)) discardURIs.push(mediaUri);
 
 							discardURIs.forEach((uri) => uri.remove());
 
