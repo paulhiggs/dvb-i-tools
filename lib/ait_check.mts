@@ -28,6 +28,7 @@ import { LoadMarkets } from "./markets.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 import { nestedTraversal, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
 import { checkSignedLocation, retrieveResource } from "./resource_checks.mts"
+import type { DocumentResponse } from "./request_checks.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
 import { StandardStatus } from "./globals.mts"
@@ -37,8 +38,9 @@ import { readmyfile } from "./utils.mts"
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-// the choices of an XML AIT validation (see ValidationRequest)
-export type AIT_Validator_Options = ValidationOptions
+// the choices of an XML AIT validation (see ValidationRequest), and for an AIT given by URL, the URL and the response it
+// came in (issue #172), which are values of this document
+export type AIT_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse }
 
 // what is known about an XML AIT from the document that refers to it (values for this one document, not choices of the
 // request)
@@ -483,6 +485,10 @@ export default class XmlAitCheck {
 		// the market settings that apply to the findings of the AIT (issue #119): those of the document that refers to it, or for
 		// an AIT validated on its own, those of the latest A177 revision that the market permits
 		if (documentRevision() == undefined) setDocumentRevision(latestPermittedRevision());
+		// an XML AIT given by URL: the Content-Type and caching of its response, as for a referenced AIT (issue #172). A referenced
+		// AIT has these checked by validateReferencedAit()
+		if (options.documentResponse && scope.depth == 0)
+			this.#checkResponse({ ok: true, ...options.documentResponse }, options.documentUrl ?? "the XML AIT", aitRole, AIT.root as XmlElement, errs);
 		if (!ns) {
 			errs.addError({
 				code: "AIT003",

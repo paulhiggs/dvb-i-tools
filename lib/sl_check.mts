@@ -92,7 +92,8 @@ import ContentGuideCheck, { CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIM
 import { allowTraversal, currentFetchPolicy, currentMarket, currentRequest, currentValidation, setDocumentRevision, deferRetrieval, deferTask, retrieveTraversal, safeFetch, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES, scheduleCoverage } from "./schedule_coverage.mts"
 import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlImageVariant, withImageVariant, withoutImageVariant } from "./image_variants.mts"
-import { reportNoRequest } from "./request_checks.mts"
+import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
+import type { DocumentResponse } from "./request_checks.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
 
 /**
@@ -319,9 +320,9 @@ export type ValidatorOptions = LoadOptions & {
 
 // the choices of a service list validation (see ValidationRequest). For a service list reached by traversal, the choices of
 // the validation that traversed into it are used
-// the choices of the validation, and the URL that this service list was retrieved from (for the image variants a market
-// requires, issue #153), which is a value of this document
-export type SL_Validator_Options = ValidationOptions & { documentUrl?: string }
+// the choices of the validation, and the URL and the response that this service list was retrieved from (for the image
+// variants a market requires, issue #153, and the Content-Type of the response, issue #172), which are values of this document
+export type SL_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse }
 
 export default class ServiceListCheck {
 	#numRequests: number
@@ -2277,6 +2278,11 @@ export default class ServiceListCheck {
 					progInfo_ep: dpiEpURL,
 					grpInfo_ep: giEpURL,
 					mEpisodes_ep: meEpURL,
+					// and the @contentType of each endpoint, which its responses are checked against (issue #172)
+					scheduleInfo_type: myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)?.attrAnyNsValueOr(dvbi.a_contentType) ?? undefined,
+					grpInfo_type: myContentGuide.getAnyNs(dvbi.e_GroupInfoEndpoint)?.attrAnyNsValueOr(dvbi.a_contentType) ?? undefined,
+					progInfo_type: myContentGuide.getAnyNs(dvbi.e_ProgramInfoEndpoint)?.attrAnyNsValueOr(dvbi.a_contentType) ?? undefined,
+					mEpisodes_type: myContentGuide.getAnyNs(dvbi.e_MoreEpisodesEndpoint)?.attrAnyNsValueOr(dvbi.a_contentType) ?? undefined,
 				}
 
 				const useRef = uID && uID.parent ? (uID.parent as XmlElement).getAnyNs(dvbi.e_ContentGuideServiceRef)?.content: null
@@ -2774,6 +2780,8 @@ export default class ServiceListCheck {
 		if (refusedRevision(SL_SchemaVersion(ns), SL.root, errs)) return;
 		// an image variant that the revision does not define (issue #153)
 		checkImageVariantRevision(SL_SchemaVersion(ns), SL.root, errs);
+		// the Content-Type of the response it came in, when it has one (issue #172)
+		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs);
 		const documentInfo = new FoundDocumentItems(true); // collection of things we learn when parsing the service list
 
 		if (!this.#doSchemaVerification(SL as XmlDocument, errs, "SL005", request.report_schema_version)) {
@@ -3328,7 +3336,7 @@ export default class ServiceListCheck {
 			if (resp) {
 				if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation);
 				if (resp.ok)
-					await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl });
+					await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp) });
 				// a 400 for a valid image variant is a finding of its own (issue #153)
 				else errs.addError((await refusedImageVariant(resp.status, requestUrl, Location)) ?? {
 					code: `VSL002`,

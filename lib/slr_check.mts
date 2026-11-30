@@ -19,6 +19,7 @@ import ErrorList, { APPLICATION, WARNING } from "./error_list.mts"
 import { nestedTraversal } from "./traversal.mts"
 import { currentMarket, currentRequest, setDocumentRevision, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
 import { checkImageVariantRevision, withImageVariant } from "./image_variants.mts"
+import { checkRegistryResponse } from "./request_checks.mts"
 import { checkConnection } from "./tls_checks.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
@@ -483,6 +484,8 @@ export default class ServiceListRegistryCheck {
 		if (refusedRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs)) return;
 		// an image variant that the revision does not define (issue #153)
 		checkImageVariantRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs);
+		// the Content-Type of the response it came in, when it has one (issue #172)
+		if (options.documentResponse) checkRegistryResponse(options.documentResponse, options.documentUrl, SLR.root as XmlElement, errs);
 		if (!this.#doSchemaVerification(SLR as XmlDocument, errs, "SR005", request.report_schema_version)) {
 			errs.addError({
 				code: "SR010",

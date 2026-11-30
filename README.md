@@ -496,6 +496,14 @@ On the /check form, an uploaded file can likewise be given the URL it was reques
 
 The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.
 
+#### The response of a document
+
+A document given by URL (a `GET`, or a URL on the /check form) is the response to its request, and its response headers are checked, as they are for the same document reached by traversal or by reference (issue #172). A `POST`, or an uploaded file, has no response, so none of these are checked for it. The media type is compared without its parameters (such as `charset`) and without regard to case.
+- `RSP001` a service list is not delivered as `application/xml` or `application/vnd.dvb.dvbisl+xml` (A177r8 clause 5.1.2). This is checked for the service list given and for each service list traversed into from a registry response.
+- `RSP003` (warning) a service list registry response is not delivered as an XML media type (`application/xml`, `text/xml` or a `+xml` type) (A177r8 clause 5.1.3.2)
+- `RSP002` (warning) a content guide response traversed into from a service list is not delivered with the `@contentType` of its endpoint (`ScheduleInfoEndpoint`, `ProgramInfoEndpoint`, `GroupInfoEndpoint` or `MoreEpisodesEndpoint`). A content guide document given to `/validate_cg` has no endpoint, so it is not checked.
+- an XML AIT given by URL has `AIT020` and, for a Template AIT, `AIT021`, as when it is referenced (see [XML AIT validation endpoints](#xml-ait-validation-endpoints))
+
 #### Service list validation endpoints
 
 `<server>/validate_sl?url=<service_list_url>&market=DE` gives the validation results of the service list in the "url"-parameter as HTML, same format as the /check validation. Also accepts a POST request with the service list in the request body with content type "application/xml", where `url=` is the URL it was requested with (see [GET and POST](#get-and-post)).
@@ -730,7 +738,7 @@ The XML AITs that service lists and content guides refer to are also validated w
 
 Both URLs of a restart link (A177r8 clause 6.5.5.3) are XML AITs, so when `@contentType` is omitted from its `<MediaUri>` or `<AuxiliaryURI>`, as in A177r8 figure 11, `application/vnd.dvb.ait+xml` is assumed, with the warning `RR004`. Another `@contentType` is an error, `RR005`, and that URL is not validated as an AIT.
 
-Each AIT URL is validated once in a validation (a repeat is counted against the first reference), and counts as a traversed document against the limits of traversal. An AIT whose reference also has a content digest (`@integrity`) or a signature policy (`@verificationPolicy`) is retrieved once for all of these checks. Its results are with those of the referring document, like those of a traversed document. A referenced AIT also has:
+Each AIT URL is validated once in a validation (a repeat is counted against the first reference), and counts as a traversed document against the limits of traversal. An AIT whose reference also has a content digest (`@integrity`) or a signature policy (`@verificationPolicy`) is retrieved once for all of these checks. Its results are with those of the referring document, like those of a traversed document. A referenced AIT also has the following, and so does an AIT given by URL for `AIT020` and `AIT021` (issue #172; not one that is POSTed):
 - `AIT020` (warning) the response's `Content-Type` is not `application/vnd.dvb.ait+xml` (A177r8 clause 5.2.4.1)
 - `AIT021` (information) a Template XML AIT has neither an `Expires` header nor `Cache-Control: max-age`, so a client assumes that it expires 24 hours after it is retrieved (A177r8 clause 5.2.4.4.5)
 - `AIT029` (information) an application of a service provider (`LinkedApplicationCS:2019:3`) or service list (`4.1`, `4.2`, `4.3`) application has no `<icon>`, which it may have (A177r8 clause 5.2.3.1)

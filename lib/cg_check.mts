@@ -68,7 +68,7 @@ import ClassificationScheme from "./classification_scheme.mts";
 import type { StatsType, LoadOptions } from "./globals.mts"
 
 import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, isOutermostDocument, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
-import { reportNoRequest } from "./request_checks.mts"
+import { checkContentGuideResponse, reportNoRequest } from "./request_checks.mts"
 import { contentGuideRevision, marketSummary } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 
@@ -297,6 +297,11 @@ export type CG_Endpoints = {
 	progInfo_ep?: string // ProgramInfoEndpoint
 	grpInfo_ep?: string // GroupInfoEndpoint
 	mEpisodes_ep?: string // MoreEpisodesEndpoint
+	// the @contentType of each endpoint, which its responses are checked against (RSP002, issue #172)
+	scheduleInfo_type?: string // ScheduleInfoEndpoint
+	progInfo_type?: string
+	grpInfo_type?: string
+	mEpisodes_type?: string
 }
 
 // a timestamp filtered schedule requested during traversal: the window of the service's schedule that it is for, whose
@@ -1736,7 +1741,8 @@ export default class ContentGuideCheck {
 			if (currentRequest().traverse && options?.progInfo_ep) {
 				const piURL = withImageVariant(`${options?.progInfo_ep}?pid=${programCRID}`)
 				const piErrs = nestedTraversal(errs, piURL, CG_REQUEST_PROGRAM, "Program Information")
-				if (piErrs) this.validateContentGuide(ProgramInformation, piURL, CG_REQUEST_PROGRAM, piErrs, {} )
+				// only the type of the endpoint: a programme information document does not traverse further
+				if (piErrs) this.validateContentGuide(ProgramInformation, piURL, CG_REQUEST_PROGRAM, piErrs, { progInfo_type: options?.progInfo_type })
 			}
 
 			// traverse more episodes if provided. The episodes in a More Episodes response are not themselves traversed for
@@ -2178,6 +2184,33 @@ export default class ContentGuideCheck {
 
 		// <GroupInformation><BasicDescription>
 		this.#ValidateBasicDescription(GroupInformation, requestType, categoryGroup, errs);
+	}
+
+	/**
+	 * the @contentType of the endpoint that a request of a type is made to, from the service list that refers to the
+	 * content guide (issue #172)
+	 *
+	 * @param {string}               requestType  the type of request
+	 * @param {CG_Validator_Options} options      the endpoints of the document
+	 * @returns {string | undefined} the @contentType, or undefined when it is not known
+	 */
+	/* private */ #endpointContentType(requestType: string, options: CG_Validator_Options): string | undefined {
+		switch (requestType) {
+			case CG_REQUEST_SCHEDULE_NOWNEXT:
+			case CG_REQUEST_SCHEDULE_TIME:
+			case CG_REQUEST_SCHEDULE_WINDOW:
+				return options.scheduleInfo_type;
+			case CG_REQUEST_PROGRAM:
+				return options.progInfo_type;
+			case CG_REQUEST_MORE_EPISODES:
+				return options.mEpisodes_type;
+			case CG_REQUEST_BS_CATEGORIES:
+			case CG_REQUEST_BS_LISTS:
+			case CG_REQUEST_BS_CONTENTS:
+				return options.grpInfo_type;
+			default:
+				return undefined;
+		}
 	}
 
 	/**
@@ -4238,6 +4271,9 @@ export default class ContentGuideCheck {
 				})
 			if (resp) {
 				if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation);
+				// the Content-Type of the response, against the @contentType of its endpoint in the service list (issue #172)
+				const expected = this.#endpointContentType(requestType, options);
+				if (resp.ok && expected) checkContentGuideResponse(resp.contentType, expected, requestUrl, Location, errs);
 				if (resp.ok)
 					await this.doValidateContentGuide(resp.text(), requestType, errs, { ...options, documentUrl: requestUrl });
 				// a 400 for a valid image variant is a finding of its own (issue #153)
