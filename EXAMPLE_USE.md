@@ -301,6 +301,7 @@ curl -G "<server>/validate_slr_json" \
 
 - This is the response of a national service list registry, to a query for the lists of Germany. With `market=DE`, its `-(DE)` schema is used instead.
 - With `traverse=true`, the service list of each offering is validated too.
+- The response is checked against the query in its URL (issue #173). The same registry, asked for `ProviderName=ARD`, answers with the offering of another provider: `REQ010` "the provider "…" is not one of those requested (ProviderName=ARD)". Asked with an undefined parameter (`Colour=red`), it answers with `200`, where A177 needs `400`: `REQ012` (a warning) "the query does not meet clause 5.1.3.2: invalid argument - Colour, so a Service List Registry should answer it with 400 (Bad Request)".
 - By POST, the response is the body. `url=` is then the registry query it answered, e.g. `https://registry.example.tv/query?TargetCountry=DEU`:
 
   ```sh
@@ -406,6 +407,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 
 - **The parameters:** `TargetCountry`, `regulatorListFlag`, `Delivery`, `Language`, `Genre`, `ProviderName`, `inlineImages` and `image_variant` (one of table 8, which gives the same response).
 - **An invalid value** is answered with `400`, `text/plain`: `[invalid TargetCountry [XXX]]`.
+- **The matching** is the one `/validate_slr` checks a response with (`REQ010`): several values of a parameter are alternatives, an offering with no value for a parameter matches it, and `TargetCountry` and `Language` are compared without regard to case.
 - **`/query?queryCapabilities`** lists the extensions the registry supports.
 - **The response depends on the A177 revision** in the client's `User-Agent` (e.g. `DVB-I/A177r8 (;Vendor;Model;1.0;1.0;TV;)`), and has `Vary: User-Agent`.
 

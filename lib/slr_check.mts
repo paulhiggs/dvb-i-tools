@@ -17,9 +17,10 @@ import { slVersions, dvbi, dvbiEA, dvbiEC, dvbisld, validApplicationTypes, DvbIA
 import type { A177Revision } from "./revisions.mts"
 import ErrorList, { APPLICATION, WARNING } from "./error_list.mts"
 import { nestedTraversal } from "./traversal.mts"
-import { currentMarket, currentRequest, setDocumentRevision, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
+import { currentMarket, currentRequest, isOutermostDocument, setDocumentRevision, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
 import { checkImageVariantRevision, withImageVariant } from "./image_variants.mts"
-import { checkRegistryResponse } from "./request_checks.mts"
+import { checkRegistryResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.mts"
+import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
 import { checkConnection } from "./tls_checks.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
@@ -123,6 +124,18 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 }
 
  type SLR_Validator_Options = SL_Validator_Options
+
+// the <MediaUri> elements of an element and its descendants that give an image inline, as a data: URI (issue #173)
+function inlineImages(element: XmlElement): XmlElement[] {
+	const found: XmlElement[] = [];
+	const walk = (parent: XmlElement) =>
+		parent.forEachChildElement((child) => {
+			if (child.name == tva.e_MediaUri && isInlineImage(child.content)) found.push(child);
+			else walk(child);
+		});
+	walk(element);
+	return found;
+}
 
 export default class ServiceListRegistryCheck {
 	#numRequests: number
@@ -532,6 +545,16 @@ export default class ServiceListRegistryCheck {
 			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, "SR089");
 		});
 
+		// the response against the query it was requested with (issue #173): without the URL, the checks that apply are
+		// reported as not made (REQ001)
+		if (options.documentUrl) this.#checkAgainstQuery(ServiceListRegistry, options.documentUrl, errs);
+		else {
+			const notChecked: string[] = [];
+			if (ServiceListRegistry.hasChild(dvbisld.e_ProviderOffering)) notChecked.push("the offerings against the query of the request (REQ010)");
+			if (inlineImages(ServiceListRegistry).length > 0) notChecked.push("the inline images against the inlineImages of the request (REQ011)");
+			reportNoRequest(notChecked, ServiceListRegistry, errs);
+		}
+
 		// perform the deferred network work before the document is disposed (at the end of this method)
 		await scope.finish();
 		// the outermost validation reports how long it took, including the documents it traversed
@@ -540,6 +563,83 @@ export default class ServiceListRegistryCheck {
 			errs.market = marketSummary(scope.budget.request.market);
 			errs.imageVariant = scope.budget.request.imageVariant;
 		}
+	}
+
+	/**
+	 * the response against the query it was requested with (issue #173, A177r8bis clause 5.1.3.2), with the matching of
+	 * the validator's own registry (slr_query.mts):
+	 * - REQ010: a <ProviderOffering> that is not for the ProviderName, or a <ServiceListOffering> that does not match the
+	 *           TargetCountry, regulatorListFlag, Delivery, Language or Genre of the query
+	 * - REQ011: an image given as a data: URI, when the query does not have inlineImages=true
+	 * - REQ012 (warning): the query has an undefined parameter or an invalid value, which a registry answers with 400
+	 *
+	 * @param {XmlElement} ServiceListRegistry  the <ServiceListEntryPoints> of the response
+	 * @param {string}     documentUrl          the URL of the query
+	 * @param {ErrorList}  errs                 where the findings are reported
+	 */
+	/* private */ #checkAgainstQuery(ServiceListRegistry: XmlElement, documentUrl: string, errs: ErrorList): void {
+		let url: URL;
+		try {
+			url = new URL(documentUrl);
+		} catch {
+			return;
+		}
+		const CLAUSE = "A177r8bis clause 5.1.3.2";
+		const query = registryQueryOfURL(url),
+			values = query.values;
+		const requested = (name: string) => `${name}=${(values[name] ?? []).join(",")}`;
+
+		const problems = registryQueryProblems(query, { isCountry: (country) => this.#knownCountries.isISO3166code(country, false), isGenre: (genre) => this.#allowedGenres.has(genre) });
+		if (problems.length > 0 && isOutermostDocument())
+			errs.addError({
+				type: WARNING,
+				code: "REQ012",
+				message: `the query does not meet clause 5.1.3.2: ${problems.join("; ")}, so a Service List Registry should answer it with 400 (Bad Request) (requested with ${documentUrl})`,
+				line: ServiceListRegistry.line,
+				key: REQUEST_KEY,
+				clause: CLAUSE,
+				description: "An HTTP 400 (Bad Request) response shall be returned if an undefined query parameter is provided, or if an invalid value is provided for a query parameter",
+			});
+
+		const nameOf = (element: XmlElement | null | undefined, child: string) => element?.getAnyNs(child)?.content.quote() ?? "";
+		ServiceListRegistry.forEachNamedChildElement(dvbisld.e_ProviderOffering, (ProviderOffering) => {
+			if (!providerMatches(ProviderOffering, values)) {
+				errs.addError({
+					code: "REQ010",
+					message: `the provider ${nameOf(ProviderOffering.getAnyNs(dvbisld.e_Provider), dvbi.e_Name)} is not one of those requested (${requested(dvbi.e_ProviderName)}) (requested with ${documentUrl})`,
+					line: ProviderOffering.line,
+					key: REQUEST_KEY,
+					clause: CLAUSE,
+					description: "The query response includes the Service List Entry Points matching the query parameters",
+				});
+				return;
+			}
+			ProviderOffering.forEachNamedChildElement(dvbisld.e_ServiceListOffering, (ServiceListOffering) => {
+				const parameter = offeringMismatch(ServiceListOffering, values);
+				if (parameter)
+					errs.addError({
+						code: "REQ010",
+						message: `the service list offering ${nameOf(ServiceListOffering, dvbisld.e_ServiceListName)} does not match the ${parameter} of the query (${requested(parameter)}) (requested with ${documentUrl})`,
+						line: ServiceListOffering.line,
+						key: REQUEST_KEY,
+						clause: CLAUSE,
+						description:
+							"Multiple values for a parameter are alternatives, and an offering that does not specify the parameter matches it. The query response includes only the Service List Entry Points matching the query parameters",
+					});
+			});
+		});
+
+		if (!wantsInlineImages(values))
+			inlineImages(ServiceListRegistry).forEach((MediaUri) =>
+				errs.addError({
+					code: "REQ011",
+					message: `an image is given inline (as a data: URI), but the query does not have inlineImages=true (requested with ${documentUrl})`,
+					line: MediaUri.line,
+					key: REQUEST_KEY,
+					clause: CLAUSE,
+					description: "If inlineImages is not provided, the Service List Registry shall assume a value of false and only HTTP URLs to graphical elements will be provided in the response",
+				})
+			);
 	}
 
 	/**

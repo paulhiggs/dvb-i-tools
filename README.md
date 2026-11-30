@@ -19,9 +19,7 @@ The application works by reading in a reference/master XML document and then pru
 - _inlineImages_ default is "false"
 - image_variant: one of the image variants of A177r8 clause 5.2.8.2.1 (table 8), such as `16x9_colour_dark`. It is accepted, and the response is the same as without it, as the registry has no images of other variants. Another value, or more than one, is answered with 400
 
-These parameter names are case sensitive and the comparisons made with their values are also case sensitive against the master Service List Entry Points Registy (SLEPR)
-
-Note that these values are case sensitive, and a case sensitive matching is performed with the values, thus "AUT" != "aut"
+These parameter names are case sensitive. Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter. `TargetCountry` and `Language` are compared without regard to case (so "AUT" matches "aut"), and `Genre` (the `@href` of a `<Genre>`), `ProviderName` and the other values exactly. The same matching (`lib/slr_query.mts`) checks a registry response against its query when it is validated (`REQ010`-`REQ012`, see [GET and POST](#get-and-post)).
 
 ### Installation
 
@@ -501,7 +499,14 @@ With the URL, a content guide response is also checked against the parameters of
 - `REQ008` with `sid[]`, a box set of a Box Set Lists response is for another service (A177r8bis clause 6.8.3.2)
 - `REQ009` with `type=ondemand`, a Box Set Contents response has a `BroadcastEvent`, or with `type=linear`, an `OnDemandProgram` (A177r8bis clause 6.8.4.2)
 
-Without the URL, `REQ001` lists those of these checks that the document has something for. The parameters of a service list registry query are not checked yet (see issue #173).
+Without the URL, `REQ001` lists those of these checks that the document has something for.
+
+A service list registry response is likewise checked against its query (issue #173, A177r8bis clause 5.1.3.2), with the same matching as the validator's own registry (`/query`, `lib/slr_query.mts`). Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter:
+- `REQ010` a `ProviderOffering` that is not for the `ProviderName`, or a `ServiceListOffering` that does not match the `TargetCountry`, `regulatorListFlag` (`false` when not given), `Delivery`, `Language` or `Genre` (its `@href`) of the query. `TargetCountry` and `Language` are compared without regard to case
+- `REQ011` an image given inline, as a `data:` URI, when the query does not have `inlineImages=true`
+- `REQ012` (warning) the query has an undefined parameter or an invalid value, so the registry should have answered it with `400`
+
+Without the URL, `REQ001` lists `REQ010` (for a response with offerings) and `REQ011` (for one with inline images).
 
 On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
 
