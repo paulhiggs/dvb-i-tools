@@ -58,15 +58,14 @@
 		"@types/express": "^5.0.6",
 		"@types/express-fileupload": "^1.5.1",
 		"@types/morgan": "^1.9.10",
-		"@types/node": "^26.6.5",
+		"@types/node": "^26.6.11",
 		"@types/serve-favicon": "^2.5.7",
 		"@types/sha.js": "^2.4.4",
 		"@types/sync-fetch": "^0.4.4",
-		"chai": "^6.3.0",
 		"eslint": "^10.16.0",
-		"globals": "^17.13.0",
+		"globals": "^17.15.0",
 		"prettier": "^3.9.10",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.70.1"
+		"typescript-eslint": "^8.74.0"
 	}
 }
