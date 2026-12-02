@@ -322,10 +322,23 @@ curl -X POST -H "Content-Type: application/xml" --data-binary "@testsuite/test-0
 { "fatals": 0, "errors": 0, "warnings": 0, "informationals": 0, "suppressed": 0, "...": "..." }
 ```
 
-By GET, `url=` is the URL of the playlist, and its `Content-Type` is checked (`RSP004`). A playlist has no `image_variant`: its URL is requested as it is, and no rule depends on the request, so a POST needs no `url=`.
+By GET, `url=` is the URL of the playlist, and its `Content-Type` is checked (`RSP004`). A playlist has no `image_variant`: its URL is requested as it is, and no rule depends on the request, so a POST needs no `url=`. This is the playlist that a service of the national test service list refers to:
 
-- A service list validated with `traverse=true` also validates the playlists of its DASH service instances (those whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml`), each as a traversed document, linked from the results to its own `/validate_pl` validation ([Playlist validation endpoints](README.md#playlist-validation-endpoints), issue #174).
-- There is no GET example here: none of the public service lists used in this file has a playlist.
+```sh
+curl -G "<server>/validate_pl_json" --data-urlencode "results=tree"      --data-urlencode "url=https://cg.example.tv/static/playlist.xml"
+```
+
+```json
+{
+	"fatals": 0, "errors": 2, "warnings": 0, "informationals": 0, "suppressed": 0,
+	"document": { "codes": { "errors": { "PL005:3": 1, "PL005:a": 1 } } }
+}
+```
+
+- `PL005:3`: the playlist is in the A177r3 namespace (`urn:dvb:metadata:servicediscovery:2022`), whose schema does not allow its `Playlist@version` attribute ("The attribute 'version' is not allowed").
+- `PL005:a`: that schema is out of date: the playlist should use the namespace of a current revision.
+- It is served as `application/xml`, the playlist type before A177r8, so there is no `RSP004`.
+- A service list validated with `traverse=true` also validates the playlists of its DASH service instances (those whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml`, or `application/xml` before A177r8), each as a traversed document, linked from the results to its own `/validate_pl` validation ([Playlist validation endpoints](README.md#playlist-validation-endpoints), issue #174). This is how the playlist above is reached from the service list.
 
 ## XML AITs: `/validate_ait`
 
