@@ -12,10 +12,13 @@
 import { A177Revision } from "./revisions.mts"
 
 /**
- * the image variants of table 8 of A177r8 clause 5.2.8.2.1, each with the first revision of A177 that has it. The query
- * parameter is from A177r3 (for service lists, by its change history), and the 2:3 variants from A177r8 ("Portrait
- * formatted images"). The revision of each of the others is that of the parameter, until the texts of A177r3 to r7 are
- * checked (issue #153)
+ * the image variants of table 8 of A177r8 clause 5.2.8.2.1, each with the first revision of A177 that has it (issue #153):
+ * - the parameter and 9 of the variants are in the first version of A177 (TM-IPI3480r22), for the content guide requests.
+ *   Its table 35 (clause 6.9.2) lists 8 of them: 16x9_colour, square_colour, 16x9_white, square_white, and the 16:9 and 1:1
+ *   colour_light and colour_dark. 4x3_colour was left out of the table, but is a term of its ImageVariantCS (clause 6.12.9,
+ *   urn:fvc:metadata:cs:ImageVariantCS:2017-02:4x3_colour). A177r1 (TM-I0009r18) and A177r2 (TM-I0055r8) are the same.
+ *   A177r3 added the parameter to service list requests (its change history)
+ * - the 2:3 variants are from A177r8 ("Portrait formatted images")
  */
 export type ImageVariant = Readonly<{
 	value: string;
@@ -33,18 +36,18 @@ const variant = (value: string, label: string, since: A177Revision): ImageVarian
 	transparent: label.endsWith("on transparent"),
 });
 export const IMAGE_VARIANTS: readonly ImageVariant[] = Object.freeze([
-	variant("16x9_colour", "16:9 colour", A177Revision.r3),
-	variant("square_colour", "1:1 colour", A177Revision.r3),
-	variant("4x3_colour", "4:3 colour", A177Revision.r3),
+	variant("16x9_colour", "16:9 colour", A177Revision.r0),
+	variant("square_colour", "1:1 colour", A177Revision.r0),
+	variant("4x3_colour", "4:3 colour", A177Revision.r0),
 	variant("2x3_colour", "2:3 colour", A177Revision.r8),
-	variant("16x9_white", "16:9 white on transparent", A177Revision.r3),
-	variant("square_white", "1:1 white on transparent", A177Revision.r3),
+	variant("16x9_white", "16:9 white on transparent", A177Revision.r0),
+	variant("square_white", "1:1 white on transparent", A177Revision.r0),
 	variant("2x3_white", "2:3 white on transparent", A177Revision.r8),
-	variant("16x9_colour_light", "16:9 colour light on transparent", A177Revision.r3),
-	variant("square_colour_light", "1:1 colour light on transparent", A177Revision.r3),
+	variant("16x9_colour_light", "16:9 colour light on transparent", A177Revision.r0),
+	variant("square_colour_light", "1:1 colour light on transparent", A177Revision.r0),
 	variant("2x3_colour_light", "2:3 colour light on transparent", A177Revision.r8),
-	variant("16x9_colour_dark", "16:9 colour dark on transparent", A177Revision.r3),
-	variant("square_colour_dark", "1:1 colour dark on transparent", A177Revision.r3),
+	variant("16x9_colour_dark", "16:9 colour dark on transparent", A177Revision.r0),
+	variant("square_colour_dark", "1:1 colour dark on transparent", A177Revision.r0),
 	variant("2x3_colour_dark", "2:3 colour dark on transparent", A177Revision.r8),
 ]);
 export const variantNamed = (value: string | undefined): ImageVariant | undefined => IMAGE_VARIANTS.find((v) => v.value == value);
