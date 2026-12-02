@@ -90,6 +90,7 @@ A market (#119) is the settings of a market deployment, defined in [res/markets.
   - `checkMarketPostcodes()`: the `postcode.digits` parameter (`MKT003`).
   - `marketSummary()`: the market of the outermost validation, kept in `ErrorList.market` and shown in the results.
 - A new parameter is added to `MarketParameters`, `MARKET_DEFAULTS` and `PARAMETER_CHECKS` in `markets.mts`, to the README, and to the rule that reads it. A new XSD or fatal code is added to `NOT_OVERRIDABLE`. Say "market", not "variant".
+- The `/markets` page (#119, decision 31) is made by `describeMarket()` ([lib/market_description.mts](lib/market_description.mts)) from each market's settings, its `description`, `references` and `notes`, and the one-line explanation of each rule in `MARKET_RULE_DESCRIPTIONS` and of each parameter in `PARAMETER_TEXTS`. A new rule or parameter gets its explanation there. The /check form and the results link to `/markets#<id>`. The markets file is only changed in the repository, by a pull request: it cannot be replaced at run time (decision 30).
 - The testsuite's own markets are in `testsuite/res/markets-test.json` (added with `addMarkets()`), and their documents in `test-016/<market id>/`.
 
 ### Error reporting

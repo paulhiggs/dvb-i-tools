@@ -75,6 +75,25 @@ export const MARKET_RULES = [
 ] as const;
 export type MarketRule = (typeof MARKET_RULES)[number];
 
+// what each rule checks, and its codes, for the /markets page (decision 31 of issue #119)
+export const MARKET_RULE_DESCRIPTIONS: Readonly<Record<MarketRule, Readonly<{ codes: readonly string[]; text: string }>>> = Object.freeze({
+	serviceLogoRequired: { codes: ["MKT002"], text: "every Service has a service logo in its own RelatedMaterial (a logo only in a ServiceInstance does not count)" },
+	dvbsDirectTuning: { codes: ["MKT004"], text: "every DVBSDeliveryParameters has the parameters for direct tuning: OrbitalPosition, Frequency, Polarization and SymbolRate" },
+	hbbtvInControl: {
+		codes: ["MKT006", "MKT007"],
+		text: "a linked application that controls the presentation of the service is referenced as an XML AIT, and when the XML AITs are checked, that AIT has an HbbTV application",
+	},
+	outOfServiceBannerRequired: { codes: ["MKT008"], text: "every Service has an out-of-service banner in its own RelatedMaterial" },
+	serviceTypeRequired: { codes: ["MKT009"], text: "every Service has a ServiceType" },
+	displayNameRequired: { codes: ["MKT010"], text: "every ServiceInstance has a DisplayName" },
+	contentGuideSourceRequired: { codes: ["MKT011"], text: "every Service has a content guide source: its own, or that of the service list" },
+	serviceInstanceRequired: { codes: ["MKT012"], text: "every Service has at least one ServiceInstance" },
+	broadcastLCNRangeRequired: {
+		codes: ["MKT013"],
+		text: "every LCNTable has an LCNRange for broadcast services (@serviceOrigin targetBroadcast, otherBroadcast or any)",
+	},
+});
+
 // the severity a market gives a code instead of A177's: "suppressed" for findings that are listed, marked as suppressed by
 // the market, but not counted as errors, warnings or information, or "off" for findings that do not apply to the market
 // (they are not reported at all)
@@ -122,11 +141,17 @@ export const MARKET_DEFAULTS: MarketSettings = deepFreeze({
 export type Market = Readonly<{
 	id: string;
 	name: string;
-	description?: string;
+	description?: string; // what the market is, in a sentence or two
+	references?: readonly MarketReference[]; // the documents the market's settings come from
+	notes?: readonly string[]; // the considerations behind the settings, which the settings do not say themselves
 	permitted?: readonly A177Revision[]; // the A177 revisions the market permits, in order (decision 29), or undefined for all
 	permits: (revision: A177Revision) => boolean;
 	settings: (revision: A177Revision) => MarketSettings;
 }>;
+
+// a document that a market's settings come from, such as its implementation profile
+export type MarketReference = Readonly<{ title: string; url: string }>;
+const REFERENCE_KEYS = ["title", "url"];
 
 // a markets file that cannot be used: the start-up stops
 export class MarketsError extends Error {}
@@ -154,7 +179,7 @@ const PARAMETER_CHECKS: { [P in keyof MarketParameters]: { [Q in keyof MarketPar
 };
 const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const;
 
-const MARKET_KEYS = ["id", "name", "description", "permitted", "revisions"],
+const MARKET_KEYS = ["id", "name", "description", "references", "notes", "permitted", "revisions"],
 	RANGE_KEYS = ["from", "to", "schemas", "parameters", "severity", "images", "rules"];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value == "object" && value != null && !Array.isArray(value);
@@ -223,6 +248,23 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			.forEach((k) => problems.push(`${where}: unknown property ${k.quote()}`));
 		if (typeof m.name != "string" || m.name.length == 0) problems.push(`${where}: name must be given`);
 		if (m.description != undefined && typeof m.description != "string") problems.push(`${where}: description must be text`);
+		// the documents the market comes from: each with a title and an http(s) URL
+		if (m.references != undefined) {
+			if (!Array.isArray(m.references)) problems.push(`${where}: references must be a list of { "title", "url" }`);
+			else
+				m.references.forEach((reference: unknown, r: number) => {
+					const rwhere = `${where}: reference ${r + 1}`;
+					if (!isObject(reference)) return problems.push(`${rwhere} is not an object`);
+					Object.keys(reference)
+						.filter((k) => !REFERENCE_KEYS.includes(k))
+						.forEach((k) => problems.push(`${rwhere}: unknown property ${k.quote()}`));
+					if (typeof reference.title != "string" || reference.title.length == 0) problems.push(`${rwhere}: title must be given`);
+					if (typeof reference.url != "string" || !/^https?:\/\/\S+$/.test(reference.url)) problems.push(`${rwhere}: url must be an http(s) URL`);
+				});
+		}
+		// the considerations behind the settings: paragraphs of text
+		if (m.notes != undefined && (!Array.isArray(m.notes) || !m.notes.every((note: unknown) => typeof note == "string" && note.length > 0)))
+			problems.push(`${where}: notes must be a list of paragraphs of text`);
 		// the revisions the market permits: a list of revision names, or every revision when there is none
 		let permitted: A177Revision[] | undefined = undefined;
 		if (m.permitted != undefined) {
@@ -371,6 +413,8 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			id,
 			name: m.name as string,
 			description: m.description as string | undefined,
+			references: Array.isArray(m.references) ? deepFreeze((m.references as { title: string; url: string }[]).map((r) => ({ title: r?.title, url: r?.url }))) : undefined,
+			notes: Array.isArray(m.notes) ? Object.freeze([...(m.notes as string[])]) : undefined,
 			permitted: permitted ? Object.freeze(permitted) : undefined,
 			permits: (revision: A177Revision) => permitted == undefined || permitted.includes(revision),
 			settings: (revision: A177Revision) => byRevision.get(revision) ?? unknown,

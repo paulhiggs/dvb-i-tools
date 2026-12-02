@@ -2,7 +2,17 @@
 	{
 		"id": "DE",
 		"name": "Germany",
-		"description": "The German market profile of A177 (DTVP DVB-I Implementation Profile v1.1.0, BMT testbed): only A177r6 is permitted, the programme guide needs today and the 7 days after (an error when a day is missing) and should have the 7 days before (a warning), service lists and registries have relaxed schemas, service logos are 320 pixels wide and EPG images 640, postcodes have 5 digits, DVB-S service instances have their direct tuning parameters, an Icecast service instance is audio/mpeg or audio/aac, a linked application that controls the presentation is an XML AIT with an HbbTV application, every service has a service logo, an out-of-service banner, a ServiceType, a content guide source and a service instance, every service instance has a DisplayName, every LCN table has an LCNRange for broadcast services (serviceOrigin targetBroadcast, otherBroadcast or any), every service logo is also available in the image variants 16x9_colour_light and 16x9_colour_dark, and an XML AIT in the urn:dvb:mhp:2009 namespace is not a warning (AIT006a is suppressed)",
+		"description": "The German DVB-I market, as defined by the DTVP DVB-I Implementation Profile v1.1.0 for A177r6.",
+		"references": [
+			{ "title": "DTVP DVB-I Implementierungsprofil v1.1.0 (3 June 2026)", "url": "https://www.tv-plattform.de/wp-content/uploads/2026/06/DTVP_DVB-I_-Implementierungsprofil_V1-1-0_approved_03062026_CLEAN.pdf" },
+			{ "title": "BMT DVB-I test case service list", "url": "https://dvb-i-testcases.bmt-technik.de/service-list" }
+		],
+		"notes": [
+			"The profile is for A177r6, so a document of another revision is not validated (MKT001).",
+			"The programme guide must cover today and the 7 days after, and should cover the 7 days before: a missing day after today is an error (SL202 is raised to an error), and a missing day before it is a warning (SL201).",
+			"Every service logo is also needed in the image variants 16x9_colour_light and 16x9_colour_dark, beside the default 16x9_colour (DTVP IT-6, Image Variants and Size).",
+			"An XML AIT in the urn:dvb:mhp:2009 namespace (AIT006a) is shown, but suppressed: it is not counted as a warning."
+		],
 		"permitted": ["r6"],
 		"revisions": [
 			{

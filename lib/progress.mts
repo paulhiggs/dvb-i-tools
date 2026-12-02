@@ -7,8 +7,8 @@
  *
  * Follows a validation as it happens, and reports its progress as events, so that the /check form can show the results of
  * the document while the documents it traverses into are still being validated (issue #104). The events are:
- *   root      the document's own results (HTML), once its rules have been checked. Findings of its deferred work (images,
- *             signature policies, traversal limits) come later, in the final results
+ *   root      the document's own results (HTML), once its rules have been checked, and the market of the validation (issue
+ *             #119). Findings of its deferred work (images, signature policies, traversal limits) come later, in the final results
  *   progress  every interval: the traversed documents started or finished since the last event, and the counts so far
  * The final results are not an event: they are the HTML report, which the caller sends after the validation
  */
@@ -44,7 +44,7 @@ export type ProgressCounts = {
 }
 
 export type ProgressEvent =
-	| { event: "root"; html: string }
+	| { event: "root"; html: string; market?: { id: string; name: string } }
 	| { event: "progress"; counts: ProgressCounts; documents: DocumentProgress[] }
 
 type Tracked = { id: number; parent: number; depth: number; state: "requested" | "validating" | "done" | "skipped" }
@@ -53,6 +53,7 @@ export type ProgressOptions = {
 	intervalMs?: number // how often progress events are sent (default 1000)
 	rootHTML: (root: ErrorList) => string // renders the document's own results, for the root event
 	canSend?: () => boolean // false while the client cannot take more data: progress is held back, and sent later in one event
+	market?: { id: string; name: string } // the market of the validation, shown with the document (issue #119)
 }
 
 export class ProgressReport implements ValidationObserver {
@@ -104,7 +105,7 @@ export class ProgressReport implements ValidationObserver {
 
 	rulesChecked(): void {
 		if (this.#cancelled) return
-		this.#send({ event: "root", html: this.#options.rootHTML(this.#root) })
+		this.#send({ event: "root", html: this.#options.rootHTML(this.#root), ...(this.#options.market ? { market: this.#options.market } : {}) })
 		this.flush(true)
 	}
 

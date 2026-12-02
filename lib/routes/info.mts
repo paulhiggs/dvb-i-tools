@@ -6,7 +6,8 @@
  *  BSD-2-Clause license, see LICENSE.txt file
  *
  * Information pages: /stats (the system, the application, the running configuration and the request counts of each
- * checker) and /langs (the languages known to the service list checker). The pages are drawn by ui.mts
+ * checker), /langs (the languages known to the service list checker) and /markets (the markets, issue #119). The pages are
+ * drawn by ui.mts
  */
 
 import os from "node:os"
@@ -15,7 +16,9 @@ import { readFileSync } from "fs"
 import { join } from "path"
 import express from "express"
 
-import { drawLanguages, drawStats } from "../ui.mts"
+import { drawLanguages, drawMarkets, drawStats } from "../ui.mts"
+import { definedMarkets } from "../markets.mts"
+import { describeMarket } from "../market_description.mts"
 import { read_string_options } from "../globals.mts"
 import { __dirname } from "../data_locations.mts"
 import type { ValidatorServices } from "../services.mts"
@@ -61,6 +64,18 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices)
 			["AIT", aitcheck ? aitcheck.stats() : InactiveFeatureStats],
 		]);
 		res.status(200).end();
+	});
+
+	// the markets (issue #119): HTML, or JSON with format=json or Accept: application/json
+	router.get("/markets", async (req: express.Request, res: express.Response) => {
+		const markets = definedMarkets().map(describeMarket);
+		const json = req.query.format == "json" || (req.query.format == undefined && req.accepts(["text/html", "application/json"]) == "application/json");
+		res.vary("Accept");
+		if (json) res.status(200).json(markets);
+		else {
+			await drawMarkets(req, res, markets);
+			res.status(200).end();
+		}
 	});
 
 	router.get("/langs", async (req: express.Request, res: express.Response) => {

@@ -30,6 +30,7 @@ import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
 import { findMarket } from "../markets.mts"
+import { marketSummary } from "../market_checks.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
@@ -155,7 +156,7 @@ async function DVB_I_check(
 			const send = (event: object) => {
 				if (!res.destroyed) res.write(`${JSON.stringify(event)}\n`);
 			};
-			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain });
+			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain, market: marketSummary(request.market) });
 		} else {
 			let cancelled = false;
 			observer = { get cancelled() { return cancelled }, cancel: () => { cancelled = true } };

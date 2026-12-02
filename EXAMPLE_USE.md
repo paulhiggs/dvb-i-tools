@@ -13,7 +13,7 @@ The results shown are abbreviated, from a local server on 30 November 2026. They
 - [XML AITs: `/validate_ait`](#xml-aits-validate_ait)
 - [The form: `/check`](#the-form-check)
 - [The registry: `/query`](#the-registry-query)
-- [`/reload`, `/stats`, `/langs` and `/healthz`](#reload-stats-langs-and-healthz)
+- [`/markets`, `/reload`, `/stats`, `/langs` and `/healthz`](#markets-reload-stats-langs-and-healthz)
 - [Errors a client will meet](#errors-a-client-will-meet)
 
 ## Running a server for the examples
@@ -395,6 +395,7 @@ curl -X POST -H "Accept: application/x-ndjson" "<server>/check" \
 
 One JSON object per line:
 - `{"event":"root","html":"…"}`: the results of the list itself, once its own rules are checked
+  - with `--data-urlencode "market=DE"`, it also has `"market":{"id":"DE","name":"Germany"}`, which the form shows in the heading of the progress view (issue #119)
 - `{"event":"progress",…}`: the traversed documents, as they are validated (3 in this run)
 - `{"event":"results"}`, followed by the HTML of the final results
 
@@ -414,13 +415,15 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 - **`/query?queryCapabilities`** lists the extensions the registry supports.
 - **The response depends on the A177 revision** in the client's `User-Agent` (e.g. `DVB-I/A177r8 (;Vendor;Model;1.0;1.0;TV;)`), and has `Vary: User-Agent`.
 
-## `/reload`, `/stats`, `/langs` and `/healthz`
+## `/markets`, `/reload`, `/stats`, `/langs` and `/healthz`
 
 | Endpoint | Returns |
 |---|---|
 | `GET /healthz` | `200`, `text/plain` `ok` (or `stopping` while the server shuts down): for a load balancer or a container's health check |
 | `GET /stats` | `200`, an HTML page of the server's counts and its running configuration (without the values that are not to be published) |
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
+| `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
+| `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, description, references, notes, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
 | `GET /reload` | reads the master registry again, after `registries/slepr-main.xml` is changed |
 
 ## Errors a client will meet

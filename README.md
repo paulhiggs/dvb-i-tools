@@ -224,7 +224,7 @@ When the validation finishes, the full results replace the progress. Findings th
 If the browser leaves the page, or the connection is lost, before the results are sent, the validation stops. Retrievals already in progress are completed, but nothing more is retrieved or validated.
 
 For clients other than the form: a `POST` to `/check` with `Accept: application/x-ndjson` returns the progress as one JSON object per line:
-- `{"event":"root","html":…}`: the document's own results
+- `{"event":"root","html":…,"market":{"id":…,"name":…}}`: the document's own results, and the market of the validation, if any
 - `{"event":"progress","counts":{…},"documents":[…]}`: every second, the counts so far and the traversed documents that have started or finished since the last event
 
 These are followed by the line `{"event":"results"}` and then the HTML of the results.
@@ -330,6 +330,12 @@ A validation can be made for a **market**: the settings of a market deployment o
 |---|---|---|
 | `DE` | Germany | Only **A177r6** is permitted: a document of any other revision is reported with `MKT001` and not validated. The programme guide needs today and the 7 days after (a missing day is an error, as `SL202` is raised to an error), and should have the 7 days before (`SL201`, a warning), instead of 28 either side. Service lists and service list registries are validated against the `-(DE)` schemas, which make `@networkID` optional, allow any number of `NetworkID` elements, and add `@directTuningAvailable` to `OrbitalPosition`. From the DTVP DVB-I Implementation Profile v1.1.0 (issue #139): service logos are 320 pixels wide and at most 64000 bytes, promotional still images (EPG images) 640 pixels wide and at most 100000 bytes, postcodes have 5 digits, every DVB-S service instance has its direct tuning parameters, an Icecast service instance is `audio/mpeg` or `audio/aac`, and a linked application that controls the presentation of the service is an XML AIT with an HbbTV application. From its IT-6 table, every service has a service logo, an out-of-service banner, a `ServiceType`, a content guide source and a service instance, every service instance has a `DisplayName`, and every LCN table has an `LCNRange` for broadcast services (`@serviceOrigin` `targetBroadcast`, `otherBroadcast` or `any`), and every service logo is also available in the image variants `16x9_colour_light` and `16x9_colour_dark`. An XML AIT in the old `urn:dvb:mhp:2009` namespace is not a warning: `AIT006a` is suppressed |
 
+#### The /markets page
+
+`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references and notes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON.
+
+The Market choice of the /check form links to each market's section (`/markets#DE`), and so does the market named in the results of a validation. A market changes its settings, description, references or notes in `res/markets.json`, in a pull request: the file cannot be replaced when the server is started (decision 30 of issue #119).
+
 A validation is made for one market, or none (A177 itself). It applies to every document the validation traverses into. The market is chosen with:
 - **Market** on the /check form (for service lists and service list registries)
 - `market=<id>` in the query of a `GET` or a `POST` to a `/validate_*` endpoint. The id can be in any case. An empty value is no market
@@ -341,7 +347,11 @@ A market that is not defined is answered with `400` and a `parseErr` naming the 
 
 `res/markets.json` is a JSON array of markets. Each market has:
 - `id`: letters, digits, `-` or `_`, unique in any case
-- `name`, and an optional `description`, shown on the /check form
+- `name`, and an optional `description`: what the market is, in a sentence or two
+- `references` (optional): the documents its settings come from, each `{ "title", "url" }` with an http(s) URL
+- `notes` (optional): the considerations behind the settings, which the settings do not say themselves, as a list of paragraphs
+
+  These, and a description of the settings themselves, are shown on the [`/markets` page](#the-markets-page).
 - `permitted` (optional): the A177 revisions the market permits, e.g. `["r6"]`. Without it every revision is permitted. A service list, service list registry response or playlist of another revision is reported with `MKT001` (an error) and is not validated: no XSD validation and no other rules. This applies to traversed documents too. A content guide document validated on its own is permitted when a permitted A177 revision uses its TV-Anytime revision (for `DE`, TV-Anytime 2024, which A177r6 uses; not TV-Anytime 2027). `MKT001` cannot be changed with `severity`, and a revision range that includes no permitted revision is refused
 - `revisions`: a list of ranges of A177 revisions, each with `from` and `to` (`r0` to `r8`, or `latest`), and the settings for the documents of those revisions:
   - `schemas`: the XSD file (in `schemas/`) used instead of A177's, for `serviceList` and `serviceListRegistry` documents
@@ -371,7 +381,7 @@ A market that is not defined is answered with `400` and a `parseErr` naming the 
 
 The settings for a document are those of the ranges that include its A177 revision, in the order they are listed: a later range wins for the same setting. A content guide document has the revision of the service list that refers to it, or when it is validated on its own, the latest A177 revision that uses its TV-Anytime revision. An XML AIT has the revision of the document that refers to it, or the latest that the market permits. Unknown properties, parameters and revisions, values that are not valid, and missing schema files are refused. So is a severity for a fatal or XSD finding (`SL001`, `SR001`, `CG001`, `PL001`, `AIT001`, `SL005`, `SR005`, `CG003`, `PL005`, `AIT005`, and the codes made from them, such as `SL005:8`), whose findings all have one code: a market relaxes a schema rule with its own schema instead. `MKT001` cannot be changed either. The loader does not check that a code exists, as many codes are made when they are reported (`BE005`, `SE005`).
 
-The results of a validation made for a market name it: the heading of the HTML results ("for the market Germany (DE)"), `market` (`{ "id", "name" }`) in the JSON results, and a `<!-- market: … -->` line in the archived marked-up document.
+The results of a validation made for a market name it: the heading of the HTML results ("for the market Germany (DE)"), the progress view of `/check` as soon as the document's own rules are checked, `market` (`{ "id", "name" }`) in the JSON results, and a `<!-- market: … -->` line in the archived marked-up document.
 
 A finding whose severity a market changes says so at the end of its message, e.g. `(an error in A177, a warning for the market DE)`. A finding that a market turns `off` is not reported at all: not in the HTML or JSON results, the archive or the progress view.
 

@@ -33,6 +33,7 @@ import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
 import { definedMarkets } from "./markets.mts"
+import type { MarketDescription, RevisionDescription } from "./market_description.mts"
 import { skippedTraversal } from "./traversal.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES } from "./schedule_coverage.mts"
 import type { DayState } from "./schedule_coverage.mts"
@@ -243,6 +244,11 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
 .timing-note { margin: 0; padding: 10px 18px; border-top: 1px solid var(--line); }
 .stats h2 { padding: 14px 18px 10px; }
 .stats table { border-top: 1px solid var(--line); }
+.market > h2, .market > h3, .market > p, .market > ul { padding: 0 18px; }
+.market > h2 { padding-top: 14px; }
+.market > h3 { padding-top: 6px; font-size: var(--step-0); }
+.market > ul { margin: 0 0 0 18px; }
+.market table { border-top: 1px solid var(--line); margin-bottom: 12px; }
 @media (max-width: 720px) {
 	.badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.source-row { grid-template-columns: 1fr; }
@@ -334,9 +340,12 @@ function* tabulateResults(source: string, error: string[] | undefined, errs: Err
 	yield* resultsBody(error, errs, parts);
 }
 
+// the section of a market on the /markets page (issue #119)
+const marketLink = (id: string): string => `/markets#${encodeURIComponent(id)}`;
+
 function* resultsHead(source: string, errs: ErrorList | undefined): Parts {
 	// the market the document was validated for (issue #119)
-	const market = errs?.market && html`for the market ${errs.market.name} (${errs.market.id})`;
+	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${errs.market.name} (${errs.market.id})</a>`;
 	// and the image variant of its requests (issue #153)
 	const variant = errs?.imageVariant && html`with image variant ${errs.imageVariant}`;
 	const meta = joinHTML([errs?.type, market, variant, errs?.timing && timingSummary(errs.timing)].filter((m) => m && m.length > 0), raw(" · "));
@@ -698,7 +707,7 @@ const SUBMIT_HINT = "Results appear below this form.";
 // updated every second. The final results then replace the live view. Without scripting, or if the response is not a
 // stream of events, the form is submitted as usual and the results come with the page
 const LIVE_VIEW =
-	`<section class="results-head" aria-label="Results"><span class="eyebrow">Validating</span><div class="source live-source"></div><div class="meta live-status">Retrieving and checking the document…</div></section>` +
+	`<section class="results-head" aria-label="Results"><span class="eyebrow">Validating</span><div class="source live-source"></div><div class="meta live-market" hidden></div><div class="meta live-status">Retrieving and checking the document…</div></section>` +
 	`<div class="live-root"></div>` +
 	`<details class="section" open><summary>Traversed documents <span class="count live-count">0</span><span class="aside">validated so far, in the order referenced</span></summary><div class="section-body">` +
 	`<div class="scroll"><table class="trav"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody class="live-rows"></tbody></table></div></div></details>`;
@@ -767,12 +776,16 @@ f.addEventListener("submit",function(ev){
 			}else{doc.row.className="s-pending d"+Math.min(d.depth,10);td.appendChild(el("span","pending","validating\\u2026"))}
 		});
 	}
+	function rootEvent(e){
+		root.innerHTML=e.html;
+		if(e.market){var m=out.querySelector(".live-market"),a=el("a",null,e.market.name+" ("+e.market.id+")");a.href="/markets#"+encodeURIComponent(e.market.id);m.textContent="for the market ";m.appendChild(a);m.hidden=false}
+	}
 	function failed(){status.textContent="The validation could not be completed. Try again, or without traversal.";status.className="meta alert s-error";done()}
 	function finish(html){out.innerHTML=html;showFilters(out);done()}
 	fetch(f.action||location.href,{method:"POST",body:new FormData(f),headers:{Accept:"application/x-ndjson"},credentials:"same-origin"}).then(function(r){
 		if(!r.ok||!r.body||(r.headers.get("Content-Type")||"").indexOf("application/x-ndjson")<0){HTMLFormElement.prototype.submit.call(f);return}
 		var reader=r.body.getReader(),dec=new TextDecoder(),buf="",html=null;
-		function line(l){if(!l)return;var e=JSON.parse(l);if(e.event=="results")html=[];else if(e.event=="root")root.innerHTML=e.html;else if(e.event=="progress")progress(e)}
+		function line(l){if(!l)return;var e=JSON.parse(l);if(e.event=="results")html=[];else if(e.event=="root")rootEvent(e);else if(e.event=="progress")progress(e)}
 		function pump(){return reader.read().then(function(x){
 			if(x.done){if(html){html.push(dec.decode());finish(html.join(""))}else failed();return}
 			var t=dec.decode(x.value,{stream:true});
@@ -827,7 +840,7 @@ export async function drawForm(
 	const markets = definedMarkets();
 	const marketChoice =
 		markets.length > 0 &&
-		html`<div class="choice sl-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. ${markets.map((m) => html`${m.name}: ${m.description ?? m.id}. `)}</span></div>`;
+		html`<div class="choice sl-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
 	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests.</span></div>`;
 
 	res.write(String(html`<form class="panel" id="check-form" method="post" enctype="multipart/form-data"${modes.allowTraversal && raw(" data-live")}>
@@ -903,6 +916,51 @@ export async function drawStats(req: express.Request, res: express.Response, gro
 	await sendHTML(res, (function* () {
 		yield PAGE_TOP("Validator Stats", req.secure);
 		for (const [group, stats] of groups) yield* statsSection(group, stats);
+		yield PAGE_BOTTOM;
+	})());
+}
+
+// a table of a market's settings, when it has any
+function* marketTable(caption: string, head: string[], rows: HTML[][]): Parts {
+	if (rows.length == 0) return;
+	yield html`<h3>${caption}</h3><div class="scroll"><table><thead><tr>${head.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>`;
+	for (const row of rows) yield html`<tr>${row.map((cell) => html`<td>${cell}</td>`)}</tr>`;
+	yield "</tbody></table></div>";
+}
+
+// the settings of a market for a range of A177 revisions
+function* marketRevision(r: RevisionDescription): Parts {
+	yield* marketTable(`Settings for ${r.revisions}: values that differ from A177`, ["Setting", "Market", "A177"], r.parameters.map((p) => [html`<code>${p.name}</code>: ${p.text}`, html`${p.value}`, html`${p.a177}`]));
+	yield* marketTable(`Schemas for ${r.revisions}, used instead of A177's`, ["Document", "Schema"], r.schemas.map((s) => [html`${s.kind}`, html`<code>${s.file}</code>`]));
+	const size = (i: RevisionDescription["images"][number]) => (i.width == undefined ? "any" : i.height == undefined ? `${i.width} pixels wide` : `${i.width}x${i.height} pixels`);
+	yield* marketTable(`Images for ${r.revisions} (IMG020, IMG021)`, ["Image", "Size", "Largest file"], r.images.map((i) => [html`${i.kind}`, html`${size(i)}`, html`${i.maxBytes == undefined ? "any" : `${i.maxBytes.toLocaleString("en")} bytes`}`]));
+	yield* marketTable(`Rules for ${r.revisions}, which A177 does not have`, ["Rule", "Codes", "Checks that"], r.rules.map((rule) => [html`<code>${rule.rule}</code>`, html`${rule.codes.join(", ")}`, html`${rule.text}`]));
+	yield* marketTable(`Severities for ${r.revisions}, instead of A177's`, ["Code", "Severity"], r.severity.map((s) => [html`<code>${s.code}</code>`, html`${s.severity}`]));
+}
+
+/**
+ * the /markets page (issue #119): each market, what it is, where its settings come from, the considerations behind them, and
+ * what the validator checks differently for it
+ *
+ * @param {express.Request}     req      the request
+ * @param {express.Response}    res      the response
+ * @param {MarketDescription[]} markets  the markets
+ */
+export async function drawMarkets(req: express.Request, res: express.Response, markets: MarketDescription[]): Promise<void> {
+	res.setHeader("Content-Type", "text/html");
+	await sendHTML(res, (function* () {
+		yield PAGE_TOP("Markets", req.secure);
+		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself. A market changes this page by changing <code>res/markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a></li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
+		for (const m of markets) {
+			yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`;
+			if (m.description) yield html`<p>${m.description}</p>`;
+			if (m.references.length > 0) yield html`<h3>References</h3><ul>${m.references.map((r) => html`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a></li>`)}</ul>`;
+			if (m.notes.length > 0) yield html`<h3>Considerations</h3>${m.notes.map((n) => html`<p>${n}</p>`)}`;
+			yield html`<h3>A177 revisions</h3><p>${m.permitted ? `Only ${m.permitted.join(", ")}: a document of another revision is reported with MKT001 and not validated.` : "Every revision."}</p>`;
+			for (const r of m.revisions) yield* marketRevision(r);
+			if (m.revisions.length == 0) yield html`<p class="hint">The settings are those of A177.</p>`;
+			yield "</section>";
+		}
 		yield PAGE_BOTTOM;
 	})());
 }
