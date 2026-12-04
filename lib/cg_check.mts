@@ -3311,7 +3311,9 @@ export default class ContentGuideCheck {
 	/**
 	 * validate any <InstanceDescription> elements in the <ScheduleEvent> and <OnDemandProgram> elements
 	 *
-	 * @param {string}     VerifyType            the type of verification to perform (OnDemandProgram | ScheduleEvent)
+	 * @param {string}     VerifyType            the type of verification to perform (OnDemandProgram | ScheduleEvent | BroadcastEvent). A
+	 *                                           BroadcastEvent has the same children as a ScheduleEvent (A177r8 table 65a; table 62 marks
+	 *                                           its rows only for ScheduleEvent and OnDemandProgram, issue #123)
 	 * @param {XmlElement} InstanceDescription   the <InstanceDescription> node to be checked
 	 * @param {boolean}    isCurrentProgram      indicates if this <InstanceDescription> element is for the currently airing program
 	 * @param {ErrorList}  errs                  errors found in validaton
@@ -3356,6 +3358,7 @@ export default class ContentGuideCheck {
 				checkTopElementsAndCardinality(InstanceDescription, allowedODChildren, tvaEC.InstanceDescription, false, errs, "ID001");
 				break;
 			case tva.e_ScheduleEvent:
+			case tva.e_BroadcastEvent:
 				// eslint-disable-next-line no-case-declarations
 				const allowedSEChildren =
 					CG_SchemaVersion(InstanceDescription.documentNamespace()) < cgVersions.r2
@@ -3432,6 +3435,7 @@ export default class ContentGuideCheck {
 				}
 				break;
 			case tva.e_ScheduleEvent:
+			case tva.e_BroadcastEvent:
 				// eslint-disable-next-line no-case-declarations
 				const Genre = InstanceDescription.getAnyNs(tva.e_Genre);
 				if (Genre) {
@@ -3493,7 +3497,7 @@ export default class ContentGuideCheck {
 			const OtherIdentifier_type = OtherIdentifier.attrAnyNsValueOr(tva.a_type);
 			if (OtherIdentifier_type && !(OtherIdentifier.attrAnyNs(mpeg7.a_organization) || OtherIdentifier.attrAnyNs(mpeg7.a_authority))) {
 				const allowedTypes: string[] =
-					VerifyType == tva.e_ScheduleEvent
+					VerifyType == tva.e_ScheduleEvent || VerifyType == tva.e_BroadcastEvent
 						? [dvbi.EIT_PROGRAMME_CRID_TYPE, dvbi.EIT_SERIES_CRID_TYPE, "CPSIndex"]
 						: VerifyType == tva.e_OnDemandProgram
 							? ["CPSIndex"]
