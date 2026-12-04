@@ -19,11 +19,11 @@ The results shown are abbreviated, from a local server on 30 November 2026. They
 ## Running a server for the examples
 
 ```sh
-node all-in-one.ts --port 3555 --allow_traversal --config examples.json
+node all-in-one.ts --port 3555 --allow_traversal
 ```
 
 - `--allow_traversal` is needed for the examples that traverse (see [Traversal](README.md#traversal)).
-- `examples.json` raises the timeout of a retrieval from its default of 3 seconds, which can be too short for a large service list (the one used here is about 500 KB). With the default, its validation gave `"parseErr": ["timeout after 3000ms retrieving https://servicelist.example.tv/service-list"]`:
+- `all-in-one.local.json` raises the timeout of a retrieval from its default of 3 seconds, which can be too short for a large service list (the one used here is about 500 KB). With the default, its validation gave `"parseErr": ["timeout after 3000ms retrieving https://servicelist.example.tv/service-list"]`:
 
   ```json
   {

@@ -6,6 +6,7 @@
 		"workers": 0,
 		"corsMode": "library",
 		"shutdownGraceMs": 8000,
+		"motd": "",
 		"maxDocumentBytes": 10485760
 	},
 	"features": { "sl": true, "pl": true, "cg": true, "slr": true, "ait": true, "csr": true },
@@ -20,6 +21,6 @@
 	"traversal": { "allowed": false, "maxDocuments": 100, "maxDepth": 10 },
 	"slr": { "file": "registries/slepr-main.xml", "mode": "default" },
 	"referenceData": { "useURLs": false },
-	"files": { "motd": "motd.html", "archive": "arch", "logs": "logs" },
+	"files": { "archive": "arch", "logs": "logs" },
 	"spamBlocker": { "enabled": false }
 }

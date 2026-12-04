@@ -5,10 +5,10 @@
  *  Copyright (c) 2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * The configuration files of the servers (issue #147): all-in-one.json for all-in-one.ts, and csr.json for csr.ts. Each
- * server reads its own file from the program's folder (the folder of all-in-one.ts and csr.ts) when it exists, and then
- * the file given with --config, over it. The command line options win over both, and a setting that no file gives has
- * the value coded here.
+ * The configuration files of the servers (issues #147, #190), in the program's folder (the folder of all-in-one.ts and
+ * csr.ts): all-in-one.json and csr.json, the repository's, and then the deployment's own all-in-one.local.json and
+ * csr.local.json over them (not in git), each read when it exists. The command line options win over both, and a setting
+ * that no file gives has the value coded here.
  *
  * A file is checked in this module, with no JSON schema: an unknown setting, a value of the wrong type or out of range,
  * and a file that cannot be read or parsed are all reported together, as one ConfigError, which stops the start-up.
@@ -22,7 +22,7 @@ import { basename, dirname, resolve } from "path"
 import { isIP } from "net"
 import chalk from "chalk"
 
-import { __dirname, Default_SLEPR, MOTD } from "./data_locations.mts"
+import { __dirname, Default_SLEPR } from "./data_locations.mts"
 import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.mts"
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
@@ -41,8 +41,9 @@ export class ConfigError extends Error {}
  * - path: the name of a file or folder. A relative name in a configuration file is relative to the folder of that file
  * - endpoints: a list of URL paths, each starting with "/"
  * - addresses: a list of IP addresses
+ * - html: markup the validator shows as it is (the Message Of The Day), or "" for none
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "addresses";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "addresses" | "html";
 
 export type SettingDefinition = {
 	path: string; // where the setting is in the file, e.g. "server.httpPort"
@@ -81,6 +82,7 @@ const feature = (name: string, option: string, what: string): SettingDefinition 
 // the settings of all-in-one.ts (all-in-one.json)
 export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	...commonSettings(HTTPPort.all_in_one, { default: 0, description: "the number of cluster workers, or 0 for a single process" }),
+	{ path: "server.motd", option: "motd", type: "html", default: "", description: "the HTML of the Message Of The Day, shown at the top of each page (none when empty)" },
 	{ path: "server.maxDocumentBytes", option: "max_document_bytes", type: "positive", default: 10 * MB, description: "the largest document that can be sent to be validated" },
 	feature("sl", "nosl", "Service List validation"),
 	feature("pl", "nopl", "Playlist validation"),
@@ -95,16 +97,17 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	{ path: "traversal.allowed", option: "allow_traversal", type: "boolean", default: false, description: "allow validations to traverse into referenced documents" },
 	{ path: "traversal.maxDocuments", option: "max_traversal", type: "positive", default: DEFAULT_MAX_TRAVERSAL, description: "the most documents a validation traverses, unless it sets its own limit" },
 	{ path: "traversal.maxDepth", option: "max_depth", type: "positive", default: 10, description: "the deepest level a validation traverses into" },
-	{ path: "files.motd", option: "motd", type: "path", default: MOTD.file, description: "the HTML of the Message Of The Day, used when it exists" },
 	{ path: "files.archive", option: "archive", type: "path", default: resolve(__dirname, "arch"), description: "the folder the documents validated are archived in, used when it exists" },
 ]);
 
 // the settings of csr.ts (csr.json)
 export const CSR_SETTINGS: readonly SettingDefinition[] = Object.freeze(commonSettings(HTTPPort.csr, { default: 0, description: "the number of cluster workers, or 0 for one for each CPU" }));
 
-// the default configuration file of each server, in the program's folder
+// the configuration files of each server, in the program's folder: the repository's, and the deployment's own (issue #190)
 export const ALL_IN_ONE_CONFIG: string = resolve(__dirname, "all-in-one.json"),
-	CSR_CONFIG: string = resolve(__dirname, "csr.json");
+	CSR_CONFIG: string = resolve(__dirname, "csr.json"),
+	ALL_IN_ONE_LOCAL_CONFIG: string = resolve(__dirname, "all-in-one.local.json"),
+	CSR_LOCAL_CONFIG: string = resolve(__dirname, "csr.local.json");
 
 const isWholeNumber = (value: unknown): value is number => typeof value == "number" && Number.isInteger(value);
 
@@ -134,6 +137,8 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 		case "addresses":
 			if (!Array.isArray(value)) return "must be a list of IP addresses";
 			return value.every((v) => typeof v == "string" && isIP(v) != 0) ? undefined : "must be a list of IP addresses";
+		case "html":
+			return typeof value == "string" ? undefined : "must be a string of HTML";
 	}
 }
 
@@ -196,16 +201,17 @@ export function readConfigFile(file: string, settings: readonly SettingDefinitio
 }
 
 /**
- * the options of a server: the values coded here, then those of the server's configuration file in the program's folder
- * (when it exists), then those of the file given with --config (which must exist), then the command line options given
+ * the options of a server: the values coded here, then those of the repository's configuration file, then those of the
+ * deployment's local configuration file (each when it exists), then the command line options given
  *
- * @param {SettingDefinition[]} settings     the settings of the server
- * @param {Record}              commandLine  the command line options given (with no default values)
- * @param {string}              defaultFile  the server's configuration file in the program's folder
+ * @param {SettingDefinition[]} settings        the settings of the server
+ * @param {Record}              commandLine     the command line options given (with no default values)
+ * @param {string}              repositoryFile  the server's configuration file of the repository (all-in-one.json, csr.json)
+ * @param {string}              localFile       the deployment's configuration file (all-in-one.local.json, csr.local.json)
  * @returns {Record<string, unknown>} the options, as loadConfig() takes them
- * @throws {ConfigError} when a configuration file is missing (--config only) or not valid
+ * @throws {ConfigError} when a configuration file is not valid
  */
-export function serverOptions(settings: readonly SettingDefinition[], commandLine: Record<string, unknown>, defaultFile: string): Record<string, unknown> {
+export function serverOptions(settings: readonly SettingDefinition[], commandLine: Record<string, unknown>, repositoryFile: string, localFile: string): Record<string, unknown> {
 	const options = defaultOptions(settings);
 	const files: string[] = [];
 	const read = (file: string) => {
@@ -213,18 +219,12 @@ export function serverOptions(settings: readonly SettingDefinition[], commandLin
 		Object.assign(options, readConfigFile(file, settings).options);
 		files.push(file);
 	};
-	if (existsSync(defaultFile)) read(defaultFile);
-	const configFile = commandLine.config;
-	if (configFile != undefined) {
-		if (typeof configFile != "string" || configFile.length == 0) throw new ConfigError("--config must be given a file name");
-		if (!existsSync(configFile)) throw new ConfigError(`the configuration file ${configFile} does not exist`);
-		read(resolve(configFile));
-	}
+	for (const file of [repositoryFile, localFile]) if (existsSync(file)) read(file);
 
 	// the files read, for the running configuration of /stats (runningConfiguration())
 	options[CONFIG_FILES] = files;
 	for (const [option, value] of Object.entries(commandLine)) {
-		if (option == "config" || value === undefined) continue;
+		if (value === undefined) continue;
 		// a flag given without a value (null) is true
 		const setting = settings.find((s) => s.option == option);
 		options[option] = value === null && setting?.type == "boolean" ? true : value;
@@ -238,24 +238,25 @@ export const CONFIG_FILES = "config_files";
 
 // the settings whose values are not shown on /stats, which is public: the User-Agent may be one given to a deployment under
 // an agreement, the names of files and folders show the server's layout, and the spam blocker's lists would tell a
-// scanner what to avoid. Only whether they have their coded value is shown
-const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "addresses"];
+// scanner what to avoid. Only whether they have their coded value is shown. The Message Of The Day is shown on every page,
+// so it is not shown again here
+const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "addresses", "html"];
 const notShown = (setting: SettingDefinition): boolean => NOT_SHOWN.includes(setting.type) || setting.path == "fetch.userAgent";
 
 /**
- * the running configuration, for /stats: each setting (by its name in the file) with its value, and the configuration
- * files that were read. The values that are not shown are "(default)" when they have the value coded in the validator,
- * and otherwise "(set)". A file in the program's folder is shown by its name, and a --config file is not named
+ * the running configuration, for /stats: each setting (by its name in the file) with the value in effect, from the coded
+ * values, the configuration files and the command line together, and the configuration files that were read (by their
+ * names, as they are in the program's folder). The values that are not shown are "(default)" when they have the value
+ * coded in the validator, and otherwise "(set)"
  *
  * @param {SettingDefinition[]} settings  the settings of the server
  * @param {Record}              options   the options in effect (from serverOptions(), or given to loadConfig())
  * @param {string[]}            files     the configuration files that were read
- * @param {string}              defaultFile  the server's configuration file in the program's folder
  * @returns {StatsType} the rows of the page's Configuration table
  */
-export function runningConfiguration(settings: readonly SettingDefinition[], options: Record<string, unknown>, files: readonly string[], defaultFile: string): StatsType {
+export function runningConfiguration(settings: readonly SettingDefinition[], options: Record<string, unknown>, files: readonly string[]): StatsType {
 	const rows: StatsType = {
-		"configuration files": files.length == 0 ? "none (the coded values)" : files.map((f) => (resolve(f) == resolve(defaultFile) ? basename(f) : "a --config file")).join(", "),
+		"configuration files": files.length == 0 ? "none (the coded values)" : files.map((f) => basename(f)).join(", "),
 	};
 	// in the order of the sections of the repository's files
 	const SECTIONS = ["server", "features", "fetch", "traversal", "slr", "referenceData", "files", "spamBlocker"];

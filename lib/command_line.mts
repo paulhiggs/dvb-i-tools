@@ -5,9 +5,9 @@
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * The command line options of all-in-one.ts and csr.ts, and their help. Every option, except --config and --help, is
- * also a setting of the server's configuration file (config_file.mts, issue #147), and the default shown is the value
- * coded there. The options have no default values of their own, so that only the options given on the command line
+ * The command line options of all-in-one.ts and csr.ts, and their help. Every option, except --help, is also a setting of
+ * the server's configuration files (config_file.mts, issues #147 and #190), and the default shown is the value coded
+ * there. The options have no default values of their own, so that only the options given on the command line
  * override the configuration files
  */
 
@@ -18,7 +18,7 @@ import type { OptionDefinition } from "command-line-args"
 import commandLineUsage from "command-line-usage"
 import type { Section } from "command-line-usage"
 
-import { ALL_IN_ONE_CONFIG, ALL_IN_ONE_SETTINGS, CSR_CONFIG, CSR_SETTINGS, ConfigError, serverOptions } from "./config_file.mts"
+import { ALL_IN_ONE_CONFIG, ALL_IN_ONE_LOCAL_CONFIG, ALL_IN_ONE_SETTINGS, CSR_CONFIG, CSR_LOCAL_CONFIG, CSR_SETTINGS, ConfigError, serverOptions } from "./config_file.mts"
 import type { SettingDefinition } from "./config_file.mts"
 import { CORSlibrary, CORSmanual, CORSnone } from "./globals.mts"
 import { SLR_Processing_Modes } from "./slepr.mts"
@@ -43,12 +43,6 @@ const defaultOf = (settings: readonly SettingDefinition[], option: string): stri
 	return setting ? String(setting.invert ? !setting.default : setting.default) : "";
 };
 
-const configOption = (file: string): ServerOption => ({
-	name: "config",
-	type: String,
-	typeLabel: "{underline filename}",
-	description: `the configuration file, read over ${file} (which is read when it exists). The options given here win over both`,
-});
 const HELP: ServerOption = { name: "help", alias: "h", type: Boolean, description: "This help" };
 
 // the options of both servers
@@ -76,7 +70,6 @@ export const ALL_IN_ONE_OPTIONS: readonly ServerOption[] = [
 	{ name: "noslr", type: Boolean, typeLabel: "{underline flag}", description: "disallow Service List Registry validation" },
 	{ name: "nopl", type: Boolean, typeLabel: "{underline flag}", description: "disallow Playlist validation" },
 	{ name: "noait", type: Boolean, typeLabel: "{underline flag}", description: "disallow XML AIT validation" },
-	{ name: "motd", alias: "m", type: String, typeLabel: "{underline filename}", description: "local file name containing HTML for Message Of The Day" },
 	{ name: "workers", alias: "w", type: Number, description: "The number of worker threads to spawn. Default: 0 (a single process)" },
 	{ name: "allow_traversal", alias: "t", type: Boolean, description: "allow use of metadata traversal" },
 	{
@@ -97,14 +90,12 @@ export const ALL_IN_ONE_OPTIONS: readonly ServerOption[] = [
 		typeLabel: "{underline true|false}",
 		description: "allow documents to be retrieved from localhost and private network addresses (literal IP addresses only). Default: true",
 	},
-	configOption("all-in-one.json"),
 	HELP,
 ];
 
 export const CSR_OPTIONS: readonly ServerOption[] = [
 	...common(CSR_SETTINGS),
 	{ name: "workers", alias: "w", type: Number, description: "The number of worker threads to spawn. Default: 0 (one for each CPU)" },
-	configOption("csr.json"),
 	HELP,
 ];
 
@@ -137,7 +128,7 @@ const ALL_IN_ONE_HELP: Section[] = [
 	{ header: "DVB Service List and Content Guide validator", content: "Syntax and semantic validation of XML documents defined in DVB Blueblook A177 (DVB-I)" },
 	{ header: "Synopsis", content: "$ node all-in-one.ts <options>" },
 	{ header: "Options", optionList: [...ALL_IN_ONE_OPTIONS] },
-	{ header: "Configuration", content: "Every option, and the settings that have no option, can also be set in all-in-one.json (see the README)." },
+	{ header: "Configuration", content: "Every option, and the settings that have no option, can also be set in all-in-one.json, or in all-in-one.local.json over it (see the README)." },
 	...queryHelp(false),
 ];
 
@@ -145,7 +136,7 @@ const CSR_HELP: Section[] = [
 	{ header: "DVB Central Service Registry", content: "An implementaion of a DVB-I Service List Registry" },
 	{ header: "Synopsis", content: "$ node csr.ts <options>" },
 	{ header: "Options", optionList: [...CSR_OPTIONS] },
-	{ header: "Configuration", content: "Every option, and the settings that have no option, can also be set in csr.json (see the README)." },
+	{ header: "Configuration", content: "Every option, and the settings that have no option, can also be set in csr.json, or in csr.local.json over it (see the README)." },
 	...queryHelp(true),
 ];
 
@@ -155,11 +146,12 @@ const CSR_HELP: Section[] = [
  *
  * @param {"all-in-one" | "csr"} server  the server
  * @param {string[]}             argv    the command line (by default, the process's)
+ * @param {object}               files   the configuration files (by default, the server's in the program's folder)
  * @returns {Record<string, unknown>} the options, as loadConfig() takes them
  */
-export function commandLineOptions(server: "all-in-one" | "csr", argv?: string[]): Record<string, unknown> {
-	const [definitions, help, settings, defaultFile] =
-		server == "csr" ? [CSR_OPTIONS, CSR_HELP, CSR_SETTINGS, CSR_CONFIG] : [ALL_IN_ONE_OPTIONS, ALL_IN_ONE_HELP, ALL_IN_ONE_SETTINGS, ALL_IN_ONE_CONFIG];
+export function commandLineOptions(server: "all-in-one" | "csr", argv?: string[], files?: { repository: string; local: string }): Record<string, unknown> {
+	const [definitions, help, settings] = server == "csr" ? [CSR_OPTIONS, CSR_HELP, CSR_SETTINGS] : [ALL_IN_ONE_OPTIONS, ALL_IN_ONE_HELP, ALL_IN_ONE_SETTINGS];
+	const { repository, local } = files ?? (server == "csr" ? { repository: CSR_CONFIG, local: CSR_LOCAL_CONFIG } : { repository: ALL_IN_ONE_CONFIG, local: ALL_IN_ONE_LOCAL_CONFIG });
 	let given: commandLineArgs.CommandLineOptions;
 	try {
 		given = commandLineArgs([...definitions], argv ? { argv } : undefined);
@@ -174,7 +166,7 @@ export function commandLineOptions(server: "all-in-one" | "csr", argv?: string[]
 	}
 	delete given.help;
 	try {
-		return serverOptions(settings, given, defaultFile);
+		return serverOptions(settings, given, repository, local);
 	} catch (err) {
 		if (!(err instanceof ConfigError)) throw err;
 		console.log(chalk.red(err.message));

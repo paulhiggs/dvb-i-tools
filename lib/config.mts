@@ -10,13 +10,12 @@
  * decision to stop is left to the entry point
  */
 
-import chalk from "chalk"
 import commandLineArgs from "command-line-args"
 
-import { read_string_options, CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.mts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.mts"
 import { Default_SLEPR } from "./data_locations.mts"
 import { configureFetchPolicy } from "./safe_fetch.mts"
-import { readmyfile, HasProperty } from "./utils.mts"
+import { HasProperty } from "./utils.mts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, checkSetting, optionOrDefault } from "./config_file.mts"
 import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 
@@ -94,11 +93,8 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 	const fetchConcurrency = positiveWholeNumber(options, "fetch_concurrency"),
 		fetchesPerHost = positiveWholeNumber(options, "fetch_per_host");
 
-	let motd: string | undefined = undefined;
-	if (HasProperty(options, "motd")) {
-		console.log(chalk.yellow("reading Message Of The Day from " + chalk.green(options.motd)));
-		motd = readmyfile(options.motd, read_string_options) as string;
-	}
+	// the HTML of the Message Of The Day, from the configuration files (issue #190), or none when it is empty
+	const motd = typeof options.motd == "string" && options.motd.trim().length > 0 ? options.motd : undefined;
 
 	return Object.freeze({
 		features: Object.freeze(features),

@@ -208,10 +208,6 @@ export const Markets: DataLocation = { file: join(__dirname, resouces_subDir, ma
 const languagesFilename: string = "language-subtag-registry";
 export const IANA_Subtag_Registry: DataLocation = { file: join(pathIANA, languagesFilename), url: `https://www.iana.org/assignments/language-subtag-registry/${languagesFilename}` };
 
-export const MOTD: DataLocation = {
-	file: join(__dirname, "motd.html"),
-};
-
 /**
  * the location to give libxml2-wasm for a schema file, so that its <xs:include> and <xs:import> files are found.
  * libxml2-wasm does not open absolute Windows paths (c:/...), but does open file: URLs, whatever the working directory
