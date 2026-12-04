@@ -365,10 +365,14 @@ export type ValidationTiming = {
 	hosts: HostTiming[]; // slowest (most time spent) first
 };
 
-// how referenced images are checked: not at all, retrieved and checked (the default), or also requested scaled to check
-// that the server scales them (A177r8 clause 5.2.8.2.2), which doubles the image requests
-export type ImageChecking = "no" | "yes" | "scaled";
-export const IMAGE_CHECKING: ImageChecking[] = ["no", "yes", "scaled"];
+// how referenced images are checked: not at all, retrieved and checked (the default), also requested scaled to check that
+// the server scales them (A177r8 clause 5.2.8.2.2, which doubles the image requests), and either with their pixels decoded
+// for the colour checks (issue #179)
+export type ImageChecking = "no" | "yes" | "scaled" | "colour" | "scaled-colour";
+export const IMAGE_CHECKING: ImageChecking[] = ["no", "yes", "scaled", "colour", "scaled-colour"];
+// whether a choice asks for the scaled request, and for the colour checks
+export const imageScaling = (images: ImageChecking): boolean => images == "scaled" || images == "scaled-colour";
+export const imageColours = (images: ImageChecking): boolean => images == "colour" || images == "scaled-colour";
 
 /**
  * the choices made for a whole validation by the request that started it. They are set once, by the outermost validation,

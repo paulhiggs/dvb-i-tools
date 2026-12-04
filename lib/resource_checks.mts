@@ -12,14 +12,16 @@
 
 import SHA from "sha.js"
 
-import { currentFetchPolicy, currentValidation, deferRetrieval, firstReference, normaliseURL, safeFetch, sharedRetrieval, signaturePoliciesInEffect, currentRequest, connectionCertificatesChecked, responseSignaturesChecked } from "./safe_fetch.mts"
+import { currentFetchPolicy, currentValidation, deferRetrieval, firstReference, normaliseURL, safeFetch, sharedRetrieval, signaturePoliciesInEffect, currentRequest, connectionCertificatesChecked, responseSignaturesChecked, deferTask, imageColours, imageScaling } from "./safe_fetch.mts"
 import type { FetchedResponse, ValidationHandle } from "./safe_fetch.mts"
+import { measurePixels } from "./image_pixels.mts"
+import type { PixelMeasures } from "./image_pixels.mts"
 import { evaluateSignature, reportSignature } from "./jws_checks.mts"
 import type { SignatureEvaluation } from "./jws_checks.mts"
 import { prefetchConnection, reportConnection } from "./tls_checks.mts"
 import { readImageInfo } from "./image_format.mts"
 import type { ImageInfo } from "./image_format.mts"
-import { checkInlineImage, reportImage, reportImageScaling, scaledURL, scalingWidth } from "./image_checks.mts"
+import { checkImagePixels, checkInlineImage, inlineImageContent, reportImage, reportImageScaling, scaledURL, scalingWidth } from "./image_checks.mts"
 import { contentDigestCheck, parseInlineImageData } from "./digest_validation.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
 import { tva } from "./TVA_definitions.mts"
@@ -42,6 +44,7 @@ export type ResourceOutcome = {
 	ok: boolean; // a 2xx response was received
 	error?: string; // why the resource could not be retrieved
 	timedOut?: boolean; // it was not retrieved within the timeout (issue #192)
+	pixels?: PixelMeasures; // the measures of the pixels of an image, when the colour checks are asked for (issue #179)
 	elapsedMs?: number; // how long the retrieval took
 	status?: number;
 	statusText?: string;
@@ -70,9 +73,10 @@ export const digestsOf = (content: Buffer | string): Digests => ({
  * @param {boolean}          keepContent  keep the content in the result (only the first retrieval of a URL decides)
  * @param {boolean}          image        the resource is an image: it is retrieved with the image timeout (issue #192). Only
  *                                        the first retrieval of a URL decides
+ * @param {boolean}          pixels       measure the pixels of the image (the colour checks, issue #179)
  * @returns {Promise<ResourceOutcome>} the result of the retrieval. It never rejects
  */
-export function retrieveResource(url: string, validation?: ValidationHandle, keepContent: boolean = false, image: boolean = false): Promise<ResourceOutcome> {
+export function retrieveResource(url: string, validation?: ValidationHandle, keepContent: boolean = false, image: boolean = false, pixels: boolean = false): Promise<ResourceOutcome> {
 	return sharedRetrieval(
 		`resource ${normaliseURL(url)}`,
 		async (): Promise<ResourceOutcome> => {
@@ -93,6 +97,7 @@ export function retrieveResource(url: string, validation?: ValidationHandle, kee
 				if (keepContent) outcome.text = response.text();
 				outcome.digests = digestsOf(content);
 				outcome.image = readImageInfo(content);
+				if (pixels) outcome.pixels = await measurePixels(content);
 				// the signature is evaluated now, while the content is available, and compared with any policy when reported
 				if (responseSignaturesChecked(validation)) outcome.signature = evaluateSignature(response.jwsSignature, content, response.reportingEndpoints);
 			}
@@ -194,7 +199,12 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 		checkingImage = image != undefined && currentFetchPolicy().checkImages && images != "no";
 	if (isDataURI(location)) {
 		compareDigests?.(digestsOf(parseInlineImageData(element.content)));
-		if (checkingImage) checkInlineImage(element, image!.contentType, errs, image!.kind);
+		if (checkingImage) {
+			checkInlineImage(element, image!.contentType, errs, image!.kind);
+			// the pixels of an inline image are measured with the deferred work, as decoding is asynchronous (issue #179)
+			const content = imageColours(images) ? inlineImageContent(element) : undefined;
+			if (content) deferTask(async () => checkImagePixels(await measurePixels(content), "the inline image", element, errs));
+		}
 		return;
 	}
 
@@ -203,12 +213,12 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 	if (!compareDigests && !imageFirst && !signed.signature && !signed.certificates) return;
 
 	const validation = currentValidation(),
-		scaling = imageFirst && images == "scaled";
+		scaling = imageFirst && imageScaling(images);
 	// an XML AIT that is also validated (aits) keeps its content, so that its validation uses this retrieval (issue #134)
 	const keepContent = currentRequest().aits && element.attrAnyNsValueOr(tva.a_contentType) == dvbi.XML_AIT_CONTENT_TYPE;
 	if (signed.certificates) prefetchConnection(location, validation);
 	const work = (async () => {
-		const original = await retrieveResource(location, validation, keepContent, image != undefined);
+		const original = await retrieveResource(location, validation, keepContent, image != undefined, imageFirst && imageColours(images));
 		const target = scaling ? scalingWidth(original) : undefined,
 			request = target ? scaledURL(location, target) : undefined;
 		const scaled = request ? await retrieveResource(request, validation, false, true) : undefined;

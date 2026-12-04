@@ -24,7 +24,7 @@ import ErrorList, { WARNING, APPLICATION, INFORMATION } from "./error_list.mts"
 import { nestedTraversal, PLAYLIST_TYPE, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
 import type { ReportedErrorType, ErrorDescriptionType } from "./error_list.mts"
 import { unEntity, DuplicatedValue, parameterCheck, HexOrDecValue, DefaultProperty, HasProperty } from "./utils.mts"
-import { isPostcode, isASCII, isHTTPURL, isHTTPPathURL, isRTSPURL, isTAGURI, isUUIDformat, isDomainName } from "./pattern_checks.mts"
+import { isDataURI, isPostcode, isASCII, isHTTPURL, isHTTPPathURL, isRTSPURL, isTAGURI, isUUIDformat, isDomainName } from "./pattern_checks.mts"
 import { checkValidLogos } from "./related_material_checks.mts"
 import { sl_InvalidHrefValue, InvalidURL, DeprecatedElement, keys, InvalidCountryCode, CStermUsage } from "./common_errors.mts"
 import { mlLanguage, checkLanguage, checkXMLLangs, GetNodeLanguage } from "./multilingual_element.mts"
@@ -83,16 +83,19 @@ import { ValidateCMCDinDASH } from "./CMCDv2.mts"
 import { CMCD_custom_stats, LoadKnownCustomKeysRegistry } from "./CMCD_custom_keys.js"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_ELEMENT, EXTENSION_LOCATION_DASH_INSTANCE, EXTENSION_LOCATION_OTHER_DELIVERY } from "./extension_check.mts"
 import { ValidateAnySignaturePolicy } from "./related_material_checks.mts"
-import { checkReferencedResource, checkSignedResponse, retrieveResource, signaturePolicyOf } from "./resource_checks.mts"
+import { checkReferencedResource, checkSignedResponse, digestsOf, retrieveResource, signaturePolicyOf } from "./resource_checks.mts"
+import { readImageInfo } from "./image_format.mts"
+import { measurePixels } from "./image_pixels.mts"
 import { checkConnection } from "./tls_checks.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 import { ValidateSignaturePolicies } from "./signature_policies.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 
 import ContentGuideCheck, { CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_BS_CATEGORIES, type CG_Validator_Options } from "./cg_check.mts"
-import { allowTraversal, currentFetchPolicy, currentMarket, currentRequest, currentValidation, setDocumentRevision, deferRetrieval, deferTask, retrieveTraversal, safeFetch, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
+import { allowTraversal, currentFetchPolicy, currentMarket, currentRequest, currentValidation, setDocumentRevision, deferRetrieval, deferTask, imageColours, retrieveTraversal, safeFetch, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES, scheduleCoverage } from "./schedule_coverage.mts"
 import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlImageVariant, withImageVariant, withoutImageVariant } from "./image_variants.mts"
+import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
 import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
@@ -2690,9 +2693,14 @@ export default class ServiceListCheck {
 			return;
 		}
 		const imagesChecked = currentFetchPolicy().checkImages && currentRequest().images != "no";
+		// the colour checks of the service logos of each variant (issue #179)
+		const colours = imagesChecked && imageColours(currentRequest().images);
 		const validation = currentValidation();
 		const own = urlImageVariant(documentUrl),
 			base = withoutImageVariant(documentUrl);
+		// the service logos of each service in each variant, to compare the light and dark ones (IMV010)
+		const logosByVariant = new Map<string, Map<string, string[]>>();
+		if (own) logosByVariant.set(own, new Map(withLogos.map(([id, s]) => [id, s.logos])));
 
 		for (const variant of required.filter((v) => v != own)) {
 			const url = withImageVariant(base, variant);
@@ -2710,6 +2718,7 @@ export default class ServiceListCheck {
 					using SL = SchemaLoad(response.text(), new ErrorList(), "MKT015");
 					if (!SL || SL.root.name != dvbi.e_ServiceList) return refused("is not a service list");
 					const inVariant = servicesOf(SL.root as XmlElement);
+					logosByVariant.set(variant, new Map([...inVariant].map(([id, s]) => [id, s.logos])));
 					const checked = new Set<string>();
 					for (const [id, { service }] of withLogos) {
 						const logos = inVariant.get(id)?.logos ?? [];
@@ -2722,9 +2731,19 @@ export default class ServiceListCheck {
 							});
 						if (!imagesChecked) continue;
 						// the service logos of the variant, each retrieved once in the validation
+						// an inline (data:) logo of the variant needs no retrieval: its header, and with the colour checks its pixels,
+						// are checked against the variant (issue #179)
+						for (const logo of logos.filter((l) => isDataURI(l) && !checked.has(l))) {
+							checked.add(logo);
+							const content = inlineDataOf(logo);
+							if (!content) continue;
+							const where = `the inline service logo of service ${id.quote()}`;
+							checkImageVariant(readImageInfo(content), where, service, errs, variant);
+							if (colours) checkImagePixels(await measurePixels(content), where, service, errs, variant);
+						}
 						for (const logo of logos.filter((l) => isHTTPURL(l) && !checked.has(l))) {
 							checked.add(logo);
-							const outcome = await retrieveResource(logo, validation, false, true);
+							const outcome = await retrieveResource(logo, validation, false, true, colours);
 							if (!outcome.ok || !outcome.image)
 								errs.addError({
 									code: "MKT016",
@@ -2732,12 +2751,49 @@ export default class ServiceListCheck {
 									line: service.line,
 									key: MARKET,
 								});
-							else checkImageVariant(outcome.image, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant);
+							else {
+								checkImageVariant(outcome.image, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant);
+								if (outcome.pixels) checkImagePixels(outcome.pixels, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant);
+							}
 						}
 					}
 				}
 			);
 		}
+		// a service's light and dark logos of the same shape are not the same image (IMV010, issue #179): compared once every
+		// variant has been retrieved, by URL, and by the content digest of the retrieved logos
+		if (colours)
+			deferTask(async () => {
+				for (const [light, lights] of logosByVariant) {
+					if (!light.endsWith("_colour_light")) continue;
+					const dark = light.replace(/_colour_light$/, "_colour_dark"),
+						darks = logosByVariant.get(dark);
+					if (!darks) continue;
+					for (const [id, { service }] of withLogos) {
+						const l = lights.get(id) ?? [],
+							d = darks.get(id) ?? [];
+						if (l.length == 0 || d.length == 0) continue;
+						// the digest of a logo: retrieved, or of the data of an inline logo
+						const digest = async (logo: string) => {
+							if (isHTTPURL(logo)) return (await retrieveResource(logo, validation, false, true, true)).digests?.sha256;
+							const content = isDataURI(logo) ? inlineDataOf(logo) : undefined;
+							return content ? digestsOf(content).sha256 : undefined;
+						};
+						const lightDigests = new Set((await Promise.all(l.map(digest))).filter((x): x is string => x != undefined));
+						let same = l.some((logo) => d.includes(logo));
+						for (const logo of d) if (!same && lightDigests.has((await digest(logo)) ?? "")) same = true;
+						if (same)
+							errs.addError({
+								type: WARNING,
+								code: "IMV010",
+								message: `the service logos of service ${id.quote()} in the image variants ${light.quote()} and ${dark.quote()} are the same image, but one is for a dark background and the other for a light one`,
+								line: service.line,
+								key: MARKET,
+								clause: "A177r8 clause 5.2.8.2.1",
+							});
+					}
+				}
+			});
 	}
 
 	/*public*/ async doValidateServiceList(SLtext: string, errs: ErrorList, options: SL_Validator_Options = {}) : Promise<void> {

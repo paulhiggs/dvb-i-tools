@@ -66,7 +66,7 @@ export function checkMethod(req: express.Request, res: express.Response) : boole
 
 
 /**
- * how a request asks for referenced images to be checked: "no", "yes" or "scaled". For a /validate_* endpoint this is
+ * how a request asks for referenced images to be checked: "no", "yes", "scaled", "colour" or "scaled-colour" (issue #179). For a /validate_* endpoint this is
  * the images query parameter (GET) or the X-images header (POST); for /check it is the images form field.
  * Anything else (including nothing) is "yes"
  */

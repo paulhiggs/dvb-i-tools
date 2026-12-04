@@ -19,7 +19,7 @@ import { __dirname } from "./data_locations.mts"
 import { APPLICATION, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "./error_list.mts"
 import ErrorList from "./error_list.mts";
 import type { ErrorType, SeverityList } from "./error_list.mts"
-import type { ValidationTiming } from "./safe_fetch.mts"
+import type { ImageChecking, ValidationTiming } from "./safe_fetch.mts"
 
 import type { CGRequestType } from "./cg_check.mts"
 import { CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_WINDOW, CG_REQUEST_PROGRAM, CG_REQUEST_MORE_EPISODES, CG_REQUEST_BS_CATEGORIES, CG_REQUEST_BS_LISTS, CG_REQUEST_BS_CONTENTS } from "./cg_check.mts"
@@ -691,7 +691,7 @@ export type FormState = {
 	aits: boolean // validate the XML AITs that the document refers to
 	maxTraversal: string
 	maxDepth: string
-	images: "no" | "yes" | "scaled"
+	images: ImageChecking
 	signatureChecks: "both" | "connection" | "signature" | "none"
 }
 
@@ -841,7 +841,7 @@ export async function drawForm(
 	const marketChoice =
 		markets.length > 0 &&
 		html`<div class="choice sl-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
-	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests.</span></div>`;
+	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}${segmentChoice("images", "colour", "imgColour", "Yes with colour checks", images == "colour")}${segmentChoice("images", "scaled-colour", "imgScaledColour", "Yes with scaling and colour checks", images == "scaled-colour")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests. The colour checks also decode each image, and check its transparency and colours against the image variant of the request.</span></div>`;
 
 	res.write(String(html`<form class="panel" id="check-form" method="post" enctype="multipart/form-data"${modes.allowTraversal && raw(" data-live")}>
 <fieldset><legend>What to validate</legend><div class="seg">${types}</div></fieldset>
