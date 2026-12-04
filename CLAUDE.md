@@ -55,6 +55,8 @@ node --experimental-test-tag-filter=16 testsuite/test-documents.ts   # tags are 
 
 The match is exact. Each expected code must occur `count` times (default 1), and any unexpected code fails the test. A file with no expectation is reported as `todo`. `test-003-net/` is skipped when the network is unavailable.
 
+The URLs of images, XML AITs and other resources in the test documents are made up, and are not what they test, so a document test does not retrieve them (#123): `testIt()` turns the fetch policy's `retrieveReferencedResources` off around each validation. A content digest (`@integrity`) or signature policy is then checked as an attribute, but not compared with the resource (`contentDigestCheck()` given `undefined`). Only `test-003-net/` retrieves, from the testsuite's own files. Images are not checked (`checkImages` is off) and XML AITs are not validated (`aits` is not set) in the document tests either.
+
 ## Architecture
 
 ### Checkers
