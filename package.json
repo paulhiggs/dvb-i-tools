@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-tools.ts",
-	"version": "1.13.39",
+	"version": "1.13.40",
 	"description": "DVB-I V&V Tools - up to A177r8",
 	"keywords": [
 		"DVB-I"
@@ -39,13 +39,13 @@
 		"lint": "eslint . ",
 		"lint:fix": "eslint . --fix ",
 		"typecheck": "tsc --noEmit -p .",
-		"test-expressions": "node testsuite/test-expressions.ts",
-		"test-documents": "node testsuite/test-documents.ts",
-		"test-lookups": "node testsuite/test-lookups.ts",
-		"test-languages": "node testsuite/test-languages.ts",
-		"test-app": "node testsuite/test-app.ts",
-		"test-revisions": "node testsuite/test-revisions.ts",
-		"test": "node testsuite/test-runner.ts"
+		"test-expressions": "node check-testsuite.ts test-expressions.ts && node testsuite/test-expressions.ts",
+		"test-documents": "node check-testsuite.ts test-documents.ts && node testsuite/test-documents.ts",
+		"test-lookups": "node check-testsuite.ts test-lookups.ts && node testsuite/test-lookups.ts",
+		"test-languages": "node check-testsuite.ts test-languages.ts && node testsuite/test-languages.ts",
+		"test-app": "node check-testsuite.ts test-app.ts && node testsuite/test-app.ts",
+		"test-revisions": "node check-testsuite.ts test-revisions.ts && node testsuite/test-revisions.ts",
+		"test": "node check-testsuite.ts test-runner.ts && node testsuite/test-runner.ts"
 	},
 	"repository": {
 		"type": "git",
