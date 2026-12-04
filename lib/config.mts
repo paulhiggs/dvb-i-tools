@@ -17,6 +17,7 @@ import { Default_SLEPR } from "./data_locations.mts"
 import { configureFetchPolicy } from "./safe_fetch.mts"
 import { HasProperty } from "./utils.mts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.mts"
+import { spamEndpoints } from "./spam_disruptions.mts"
 import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 
 // initialise string formatting extensions
@@ -57,7 +58,7 @@ export type ValidatorConfig = Readonly<{
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_ban_days"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -107,7 +108,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		allowTraversal: options.allow_traversal == true,
 		spamBlocker:
 			options.spam_blocker == true
-				? Object.freeze({ endpoints: Object.freeze([...(value("spam_endpoints") as string[])]) as string[], banDays: value("spam_ban_days") as number })
+				? Object.freeze({ endpoints: Object.freeze(spamEndpoints(value("spam_endpoints") as string[], value("spam_additional_endpoints") as string[])) as string[], banDays: value("spam_ban_days") as number })
 				: undefined,
 		workers: options.workers ?? 0,
 		port: options.port,

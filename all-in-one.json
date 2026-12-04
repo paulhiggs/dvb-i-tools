@@ -23,15 +23,5 @@
 	"slr": { "file": "registries/slepr-main.xml", "mode": "default" },
 	"referenceData": { "useURLs": false },
 	"files": { "archive": "arch", "logs": "logs" },
-	"spamBlocker": {
-		"enabled": false,
-		"endpoints": [
-			"/wp-*", "/wordpress*", "/xmlrpc.php", "/.env*", "/.git/*", "/.git", "/.aws/*", "/.ssh/*", "/.vscode/*",
-			"/.ds_store", "/phpmyadmin*", "/pma/*", "/myadmin*", "/phpinfo*", "/info.php", "/cgi-bin/*", "/vendor/*",
-			"/_next/*", "/actuator*", "/api", "/api/*", "/app", "/app/*", "/admin*", "/administrator*", "/boaform/*",
-			"/hnap1*", "/owa/*", "/ecp/*", "/autodiscover/*", "/remote/*", "/solr/*", "/console*", "/manager/*",
-			"/druid/*", "/telescope/*", "/server-status", "/config.json", "/backup*"
-		],
-		"banDays": 7
-	}
+	"spamBlocker": { "enabled": false, "additionalEndpoints": [], "banDays": 7 }
 }
