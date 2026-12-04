@@ -101,7 +101,7 @@ A traversed document's results are kept in a summary list (`ErrorList.summaryOnl
 
 ### Network access and traversal
 
-[lib/safe_fetch.mts](lib/safe_fetch.mts) is the only module that may retrieve a URL supplied by a client or found in a validated document. It enforces the fetch policy: http(s) only, an optional private-address block, a 10 MB size limit, a timeout and a concurrency limit. It also enforces the traversal limits: depth, document count, and de-duplication by URL.
+[lib/safe_fetch.mts](lib/safe_fetch.mts) is the only module that may retrieve a URL supplied by a client or found in a validated document. It enforces the fetch policy: http(s) only, an optional private-address block, a 10 MB size limit, a timeout (`fetch.timeoutMs`, and the longer `fetch.imageTimeoutMs` for an image, which `retrieveResource(…, image)` asks for, #192) and a concurrency limit. It also enforces the traversal limits: depth, document count, and de-duplication by URL.
 
 A validation opens `using scope = ValidationScope.open()`. While the synchronous rules run, any network work is registered with `deferRetrieval(retrieve, complete)` or `deferTask()`. That work only runs at `scope.finish()`. Retrievals then run ahead concurrently, but the completions run in the order they were registered, so the report order stays deterministic. A nested validation of a traversed document opens a child scope that shares its parent's budget. Do not `await` a fetch directly inside rule code; use `deferRetrieval`.
 

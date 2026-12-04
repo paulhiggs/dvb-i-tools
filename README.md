@@ -195,6 +195,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `features.slr` | `--noslr` (the opposite) | `true` | yes |  | offer Service List Registry validation |
 | `features.ait` | `--noait` (the opposite) | `true` | yes |  | offer XML AIT validation |
 | `features.csr` | `--nocsr` (the opposite) | `true` | yes |  | offer the SLR function (/query) |
+| `fetch.imageTimeoutMs` |  | `10000` | yes |  | the timeout of the retrieval of an image (ms): images can be large, and do not hold up the traversal (issue #192) |
 | `fetch.maxResponseBytes` |  | `10485760` | yes |  | the largest response that is retrieved |
 | `fetch.concurrency` | `--fetch_concurrency` | `16` | yes |  | the most documents retrieved at the same time |
 | `fetch.perHost` | `--fetch_per_host` | `8` | yes |  | the most documents retrieved at the same time from one host |
@@ -246,7 +247,9 @@ For the `/validate_*` endpoints, add `images=no`, `images=yes` or `images=scaled
 
 Referenced resources that are not images (applications, program URLs...) have their signature policy (`@verificationPolicy`) and content digest (`@integrity`) checked, with the same single retrieval.
 
-- `IMG001` the image could not be retrieved (network error, timeout or a refused URL)
+- `IMG001` the image could not be retrieved (a network error or a refused URL)
+- `IMG014` (warning) the image did not arrive within `fetch.imageTimeoutMs` (10 s by default). It may be very slow rather than missing (issue #192)
+- `IMG015` (information) the image arrived, but took longer than `fetch.timeoutMs` (3 s by default), the time a document may take: a client would show it late
 - `IMG002` the image request did not return a `2xx` status
 - `IMG003` (warning) the response `Content-Type` is not the signalled `@contentType`
 - `IMG004` the resource is not a readable image, or has no pixels

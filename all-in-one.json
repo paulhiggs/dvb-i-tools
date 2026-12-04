@@ -13,6 +13,7 @@
 	"fetch": {
 		"userAgent": "DVB-I validator",
 		"timeoutMs": 3000,
+		"imageTimeoutMs": 10000,
 		"maxResponseBytes": 10485760,
 		"concurrency": 16,
 		"perHost": 8,

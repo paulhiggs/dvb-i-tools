@@ -2724,7 +2724,7 @@ export default class ServiceListCheck {
 						// the service logos of the variant, each retrieved once in the validation
 						for (const logo of logos.filter((l) => isHTTPURL(l) && !checked.has(l))) {
 							checked.add(logo);
-							const outcome = await retrieveResource(logo, validation);
+							const outcome = await retrieveResource(logo, validation, false, true);
 							if (!outcome.ok || !outcome.image)
 								errs.addError({
 									code: "MKT016",

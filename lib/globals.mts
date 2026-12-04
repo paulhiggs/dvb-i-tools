@@ -25,6 +25,8 @@ export const SHUTDOWN_SIGNALS: NodeJS.Signals[] = ["SIGTERM", "SIGINT"];
 // gives others (fetch.userAgent and fetch.timeoutMs, issue #147)
 export const DEFAULT_USER_AGENT = "DVB-I validator";
 export const DEFAULT_FETCH_TIMEOUT_MS = 3000;
+// images can be large, and a client does not wait for them to go on (issue #192): ZDF's 300-490 KB PNGs took 3.4-8.0 s
+export const DEFAULT_IMAGE_TIMEOUT_MS = 10000;
 
 export const CORSmanual: string = "manual",
 	CORSlibrary: string = "library",
