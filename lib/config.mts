@@ -31,7 +31,7 @@ export type ValidatorConfig = Readonly<{
 	slrMode: string; // how /query responses are produced
 	corsMode: string; // "library", "manual" or "none"
 	allowTraversal: boolean; // validations may traverse into referenced documents
-	spamBlocker?: Readonly<SpamBlockerSettings>; // the endpoints of the spam blocker, when it is enabled
+	spamBlocker?: Readonly<SpamBlockerSettings>; // the endpoints and ban of the spam blocker, when it is enabled (issue #198)
 	workers: number; // 0 for a single process, otherwise the number of cluster workers
 	port: number; // HTTP
 	sport: number; // HTTPS
@@ -57,7 +57,7 @@ export type ValidatorConfig = Readonly<{
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_protocol", "spam_redirections"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_ban_days"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -107,7 +107,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		allowTraversal: options.allow_traversal == true,
 		spamBlocker:
 			options.spam_blocker == true
-				? Object.freeze({ endpoints: value("spam_endpoints") as string[], protocol: value("spam_protocol") as string, redirections: value("spam_redirections") as string[] })
+				? Object.freeze({ endpoints: Object.freeze([...(value("spam_endpoints") as string[])]) as string[], banDays: value("spam_ban_days") as number })
 				: undefined,
 		workers: options.workers ?? 0,
 		port: options.port,

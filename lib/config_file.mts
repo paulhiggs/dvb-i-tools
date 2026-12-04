@@ -19,7 +19,6 @@
 
 import { existsSync, readFileSync } from "fs"
 import { basename, dirname, resolve } from "path"
-import { isIP } from "net"
 import chalk from "chalk"
 
 import { __dirname, Default_SLEPR } from "./data_locations.mts"
@@ -27,6 +26,7 @@ import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEO
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
 import { HasProperty } from "./utils.mts"
+import { DEFAULT_SPAM_ENDPOINTS, endpointProblem } from "./spam_disruptions.mts"
 import type { StatsType } from "./globals.mts"
 
 // a problem with the configuration, which stops the validator from starting
@@ -39,12 +39,12 @@ export class ConfigError extends Error {}
  * - count: a whole number, 0 or more
  * - positive: a whole number, 1 or more
  * - path: the name of a file or folder. A relative name in a configuration file is relative to the folder of that file
- * - endpoints: a list of URL paths, each starting with "/"
- * - addresses: a list of IP addresses
+ * - endpoints: a list of URL paths, each starting with "/", and a prefix when it ends with "*". None may match a path of the
+ *   validator (spam_disruptions.mts)
  * - html: markup the validator shows as it is (the Message Of The Day), or "" for none
  * - limit: a whole number, 1 or more, or "unlimited" (issue #194)
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "addresses" | "html" | "limit";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit";
 
 // the value of a "limit" setting with no limit
 export const UNLIMITED = "unlimited";
@@ -76,9 +76,8 @@ const commonSettings = (port: number, workers: { default: number; description: s
 	{ path: "referenceData.useURLs", option: "urls", type: "boolean", default: false, description: "load the reference data from the network" },
 	{ path: "files.logs", option: "logs", type: "path", default: resolve(__dirname, "logs"), description: "the folder of the request log, used when it exists" },
 	{ path: "spamBlocker.enabled", option: "spam_blocker", type: "boolean", default: false, description: "enable the frustrator for network scanners" },
-	{ path: "spamBlocker.endpoints", option: "spam_endpoints", type: "endpoints", default: [], description: "the paths the spam blocker answers with a redirect" },
-	{ path: "spamBlocker.protocol", option: "spam_protocol", type: "string", values: ["http", "https"], default: "http", description: "the protocol of the spam blocker's redirects" },
-	{ path: "spamBlocker.redirections", option: "spam_redirections", type: "addresses", default: [], description: "the addresses of the spam blocker's redirects" },
+	{ path: "spamBlocker.endpoints", option: "spam_endpoints", type: "endpoints", default: DEFAULT_SPAM_ENDPOINTS, description: "the paths that ban the host that asks for one, each a path or a prefix ending with \"*\"" },
+	{ path: "spamBlocker.banDays", option: "spam_ban_days", type: "positive", default: 7, description: "how many days a host that asked for one of the paths is banned for" },
 ];
 
 const feature = (name: string, option: string, what: string): SettingDefinition => ({ path: `features.${name}`, option, type: "boolean", default: true, invert: true, description: `offer ${what}` });
@@ -114,6 +113,12 @@ export const ALL_IN_ONE_CONFIG: string = resolve(__dirname, "all-in-one.json"),
 	ALL_IN_ONE_LOCAL_CONFIG: string = resolve(__dirname, "all-in-one.local.json"),
 	CSR_LOCAL_CONFIG: string = resolve(__dirname, "csr.local.json");
 
+// the settings that have been removed, and why, so that a file that still has one says so (issue #198)
+const REMOVED_SETTINGS: Readonly<Record<string, string>> = {
+	"spamBlocker.protocol": "the spam blocker no longer redirects: it bans the host (issue #198)",
+	"spamBlocker.redirections": "the spam blocker no longer redirects: it bans the host (issue #198)",
+};
+
 const isWholeNumber = (value: unknown): value is number => typeof value == "number" && Number.isInteger(value);
 
 /**
@@ -138,12 +143,11 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 			return isWholeNumber(value) && value > 0 ? undefined : "must be a positive whole number";
 		case "limit":
 			return (isWholeNumber(value) && value > 0) || value === UNLIMITED ? undefined : `must be a positive whole number or ${JSON.stringify(UNLIMITED)}`;
-		case "endpoints":
+		case "endpoints": {
 			if (!Array.isArray(value)) return "must be a list of paths";
-			return value.every((v) => typeof v == "string" && v.startsWith("/")) ? undefined : 'must be a list of paths, each starting with "/"';
-		case "addresses":
-			if (!Array.isArray(value)) return "must be a list of IP addresses";
-			return value.every((v) => typeof v == "string" && isIP(v) != 0) ? undefined : "must be a list of IP addresses";
+			const problems = value.map(endpointProblem).filter((problem) => problem != undefined);
+			return problems.length == 0 ? undefined : `has paths that cannot be given: ${problems.join("; ")}`;
+		}
 		case "html":
 			return typeof value == "string" ? undefined : "must be a string of HTML";
 	}
@@ -199,6 +203,7 @@ export function readConfigFile(file: string, settings: readonly SettingDefinitio
 					options[setting.option] = setting.invert ? !resolved : resolved;
 				}
 			} else if (settings.some((s) => s.path.startsWith(`${path}.`))) visit(child, path);
+			else if (HasProperty(REMOVED_SETTINGS, path)) problems.push(`${path} is no longer a setting: ${REMOVED_SETTINGS[path]}`);
 			else problems.push(`${path} is not a setting`);
 		}
 	};
@@ -247,7 +252,7 @@ export const CONFIG_FILES = "config_files";
 // an agreement, the names of files and folders show the server's layout, and the spam blocker's lists would tell a
 // scanner what to avoid. Only whether they have their coded value is shown. The Message Of The Day is shown on every page,
 // so it is not shown again here
-const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "addresses", "html"];
+const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "html"];
 const notShown = (setting: SettingDefinition): boolean => NOT_SHOWN.includes(setting.type) || setting.path == "fetch.userAgent";
 
 /**
