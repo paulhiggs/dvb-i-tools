@@ -16,7 +16,7 @@ import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } fro
 import { Default_SLEPR } from "./data_locations.mts"
 import { configureFetchPolicy } from "./safe_fetch.mts"
 import { HasProperty } from "./utils.mts"
-import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, checkSetting, optionOrDefault } from "./config_file.mts"
+import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.mts"
 import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 
 // initialise string formatting extensions
@@ -50,7 +50,7 @@ export type ValidatorConfig = Readonly<{
 		imageTimeoutMs: number; // of the retrieval of an image (issue #192)
 		maxResponseBytes: number;
 	}>;
-	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal
+	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal (maxDocuments is Infinity for "unlimited", issue #194)
 	settings: Readonly<Record<string, unknown>>; // the value of every setting (by its option), for the running configuration of /stats
 	configFiles: readonly string[]; // the configuration files that were read
 }>;
@@ -128,7 +128,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 			imageTimeoutMs: value("image_timeout_ms") as number,
 			maxResponseBytes: value("max_response_bytes") as number,
 		}),
-		traversal: Object.freeze({ maxDocuments: value("max_traversal") as number, maxDepth: value("max_depth") as number }),
+		traversal: Object.freeze({ maxDocuments: value("max_traversal") === UNLIMITED ? Infinity : (value("max_traversal") as number), maxDepth: value("max_depth") as number }),
 		settings: Object.freeze(Object.fromEntries(ALL_IN_ONE_SETTINGS.map((s) => [s.option, value(s.option)]))),
 		configFiles: Object.freeze(Array.isArray(options[CONFIG_FILES]) ? [...(options[CONFIG_FILES] as string[])] : []),
 	});
