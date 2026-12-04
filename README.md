@@ -128,8 +128,8 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--SLRmode <mode>` select the type of processing for the SLR response
   - `"default"` - default mode - according to A177 specification
 - `--allow_traversal [-t]` flag to allow document-to-document traversal <span style="color:red">(experimental, takes much time)</span>	
-- `--fetch_concurrency <number>` maximum number of documents retrieved at the same time (default: 8). During traversal, referenced documents are downloaded ahead while earlier ones are validated; results are still reported in the order the documents are referenced. Use `1` to make one request at a time.
-- `--fetch_per_host <number>` maximum number of documents retrieved at the same time from any one host (default: 4), within `--fetch_concurrency`. This stops a single server, such as an image server referenced by every programme, being sent more requests at once than it can answer within the timeout.
+- `--fetch_concurrency <number>` maximum number of documents retrieved at the same time (default: 16). It is shared by all the validations the server runs at once. During traversal, referenced documents are downloaded ahead while earlier ones are validated; results are still reported in the order the documents are referenced. Use `1` to make one request at a time.
+- `--fetch_per_host <number>` maximum number of documents retrieved at the same time from any one host (default: 8), within `--fetch_concurrency`. On the BMT Germany testbed, 8 was 39% faster than 4 without slowing its servers, while 16 slowed them (issue #156). This stops a single server, such as an image server referenced by every programme, being sent more requests at once than it can answer within the timeout.
 - `--allow_private_fetch <true|false>` allow documents to be retrieved from `localhost` and private network addresses (default: true). Set to `false` on a public deployment. Only literal IP addresses and `localhost` are recognised, not hostnames that resolve to private addresses.
 - `--workers [-w] <number>` the number of cluster workers (default: 0, a single process)
 - `--spam_blocker [-b]` enable the frustrator for network scanners, with the endpoints of `spamBlocker` in the [configuration file](#configuration-files) (default: false)
@@ -197,8 +197,8 @@ The settings (the default of a file or folder is in the program's folder):
 | `features.ait` | `--noait` (the opposite) | `true` | yes |  | offer XML AIT validation |
 | `features.csr` | `--nocsr` (the opposite) | `true` | yes |  | offer the SLR function (/query) |
 | `fetch.maxResponseBytes` |  | `10485760` | yes |  | the largest response that is retrieved |
-| `fetch.concurrency` | `--fetch_concurrency` | `8` | yes |  | the most documents retrieved at the same time |
-| `fetch.perHost` | `--fetch_per_host` | `4` | yes |  | the most documents retrieved at the same time from one host |
+| `fetch.concurrency` | `--fetch_concurrency` | `16` | yes |  | the most documents retrieved at the same time |
+| `fetch.perHost` | `--fetch_per_host` | `8` | yes |  | the most documents retrieved at the same time from one host |
 | `fetch.allowPrivateAddresses` | `--allow_private_fetch` | `true` | yes |  | allow retrievals from localhost and private network addresses |
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
 | `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit |
