@@ -10,5 +10,5 @@ selfsigned.key
 selfsigned.crt
 *.pem
 
-# private configuration files, given with --config (issue #147)
+# the local configuration files of a deployment: all-in-one.local.json and csr.local.json (issue #190)
 *.local.json

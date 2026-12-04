@@ -52,10 +52,9 @@ The server can be reloaded with an updated `slepr-master.xml` file by invoking i
   - `"default"` - default mode - according to A177 specification
   - `"italy"` - process the SLR response accirding to Italian method
 - `--spam_blocker [-b]` enable the frustrator for network scanners (default: false)
-- `--config <filename>` the configuration file, read over `csr.json`
 - `--help [-h]` server and client command help
 
-Every option, and the User-Agent, timeout, TLS files, log folder and spam blocker settings, can also be set in `csr.json` in the program's folder, or in the file given with `--config` (see [Configuration files](#configuration-files)).
+Every option, and the User-Agent, timeout, TLS files, log folder and spam blocker settings, can also be set in `csr.json` in the program's folder, or in `csr.local.json` over it (see [Configuration files](#configuration-files)).
 
 If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
 
@@ -113,7 +112,6 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--urls [-u]` forces the classification scheme, country and language values to be read from the internet. Default is to load values from local files.
 - `--port [-p] <port>` set the HTTP listening port (default: 3030)
 - `--sport [-s] <port>` set the HTTPS listening port (default: 3031)
-- `--motd [-m] <filename>` file to read for Message of the Day (default: `motd.html`). The content security policy of the pages refuses inline scripts, `<style>` elements and `style` attributes, so the message can only use plain markup and the validator's own classes
 - `--nocsr` flag to disable SLR operation (default: false)
 - `--nocg` flag to disable Content Guide validation (default: false)
 - `--nosl` flag to disable Service List validation (default: false)
@@ -133,40 +131,40 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--allow_private_fetch <true|false>` allow documents to be retrieved from `localhost` and private network addresses (default: true). Set to `false` on a public deployment. Only literal IP addresses and `localhost` are recognised, not hostnames that resolve to private addresses.
 - `--workers [-w] <number>` the number of cluster workers (default: 0, a single process)
 - `--spam_blocker [-b]` enable the frustrator for network scanners, with the endpoints of `spamBlocker` in the [configuration file](#configuration-files) (default: false)
-- `--config <filename>` the configuration file, read over `all-in-one.json` (see [Configuration files](#configuration-files))
 - `--help [-h]` server and client command help
 
 Documents retrieved for validation (by URL or by traversal) must use `http:` or `https:`, are limited to 10 MB and a 3 second timeout. A single validation traverses at most 10 levels deep. These limits, and the others that have no option, are settings of the [configuration file](#configuration-files).
 
 ### Configuration files
 
-Each server has a configuration file in the program's folder (the folder of `all-in-one.ts` and `csr.ts`): **`all-in-one.json`** for `all-in-one.ts`, and **`csr.json`** for `csr.ts`. They set every command line option, and the settings that have no option, such as the User-Agent, the timeouts and the size limits. The copies in the repository have the values coded in the validator, so a server started without changing them behaves as it did before the files existed.
+Each server has two configuration files in the program's folder (the folder of `all-in-one.ts` and `csr.ts`): the repository's, **`all-in-one.json`** for `all-in-one.ts` and **`csr.json`** for `csr.ts`, and a deployment's own, **`all-in-one.local.json`** and **`csr.local.json`** (issue #190). They set every command line option, and the settings that have no option, such as the User-Agent, the timeouts and the size limits. The copies in the repository have the values coded in the validator, so a server started without changing them behaves as it did before the files existed.
 
 A server's options come from, in this order, each one over the ones before:
 1. the values coded in the validator
-2. the server's file in the program's folder, when it exists
-3. the file given with `--config <file>`, which must exist. A relative name is relative to the folder the server is started from. This file only needs the settings that differ.
+2. the repository's file (`all-in-one.json` or `csr.json`), when it exists
+3. the deployment's local file (`all-in-one.local.json` or `csr.local.json`), when it exists. It only needs the settings that differ.
 4. the options given on the command line
 
 A relative file or folder name in a configuration file (such as `slr.file` or `server.tls.key`) is relative to the folder of that configuration file. Each file read is shown at start-up (`reading configuration from …`).
 
-The running configuration is shown in the **Configuration** table of `/stats`: each setting, by its name in the file, with its value, and the configuration files that were read. `/stats` is public, so some values are not shown: the User-Agent, the names of files and folders, and the spam blocker's endpoints and redirections are shown only as `(default)`, when they have the value coded in the validator, or `(set)`. A `--config` file is not named.
+The running configuration is shown in the **Configuration** table of `/stats`: each setting, by its name in the file, with the value in effect (from the coded values, both files and the command line together), and the configuration files that were read. `/stats` is public, so some values are not shown: the User-Agent, the names of files and folders, the spam blocker's endpoints and redirections, and the Message Of The Day (which every page shows) are shown only as `(default)`, when they have the value coded in the validator, or `(set)`.
 
 A file is checked when the server starts. A file that cannot be read or is not JSON, an unknown setting (including a setting of the other server's file), and a value of the wrong type or out of range are all reported together, and the server does not start.
 
-A setting that should not be in the repository, such as a User-Agent given to a deployment by the operator of a service list, goes in another file outside the repository, given with `--config`. A file named `*.local.json` in the checkout is ignored by git.
+A setting that should not be in the repository, such as a User-Agent given to a deployment by the operator of a service list, goes in the local file, which git ignores (`*.local.json`), so updating the checkout does not change it. There is no other configuration file: a deployment that wants to try other settings changes its local file.
 
-For example, a deployment's own file:
+For example, a deployment's `all-in-one.local.json`:
 
 ```json
 {
+	"server": { "motd": "<p>This validator is updated on Mondays.</p>" },
 	"fetch": { "userAgent": "Example validator/1.0 (operations@example.com)" },
 	"traversal": { "allowed": true, "maxDocuments": 500 },
 	"spamBlocker": { "enabled": true, "endpoints": ["/api", "/app"], "protocol": "http", "redirections": ["192.0.2.1"] }
 }
 ```
 
-`node all-in-one.ts --config /etc/dvb-i-tools/validator.json`
+**The Message Of The Day** is `server.motd`: the HTML shown at the top of each page, or none when it is empty (the default). It is set in the configuration files only; there is no command line option, and the validator no longer reads `motd.html`. The content security policy of the pages refuses inline scripts, `<style>` elements and `style` attributes, so the message can only use plain markup and the validator's own classes.
 
 The settings (the default of a file or folder is in the program's folder):
 
@@ -189,6 +187,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `spamBlocker.endpoints` |  | `[]` | yes | yes | the paths the spam blocker answers with a redirect |
 | `spamBlocker.protocol` |  | `"http"` | yes | yes | the protocol of the spam blocker's redirects (`http`, `https`) |
 | `spamBlocker.redirections` |  | `[]` | yes | yes | the addresses of the spam blocker's redirects |
+| `server.motd` |  | `""` | yes |  | the HTML of the Message Of The Day, shown at the top of each page (none when empty) |
 | `server.maxDocumentBytes` |  | `10485760` | yes |  | the largest document that can be sent to be validated |
 | `features.sl` | `--nosl` (the opposite) | `true` | yes |  | offer Service List validation |
 | `features.pl` | `--nopl` (the opposite) | `true` | yes |  | offer Playlist validation |
@@ -203,7 +202,6 @@ The settings (the default of a file or folder is in the program's folder):
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
 | `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit |
 | `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into |
-| `files.motd` | `--motd` | `"motd.html"` | yes |  | the HTML of the Message Of The Day, used when it exists |
 | `files.archive` |  | `"arch"` | yes |  | the folder the documents validated are archived in, used when it exists |
 
 `server.workers` of `csr.json` is 0 for one worker for each CPU (the most is the number of CPUs).

@@ -262,7 +262,7 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
  * @param {string}  pageTitle  the title
  * @param {boolean} secure     whether the page is served over HTTPS
  * @param {string}  label      the heading, if not the title
- * @param {string}  motd       the message of the day (HTML from the --motd file)
+ * @param {string}  motd       the message of the day (HTML from the configuration files, issue #190)
  * @param {boolean} scriptInHead  whether the page script is loaded (deferred) from the head. The /check page loads it
  *                                after the form instead, so that the form works while the results are still arriving
  * @returns {string} the HTML

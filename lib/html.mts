@@ -10,7 +10,7 @@
  *   html`<td>${value}</td>`   the value is escaped with escapeHTML()
  *   text(value)               the value shown as text, with HTMLize(): also escapes = and makes hyphens non-breaking, so
  *                             codes and messages are not broken across lines at a hyphen
- *   raw(markup)               markup the validator itself provides (the stylesheet, scripts, the --motd message); never use
+ *   raw(markup)               markup the validator itself provides (the stylesheet, scripts, the Message Of The Day of the configuration); never use
  *                             it for a value from a document or a request
  * An interpolated array is joined, and undefined, null and false give nothing, so ${cond && html`...`} can be used
  */

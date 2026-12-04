@@ -23,7 +23,7 @@ import { read_string_options } from "../globals.mts"
 import { __dirname } from "../data_locations.mts"
 import type { ValidatorServices } from "../services.mts"
 import type { ValidatorConfig } from "../config.mts"
-import { ALL_IN_ONE_CONFIG, ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.mts"
+import { ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.mts"
 
 const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString());
 
@@ -35,7 +35,7 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string
  * @returns {express.Router} the router
  */
 export function infoRouter(config: ValidatorConfig, services: ValidatorServices): express.Router {
-	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles, ALL_IN_ONE_CONFIG);
+	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles);
 	const router = express.Router();
 	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, csr } = services;
 
