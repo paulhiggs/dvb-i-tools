@@ -28,10 +28,11 @@ const DigestRegexp = /^(?<algorithm>([a-z\d]+))=:(?<digest>([a-zA-Z\d]+)):$/;
 * @param {XmlElement} element  The XML element possibly containing the @integrity attribute
 * @param {ErrorList}  errs     The class where errors and warnings relating to the serivce list processing are stored
 * @param {string}     errCode  Error code prefix for reporting
-* @returns {((digests: Digests | null) => void) | null} null if the element has no content digest, otherwise the check,
-*          to be called with the digests of the resource, or null if the resource could not be retrieved
+* @returns {((digests: Digests | null | undefined) => void) | null} null if the element has no content digest, otherwise the
+*          check, to be called with the digests of the resource, null if the resource could not be retrieved, or undefined
+*          if it is not retrieved (the test documents, issue #123): the attribute is then checked, but not compared
 */
-export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode: string) : ((digests: Digests | null) => void) | null {
+export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode: string) : ((digests: Digests | null | undefined) => void) | null {
 	if (!element) {
 		errs.addError({ type: APPLICATION, code: "VD000", message: "contentDigestCheck() called with element==null" });
 		return null;
@@ -39,8 +40,9 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 
 	const contentDigests = element.attrAnyNsValueOr(tva.a_integrity);
 	if (contentDigests) {
-		// compare the resource with each digest. digests is null when the resource could not be retrieved
-		const checkDigests = (digests: Digests | null) : void => {
+		// compare the resource with each digest. digests is null when the resource could not be retrieved, and undefined when it
+		// is not retrieved
+		const checkDigests = (digests: Digests | null | undefined) : void => {
 			contentDigests.split(",").forEach( (contentDigest: string) => {
 				const result = contentDigest.match(DigestRegexp);
 				if (result?.groups) {
@@ -96,7 +98,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 					description: "There is limited merit in including the content digest and inline images in the same document.",
 				});
 
-			if (!digests)
+			if (digests === null)
 				errs.addError({
 					type: INFORMATION,
 					code: `${errCode}${isDataURI(element.content)?"i":"u"}`,

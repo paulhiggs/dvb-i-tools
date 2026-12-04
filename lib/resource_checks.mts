@@ -182,6 +182,13 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 	const policy = codes.policy ? ValidateAnySignaturePolicy(element, documentInfo, errs, codes.policy) : undefined;
 	if (!element) return;
 
+	// with retrieval turned off (the test documents, whose URLs are made up), the attributes are checked, but nothing is
+	// retrieved, so the content is not compared (issue #123). An inline (data:) resource needs no retrieval
+	if (!currentFetchPolicy().retrieveReferencedResources && !isDataURI(element.content.trim())) {
+		compareDigests?.(undefined);
+		return;
+	}
+
 	const images = currentRequest().images;
 	const location = element.content.trim(),
 		checkingImage = image != undefined && currentFetchPolicy().checkImages && images != "no";

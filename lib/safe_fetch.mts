@@ -37,6 +37,9 @@ export type FetchPolicy = {
 	fetchesPerHost: number // maximum number of retrievals in progress at once from one host (within fetchConcurrency)
 	checkConnectionCertificates: boolean // check the certificate chain of an HTTPS connection against a signature policy (tls_checks.mts)
 	checkResponseSignatures: boolean // check the X-JWS-Signature of a response against a signature policy (jws_checks.mts)
+	// retrieve the resources that a document refers to, for their content digests, signature policies and image checks
+	// (checkReferencedResource()). The test documents turn it off, as the URLs in them are made up (issue #123)
+	retrieveReferencedResources: boolean
 };
 
 const policy: FetchPolicy = {
@@ -53,6 +56,7 @@ const policy: FetchPolicy = {
 	fetchesPerHost: 8,
 	checkConnectionCertificates: false,
 	checkResponseSignatures: false,
+	retrieveReferencedResources: true,
 };
 
 /*
