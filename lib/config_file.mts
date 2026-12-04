@@ -23,7 +23,7 @@ import { isIP } from "net"
 import chalk from "chalk"
 
 import { __dirname, Default_SLEPR } from "./data_locations.mts"
-import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.mts"
+import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.mts"
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
 import { HasProperty } from "./utils.mts"
@@ -90,6 +90,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	feature("slr", "noslr", "Service List Registry validation"),
 	feature("ait", "noait", "XML AIT validation"),
 	feature("csr", "nocsr", "the SLR function (/query)"),
+	{ path: "fetch.imageTimeoutMs", option: "image_timeout_ms", type: "positive", default: DEFAULT_IMAGE_TIMEOUT_MS, description: "the timeout of the retrieval of an image (ms)" },
 	{ path: "fetch.maxResponseBytes", option: "max_response_bytes", type: "positive", default: 10 * MB, description: "the largest response that is retrieved" },
 	{ path: "fetch.concurrency", option: "fetch_concurrency", type: "positive", default: 16, description: "the most documents retrieved at the same time" },
 	{ path: "fetch.perHost", option: "fetch_per_host", type: "positive", default: 8, description: "the most documents retrieved at the same time from one host" },

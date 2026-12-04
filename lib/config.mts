@@ -47,6 +47,7 @@ export type ValidatorConfig = Readonly<{
 		fetchesPerHost?: number;
 		userAgent: string; // of every request the server makes
 		timeoutMs: number;
+		imageTimeoutMs: number; // of the retrieval of an image (issue #192)
 		maxResponseBytes: number;
 	}>;
 	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal
@@ -56,7 +57,7 @@ export type ValidatorConfig = Readonly<{
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_protocol", "spam_redirections"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_protocol", "spam_redirections"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -124,6 +125,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 			fetchesPerHost,
 			userAgent: value("user_agent") as string,
 			timeoutMs: value("fetch_timeout_ms") as number,
+			imageTimeoutMs: value("image_timeout_ms") as number,
 			maxResponseBytes: value("max_response_bytes") as number,
 		}),
 		traversal: Object.freeze({ maxDocuments: value("max_traversal") as number, maxDepth: value("max_depth") as number }),
@@ -147,6 +149,7 @@ export function applyFetchPolicy(config: ValidatorConfig): void {
 	configureFetchPolicy({
 		allowPrivateAddresses: config.fetch.allowPrivateAddresses,
 		timeout: config.fetch.timeoutMs,
+		imageTimeout: config.fetch.imageTimeoutMs,
 		maxResponseBytes: config.fetch.maxResponseBytes,
 		maxTraversalDocuments: config.traversal.maxDocuments,
 		maxTraversalDepth: config.traversal.maxDepth,

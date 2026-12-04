@@ -14,7 +14,8 @@ import { readImageInfo } from "./image_format.mts"
 import type { ImageInfo } from "./image_format.mts"
 import { imageFormatOf } from "./MIME_checks.mts"
 import { tva } from "./TVA_definitions.mts"
-import { WARNING } from "./error_list.mts"
+import { INFORMATION, WARNING } from "./error_list.mts"
+import { currentFetchPolicy } from "./safe_fetch.mts"
 import ErrorList from "./error_list.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { checkMarketImage } from "./market_checks.mts"
@@ -125,10 +126,30 @@ export function checkInlineImage(MediaUri: XmlElement, contentType: string | nul
 export function reportImage(original: ResourceOutcome, location: string, contentType: string | null, MediaUri: XmlElement, errs: ErrorList, kind?: MarketImageKind): boolean {
 	const where = `the image at ${location}`;
 	if (!original.ok) {
-		if (original.error) errs.addError({ code: "IMG001", message: `${where} could not be retrieved: ${original.error}`, fragment: MediaUri, key: IMAGE_KEY });
+		// an image that did not arrive within the image timeout may be one that is very slow, not one that does not exist (issue #192)
+		if (original.timedOut)
+			errs.addError({
+				code: "IMG014",
+				type: WARNING,
+				message: `${where} did not arrive within ${currentFetchPolicy().imageTimeout} ms`,
+				fragment: MediaUri,
+				key: IMAGE_KEY,
+				description: "The image may be very slow rather than missing. A client would show no image, or show it late",
+			});
+		else if (original.error) errs.addError({ code: "IMG001", message: `${where} could not be retrieved: ${original.error}`, fragment: MediaUri, key: IMAGE_KEY });
 		else errs.addError({ code: "IMG002", message: `${where} could not be retrieved: ${original.status} ${original.statusText}`, fragment: MediaUri, key: IMAGE_KEY });
 		return false;
 	}
+	// an image that arrived, but took longer than a document may take (fetch.timeoutMs): a client would show it late (issue #192)
+	if (original.elapsedMs != undefined && original.elapsedMs > currentFetchPolicy().timeout)
+		errs.addError({
+			code: "IMG015",
+			type: INFORMATION,
+			message: `${where} took ${Math.round(original.elapsedMs)} ms to arrive, longer than the ${currentFetchPolicy().timeout} ms a document may take`,
+			fragment: MediaUri,
+			key: IMAGE_KEY,
+			description: "A client would show the image late",
+		});
 	if (contentType && original.contentType && mediaType(original.contentType) != mediaType(contentType))
 		errs.addError({
 			code: "IMG003",

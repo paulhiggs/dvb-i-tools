@@ -14,7 +14,7 @@
 import { BlockList, isIP } from "node:net"
 import { AsyncLocalStorage } from "node:async_hooks"
 
-import { fetch_options } from "./globals.mts"
+import { DEFAULT_IMAGE_TIMEOUT_MS, fetch_options } from "./globals.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 import type ErrorList from "./error_list.mts"
 import { findMarket, marketSettings, marketSeverity } from "./markets.mts"
@@ -29,6 +29,7 @@ export type FetchPolicy = {
 	allowPrivateAddresses: boolean // when false, URLs whose host is a loopback, private, link-local etc. address are refused
 	maxResponseBytes: number // responses larger than this are rejected
 	timeout: number // milliseconds
+	imageTimeout: number // milliseconds, for the retrieval of an image, which can be large (issue #192)
 	maxTraversalDepth: number // maximum nesting of documents traversed from the document being validated
 	maxTraversalDocuments: number // maximum number of documents traversed during a single validation
 	fetchConcurrency: number // maximum number of retrievals in progress at once (across all validations), and how far each validation retrieves ahead
@@ -42,6 +43,7 @@ const policy: FetchPolicy = {
 	allowPrivateAddresses: true,
 	maxResponseBytes: 10 * 1024 * 1024,
 	timeout: fetch_options.timeout as number,
+	imageTimeout: DEFAULT_IMAGE_TIMEOUT_MS,
 	maxTraversalDepth: 10,
 	maxTraversalDocuments: DEFAULT_MAX_TRAVERSAL,
 	// 16 and 8 (issue #156): 8 at once per host was 39% faster than 4 on the BMT testbed without slowing its servers, and 16 in
@@ -193,7 +195,8 @@ export type FetchedResponse = {
 	text(): string
 	buffer(): Buffer
 };
-export type SafeFetchResult = { response?: FetchedResponse; error?: string };
+// the result of a retrieval: the response, or why there is none (and whether that is a timeout), and how long it took
+export type SafeFetchResult = { response?: FetchedResponse; error?: string; timedOut?: boolean; elapsedMs?: number };
 
 /**
  * read a response body, stopping if it grows beyond the policy limit
@@ -254,10 +257,11 @@ export async function withFetchSlots<T>(host: string, work: () => Promise<T>, va
 /**
  * retrieve a resource, applying the fetch policy
  *
- * @param {string} url  the URL to retrieve
+ * @param {string} url        the URL to retrieve
+ * @param {number} timeoutMs  the timeout of this retrieval, instead of the policy's (e.g. imageTimeout for an image)
  * @returns {Promise<SafeFetchResult>} either the response (which may have a non-2xx status) or the reason the retrieval did not happen or failed
  */
-export async function safeFetch(url: string, validation?: ValidationHandle): Promise<SafeFetchResult> {
+export async function safeFetch(url: string, validation?: ValidationHandle, timeoutMs?: number): Promise<SafeFetchResult> {
 	const refused = checkFetchURL(url);
 	if (refused) return { error: refused };
 	// the retrieval is counted in the timing of the validation it is made for
@@ -267,9 +271,10 @@ export async function safeFetch(url: string, validation?: ValidationHandle): Pro
 	await acquireFetchSlot();
 	const started = performance.now();
 	let outcome: "ok" | "timeout" | "error" = "error";
+	const timeout = timeoutMs ?? policy.timeout;
 	try {
 		const { resp, body } = await networkWork(async () => {
-			const resp = await fetch(url, { headers: fetch_options.headers as Record<string, string>, signal: AbortSignal.timeout(policy.timeout) });
+			const resp = await fetch(url, { headers: fetch_options.headers as Record<string, string>, signal: AbortSignal.timeout(timeout) });
 			return { resp, body: await readLimitedBody(resp, url) };
 		});
 		outcome = "ok";
@@ -287,11 +292,12 @@ export async function safeFetch(url: string, validation?: ValidationHandle): Pro
 				text: () => body.toString("utf8"),
 				buffer: () => body,
 			},
+			elapsedMs: performance.now() - started,
 		};
 	} catch (error) {
 		const timedOut = error instanceof Error && error.name == "TimeoutError";
 		if (timedOut) outcome = "timeout";
-		return { error: timedOut ? `timeout after ${policy.timeout}ms retrieving ${url}` : `${error instanceof Error ? error.message : error}` };
+		return { error: timedOut ? `timeout after ${timeout}ms retrieving ${url}` : `${error instanceof Error ? error.message : error}`, timedOut, elapsedMs: performance.now() - started };
 	} finally {
 		releaseFetchSlot();
 		releaseHostSlot(host);

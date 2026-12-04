@@ -41,6 +41,8 @@ export type Digests = { sha1: string; sha256: string };
 export type ResourceOutcome = {
 	ok: boolean; // a 2xx response was received
 	error?: string; // why the resource could not be retrieved
+	timedOut?: boolean; // it was not retrieved within the timeout (issue #192)
+	elapsedMs?: number; // how long the retrieval took
 	status?: number;
 	statusText?: string;
 	contentType?: string | null; // the Content-Type response header
@@ -66,15 +68,18 @@ export const digestsOf = (content: Buffer | string): Digests => ({
  * @param {string}           url          the URL of the resource
  * @param {ValidationHandle} validation   the validation the retrieval belongs to (see sharedRetrieval())
  * @param {boolean}          keepContent  keep the content in the result (only the first retrieval of a URL decides)
+ * @param {boolean}          image        the resource is an image: it is retrieved with the image timeout (issue #192). Only
+ *                                        the first retrieval of a URL decides
  * @returns {Promise<ResourceOutcome>} the result of the retrieval. It never rejects
  */
-export function retrieveResource(url: string, validation?: ValidationHandle, keepContent: boolean = false): Promise<ResourceOutcome> {
+export function retrieveResource(url: string, validation?: ValidationHandle, keepContent: boolean = false, image: boolean = false): Promise<ResourceOutcome> {
 	return sharedRetrieval(
 		`resource ${normaliseURL(url)}`,
 		async (): Promise<ResourceOutcome> => {
-			const { response, error } = await safeFetch(url, validation);
-			if (!response) return { ok: false, error };
+			const { response, error, timedOut, elapsedMs } = await safeFetch(url, validation, image ? currentFetchPolicy().imageTimeout : undefined);
+			if (!response) return { ok: false, error, timedOut, elapsedMs };
 			const outcome: ResourceOutcome = {
+				elapsedMs,
 				ok: response.ok,
 				status: response.status,
 				statusText: response.statusText,
@@ -196,10 +201,10 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 	const keepContent = currentRequest().aits && element.attrAnyNsValueOr(tva.a_contentType) == dvbi.XML_AIT_CONTENT_TYPE;
 	if (signed.certificates) prefetchConnection(location, validation);
 	const work = (async () => {
-		const original = await retrieveResource(location, validation, keepContent);
+		const original = await retrieveResource(location, validation, keepContent, image != undefined);
 		const target = scaling ? scalingWidth(original) : undefined,
 			request = target ? scaledURL(location, target) : undefined;
-		const scaled = request ? await retrieveResource(request, validation) : undefined;
+		const scaled = request ? await retrieveResource(request, validation, false, true) : undefined;
 		return { original, target, scaled };
 	})();
 	deferRetrieval(
