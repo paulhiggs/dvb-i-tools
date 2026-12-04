@@ -201,8 +201,8 @@ The settings (the default of a file or folder is in the program's folder):
 | `fetch.perHost` | `--fetch_per_host` | `8` | yes |  | the most documents retrieved at the same time from one host |
 | `fetch.allowPrivateAddresses` | `--allow_private_fetch` | `true` | yes |  | allow retrievals from localhost and private network addresses |
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
-| `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit |
-| `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into |
+| `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit: a positive whole number, or `"unlimited"` (issue #194) |
+| `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into: a positive whole number, never `"unlimited"`, as a traversal goes at most about 6 levels deep (a registry response, a service list, a Box Set Categories, Lists and Contents, a programme and its XML AIT) |
 | `files.archive` |  | `"arch"` | yes |  | the folder the documents validated are archived in, used when it exists |
 
 `server.workers` of `csr.json` is 0 for one worker for each CPU (the most is the number of CPUs).

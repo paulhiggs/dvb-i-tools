@@ -42,8 +42,12 @@ export class ConfigError extends Error {}
  * - endpoints: a list of URL paths, each starting with "/"
  * - addresses: a list of IP addresses
  * - html: markup the validator shows as it is (the Message Of The Day), or "" for none
+ * - limit: a whole number, 1 or more, or "unlimited" (issue #194)
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "addresses" | "html";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "addresses" | "html" | "limit";
+
+// the value of a "limit" setting with no limit
+export const UNLIMITED = "unlimited";
 
 export type SettingDefinition = {
 	path: string; // where the setting is in the file, e.g. "server.httpPort"
@@ -96,7 +100,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	{ path: "fetch.perHost", option: "fetch_per_host", type: "positive", default: 8, description: "the most documents retrieved at the same time from one host" },
 	{ path: "fetch.allowPrivateAddresses", option: "allow_private_fetch", type: "boolean", default: true, description: "allow retrievals from localhost and private network addresses" },
 	{ path: "traversal.allowed", option: "allow_traversal", type: "boolean", default: false, description: "allow validations to traverse into referenced documents" },
-	{ path: "traversal.maxDocuments", option: "max_traversal", type: "positive", default: DEFAULT_MAX_TRAVERSAL, description: "the most documents a validation traverses, unless it sets its own limit" },
+	{ path: "traversal.maxDocuments", option: "max_traversal", type: "limit", default: DEFAULT_MAX_TRAVERSAL, description: "the most documents a validation traverses, unless it sets its own limit" },
 	{ path: "traversal.maxDepth", option: "max_depth", type: "positive", default: 10, description: "the deepest level a validation traverses into" },
 	{ path: "files.archive", option: "archive", type: "path", default: resolve(__dirname, "arch"), description: "the folder the documents validated are archived in, used when it exists" },
 ]);
@@ -132,6 +136,8 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 			return isWholeNumber(value) && value >= 0 ? undefined : "must be a whole number, 0 or more";
 		case "positive":
 			return isWholeNumber(value) && value > 0 ? undefined : "must be a positive whole number";
+		case "limit":
+			return (isWholeNumber(value) && value > 0) || value === UNLIMITED ? undefined : `must be a positive whole number or ${JSON.stringify(UNLIMITED)}`;
 		case "endpoints":
 			if (!Array.isArray(value)) return "must be a list of paths";
 			return value.every((v) => typeof v == "string" && v.startsWith("/")) ? undefined : 'must be a list of paths, each starting with "/"';

@@ -61,7 +61,7 @@ async function DVB_I_check(
 		market: "",
 		traverse: false,
 		aits: false,
-		maxTraversal: String(currentFetchPolicy().maxTraversalDocuments),
+		maxTraversal: currentFetchPolicy().maxTraversalDocuments == Infinity ? "unlimited" : String(currentFetchPolicy().maxTraversalDocuments),
 		maxDepth: String(currentFetchPolicy().maxTraversalDepth),
 		images: "yes",
 		signatureChecks: "both",
