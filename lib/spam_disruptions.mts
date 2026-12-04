@@ -66,6 +66,8 @@ export const DEFAULT_SPAM_ENDPOINTS: readonly string[] = Object.freeze([
 	"/.ssh/*",
 	"/.vscode/*",
 	"/.ds_store",
+	"/mcp",
+	"/sse",
 	"/phpmyadmin*",
 	"/pma/*",
 	"/myadmin*",
