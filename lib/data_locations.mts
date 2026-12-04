@@ -92,7 +92,7 @@ export const DVBI_ContentSubject: DataLocation = { file: join(pathDVBI, idDVB_Co
 
 const idDVBi_DeviceTypeCS: string = "DVBDeviceTypeCS-2026.xml";
 // TODO - change the URL to DVB Metadata once the CS is published there
-export const DVBI_DeviceTypeCS: DataLocation = { file: join(pathDVBI, idDVBi_DeviceTypeCS), url: `${REPO_RAW}${url2026CS}/${subdirDVBI}/${idDVBi_DeviceTypeCS}` };
+export const DVBI_DeviceTypeCS: DataLocation = { file: join(pathDVBI, idDVBi_DeviceTypeCS), url: `${REPO_RAW}${subdirDVBI}/${idDVBi_DeviceTypeCS}` };
 
 const idDVB_ServiceTypeCS: string = "DVBServiceTypeCS-2019.xml";
 export const DVBI_ServiceTypeCS: DataLocation = { file: join(pathDVBI, idDVB_ServiceTypeCS), url: `${DVB_METADATA}${url2022CS}/${idDVB_ServiceTypeCS}` };
