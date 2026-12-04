@@ -19,7 +19,7 @@ import favicon from "serve-favicon"
 
 import { CORSlibrary } from "./globals.mts"
 import { __dirname } from "./data_locations.mts"
-import { init_spam_blocker } from "./spam_disruptions.mts"
+import { SpamBlocker } from "./spam_disruptions.mts"
 import { requestLoggers } from "./request_logging.mts"
 import type { ValidatorConfig } from "./config.mts"
 import type { ValidatorServices } from "./services.mts"
@@ -54,6 +54,14 @@ export const CONTENT_SECURITY_POLICY = {
  */
 export function createApp(config: ValidatorConfig, services: ValidatorServices): express.Application {
 	const app = express();
+
+	// the client is the one the first proxy reports (X-Forwarded-For), for req.ip
+	app.set("trust proxy", 1);
+
+	// the spam blocker (issue #198), before everything else, so that a banned host costs as little as possible: its
+	// connection is closed without a response, and it is not in the request log
+	const spamBlocker = config.spamBlocker ? new SpamBlocker(config.spamBlocker, config.logFolder) : undefined;
+	if (spamBlocker) app.use(spamBlocker.middleware());
 
 	// CORS handling, according to --CORSmode. This is registered before any routes so that it applies to all of them. In
 	// "manual" mode, the /query route inserts its own headers (routes/slepr.mts)
@@ -94,13 +102,11 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")));
 	app.use(...requestLoggers());
 
-	app.set("trust proxy", 1);
 
 	app.use(validateRouter(config, services));
 	app.use(checkRouter(config, services));
 	app.use(sleprRouter(config, services));
-	if (config.spamBlocker) init_spam_blocker(app, config.spamBlocker);
-	app.use(infoRouter(config, services));
+	app.use(infoRouter(config, services, spamBlocker));
 
 	// any other path, with any method
 	app.use((req: express.Request, res: express.Response) => {

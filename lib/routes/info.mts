@@ -5,7 +5,7 @@
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * Information pages: /stats (the system, the application, the running configuration and the request counts of each
+ * Information pages: /stats (the system, the application, the running configuration, the spam blocker and the request counts of each
  * checker), /langs (the languages known to the service list checker) and /markets (the markets, issue #119). The pages are
  * drawn by ui.mts
  */
@@ -20,10 +20,12 @@ import { drawLanguages, drawMarkets, drawStats } from "../ui.mts"
 import { definedMarkets } from "../markets.mts"
 import { describeMarket } from "../market_description.mts"
 import { read_string_options } from "../globals.mts"
+import type { StatsType } from "../globals.mts"
 import { __dirname } from "../data_locations.mts"
 import type { ValidatorServices } from "../services.mts"
 import type { ValidatorConfig } from "../config.mts"
 import { ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.mts"
+import type { SpamBlocker } from "../spam_disruptions.mts"
 
 const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString());
 
@@ -32,9 +34,10 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string
  *
  * @param {ValidatorConfig}   config    the configuration, shown on /stats (issue #147)
  * @param {ValidatorServices} services  the checkers and service list registry, whose statistics are shown
+ * @param {SpamBlocker}       spamBlocker  the spam blocker, when it is enabled, whose statistics are shown (issue #198)
  * @returns {express.Router} the router
  */
-export function infoRouter(config: ValidatorConfig, services: ValidatorServices): express.Router {
+export function infoRouter(config: ValidatorConfig, services: ValidatorServices, spamBlocker?: SpamBlocker): express.Router {
 	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles);
 	const router = express.Router();
 	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, csr } = services;
@@ -56,6 +59,7 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices)
 			}],
 			["Application", { version: pkg?.version ? pkg.version : "unknown" }],
 			["Configuration", configuration],
+			...(spamBlocker ? [["Spam blocker", spamBlocker.stats()] as [string, StatsType]] : []),
 			["CSR", csr ? csr.stats() : InactiveFeatureStats],
 			["SL", slcheck ? slcheck.stats() : InactiveFeatureStats],
 			["PL", plcheck ? plcheck.stats() : InactiveFeatureStats],

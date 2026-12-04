@@ -51,7 +51,7 @@ The server can be reloaded with an updated `slepr-master.xml` file by invoking i
 - `--SLRmode <mode>` select the type of processing for the SLR response
   - `"default"` - default mode - according to A177 specification
   - `"italy"` - process the SLR response accirding to Italian method
-- `--spam_blocker [-b]` enable the frustrator for network scanners (default: false)
+- `--spam_blocker [-b]` enable the [spam blocker](#spam-blocker), which bans the hosts of network scanners (default: false)
 - `--help [-h]` server and client command help
 
 Every option, and the User-Agent, timeout, TLS files, log folder and spam blocker settings, can also be set in `csr.json` in the program's folder, or in `csr.local.json` over it (see [Configuration files](#configuration-files)).
@@ -130,7 +130,7 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--fetch_per_host <number>` maximum number of documents retrieved at the same time from any one host (default: 8), within `--fetch_concurrency`. On the BMT Germany testbed, 8 was 39% faster than 4 without slowing its servers, while 16 slowed them (issue #156). This stops a single server, such as an image server referenced by every programme, being sent more requests at once than it can answer within the timeout.
 - `--allow_private_fetch <true|false>` allow documents to be retrieved from `localhost` and private network addresses (default: true). Set to `false` on a public deployment. Only literal IP addresses and `localhost` are recognised, not hostnames that resolve to private addresses.
 - `--workers [-w] <number>` the number of cluster workers (default: 0, a single process)
-- `--spam_blocker [-b]` enable the frustrator for network scanners, with the endpoints of `spamBlocker` in the [configuration file](#configuration-files) (default: false)
+- `--spam_blocker [-b]` enable the [spam blocker](#spam-blocker), which bans the hosts of network scanners (default: false)
 - `--help [-h]` server and client command help
 
 Documents retrieved for validation (by URL or by traversal) must use `http:` or `https:`, are limited to 10 MB and a 3 second timeout. A single validation traverses at most 10 levels deep. These limits, and the others that have no option, are settings of the [configuration file](#configuration-files).
@@ -147,7 +147,7 @@ A server's options come from, in this order, each one over the ones before:
 
 A relative file or folder name in a configuration file (such as `slr.file` or `server.tls.key`) is relative to the folder of that configuration file. Each file read is shown at start-up (`reading configuration from …`).
 
-The running configuration is shown in the **Configuration** table of `/stats`: each setting, by its name in the file, with the value in effect (from the coded values, both files and the command line together), and the configuration files that were read. `/stats` is public, so some values are not shown: the User-Agent, the names of files and folders, the spam blocker's endpoints and redirections, and the Message Of The Day (which every page shows) are shown only as `(default)`, when they have the value coded in the validator, or `(set)`.
+The running configuration is shown in the **Configuration** table of `/stats`: each setting, by its name in the file, with the value in effect (from the coded values, both files and the command line together), and the configuration files that were read. `/stats` is public, so some values are not shown: the User-Agent, the names of files and folders, the spam blocker's endpoints, and the Message Of The Day (which every page shows) are shown only as `(default)`, when they have the value coded in the validator, or `(set)`.
 
 A file is checked when the server starts. A file that cannot be read or is not JSON, an unknown setting (including a setting of the other server's file), and a value of the wrong type or out of range are all reported together, and the server does not start.
 
@@ -160,7 +160,7 @@ For example, a deployment's `all-in-one.local.json`:
 	"server": { "motd": "<p>This validator is updated on Mondays.</p>" },
 	"fetch": { "userAgent": "Example validator/1.0 (operations@example.com)" },
 	"traversal": { "allowed": true, "maxDocuments": 500 },
-	"spamBlocker": { "enabled": true, "endpoints": ["/api", "/app"], "protocol": "http", "redirections": ["192.0.2.1"] }
+	"spamBlocker": { "enabled": true, "banDays": 14 }
 }
 ```
 
@@ -183,10 +183,9 @@ The settings (the default of a file or folder is in the program's folder):
 | `slr.mode` | `--SLRmode` | `"default"` | yes | yes | the processing of the SLR response (`default`, `italy`) |
 | `referenceData.useURLs` | `--urls` | `false` | yes | yes | load the reference data from the network |
 | `files.logs` |  | `"logs"` | yes | yes | the folder of the request log, used when it exists |
-| `spamBlocker.enabled` | `--spam_blocker` | `false` | yes | yes | enable the frustrator for network scanners |
-| `spamBlocker.endpoints` |  | `[]` | yes | yes | the paths the spam blocker answers with a redirect |
-| `spamBlocker.protocol` |  | `"http"` | yes | yes | the protocol of the spam blocker's redirects (`http`, `https`) |
-| `spamBlocker.redirections` |  | `[]` | yes | yes | the addresses of the spam blocker's redirects |
+| `spamBlocker.enabled` | `--spam_blocker` | `false` | yes | yes | enable the [spam blocker](#spam-blocker) |
+| `spamBlocker.endpoints` |  | the probe list | yes | yes | the paths that ban the host that asks for one, each a path or a prefix ending with `*` (issue #198) |
+| `spamBlocker.banDays` |  | `7` | yes | yes | how many days a host that asked for one of the paths is banned for |
 | `server.motd` |  | `""` | yes |  | the HTML of the Message Of The Day, shown at the top of each page (none when empty) |
 | `server.maxDocumentBytes` |  | `10485760` | yes |  | the largest document that can be sent to be validated |
 | `features.sl` | `--nosl` (the opposite) | `true` | yes |  | offer Service List validation |
@@ -206,6 +205,49 @@ The settings (the default of a file or folder is in the program's folder):
 | `files.archive` |  | `"arch"` | yes |  | the folder the documents validated are archived in, used when it exists |
 
 `server.workers` of `csr.json` is 0 for one worker for each CPU (the most is the number of CPUs).
+
+`spamBlocker.protocol` and `spamBlocker.redirections` were removed in issue #198: a file that still has them is refused at start-up, with a message that says so.
+
+### Spam blocker
+
+Network scanners crawl the Internet for vulnerable systems, asking each host for paths such as `/wp-login.php`, `/.env` or `/api/route`. The ones seen on the deployments come back about once a day, and try several paths on each visit. With `spamBlocker.enabled` (or `--spam_blocker`), both servers ban a host that asks for one of the `spamBlocker.endpoints` (issue #198):
+- **On its first probe.** The connection is closed without a response, and so is every connection from that host, for any path, while it is banned. To a scanner the server looks like a host that does not answer.
+- **For `spamBlocker.banDays`** (7 by default), so that the scanner's next visit is refused too.
+- **The paths:** each endpoint is a path (`/api`), or a prefix when it ends with `*` (`/wp-*` blocks `/wp-login.php` and `/wp-admin/`). They are compared without case. The repository's files give a list of the paths most probed (the coded default), including `/api`, `/api/*`, `/app`, `/app/*` and `/_next/*`. A deployment that sets `spamBlocker.endpoints` in its local file replaces the whole list. An endpoint that matches a path of the validator (`/check`, `/validate_sl`, `/query`, `/stats`, `/ui/…`), or one a browser asks for (`/favicon.ico`, `/robots.txt`, `/apple-touch-icon.png`, `/.well-known/…`), is refused at start-up.
+- **The host** is the client's address, `req.ip`: behind a reverse proxy it is the client the proxy gives in `X-Forwarded-For` (the first proxy is trusted). A server that is not behind a proxy should not accept `X-Forwarded-For` from clients, as it would let a scanner choose the address it is banned under. The server's own addresses (`127.x.x.x`, `::1`) are never banned.
+- **The bans are kept** in `spam-bans.json` in the log folder (`files.logs`), when it exists, so that they are shared by the workers (`--workers`) and kept across a restart. Without the folder, each process keeps its own bans until it stops.
+- The blocker is the first thing a request meets, so a blocked or refused request is not in the request log (`access.log`).
+- **`/stats`** shows the blocked and refused requests of the process that answers, the hosts banned now, and the paths most probed.
+
+Each blocked request and each refused one is written, one line each, to `spam-blocker.log` in the log folder (and to the console):
+
+```
+2026-12-04T10:15:00.000Z spam-blocker BLOCKED host=192.0.2.7 path=/wp-login.php
+2026-12-04T10:15:01.000Z spam-blocker REFUSED host=192.0.2.7 path=/.env
+```
+
+A deployment can also ban the hosts at its firewall, which stops them before they reach the server, with [fail2ban](https://github.com/fail2ban/fail2ban). The filter, `/etc/fail2ban/filter.d/dvb-i-spam.conf`:
+
+```ini
+[Definition]
+failregex = spam-blocker (?:BLOCKED|REFUSED) host=<HOST> path=
+datepattern = {^LN-BEG}ISO8601
+```
+
+and the jail, in `/etc/fail2ban/jail.local` (with the log folder of the deployment):
+
+```ini
+[dvb-i-spam]
+enabled  = true
+filter   = dvb-i-spam
+logpath  = /root/dvb-i-tools/logs/spam-blocker.log
+port     = http,https
+maxretry = 1
+findtime = 1d
+bantime  = 7d
+```
+
+`spam-blocker.log` is not rotated by the validator: rotate it with `logrotate` (`copytruncate`) when it grows.
 
 ### Traversal
 

@@ -48,9 +48,9 @@ import SLEPR from "./lib/slepr.mts";
 import { SLR_Processing_Modes } from "./lib/slepr.mts";
 import { sendRegistryResponse } from "./lib/routes/slepr.mts";
 
-import { init_spam_blocker } from "./lib/spam_disruptions.mts";
+import { SpamBlocker } from "./lib/spam_disruptions.mts";
 
-// the options of the command line and the configuration files (csr.json, or the file given with --config, issue #147)
+// the options of the command line and the configuration files (csr.json, then csr.local.json, issues #147, #190)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const options: Record<string, any> = commandLineOptions("csr");
 // the User-Agent and timeout of the retrievals of reference data (with --urls), the shutdown grace period and the log folder
@@ -149,6 +149,12 @@ if (cluster.isPrimary) {
 } 
 else {
 	const app = express();
+	// the client is the one the first proxy reports (X-Forwarded-For), for req.ip
+	app.set("trust proxy", 1);
+	// the spam blocker (issue #198), before everything else: a banned host has its connection closed without a response
+	const spamBlocker = options.spam_blocker ? new SpamBlocker({ endpoints: options.spam_endpoints, banDays: options.spam_ban_days }, options.logs) : undefined;
+	if (spamBlocker) app.use(spamBlocker.middleware());
+
 	token("protocol", (req: express.Request) => {
 		return req.protocol;
 	});
@@ -225,12 +231,9 @@ else {
 	});
 	app.get(SLEPR_stats_route, (req: express.Request, res: express.Response) => {
 		if (process.send) process.send({ topic: STATS });
+		if (spamBlocker) console.log(`spam blocker (worker ${process.pid}): ${JSON.stringify(spamBlocker.stats())}`);
 		res.status(404).end();
 	});
-
-	if (options.spam_blocker) {
-		init_spam_blocker(app, { endpoints: options.spam_endpoints, protocol: options.spam_protocol, redirections: options.spam_redirections });
-	}
 
 	app.get("{*splat}", (req: express.Request, res: express.Response) => {
 		res.status(404).end();
