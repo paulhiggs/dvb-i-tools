@@ -76,7 +76,8 @@ const commonSettings = (port: number, workers: { default: number; description: s
 	{ path: "referenceData.useURLs", option: "urls", type: "boolean", default: false, description: "load the reference data from the network" },
 	{ path: "files.logs", option: "logs", type: "path", default: resolve(__dirname, "logs"), description: "the folder of the request log, used when it exists" },
 	{ path: "spamBlocker.enabled", option: "spam_blocker", type: "boolean", default: false, description: "enable the frustrator for network scanners" },
-	{ path: "spamBlocker.endpoints", option: "spam_endpoints", type: "endpoints", default: DEFAULT_SPAM_ENDPOINTS, description: "the paths that ban the host that asks for one, each a path or a prefix ending with \"*\"" },
+	{ path: "spamBlocker.endpoints", option: "spam_endpoints", type: "endpoints", default: DEFAULT_SPAM_ENDPOINTS, description: "the paths that ban the host that asks for one, each a path or a prefix ending with \"*\" (the coded list by default)" },
+	{ path: "spamBlocker.additionalEndpoints", option: "spam_additional_endpoints", type: "endpoints", default: [], description: "paths added to spamBlocker.endpoints, in the same form" },
 	{ path: "spamBlocker.banDays", option: "spam_ban_days", type: "positive", default: 7, description: "how many days a host that asked for one of the paths is banned for" },
 ];
 

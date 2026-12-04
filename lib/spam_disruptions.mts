@@ -13,13 +13,17 @@
  *
  * The paths are given by the spamBlocker section of the server's configuration file (issue #147), each a path, or a prefix
  * when it ends with "*". They are compared without case. A path that the validator answers cannot be given
- * (validatorPathOf()), so a client of the validator is never banned for using it.
+ * (validatorPathOf()), so a client of the validator is never banned for using it. "endpoints" is DEFAULT_SPAM_ENDPOINTS unless
+ * a file gives its own list (which may be []), and "additionalEndpoints" are added to it (spamEndpoints()). So this adds two
+ * paths to the coded list:
  *
  *	"spamBlocker": {
  *		"enabled": true,
- *		"endpoints": [ "/wp-*", "/.env*", "/phpmyadmin*" ],
+ *		"additionalEndpoints": [ "/here", "/there*" ],
  *		"banDays": 7
  *	}
+ *
+ * and with "endpoints": [] as well, the spam blocker uses only those two.
  *
  * The bans are kept in BAN_FILE in the log folder (files.logs), when it exists, so that they are shared by the workers
  * (--workers) and kept across a restart. Each blocked request and refused connection is also written to LOG_FILE there,
@@ -53,8 +57,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // the number of probed paths shown on /stats
 const TOP_PATHS = 5;
 
-// the endpoints of the spam blocker that ship in the repository's configuration files (all-in-one.json, csr.json), and are
-// the coded default: the paths most often probed by the scanners seen on the deployments
+// the default endpoints of the spam blocker: the paths most often probed by the scanners seen on the deployments. They are only
+// here, not copied in the repository's configuration files (all-in-one.json, csr.json), so a new path is added here alone
 export const DEFAULT_SPAM_ENDPOINTS: readonly string[] = Object.freeze([
 	"/wp-*",
 	"/wordpress*",
@@ -121,6 +125,18 @@ const VALIDATOR_PATHS: readonly string[] = [
 	"/.well-known/security.txt",
 	"/.well-known/acme-challenge/token",
 ];
+
+/**
+ * the endpoints of the spam blocker: those of spamBlocker.endpoints (the coded list unless a file gives its own, which may
+ * be []), and those of spamBlocker.additionalEndpoints after them, each once
+ *
+ * @param {string[]} endpoints   spamBlocker.endpoints
+ * @param {string[]} additional  spamBlocker.additionalEndpoints
+ * @returns {string[]} the endpoints the spam blocker uses
+ */
+export function spamEndpoints(endpoints: readonly string[], additional: readonly string[] = []): string[] {
+	return [...new Set([...endpoints, ...additional])];
+}
 
 /**
  * whether a path is one of an endpoint's: the path itself, or any path that starts with its prefix when it ends with "*".
