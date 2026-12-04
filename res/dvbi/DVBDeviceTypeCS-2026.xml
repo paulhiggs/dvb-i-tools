@@ -16,10 +16,10 @@
 	</Term>
 	<Term termID="3">
 		<Name xml:lang="en">Tablet</Name>
-		<Definition xml:lang="en">A device typicaly using a larger touchscreen for input and navigation.</Definition>
+		<Definition xml:lang="en">A device typically using a larger touchscreen for input and navigation.</Definition>
 	</Term>
 	<Term termID="4">
 		<Name xml:lang="en">Automotive</Name>
-		<Definition xml:lang="en">A device integrated into a vehicule, typically using a touchscreen, steering wheel buttons and voice, for input and navigation.</Definition>
+		<Definition xml:lang="en">A device integrated into a vehicle, typically using a touchscreen, steering wheel buttons and voice, for input and navigation.</Definition>
 	</Term>
 </ClassificationScheme>
