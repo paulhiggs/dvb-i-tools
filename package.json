@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-tools.ts",
-	"version": "1.13.37",
+	"version": "1.13.38",
 	"description": "DVB-I V&V Tools - up to A177r8",
 	"keywords": [
 		"DVB-I"
@@ -26,6 +26,7 @@
 		"rotating-file-stream": "^4.0.0",
 		"serve-favicon": "^2.5.1",
 		"sha.js": "^2.4.12",
+		"sharp": "^0.35.6",
 		"sync-fetch": "^0.7.1",
 		"xml-formatter": "^3.7.0"
 	},

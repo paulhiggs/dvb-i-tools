@@ -15,11 +15,12 @@ import type { ImageInfo } from "./image_format.mts"
 import { imageFormatOf } from "./MIME_checks.mts"
 import { tva } from "./TVA_definitions.mts"
 import { INFORMATION, WARNING } from "./error_list.mts"
-import { currentFetchPolicy } from "./safe_fetch.mts"
+import { currentFetchPolicy, currentRequest } from "./safe_fetch.mts"
 import ErrorList from "./error_list.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { checkMarketImage } from "./market_checks.mts"
-import { checkImageVariant } from "./image_variants.mts"
+import { checkImageVariant, checkVariantPixels } from "./image_variants.mts"
+import type { PixelMeasures } from "./image_pixels.mts"
 import type { MarketImageKind } from "./markets.mts"
 
 const IMAGE_KEY = "image checks";
@@ -99,18 +100,53 @@ function checkImageProperties(image: ImageInfo, contentType: string | null, wher
  * @param {ErrorList}   errs         where findings are reported
  */
 export function checkInlineImage(MediaUri: XmlElement, contentType: string | null, errs: ErrorList, kind?: MarketImageKind): void {
-	const location = MediaUri.content.trim();
+	const content = inlineImageContent(MediaUri);
+	if (content) checkImageProperties(readImageInfo(content), contentType, "the inline image", MediaUri, errs, kind);
+}
+
+/**
+ * the data of an inline (data: URI) image
+ *
+ * @param {XmlElement} MediaUri  the element whose content is the data: URI
+ * @returns {Buffer | undefined} the data, or undefined for a data: URI that is not valid (reported by the caller)
+ */
+export const inlineImageContent = (MediaUri: XmlElement): Buffer | undefined => inlineDataOf(MediaUri.content);
+
+/**
+ * the data of a data: URI
+ *
+ * @param {string} uri  the data: URI
+ * @returns {Buffer | undefined} the data, or undefined for a data: URI that is not valid
+ */
+export function inlineDataOf(uri: string): Buffer | undefined {
+	const location = uri.trim();
 	const comma = location.indexOf(",");
-	if (comma < 0) return; // an invalid data: URI is reported by the caller
+	if (comma < 0) return undefined;
 	const header = location.slice(5, comma),
 		data = location.slice(comma + 1);
-	let content: Buffer;
 	try {
-		content = /;base64$/i.test(header) ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data), "latin1");
+		return /;base64$/i.test(header) ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data), "latin1");
 	} catch {
-		return; // malformed %-encoding is reported by the caller
+		return undefined;
 	}
-	checkImageProperties(readImageInfo(content), contentType, "the inline image", MediaUri, errs, kind);
+}
+
+/**
+ * report the pixels of an image, when the colour checks are asked for (issue #179): an image whose pixels cannot be decoded
+ * (IMG016), and against the image variant, its transparency and colours (IMV006-IMV009)
+ *
+ * @param {PixelMeasures} pixels    the measures of its pixels
+ * @param {string}        where     how the image is described in messages
+ * @param {XmlElement}    MediaUri  the element referencing the image (or the element the findings are reported at)
+ * @param {ErrorList}     errs      where findings are reported
+ * @param {string}        variant   the image variant: by default that of the validation
+ */
+export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement, errs: ErrorList, variant: string | undefined = currentRequest().imageVariant): void {
+	if (!pixels.readable) {
+		errs.addError({ code: "IMG016", message: `the pixels of ${where} cannot be decoded: ${pixels.problem}`, fragment: MediaUri, key: IMAGE_KEY, description: "The image data, not only its header, shall be a readable image." });
+		return;
+	}
+	checkVariantPixels(pixels, where, MediaUri, errs, variant);
 }
 
 /**
@@ -158,7 +194,9 @@ export function reportImage(original: ResourceOutcome, location: string, content
 			fragment: MediaUri,
 			key: IMAGE_KEY,
 		});
-	return checkImageProperties(original.image!, contentType, where, MediaUri, errs, kind);
+	const readable = checkImageProperties(original.image!, contentType, where, MediaUri, errs, kind);
+	if (original.pixels) checkImagePixels(original.pixels, where, MediaUri, errs);
+	return readable;
 }
 
 /**

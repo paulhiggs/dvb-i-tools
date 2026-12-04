@@ -242,14 +242,16 @@ Unless **Image checking** is **No** (see below), every validation made through t
 - **No**: no image is checked, neither a retrieved nor an inline (`data:`) image. Their URLs and `@contentType` are still checked, and so is a content digest (`@integrity`): a referenced image with a digest is still retrieved to compare it, but the image itself is not checked.
 - **Yes** (the default): each image is retrieved once and checked as below.
 - **Yes and scaled**: each image is also requested at half its width with `?w=<width>` to check that the server scales it (A177r8 clause 5.2.8.2.2). This doubles the image requests.
+- **Yes with colour checks**, and **Yes with scaling and colour checks**: as **Yes** and **Yes and scaled**, and each image, retrieved or inline, is also decoded (with [sharp](https://sharp.pixelplumbing.com/), issue #179): an image whose pixels cannot be decoded is `IMG016`, and an image checked against an image variant has its transparency and colours checked (see [Image variants](#image-variants)). The image is reduced to at most 256 pixels a side for the measures, which adds no noticeable time: on the BMT Germany testbed (500 documents, 254 images), 73.9 s and 11.2 s of CPU with the colour checks, against 82.4 s and 11.4 s without.
 
-For the `/validate_*` endpoints, add `images=no`, `images=yes` or `images=scaled` to the query of the request, for a `GET` or a `POST` (see [GET and POST](#get-and-post)). Without it, images are checked (`yes`).
+For the `/validate_*` endpoints, add `images=no`, `images=yes`, `images=scaled`, `images=colour` or `images=scaled-colour` to the query of the request, for a `GET` or a `POST` (see [GET and POST](#get-and-post)). Without it, images are checked (`yes`).
 
 Referenced resources that are not images (applications, program URLs...) have their signature policy (`@verificationPolicy`) and content digest (`@integrity`) checked, with the same single retrieval.
 
 - `IMG001` the image could not be retrieved (a network error or a refused URL)
 - `IMG014` (warning) the image did not arrive within `fetch.imageTimeoutMs` (10 s by default). It may be very slow rather than missing (issue #192)
 - `IMG015` (information) the image arrived, but took longer than `fetch.timeoutMs` (3 s by default), the time a document may take: a client would show it late
+- `IMG016` the pixels of the image cannot be decoded (with the colour checks: the image data, not only its header, is not a readable image)
 - `IMG002` the image request did not return a `2xx` status
 - `IMG003` (warning) the response `Content-Type` is not the signalled `@contentType`
 - `IMG004` the resource is not a readable image, or has no pixels
@@ -286,6 +288,15 @@ The variant is named in the results: in the heading of the HTML results ("with i
 - `IMV003` (information) the link to the next page of a paginated response does not have the variant of the request, or has a different one. A link without it is requested with it, and one with a different variant is followed as it is
 - `IMV004` (warning) an image does not have the shape of the variant
 - `IMV005` (warning) an image of a variant "on transparent" has no transparency
+
+With the colour checks (**Yes with colour checks**, `images=colour` or `scaled-colour`), the pixels of each image are also checked against the variant, weighted by their opacity. A177 describes the variants but gives no numbers, so the limits are the validator's, and the findings are warnings:
+- `IMV006` an image of a variant "on transparent" has less than 1% of its pixels transparent (it may have an alpha channel that is never used)
+- `IMV007` a `*_white` image has less than 90% of its visible pixels near-white
+- `IMV008` a `*_colour_light` image ("a light coloured image for use on a dark background") has a WCAG 2 contrast with black below 4.5, or not more than with white
+- `IMV009` a `*_colour_dark` image ("a dark coloured image for use on a light background") has a contrast with white below 4.5, or not more than with black
+- `IMV010` a service's logos in the `*_colour_light` and `*_colour_dark` variants of the same shape are the same image (by URL or content), when a market requires both (`imageVariants.required`)
+
+Every colour has a contrast of at least 4.58 with black or with white, so a mid grey is always one or the other. The logos of the variants a market requires are checked the same way, inline ones included.
 
 A market can also require that every service logo is available in some variants (`imageVariants.required`, see [The markets file](#the-markets-file)). The German market requires `16x9_colour_light` and `16x9_colour_dark`: a service list validated for `DE` is also requested with each of them, and compared with the service list itself (`MKT014` to `MKT016`).
 

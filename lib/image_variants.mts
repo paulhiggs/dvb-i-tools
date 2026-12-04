@@ -18,6 +18,7 @@ import type { XmlElement } from "libxml2-wasm"
 import ErrorList, { INFORMATION, WARNING } from "./error_list.mts"
 import type { ReportedErrorType } from "./error_list.mts"
 import type { ImageInfo } from "./image_format.mts"
+import type { PixelMeasures } from "./image_pixels.mts"
 import type { A177Revision } from "./revisions.mts"
 import { IMAGE_VARIANTS, isImageVariant, variantNamed } from "./image_variant_definitions.mts"
 export { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.mts"
@@ -137,7 +138,8 @@ export async function refusedImageVariant(status: number, url: string, Location:
  * check an image of a document requested with an image variant against the variant (IMV004, IMV005): its shape (from
  * its width and height, within 1%), and that an image "on transparent" can have transparent pixels. A177 lets a server give
  * another format when an item has no image of the variant ("the endpoint may substitute an alternative format at its
- * discretion"), so they are warnings. The colours (white, light or dark) are not checked, as the pixels are not decoded
+ * discretion"), so they are warnings. The colours (white, light or dark) are checked from the pixels, with the colour checks
+ * (checkVariantPixels(), issue #179)
  *
  * @param {ImageInfo}  image     the properties read from the image
  * @param {string}     where     how the image is described in messages
@@ -168,6 +170,42 @@ export function checkImageVariant(image: ImageInfo, where: string, MediaUri: Xml
 			key: KEY,
 			clause: CLAUSE,
 		});
+}
+
+// the limits of the colour checks of a variant (issue #179): A177 gives no numbers, so these are the validator's
+export const PIXEL_LIMITS = Object.freeze({
+	transparentShare: 0.01, // an image "on transparent" has at least 1% of its pixels transparent
+	whiteShare: 0.9, // a *_white image has at least 90% of its visible pixels near-white
+	contrast: 4.5, // a *_colour_light image has a WCAG contrast of 4.5 with black (and *_colour_dark with white)
+});
+
+/**
+ * check the pixels of an image against an image variant (issue #179), as warnings: A177 describes the variants (table 8)
+ * but gives no numbers. The measures are of the visible pixels, weighted by their opacity
+ * - IMV006: an image "on transparent" has (almost) no transparent pixels
+ * - IMV007: a *_white image is not (almost) all white
+ * - IMV008: a *_colour_light image ("a light coloured image for use on a dark background") does not contrast with black
+ * - IMV009: a *_colour_dark image ("a dark coloured image for use on a light background") does not contrast with white
+ *
+ * @param {PixelMeasures} pixels    the measures of the pixels of the image
+ * @param {string}        where     how the image is described in messages
+ * @param {XmlElement}    MediaUri  the element referencing the image (or the element the findings are reported at)
+ * @param {ErrorList}     errs      where findings are reported
+ * @param {string}        value     the image variant
+ */
+export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement, errs: ErrorList, value: string | undefined): void {
+	const wanted = variantNamed(value);
+	if (!wanted || !pixels.readable) return;
+	const report = (code: string, message: string) => errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE });
+	const percent = (share: number) => `${Math.round(share * 100)}%`;
+	if (wanted.transparent && pixels.transparentShare < PIXEL_LIMITS.transparentShare)
+		report("IMV006", `${where} has ${percent(pixels.transparentShare)} of its pixels transparent`);
+	if (wanted.value.endsWith("_white") && pixels.whiteShare < PIXEL_LIMITS.whiteShare) report("IMV007", `${where} is ${percent(pixels.whiteShare)} white`);
+	const contrasts = `its contrast with black is ${pixels.contrastWithBlack.toFixed(1)}, and with white ${pixels.contrastWithWhite.toFixed(1)}`;
+	if (wanted.value.endsWith("_colour_light") && (pixels.contrastWithBlack < PIXEL_LIMITS.contrast || pixels.contrastWithBlack <= pixels.contrastWithWhite))
+		report("IMV008", `${where} is not light enough for a dark background: ${contrasts}`);
+	if (wanted.value.endsWith("_colour_dark") && (pixels.contrastWithWhite < PIXEL_LIMITS.contrast || pixels.contrastWithWhite <= pixels.contrastWithBlack))
+		report("IMV009", `${where} is not dark enough for a light background: ${contrasts}`);
 }
 
 /**
