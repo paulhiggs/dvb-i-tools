@@ -47,7 +47,7 @@ node --experimental-test-tag-filter=16 testsuite/test-documents.ts   # tags are 
 
 ## Test suite
 
-`testsuite/` is a **git submodule** ([paulhiggs/dvb-i-tools.testsuite](https://github.com/paulhiggs/dvb-i-tools.testsuite)). Clone with `--recurse-submodules`, or run `git submodule update --init`. New or changed test documents are committed in the submodule repository.
+`testsuite/` is a **git submodule** ([paulhiggs/dvb-i-tools.testsuite](https://github.com/paulhiggs/dvb-i-tools.testsuite)). Clone with `--recurse-submodules`, or run `git submodule update --init`. Each test script of `package.json` first runs [check-testsuite.ts](check-testsuite.ts) with its file, which says how to get the testsuite when the file is missing; a new test script does too. New or changed test documents are committed in the submodule repository.
 
 [testsuite/test-documents.ts](testsuite/test-documents.ts) maps each `test-NNN/` directory to a validator. For a CG directory it also gives the request type (e.g. `test-008/` → `NowNext`). Every `.xml` file in the directory becomes a test. The expected result is taken from one of these:
 - a sibling `<name>.expect.json` file with `{fatals, errors, warnings, informationals, suppressed, debugs}` arrays of `{code, count?}`, or
