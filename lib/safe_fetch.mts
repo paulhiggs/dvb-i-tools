@@ -44,9 +44,11 @@ const policy: FetchPolicy = {
 	timeout: fetch_options.timeout as number,
 	maxTraversalDepth: 10,
 	maxTraversalDocuments: DEFAULT_MAX_TRAVERSAL,
-	fetchConcurrency: 8,
+	// 16 and 8 (issue #156): 8 at once per host was 39% faster than 4 on the BMT testbed without slowing its servers, and 16 in
+	// all keeps room for other validations, as one host can take 8
+	fetchConcurrency: 16,
 	checkImages: false,
-	fetchesPerHost: 4,
+	fetchesPerHost: 8,
 	checkConnectionCertificates: false,
 	checkResponseSignatures: false,
 };
