@@ -17,6 +17,7 @@ import { AsyncLocalStorage } from "node:async_hooks"
 import { DEFAULT_IMAGE_TIMEOUT_MS, fetch_options } from "./globals.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 import type ErrorList from "./error_list.mts"
+import type { ImageDetails } from "./image_details.mts"
 import { findMarket, marketSettings, marketSeverity } from "./markets.mts"
 import type { MarketSettings, MarketSeverity } from "./markets.mts"
 import type { A177Revision } from "./revisions.mts"
@@ -386,6 +387,7 @@ export type ValidationRequest = {
 	connectionCertificates: boolean; // check HTTPS certificate chains against signature policies, when the server does (default true)
 	responseSignatures: boolean; // check X-JWS-Signature of responses against signature policies, when the server does (default true)
 	images: ImageChecking; // how referenced images are checked (default "yes")
+	imageDetails: boolean; // keep the details of each image checked, for the results (default false, issue #203)
 	aits: boolean; // retrieve and validate the XML AITs that the documents refer to (default false, issue #134)
 	market?: string; // the id of the market the documents are validated for (default none: the A177 baseline, issue #119)
 	imageVariant?: string; // the image_variant added to each request for a document (default none, issue #153): a value of image_variants.mts
@@ -430,6 +432,7 @@ export const validationRequest = (options: ValidationOptions = {}): ValidationRe
 	connectionCertificates: options.connectionCertificates ?? true,
 	responseSignatures: options.responseSignatures ?? true,
 	images: options.images ?? "yes",
+	imageDetails: options.imageDetails ?? false,
 	aits: options.aits ?? false,
 	market: requestedMarket(options.market),
 	imageVariant: options.imageVariant,
@@ -458,6 +461,7 @@ type TraversalBudget = {
 	traversed: Set<string>; // URLs of the documents retrieved by traversal
 	requested: Map<string, TraversalRequest>; // the first request to traverse into each URL
 	retrievals: Map<string, Promise<unknown>>; // retrievals shared by the checks of a validation, by key (see sharedRetrieval())
+	images: Map<string, ImageDetails>; // the details of the images checked, in the order reported (see recordImageDetails())
 	referenced: Set<string>; // resources that have been checked, by kind and URL (see firstReference())
 	observer?: ValidationObserver; // follows the progress of the validation (see observeValidation())
 	stopped?: boolean; // set by stopAllValidations(), when the server is shutting down
@@ -553,7 +557,7 @@ export class ValidationScope {
 		this.revision = parent?.revision;
 		if (parent) this.budget = parent.budget;
 		else {
-			this.budget = { request: validationRequest(options), started: performance.now(), fetches: new Map<string, HostFetches>(), documents: 0, traversed: new Set<string>(), requested: new Map<string, TraversalRequest>(), retrievals: new Map<string, Promise<unknown>>(), referenced: new Set<string>(), observer: observing.getStore() };
+			this.budget = { request: validationRequest(options), started: performance.now(), fetches: new Map<string, HostFetches>(), documents: 0, traversed: new Set<string>(), requested: new Map<string, TraversalRequest>(), retrievals: new Map<string, Promise<unknown>>(), images: new Map<string, ImageDetails>(), referenced: new Set<string>(), observer: observing.getStore() };
 			this.budget.observer?.attached?.(this.budget);
 			activeValidations.add(this.budget);
 		}
@@ -642,6 +646,7 @@ export class ValidationScope {
 		const budget = this.budget;
 		budget.requested.clear();
 		budget.traversed.clear();
+		budget.images.clear();
 		for (const key of budget.retrievals.keys()) budget.retrievals.set(key, RELEASED);
 		budget.observer = undefined;
 	}
@@ -652,6 +657,16 @@ export class ValidationScope {
 	 */
 	timing(): ValidationTiming {
 		return validationTiming(this.budget);
+	}
+
+	/**
+	 * the details of the images that the validation checked, including those of the documents it traversed (issue #203). Call
+	 * after finish() of the validation's own (outermost) scope
+	 *
+	 * @returns {ImageDetails[] | undefined} the details, or undefined when there are none, or they were not asked for
+	 */
+	imageDetails(): ImageDetails[] | undefined {
+		return this.budget.images.size > 0 ? [...this.budget.images.values()] : undefined;
 	}
 }
 
@@ -837,6 +852,19 @@ export function firstReference(kind: string, url: string, validation?: Validatio
 }
 
 export { normaliseURL };
+
+/**
+ * keep the details of an image for the results, when the validation asks for them (imageDetails, issue #203)
+ *
+ * @param {string}   url      the URL of the image, which is kept once per validation, or undefined for an inline image
+ * @param {Function} details  gives the details. It is only called when they are kept
+ */
+export function recordImageDetails(url: string | undefined, details: () => ImageDetails): void {
+	const budget = (openScopes.at(-1) ?? runningScope.getStore())?.budget;
+	if (!budget?.request.imageDetails) return;
+	const key = url == undefined ? `inline ${budget.images.size}` : normaliseURL(url);
+	if (!budget.images.has(key)) budget.images.set(key, details());
+}
 
 /**
  * set the signature policies defined by the document whose rules are being checked (a service list or service list

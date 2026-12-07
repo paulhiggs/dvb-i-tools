@@ -13,7 +13,7 @@
  *
  * The paths are given by the spamBlocker section of the server's configuration file (issue #147), each a path, or a prefix
  * when it ends with "*". They are compared without case. A path that the validator answers cannot be given
- * (validatorPathOf()), so a client of the validator is never banned for using it. "endpoints" is DEFAULT_SPAM_ENDPOINTS unless
+ * (neverSpamPathOf()), so a client of the validator is never banned for using it. "endpoints" is DEFAULT_SPAM_ENDPOINTS unless
  * a file gives its own list (which may be []), and "additionalEndpoints" are added to it (spamEndpoints()). So this adds two
  * paths to the coded list:
  *
@@ -103,12 +103,13 @@ export const DEFAULT_SPAM_ENDPOINTS: readonly string[] = Object.freeze([
 	"/backup*",
 ]);
 
-// paths that the validator answers, or that a browser or other legitimate client asks for, which no endpoint may match
-// (the paths of csr.ts are among them)
-const VALIDATOR_PATHS: readonly string[] = [
+// the paths that no endpoint of the spam blocker may match, as asking for one is not a sign of a scanner. This is not a list of
+// routes: an endpoint that matches one is refused when the configuration is read (endpointProblem())
+const NEVER_SPAM_PATHS: readonly string[] = [
+	// the paths that the servers answer (those of csr.ts are among them)
 	"/",
 	"/check",
-	...["sl", "cg", "pl", "slr", "ait"].flatMap((type) => [`/validate_${type}`, `/validate_${type}_json`]),
+	...["sl", "cg", "pl", "slr", "ait", "image"].flatMap((type) => [`/validate_${type}`, `/validate_${type}_json`]),
 	"/query",
 	"/reload",
 	"/stats",
@@ -119,6 +120,8 @@ const VALIDATOR_PATHS: readonly string[] = [
 	"/ui/validator.js",
 	"/favicon.ico",
 	"/robots.txt",
+	// the paths that the servers do not answer, but that legitimate clients ask for: search engines, browsers and certificate
+	// authorities
 	"/sitemap.xml",
 	"/apple-touch-icon.png",
 	"/apple-touch-icon-precomposed.png",
@@ -149,10 +152,10 @@ export function endpointMatches(endpoint: string, path: string): boolean {
 }
 
 /**
- * the first path of the validator that an endpoint matches, which makes it one that cannot be given
+ * the first of NEVER_SPAM_PATHS that an endpoint matches, which makes it one that cannot be given
  */
-export function validatorPathOf(endpoint: string): string | undefined {
-	return VALIDATOR_PATHS.find((path) => endpointMatches(endpoint, path));
+export function neverSpamPathOf(endpoint: string): string | undefined {
+	return NEVER_SPAM_PATHS.find((path) => endpointMatches(endpoint, path));
 }
 
 /**
@@ -161,8 +164,8 @@ export function validatorPathOf(endpoint: string): string | undefined {
 export function endpointProblem(endpoint: unknown): string | undefined {
 	if (typeof endpoint != "string" || !endpoint.startsWith("/")) return `${JSON.stringify(endpoint)} must start with "/"`;
 	if (endpoint.indexOf("*") != -1 && endpoint.indexOf("*") != endpoint.length - 1) return `${JSON.stringify(endpoint)} may only have "*" at its end`;
-	const path = validatorPathOf(endpoint);
-	return path ? `${JSON.stringify(endpoint)} would block ${JSON.stringify(path)}, a path of the validator` : undefined;
+	const path = neverSpamPathOf(endpoint);
+	return path ? `${JSON.stringify(endpoint)} would block ${JSON.stringify(path)}, a path of the validator or one that legitimate clients ask for` : undefined;
 }
 
 // an IPv4 address in IPv6 form (::ffff:192.0.2.7) is the IPv4 address

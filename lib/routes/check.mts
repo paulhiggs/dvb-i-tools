@@ -12,7 +12,7 @@
 import express from "express"
 import fileupload from "express-fileupload"
 
-import { drawForm, liveDocumentResults, sendCheckResults, MODE_URL, MODE_FILE, MODE_SL, MODE_PL, MODE_CG, MODE_SLR, MODE_AIT, MODE_UNSPECIFIED } from "../ui.mts"
+import { drawForm, liveDocumentResults, sendCheckResults, MODE_URL, MODE_FILE, MODE_SL, MODE_PL, MODE_CG, MODE_SLR, MODE_AIT, MODE_IMAGE, MODE_UNSPECIFIED } from "../ui.mts"
 import type { FormModes, FormState } from "../ui.mts"
 import ErrorList from "../error_list.mts"
 import { safeFetch, currentFetchPolicy, observeValidation, parseTraversalLimit } from "../safe_fetch.mts"
@@ -28,6 +28,7 @@ import { documentResponseOf } from "../request_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
 import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
+import ImageValidator from "../image_validator.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
 import { findMarket } from "../markets.mts"
 import { marketSummary } from "../market_checks.mts"
@@ -35,6 +36,7 @@ import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
 import { imageChecking, imageVariantOf, parseDepthLimit, recordOutcome, requestFromCheckForm, signatureChecks } from "./request_handling.mts"
+import { imageOptions } from "./image.mts"
 import { xmlBody } from "./validate.mts"
 
 // initialise string formatting extensions
@@ -43,8 +45,8 @@ import {} from "../string-extensions.mts"
 async function DVB_I_check(
 		req: express.Request, res: express.Response, 
 		slcheck: ServiceListCheck | undefined, plcheck: PlaylistCheck | undefined, cgcheck: ContentGuideCheck | undefined, slrcheck: ServiceListRegistryCheck | undefined,
-		aitcheck: XmlAitCheck | undefined,
-		hasSL: boolean, hasPL: boolean, hasCG: boolean, hasSLR: boolean, hasAIT: boolean,
+		aitcheck: XmlAitCheck | undefined, imagecheck: ImageValidator | undefined,
+		hasSL: boolean, hasPL: boolean, hasCG: boolean, hasSLR: boolean, hasAIT: boolean, hasImage: boolean,
 		allow_traversal: boolean,
 		motd: string | undefined, 
 		mode: string = MODE_UNSPECIFIED, linktype: string = MODE_UNSPECIFIED) : Promise<void> {
@@ -52,7 +54,7 @@ async function DVB_I_check(
 	// the form's choices are not kept between requests: a new form has the defaults, and the form with the results shows
 	// the values just submitted
 	const defaults: FormState = {
-		mode: mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : MODE_CG) : mode,
+		mode: mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode,
 		entry: linktype == MODE_UNSPECIFIED ? MODE_URL : linktype,
 		url: "",
 		requestedFrom: "",
@@ -64,10 +66,14 @@ async function DVB_I_check(
 		maxTraversal: currentFetchPolicy().maxTraversalDocuments == Infinity ? "unlimited" : String(currentFetchPolicy().maxTraversalDocuments),
 		maxDepth: String(currentFetchPolicy().maxTraversalDepth),
 		images: "yes",
+		imageDetails: false,
+		imageKind: "",
+		imageVariant: "",
+		contentType: "",
 		signatureChecks: "both",
 	};
 
-	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, allowTraversal: allow_traversal };
+	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal };
 	if (!req.body?.testtype) 
 		await drawForm(req, res, FormArguments, defaults, (cgcheck && cgcheck.supportedRequests) ? cgcheck.supportedRequests : null, motd, undefined, undefined);
 	else {
@@ -88,6 +94,9 @@ async function DVB_I_check(
 			maxTraversalField = field("maxTraversal").trim(),
 			maxDepthField = field("maxDepth").trim(),
 			marketField = field("market").trim(),
+			imageKind = field("imageKind").trim(),
+			imageVariant = field("imageVariant").trim(),
+			contentType = field("contentType").trim(),
 			// for an uploaded file, the URL it was requested from: context only, never retrieved (issue #163)
 			requestedFrom = field("requestedFrom").trim();
 		// the URL of the document, which gives the request that its rules depend on: the URL to retrieve, or the URL an uploaded
@@ -100,7 +109,9 @@ async function DVB_I_check(
 			maxTraversal = maxTraversalField.length == 0 ? currentFetchPolicy().maxTraversalDocuments : parseTraversalLimit(maxTraversalField),
 			// the deepest level to traverse into: a positive whole number, lowered to the server's limit if above it
 			maxDepth = maxDepthField.length == 0 ? undefined : parseDepthLimit(maxDepthField);
-		const available: Record<string, boolean> = { [MODE_SL]: hasSL, [MODE_PL]: hasPL, [MODE_CG]: hasCG, [MODE_SLR]: hasSLR, [MODE_AIT]: hasAIT };
+		const available: Record<string, boolean> = { [MODE_SL]: hasSL, [MODE_PL]: hasPL, [MODE_CG]: hasCG, [MODE_SLR]: hasSLR, [MODE_AIT]: hasAIT, [MODE_IMAGE]: hasImage };
+		// what the form says about an image that is validated on its own (issue #203)
+		const image = testtype == MODE_IMAGE && (doclocation == MODE_FILE || XMLurl.trim().length > 0) ? imageOptions(contextUrl?.trim(), contentType, imageVariant, imageKind) : undefined;
 
 		if (testtype.length == 0) parseErr = ["validation type not specified"]
 		else if (!HasProperty(available, testtype)) parseErr = [`unknown validation type ${testtype.quote()}`]
@@ -110,9 +121,10 @@ async function DVB_I_check(
 		else if (testtype == MODE_AIT && aitRole.length > 0 && !aitcheck?.supportedRoles.some((r) => r.value == aitRole)) parseErr = [`unknown XML AIT role ${aitRole.quote()}`]
 		else if (marketField.length > 0 && !findMarket(marketField)) parseErr = [`the market ${marketField.quote()} is not defined`]
 		else if (doclocation != MODE_URL && doclocation != MODE_FILE) parseErr = [`method is not ${MODE_URL.quote()} or ${MODE_FILE.quote()}`]
-		else if (doclocation == MODE_URL && XMLurl.length == 0) parseErr = ["URL not specified"]
+		else if (doclocation == MODE_URL && XMLurl.trim().length == 0) parseErr = ["URL not specified"]
 		else if (doclocation == MODE_FILE && !(req.files && req.files.XMLfile)) parseErr = ["File not provided"]
 		else if (doclocation == MODE_FILE && Array.isArray(req.files!.XMLfile)) parseErr = ["only one file can be validated at a time"]
+		else if (image?.parseErr) parseErr = image.parseErr
 		else if (traverse && maxTraversal == undefined)
 			parseErr = [`the maximum number of documents to traverse must be a positive whole number or ${"unlimited".quote()}, not ${maxTraversalField.quote()}`]
 		else if (traverse && maxDepthField.length > 0 && maxDepth == undefined)
@@ -138,6 +150,10 @@ async function DVB_I_check(
 			maxTraversal: maxTraversalField.length > 0 ? maxTraversalField : defaults.maxTraversal,
 			maxDepth: maxDepthField.length > 0 ? maxDepthField : defaults.maxDepth,
 			images: imageChecking(req.body.images),
+			imageDetails: req.body.imageDetails == "on",
+			imageKind,
+			imageVariant,
+			contentType,
 			signatureChecks: signatureChecks(req.body.signatureChecks),
 		};
 		const log_prefix = createPrefix(req, testtype);
@@ -170,6 +186,7 @@ async function DVB_I_check(
 				case MODE_URL:
 					{
 						errs.setLocation(XMLurl)
+						if (image) break; // retrieved by its validation
 						const { response: resp, error } = await safeFetch(requestUrl!);
 						if (error)
 							parseErr = [error];
@@ -185,6 +202,7 @@ async function DVB_I_check(
 				case MODE_FILE:
 					try {
 						errs.setLocation((req.files!.XMLfile as fileupload.UploadedFile).name)
+						if (image) break; // not text
 						VVxml = (req.files!.XMLfile as fileupload.UploadedFile).data.toString();
 					} catch (err) {
 						parseErr = [`retrieval of FILE ${(req.files!.XMLfile as fileupload.UploadedFile).name} failed (${err})`];
@@ -224,6 +242,12 @@ async function DVB_I_check(
 					break;
 			}
 		});
+		if (!parseErr && image?.options) await observeValidation(observer, async () => {
+			const options = { ...request, ...image.options };
+			if (doclocation == MODE_URL) return imagecheck?.doValidateImage(XMLurl.trim(), errs, options);
+			const file = req.files!.XMLfile as fileupload.UploadedFile;
+			return imagecheck?.doValidateImageFile(file.data, file.name, errs, options, contextUrl);
+		});
 		observer.stop?.();
 
 		if (live) {
@@ -252,13 +276,13 @@ const FORM_FIELDS = express.urlencoded({ extended: true });
  */
 export function checkRouter(config: ValidatorConfig, services: ValidatorServices): express.Router {
 	const router = express.Router();
-	const { sl, pl, cg, slr, ait } = config.features;
+	const { sl, pl, cg, slr, ait, image } = config.features;
 	// an uploaded document has the same size limit as a document sent to the /validate_* endpoints (a larger one is
 	// answered with 413)
 	const formFile = fileupload({ limits: { fileSize: config.maxDocumentBytes }, abortOnLimit: true });
-	if (sl || pl || cg || slr || ait)
+	if (sl || pl || cg || slr || ait || image)
 		router.all("/check", xmlBody(config.maxDocumentBytes), formFile, FORM_FIELDS, async (req: express.Request, res: express.Response) => {
-			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, sl, pl, cg, slr, ait, config.allowTraversal, config.motd);
+			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config.motd);
 		});
 	return router;
 }

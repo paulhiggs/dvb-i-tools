@@ -40,7 +40,7 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string
 export function infoRouter(config: ValidatorConfig, services: ValidatorServices, spamBlocker?: SpamBlocker): express.Router {
 	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles);
 	const router = express.Router();
-	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, csr } = services;
+	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr } = services;
 
 	router.get("/stats", async (req: express.Request, res: express.Response) => {
 		const InactiveFeatureStats = { active: "false" };
@@ -66,6 +66,7 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices,
 			["SLR", slrcheck ? slrcheck.stats() : InactiveFeatureStats],
 			["CG", cgcheck ? cgcheck.stats() : InactiveFeatureStats],
 			["AIT", aitcheck ? aitcheck.stats() : InactiveFeatureStats],
+			["Image", imagecheck ? imagecheck.stats() : InactiveFeatureStats],
 		]);
 		res.status(200).end();
 	});

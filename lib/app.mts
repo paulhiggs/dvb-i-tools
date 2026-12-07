@@ -24,10 +24,12 @@ import { requestLoggers } from "./request_logging.mts"
 import type { ValidatorConfig } from "./config.mts"
 import type { ValidatorServices } from "./services.mts"
 import { validateRouter } from "./routes/validate.mts"
+import { imageRouter } from "./routes/image.mts"
 import { checkRouter } from "./routes/check.mts"
 import { sleprRouter } from "./routes/slepr.mts"
 import { infoRouter } from "./routes/info.mts"
 import { PAGE_ASSETS } from "./ui.mts"
+import { ROBOTS_ROUTE, sendRobots } from "./robots.mts"
 
 export const HEALTH_ROUTE = "/healthz";
 
@@ -101,9 +103,10 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 	// The form's body parsers (file upload and URL encoded fields) are only on the /check route (routes/check.mts)
 	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")));
 	app.use(...requestLoggers());
-
+	app.get(ROBOTS_ROUTE, sendRobots);
 
 	app.use(validateRouter(config, services));
+	app.use(imageRouter(config, services));
 	app.use(checkRouter(config, services));
 	app.use(sleprRouter(config, services));
 	app.use(infoRouter(config, services, spamBlocker));

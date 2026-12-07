@@ -32,6 +32,7 @@ import PlaylistCheck from "./playlist_check.mts"
 import ContentGuideCheck from "./cg_check.mts"
 import ServiceListRegistryCheck from "./slr_check.mts"
 import XmlAitCheck from "./ait_check.mts"
+import ImageValidator from "./image_validator.mts"
 import SLEPR from "./slepr.mts"
 import type { ValidatorConfig } from "./config.mts"
 
@@ -41,6 +42,7 @@ export type ValidatorServices = Readonly<{
 	cgcheck?: ContentGuideCheck;
 	slrcheck?: ServiceListRegistryCheck;
 	aitcheck?: XmlAitCheck;
+	imagecheck?: ImageValidator; // validates an image on its own (issue #203)
 	csr?: SLEPR; // answers /query from the master SLEPR document
 }>;
 
@@ -52,7 +54,7 @@ export type ValidatorServices = Readonly<{
  */
 export function createServices(config: ValidatorConfig): ValidatorServices {
 	const load = { useURLs: config.useURLs, async: false, verbose: true };
-	const { sl, pl, cg, slr, ait, csr: offerCSR } = config.features;
+	const { sl, pl, cg, slr, ait, image, csr: offerCSR } = config.features;
 
 	// the markets that a validation can be made for (issue #119). A markets file that is not valid stops the start-up
 	LoadMarkets(load);
@@ -63,6 +65,7 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 	// the XML AIT checker needs only its schemas. The service list and content guide checkers use it for the AITs that
 	// their documents refer to
 	const aitcheck = ait ? new XmlAitCheck(load) : undefined;
+	const imagecheck = image ? new ImageValidator() : undefined;
 
 	let slcheck: ServiceListCheck | undefined = undefined,
 		plcheck: PlaylistCheck | undefined = undefined,
@@ -148,5 +151,5 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 		csr.loadServiceListRegistry(config.csrFile);
 	}
 
-	return Object.freeze({ slcheck, plcheck, cgcheck, slrcheck, aitcheck, csr });
+	return Object.freeze({ slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr });
 }

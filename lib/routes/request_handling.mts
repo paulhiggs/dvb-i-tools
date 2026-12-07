@@ -10,7 +10,7 @@
 
 import express from "express"
 
-import { drawResults, MODE_CG, MODE_SL, MODE_SLR, MODE_URL } from "../ui.mts"
+import { drawResults, MODE_CG, MODE_IMAGE, MODE_SL, MODE_SLR, MODE_URL } from "../ui.mts"
 import type { FormState } from "../ui.mts"
 import ErrorList, { INFORMATION } from "../error_list.mts"
 import { jsonResult } from "../json_results.mts"
@@ -56,11 +56,14 @@ const ALLOWED_VALIDATION_METHODS = ["GET", "POST"]
 /**
  * reject requests to the validation endpoints that do not use an allowed HTTP method
  *
+ * @param {express.Request}  req      the request
+ * @param {express.Response} res      the response
+ * @param {string[]}         allowed  the methods of the endpoint
  * @returns {boolean} true if the request method is allowed, otherwise a 405 response has been sent and the request should not be processed further
  */
-export function checkMethod(req: express.Request, res: express.Response) : boolean {
-	if (ALLOWED_VALIDATION_METHODS.includes(req.method)) return true
-	res.status(405).set("Allow", ALLOWED_VALIDATION_METHODS.join(", ")).type("text/plain").send(`method ${req.method} is not allowed, use ${ALLOWED_VALIDATION_METHODS.join(" or ")}`)
+export function checkMethod(req: express.Request, res: express.Response, allowed = ALLOWED_VALIDATION_METHODS) : boolean {
+	if (allowed.includes(req.method)) return true
+	res.status(405).set("Allow", allowed.join(", ")).type("text/plain").send(`method ${req.method} is not allowed, use ${allowed.join(" or ")}`)
 	return false
 }
 
@@ -162,6 +165,7 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
  * - the market (market / X-market, or the deprecated variants / X-variants) and image checking (images / X-images). A market
  *   that is not defined is answered with 400, as the validation cannot be made for it
  * - the image variant: the image_variant of the URL of the document (url=, for a POST the URL it was requested with), #153
+ * - the details of the images checked in the HTML results: image_details=true (issue #203)
  * - turning off the checks of references against their signature policies: connection_certificates=false
  *   (X-connection-certificates) and response_signatures=false (X-response-signatures)
  * - for a document that can traverse (a service list or service list registry): traversal (traverse / X-traverse) and its
@@ -182,6 +186,7 @@ export function requestFromQuery(req: express.Request, log_prefix: string | unde
 		market,
 		imageVariant: imageVariantOf(documentUrlOf(req)).imageVariant,
 		images: getImageChecking(req),
+		imageDetails: isTrue(requestParameter(req, "image_details")), // always for the _json endpoints (issue #203)
 		aits: isTrue(requestParameter(req, "aits")),
 		connectionCertificates: !isFalse(requestParameter(req, "connection_certificates")),
 		responseSignatures: !isFalse(requestParameter(req, "response_signatures")),
@@ -221,20 +226,21 @@ export function requestFromQuery(req: express.Request, log_prefix: string | unde
  * @returns {ValidationOptions} the choices for the validation
  */
 export function requestFromCheckForm(form: FormState, testtype: string, log_prefix: string | undefined, maxTraversal: number | undefined, maxTraversalDepth?: number): ValidationOptions {
-	// the market and traversal are offered for service lists and service list registries, and the validation of referenced
+	// the market (also for an image) and traversal are offered for service lists and service list registries, and the validation of referenced
 	// XML AITs also for content guides
 	const list = testtype == MODE_SL || testtype == MODE_SLR;
 	const refersToAITs = list || testtype == MODE_CG;
 	return {
 		log_prefix,
 		report_schema_version: true,
-		market: list && form.market.length > 0 ? form.market : undefined,
+		market: (list || testtype == MODE_IMAGE) && form.market.length > 0 ? form.market : undefined,
 		// the image variant of the URL, for the requests for service lists, registry responses and content guides (issue #153)
 		imageVariant: refersToAITs ? imageVariantOf(form.entry == MODE_URL ? form.url : form.requestedFrom || undefined).imageVariant : undefined,
 		traverse: list && form.traverse,
 		maxTraversal,
 		maxTraversalDepth,
 		images: form.images,
+		imageDetails: form.imageDetails,
 		aits: refersToAITs && form.aits,
 		connectionCertificates: ["both", "connection"].includes(form.signatureChecks),
 		responseSignatures: ["both", "signature"].includes(form.signatureChecks),

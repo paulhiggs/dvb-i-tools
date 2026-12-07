@@ -61,6 +61,8 @@ async function validateDocument(
 	if (request.options && req.method == "POST" && documentUrl && !isHTTPURL(documentUrl))
 		request = { parseErr: [`the url ${documentUrl.quote()} of a POST must be the http(s) URL the document was requested with`], status: 400 };
 	if (request.options) {
+		// the JSON results always have the details of the images (issue #203)
+		if (jsonResponse) request.options.imageDetails = true;
 		if (![MODE_SL, MODE_SLR, MODE_CG].includes(mode)) request.options.imageVariant = undefined;
 		else {
 			const variant = imageVariantOf(documentUrl);

@@ -94,7 +94,16 @@ export function checkImageVariantRevision(revision: A177Revision, root: XmlEleme
  * @param {string} url  the URL
  * @returns {string} the URL, with the rest of its query as it is
  */
-export function withoutImageVariant(url: string): string {
+export const withoutImageVariant = (url: string): string => withoutQueryParameter(url, IMAGE_VARIANT_PARAMETER);
+
+/**
+ * the URL without a query parameter
+ *
+ * @param {string} url   the URL
+ * @param {string} name  the name of the parameter
+ * @returns {string} the URL, with the rest of its query as it is
+ */
+export function withoutQueryParameter(url: string, name: string): string {
 	const hash = url.indexOf("#");
 	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)];
 	const query = base.indexOf("?");
@@ -102,7 +111,7 @@ export function withoutImageVariant(url: string): string {
 	const kept = base
 		.slice(query + 1)
 		.split("&")
-		.filter((part) => part.length > 0 && part.split("=")[0] != IMAGE_VARIANT_PARAMETER);
+		.filter((part) => part.length > 0 && part.split("=")[0] != name);
 	return `${base.slice(0, query)}${kept.length > 0 ? `?${kept.join("&")}` : ""}${fragment}`;
 }
 
@@ -147,7 +156,7 @@ export async function refusedImageVariant(status: number, url: string, Location:
  * @param {ErrorList}  errs      where findings are reported
  * @param {string}     value     the image variant: by default that of the validation
  */
-export function checkImageVariant(image: ImageInfo, where: string, MediaUri: XmlElement, errs: ErrorList, value: string | undefined = currentRequest().imageVariant): void {
+export function checkImageVariant(image: ImageInfo, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined = currentRequest().imageVariant): void {
 	const wanted = variantNamed(value);
 	if (!wanted || !image.width || !image.height) return;
 	const ratio = image.width / image.height,
@@ -193,7 +202,7 @@ export const PIXEL_LIMITS = Object.freeze({
  * @param {ErrorList}     errs      where findings are reported
  * @param {string}        value     the image variant
  */
-export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement, errs: ErrorList, value: string | undefined): void {
+export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined): void {
 	const wanted = variantNamed(value);
 	if (!wanted || !pixels.readable) return;
 	const report = (code: string, message: string) => errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE });
