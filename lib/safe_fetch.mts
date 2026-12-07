@@ -19,7 +19,7 @@ import type { SignaturePolicy } from "./certificate_utils.mts"
 import type ErrorList from "./error_list.mts"
 import type { ImageDetails } from "./image_details.mts"
 import { findMarket, marketSettings, marketSeverity } from "./markets.mts"
-import type { MarketSettings, MarketSeverity } from "./markets.mts"
+import type { MarketFinding, MarketSettings, MarketSeverity } from "./markets.mts"
 import type { A177Revision } from "./revisions.mts"
 
 // the most documents a validation traverses, unless the validation sets its own limit. The server sets its own with
@@ -920,6 +920,18 @@ export function marketSeverityOf(code: string): { severity: MarketSeverity; mark
 	if (market == undefined || revision == undefined) return undefined;
 	const severity = marketSeverity(marketSettings(market, revision), code);
 	return severity ? { severity, market } : undefined;
+}
+
+/**
+ * what a code means for the market of the validation, when the market says so (#139)
+ *
+ * @param {string} code  the code of a finding
+ * @returns {MarketFinding | undefined} its description, and the clause it comes from
+ */
+export function marketFindingOf(code: string): MarketFinding | undefined {
+	const market = currentRequest().market,
+		findings = market == undefined ? undefined : findMarket(market)?.findings;
+	return findings && Object.hasOwn(findings, code) ? findings[code] : undefined;
 }
 
 // identifies a validation (with its nested validations), for sharedRetrieval()

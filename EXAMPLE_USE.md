@@ -143,7 +143,7 @@ curl -G "<server>/validate_sl_json" \
 }
 ```
 
-- The German market validates against its `-(DE)` schema for A177r6, so the `SL005:6` errors are gone. It adds the rules of the DTVP profile (`MKT…`): for example a service logo, an out-of-service banner, a `DisplayName` and a broadcast `LCNRange` ([Markets](README.md#markets)).
+- The German market validates against its `-(DE)` schema for A177r6, so the `SL005:6` errors are gone. It adds the rules of the DTVP profile (`MKT…`): for example a service logo, an out-of-service banner, a `DisplayName` and an `LCNRange` ([Markets](README.md#markets)).
 - The 2 requests to the list's own server are the requests for the list in the image variants `DE` requires, `16x9_colour_light` and `16x9_colour_dark` (`MKT014`).
 - An undefined market is answered with `400` (see [Errors](#errors-a-client-will-meet)).
 
@@ -207,7 +207,7 @@ curl -X POST -H "Content-Type: application/xml" \
 
 - `url=` is `https://servicelist.example.tv/sl.xml?image_variant=16x9_colour_dark`, encoded. It is not retrieved: the document is the body.
 - Its `image_variant` is the variant of the validation, and the images are checked against it (with `images=yes`).
-- `market=DE` needs an A177r6 list, hence `SAT-IPr6.xml`. The 7 errors are the German market's rules for each service.
+- `market=DE` needs a list of A177r6 or later, such as `SAT-IPr6.xml`. The 7 errors are the German market's rules for each service.
 
 ## Content guides: `/validate_cg`
 
@@ -472,7 +472,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | `GET /stats` | `200`, an HTML page of the server's counts and its running configuration (without the values that are not to be published) |
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
 | `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
-| `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, description, references, notes, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
+| `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, description, references, notes, findings, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
 | `GET /reload` | reads the master registry again, after `registries/slepr-main.xml` is changed |
 
 ## Errors a client will meet

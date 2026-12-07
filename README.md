@@ -405,11 +405,11 @@ A validation can be made for a **market**: the settings of a market deployment o
 
 | Id | Name | Settings |
 |---|---|---|
-| `DE` | Germany | Only **A177r6** is permitted: a document of any other revision is reported with `MKT001` and not validated. The programme guide needs today and the 7 days after (a missing day is an error, as `SL202` is raised to an error), and should have the 7 days before (`SL201`, a warning), instead of 28 either side. Service lists and service list registries are validated against the `-(DE)` schemas, which make `@networkID` optional, allow any number of `NetworkID` elements, and add `@directTuningAvailable` to `OrbitalPosition`. From the DTVP DVB-I Implementation Profile v1.1.0 (issue #139): service logos are 320 pixels wide and at most 64000 bytes, promotional still images (EPG images) 640 pixels wide and at most 100000 bytes, postcodes have 5 digits, every DVB-S service instance has its direct tuning parameters, an Icecast service instance is `audio/mpeg` or `audio/aac`, and a linked application that controls the presentation of the service is an XML AIT with an HbbTV application. From its IT-6 table, every service has a service logo, an out-of-service banner, a `ServiceType`, a content guide source and a service instance, every service instance has a `DisplayName`, and every LCN table has an `LCNRange` for broadcast services (`@serviceOrigin` `targetBroadcast`, `otherBroadcast` or `any`), and every service logo is also available in the image variants `16x9_colour_light` and `16x9_colour_dark`. An XML AIT in the old `urn:dvb:mhp:2009` namespace is not a warning: `AIT006a` is suppressed |
+| `DE` | Germany | **A177r6** and later (r6, r7 and r8) are permitted, as the DTVP profile is based on "at least" A177r6: a document of an earlier revision is reported with `MKT001` and not validated. The programme guide needs today and the 7 days after (a missing day is an error, as `SL202` is raised to an error), and should have the 7 days before (`SL201`, a warning), instead of 28 either side. Service lists and service list registries of A177r6 are validated against the `-(DE)` schemas (later ones against those of A177), which make `@networkID` optional, allow any number of `NetworkID` elements, and add `@directTuningAvailable` to `OrbitalPosition`. From the DTVP DVB-I Implementation Profile v1.1.0 (issue #139): service logos are 320 pixels wide and at most 64000 bytes, promotional still images (EPG images) 640 pixels wide and at most 100000 bytes, postcodes have 5 digits, every DVB-S service instance has its direct tuning parameters, an Icecast service instance is `audio/mpeg` or `audio/aac`, and a linked application that controls the presentation of the service is an XML AIT with an HbbTV application. From its IT-6 table, every service has a service logo, an out-of-service banner, a `ServiceType`, a content guide source and a service instance, every service instance has a `DisplayName`, and every LCN table has an `LCNRange`, and every service logo is also available in the image variants `16x9_colour_light` and `16x9_colour_dark`. An XML AIT in the old `urn:dvb:mhp:2009` namespace is not a warning: `AIT006a` is suppressed |
 
 #### The /markets page
 
-`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references and notes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON.
+`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, what its codes mean (with a link to the clause each comes from), and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references, notes and meanings of the codes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON.
 
 The Market choice of the /check form links to each market's section (`/markets#DE`), and so does the market named in the results of a validation. A market changes its settings, description, references or notes in `res/markets.json`, in a pull request: the file cannot be replaced when the server is started (decision 30 of issue #119).
 
@@ -425,11 +425,12 @@ A market that is not defined is answered with `400` and a `parseErr` naming the 
 `res/markets.json` is a JSON array of markets. Each market has:
 - `id`: letters, digits, `-` or `_`, unique in any case
 - `name`, and an optional `description`: what the market is, in a sentence or two
-- `references` (optional): the documents its settings come from, each `{ "title", "url" }` with an http(s) URL
+- `references` (optional): the documents its settings come from, each `{ "title", "url" }` with an http(s) URL, and an optional `id` for `findings` to refer to it
 - `notes` (optional): the considerations behind the settings, which the settings do not say themselves, as a list of paragraphs
+- `findings` (optional): what a code means for the market, and where its references say so. Each is the code with `{ "reference", "clause", "page", "description" }`: the `id` of one of the `references`, the clause in it, the page (optional, added to the URL as `#page=` to open a PDF there), and a description. They are shown under **What the codes mean** in the HTML results, for a finding that has no description of its own, and are in `errs.errorDescriptions` (`code`, `description`, `clause`, `url`) of the JSON results with `results=all`. The German market gives one for each `MKT` code, from the DTVP profile
 
   These, and a description of the settings themselves, are shown on the [`/markets` page](#the-markets-page).
-- `permitted` (optional): the A177 revisions the market permits, e.g. `["r6"]`. Without it every revision is permitted. A service list, service list registry response or playlist of another revision is reported with `MKT001` (an error) and is not validated: no XSD validation and no other rules. This applies to traversed documents too. A content guide document validated on its own is permitted when a permitted A177 revision uses its TV-Anytime revision (for `DE`, TV-Anytime 2024, which A177r6 uses; not TV-Anytime 2027). `MKT001` cannot be changed with `severity`, and a revision range that includes no permitted revision is refused
+- `permitted` (optional): the A177 revisions the market permits, e.g. `["r6", "r7"]`. A new revision of A177 is not permitted until it is added. Without it every revision is permitted. A service list, service list registry response or playlist of another revision is reported with `MKT001` (an error) and is not validated: no XSD validation and no other rules. This applies to traversed documents too. A content guide document validated on its own is permitted when a permitted A177 revision uses its TV-Anytime revision (for `DE`, TV-Anytime 2024, which A177r6 and r7 use, and TV-Anytime 2027, which A177r8 uses). `MKT001` cannot be changed with `severity`, and a revision range that includes no permitted revision is refused
 - `revisions`: a list of ranges of A177 revisions, each with `from` and `to` (`r0` to `r8`, or `latest`), and the settings for the documents of those revisions:
   - `schemas`: the XSD file (in `schemas/`) used instead of A177's, for `serviceList` and `serviceListRegistry` documents
   - `parameters`: values that differ from A177's:
@@ -454,7 +455,7 @@ A market that is not defined is answered with `400` and a `parseErr` naming the 
     - `displayNameRequired`: every `ServiceInstance` has a `DisplayName` (`MKT010`, an error)
     - `contentGuideSourceRequired`: every `Service` has a content guide source: its own `ContentGuideSource` or `ContentGuideSourceRef`, or the `ContentGuideSource` of the `ServiceList`, which is the default (`MKT011`, an error)
     - `serviceInstanceRequired`: every `Service` has at least one `ServiceInstance` (`MKT012`, an error)
-    - `broadcastLCNRangeRequired`: every `LCNTable` has an `LCNRange` whose `@serviceOrigin` is `targetBroadcast`, `otherBroadcast` or `any`, to give channel numbers to the broadcast services that a scan finds and the service list does not match (`MKT013`, an error). A range without `@serviceOrigin` is for DVB-I services only (its default, `dvbi`), and one with `otherIP` for other IP services, so neither counts
+    - `lcnRangeRequired`: every `LCNTable` has at least one `LCNRange`, with any `@serviceOrigin` (`MKT013`, an error)
 
 The settings for a document are those of the ranges that include its A177 revision, in the order they are listed: a later range wins for the same setting. A content guide document has the revision of the service list that refers to it, or when it is validated on its own, the latest A177 revision that uses its TV-Anytime revision. An XML AIT has the revision of the document that refers to it, or the latest that the market permits. Unknown properties, parameters and revisions, values that are not valid, and missing schema files are refused. So is a severity for a fatal or XSD finding (`SL001`, `SR001`, `CG001`, `PL001`, `AIT001`, `SL005`, `SR005`, `CG003`, `PL005`, `AIT005`, and the codes made from them, such as `SL005:8`), whose findings all have one code: a market relaxes a schema rule with its own schema instead. `MKT001` cannot be changed either. The loader does not check that a code exists, as many codes are made when they are reported (`BE005`, `SE005`).
 
@@ -475,12 +476,14 @@ For example, the German market (without its description):
 	"id": "DE",
 	"name": "Germany",
 	"permitted": [
-		"r6"
+		"r6",
+		"r7",
+		"r8"
 	],
 	"revisions": [
 		{
 			"from": "r6",
-			"to": "r6",
+			"to": "latest",
 			"parameters": {
 				"schedule": {
 					"daysBefore": 7,
@@ -501,10 +504,6 @@ For example, the German market (without its description):
 						"16x9_colour_dark"
 					]
 				}
-			},
-			"schemas": {
-				"serviceList": "dvbi_v6.0+hls+hbbtv-(DE).xsd",
-				"serviceListRegistry": "dvbi_service_list_discovery_v1.6+hls-(DE).xsd"
 			},
 			"images": {
 				"serviceLogo": {
@@ -529,7 +528,15 @@ For example, the German market (without its description):
 				"displayNameRequired": true,
 				"contentGuideSourceRequired": true,
 				"serviceInstanceRequired": true,
-				"broadcastLCNRangeRequired": true
+				"lcnRangeRequired": true
+			}
+		},
+		{
+			"from": "r6",
+			"to": "r6",
+			"schemas": {
+				"serviceList": "dvbi_v6.0+hls+hbbtv-(DE).xsd",
+				"serviceListRegistry": "dvbi_service_list_discovery_v1.6+hls-(DE).xsd"
 			}
 		}
 	]
