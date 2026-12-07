@@ -252,6 +252,10 @@ bantime  = 7d
 
 `spam-blocker.log` is not rotated by the validator: rotate it with `logrotate` (`copytruncate`) when it grows.
 
+### Document with findings marked
+
+The HTML results end with the document that was validated, with each finding below its line. Long lines are wrapped, and the line numbers stay those of the document. Clear **Wrap long lines** to show each line on one row: the document then scrolls in its own box, so its horizontal scrollbar is always within reach.
+
 ### Traversal
 
 When **Traverse referenced documents** is selected on the `/check` form, **Maximum documents** sets the most documents the validation traverses: a positive whole number (default 100, or `traversal.maxDocuments` of the configuration file), or `unlimited`. Unlimited can make a traversal of a large service list take hours. **Maximum depth** sets how many levels deep the validation traverses: a positive whole number, up to the server's limit of 10 (`traversal.maxDepth`: a larger value is lowered to it). Traversal is only available when the server is started with `--allow_traversal`.
