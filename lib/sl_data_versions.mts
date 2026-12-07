@@ -339,26 +339,18 @@ export const validContentGuideSourceLogo = (HowRelated: XmlElement) : boolean =>
 	match(ContentGuideSourceLogos, HowRelated.attrAnyNsValueOr(dvbi.a_href), HowRelated.documentNamespace());
 
 /**
- * determines if the identifer provided refers to a validconsent application type
+ * determines if the identifer provided refers to a valid consent/agreement app
  *
  * @since DVB A177r7
- * @param {string}  hrefType       The type of the service application
- * @param {nummber} schemaVersion  The schema version of the XML document
- * @returns {boolean} true if this is a valid application being used with the service else false
- */
-const appTypes: string[] = [dvbi.APP_LIST_INSTALLATION, dvbi.APP_WITHDRAW_AGREEMENT, dvbi.APP_RENEW_AGREEMENT];
-const validAgreementApplication = (hrefType: string, schemaVersion: A177Revision) : boolean => 
-	(schemaVersion >= slVersions.r7) && appTypes.includes(hrefType);
-
-/**
- * determines if the identifer provided refers to a valid agreement app
- *
- * @param {XmlElement} HowRelated  The logo identifier
+ * @param {XmlElement} HowRelated  The type of service application
  * @returns {boolean} true if this is a valid agreement app (A177 5.2.3.6) else false
  */
-export function validServiceAgreementApp(HowRelated: XmlElement) : boolean {
+const appTypes: string[] = [dvbi.APP_LIST_INSTALLATION, dvbi.APP_WITHDRAW_AGREEMENT, dvbi.APP_RENEW_AGREEMENT];
+export function validServiceListAgreementApp(HowRelated: XmlElement) : boolean {
 	const HRhref = HowRelated.attrAnyNsValueOr(dvbi.a_href);
-	return HRhref ? validAgreementApplication(HRhref, SL_SchemaVersion(HowRelated.documentNamespace())) : false;
+	return HRhref 
+		? SL_SchemaVersion(HowRelated.documentNamespace()) >= slVersions.r7 && appTypes.includes(HRhref)  
+		: false;
 }
 
 /**

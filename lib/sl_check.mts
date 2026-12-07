@@ -74,7 +74,7 @@ import {
 	validOutScheduleHours,
 	validContentFinishedBanner,
 	validServiceListLogo,
-	validServiceAgreementApp,
+	validServiceListAgreementApp,
 	validServiceLogo,
 	validServiceBanner,
 	validContentGuideSourceLogo,
@@ -770,7 +770,7 @@ export default class ServiceListCheck {
 					if (validServiceListLogo(HowRelated)) {
 						rc = HowRelated_href;
 						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-10`, "serviceListLogo");
-					} else if (validServiceAgreementApp(HowRelated)) {
+					} else if (validServiceListAgreementApp(HowRelated)) {
 						rc = HowRelated_href;
 						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs));
 					} else {
