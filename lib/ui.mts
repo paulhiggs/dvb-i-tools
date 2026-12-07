@@ -436,7 +436,7 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 			// the first line break of the description starts a new line
 			const breakAt = desc.description.indexOf("\n");
 			yield html`<td>${breakAt < 0 ? text(desc.description) : html`${text(desc.description.slice(0, breakAt))}${BR}${text(desc.description.slice(breakAt + 1))}`}`;
-			if (desc.clause && desc.clause.length) yield html`${BR}<span class="ref">Reference: ${desc.clause}</span>`;
+			if (desc.clause && desc.clause.length) yield html`${BR}<span class="ref">Reference: ${desc.url ? html`<a href="${desc.url}" target="_blank" rel="noopener noreferrer">${desc.clause}</a>` : desc.clause}</span>`;
 			yield "</td></tr>";
 		}
 		yield `</tbody></table></div>${SECTION_END}`;
@@ -1078,6 +1078,7 @@ export async function drawMarkets(req: express.Request, res: express.Response, m
 			if (m.notes.length > 0) yield html`<h3>Considerations</h3>${m.notes.map((n) => html`<p>${n}</p>`)}`;
 			yield html`<h3>A177 revisions</h3><p>${m.permitted ? `Only ${m.permitted.join(", ")}: a document of another revision is reported with MKT001 and not validated.` : "Every revision."}</p>`;
 			for (const r of m.revisions) yield* marketRevision(r);
+			yield* marketTable("What the codes mean for this market", ["Code", "Meaning", "Reference"], m.findings.map((f) => [html`<code>${f.code}</code>`, html`${f.description}`, html`<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.clause}</a>`]));
 			if (m.revisions.length == 0) yield html`<p class="hint">The settings are those of A177.</p>`;
 			yield "</section>";
 		}

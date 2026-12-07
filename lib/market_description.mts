@@ -14,7 +14,7 @@ import { basename } from "path"
 
 import { A177Revision } from "./revisions.mts"
 import { IMAGE_KINDS, MARKET_DEFAULTS, MARKET_RULE_DESCRIPTIONS, MARKET_RULES } from "./markets.mts"
-import type { Market, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "./markets.mts"
+import type { Market, MarketFinding, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "./markets.mts"
 
 // a value a market changes, with A177's
 export type ParameterDescription = { name: string; text: string; value: string; a177: string };
@@ -35,6 +35,7 @@ export type MarketDescription = {
 	description?: string;
 	references: readonly MarketReference[];
 	notes: readonly string[];
+	findings: ({ code: string } & MarketFinding)[]; // what codes mean for the market, and where its references say so
 	permitted?: string[]; // the A177 revisions the market permits, or none for all
 	revisions: RevisionDescription[]; // the ranges of revisions whose settings differ from A177's
 };
@@ -113,6 +114,7 @@ export function describeMarket(market: Market): MarketDescription {
 		...(market.description ? { description: market.description } : {}),
 		references: market.references ?? [],
 		notes: market.notes ?? [],
+		findings: Object.entries(market.findings).map(([code, finding]) => ({ code, ...finding })),
 		...(market.permitted ? { permitted: market.permitted.map((r) => r.label) } : {}),
 		revisions,
 	};

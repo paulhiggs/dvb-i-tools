@@ -2,31 +2,45 @@
 	{
 		"id": "DE",
 		"name": "Germany",
-		"description": "The German DVB-I market, as defined by the DTVP DVB-I Implementation Profile v1.1.0 for A177r6.",
+		"description": "The German DVB-I market, as defined by the DTVP DVB-I Implementation Profile v1.1.0, for A177r6 and later.",
 		"references": [
-			{ "title": "DTVP DVB-I Implementierungsprofil v1.1.0 (3 June 2026)", "url": "https://www.tv-plattform.de/wp-content/uploads/2026/06/DTVP_DVB-I_-Implementierungsprofil_V1-1-0_approved_03062026_CLEAN.pdf" },
+			{ "id": "profile", "title": "DTVP DVB-I Implementierungsprofil v1.1.0 (3 June 2026)", "url": "https://www.tv-plattform.de/wp-content/uploads/2026/06/DTVP_DVB-I_-Implementierungsprofil_V1-1-0_approved_03062026_CLEAN.pdf" },
 			{ "title": "BMT DVB-I test case service list", "url": "https://dvb-i-testcases.bmt-technik.de/service-list" }
 		],
 		"notes": [
-			"The profile is for A177r6, so a document of another revision is not validated (MKT001).",
+			"The profile is based on at least A177r6 (IT-1), so a document of an earlier revision is not validated (MKT001). A177r6 has schemas of its own for this market, with changes that were made in later revisions of A177: A177r7 and A177r8 are validated against the schemas of A177.",
 			"The programme guide must cover today and the 7 days after, and should cover the 7 days before: a missing day after today is an error (SL202 is raised to an error), and a missing day before it is a warning (SL201).",
 			"Every service logo is also needed in the image variants 16x9_colour_light and 16x9_colour_dark, beside the default 16x9_colour (DTVP IT-6, Image Variants and Size).",
 			"An XML AIT in the urn:dvb:mhp:2009 namespace (AIT006a) is shown, but suppressed: it is not counted as a warning."
 		],
-		"permitted": ["r6"],
+		"findings": {
+			"MKT001": { "reference": "profile", "clause": "IT-1: DVB-I Specification Release", "page": 7, "description": "The basis for DVB-I services is at least A177r6 (ETSI TS 103 770 V1.2.1), so a document of an earlier revision is not validated." },
+			"MKT002": { "reference": "profile", "clause": "IT-6, Service List Metadata", "page": 18, "description": "Service Logos are mandatory for service providers. The logo is in a RelatedMaterial of the Service itself: one only in a ServiceInstance is an addition to it." },
+			"MKT003": { "reference": "profile", "clause": "IT-5: Regionalization of Service List", "page": 16, "description": "German postcodes have 5 digits. A Postcode, and the @from and @to of a PostcodeRange, have all 5. A WildcardPostcode has fewer, and one * for the rest." },
+			"MKT004": { "reference": "profile", "clause": "IT-13: DVB-S/S2 Direct Tuning", "page": 34, "description": "Direct tuning parameters are provided for all DVB-S/S2 service instances: OrbitalPosition, Frequency, Polarization and SymbolRate. A receiver uses them to tune to a service without a scan." },
+			"MKT005": { "reference": "profile", "clause": "IT-3: Reception Technologies, Icecast", "page": 13, "description": "An Icecast radio service uses IdentifierBasedDeliveryParameters with the @contentType \"audio/mpeg\" (MP3) or \"audio/aac\" (AAC), the only formats that receivers are required to support." },
+			"MKT006": { "reference": "profile", "clause": "IT-14: DRM Support, Example", "page": 35, "description": "An application that controls the media presentation (linked application type 1.2) is an HbbTV application (IT-3, page 12). It is signalled with an XML AIT, as in the example of IT-14: the MediaUri has the @contentType \"application/vnd.dvb.ait+xml\"." },
+			"MKT007": { "reference": "profile", "clause": "IT-3: Reception Technologies, Broadband", "page": 12, "description": "Receivers support applications that control the media presentation (linked application type 1.2) of the type application/vnd.hbbtv.xhtml+xml, so the XML AIT needs an HbbTV application." },
+			"MKT008": { "reference": "profile", "clause": "IT-6, Service List Metadata", "page": 18, "description": "An Out of Service Banner is mandatory for service providers. A receiver shows it when the service, such as a pop-up channel, is not available (see also IT-4, page 15)." },
+			"MKT009": { "reference": "profile", "clause": "IT-6, Service List Metadata", "page": 18, "description": "ServiceType is mandatory for service providers. It identifies TV and radio services." },
+			"MKT010": { "reference": "profile", "clause": "IT-6, Service List Metadata (Service Instance Type Fields)", "page": 19, "description": "DisplayName is mandatory for service providers in every ServiceInstance." },
+			"MKT011": { "reference": "profile", "clause": "IT-6, Service List Metadata", "page": 18, "description": "ContentGuideSourceRef is mandatory for service providers, so that every service has a content guide. A ContentGuideSource in the Service, or the default one of the ServiceList, is accepted as well." },
+			"MKT012": { "reference": "profile", "clause": "IT-6, Service List Metadata", "page": 18, "description": "ServiceInstance is mandatory for service providers: without one, a receiver has no way to present the service." },
+			"MKT013": { "reference": "profile", "clause": "IT-6, Service List Metadata (LCN Table Type Fields)", "page": 19, "description": "LCNRange is mandatory for service providers, and is \"needed for Overscan\": services that have no channel number of their own are given one from a range (see also IT-9, page 30)." },
+			"MKT014": { "reference": "profile", "clause": "IT-6, Image Variants and Size (Service List)", "page": 20, "description": "The image variants 16x9_colour_light and 16x9_colour_dark are mandatory for service providers, as well as the default 16x9_colour. They are for use on a dark and on a light background." },
+			"MKT015": { "reference": "profile", "clause": "IT-6, Image Variants and Size (Service List)", "page": 20, "description": "The service list is requested with ?image_variant= for each mandatory image variant, to check the service logos in it. The server did not answer one of these requests with a service list." },
+			"MKT016": { "reference": "profile", "clause": "IT-6, Image Variants and Size (Service List)", "page": 20, "description": "The service logos of the mandatory image variants can be retrieved, as those of the default one." }
+		},
+		"permitted": ["r6", "r7", "r8"],
 		"revisions": [
 			{
 				"from": "r6",
-				"to": "r6",
+				"to": "latest",
 				"parameters": {
 					"schedule": { "daysBefore": 7, "daysAfter": 7 },
 					"postcode": { "digits": 5 },
 					"icecast": { "contentTypes": ["audio/mpeg", "audio/aac"] },
 					"imageVariants": { "required": ["16x9_colour_light", "16x9_colour_dark"] }
-				},
-				"schemas": {
-					"serviceList": "dvbi_v6.0+hls+hbbtv-(DE).xsd",
-					"serviceListRegistry": "dvbi_service_list_discovery_v1.6+hls-(DE).xsd"
 				},
 				"images": {
 					"serviceLogo": { "width": 320, "maxBytes": 64000 },
@@ -42,7 +56,15 @@
 					"displayNameRequired": true,
 					"contentGuideSourceRequired": true,
 					"serviceInstanceRequired": true,
-					"broadcastLCNRangeRequired": true
+					"lcnRangeRequired": true
+				}
+			},
+			{
+				"from": "r6",
+				"to": "r6",
+				"schemas": {
+					"serviceList": "dvbi_v6.0+hls+hbbtv-(DE).xsd",
+					"serviceListRegistry": "dvbi_service_list_discovery_v1.6+hls-(DE).xsd"
 				}
 			}
 		]

@@ -71,7 +71,7 @@ export const MARKET_RULES = [
 	"displayNameRequired",
 	"contentGuideSourceRequired",
 	"serviceInstanceRequired",
-	"broadcastLCNRangeRequired",
+	"lcnRangeRequired",
 ] as const;
 export type MarketRule = (typeof MARKET_RULES)[number];
 
@@ -88,10 +88,7 @@ export const MARKET_RULE_DESCRIPTIONS: Readonly<Record<MarketRule, Readonly<{ co
 	displayNameRequired: { codes: ["MKT010"], text: "every ServiceInstance has a DisplayName" },
 	contentGuideSourceRequired: { codes: ["MKT011"], text: "every Service has a content guide source: its own, or that of the service list" },
 	serviceInstanceRequired: { codes: ["MKT012"], text: "every Service has at least one ServiceInstance" },
-	broadcastLCNRangeRequired: {
-		codes: ["MKT013"],
-		text: "every LCNTable has an LCNRange for broadcast services (@serviceOrigin targetBroadcast, otherBroadcast or any)",
-	},
+	lcnRangeRequired: { codes: ["MKT013"], text: "every LCNTable has at least one LCNRange" },
 });
 
 // the severity a market gives a code instead of A177's: "suppressed" for findings that are listed, marked as suppressed by
@@ -144,14 +141,19 @@ export type Market = Readonly<{
 	description?: string; // what the market is, in a sentence or two
 	references?: readonly MarketReference[]; // the documents the market's settings come from
 	notes?: readonly string[]; // the considerations behind the settings, which the settings do not say themselves
+	findings: Readonly<Record<string, MarketFinding>>; // what a code means for the market, and where its documents say so
 	permitted?: readonly A177Revision[]; // the A177 revisions the market permits, in order (decision 29), or undefined for all
 	permits: (revision: A177Revision) => boolean;
 	settings: (revision: A177Revision) => MarketSettings;
 }>;
 
 // a document that a market's settings come from, such as its implementation profile
-export type MarketReference = Readonly<{ title: string; url: string }>;
-const REFERENCE_KEYS = ["title", "url"];
+export type MarketReference = Readonly<{ id?: string; title: string; url: string }>;
+const REFERENCE_KEYS = ["id", "title", "url"];
+
+// what a code means for a market, with the clause of its document that it comes from, and a link to it (#139)
+export type MarketFinding = Readonly<{ description: string; clause: string; url: string }>;
+const FINDING_KEYS = ["reference", "clause", "page", "description"];
 
 // a markets file that cannot be used: the start-up stops
 export class MarketsError extends Error {}
@@ -179,7 +181,7 @@ const PARAMETER_CHECKS: { [P in keyof MarketParameters]: { [Q in keyof MarketPar
 };
 const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const;
 
-const MARKET_KEYS = ["id", "name", "description", "references", "notes", "permitted", "revisions"],
+const MARKET_KEYS = ["id", "name", "description", "references", "notes", "findings", "permitted", "revisions"],
 	RANGE_KEYS = ["from", "to", "schemas", "parameters", "severity", "images", "rules"];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value == "object" && value != null && !Array.isArray(value);
@@ -249,6 +251,7 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 		if (typeof m.name != "string" || m.name.length == 0) problems.push(`${where}: name must be given`);
 		if (m.description != undefined && typeof m.description != "string") problems.push(`${where}: description must be text`);
 		// the documents the market comes from: each with a title and an http(s) URL
+		const referenced = new Map<string, MarketReference>(); // by id
 		if (m.references != undefined) {
 			if (!Array.isArray(m.references)) problems.push(`${where}: references must be a list of { "title", "url" }`);
 			else
@@ -260,11 +263,43 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 						.forEach((k) => problems.push(`${rwhere}: unknown property ${k.quote()}`));
 					if (typeof reference.title != "string" || reference.title.length == 0) problems.push(`${rwhere}: title must be given`);
 					if (typeof reference.url != "string" || !/^https?:\/\/\S+$/.test(reference.url)) problems.push(`${rwhere}: url must be an http(s) URL`);
+					if (reference.id == undefined) return;
+					if (typeof reference.id != "string" || reference.id.length == 0) problems.push(`${rwhere}: id must be text`);
+					else if (referenced.has(reference.id)) problems.push(`${rwhere}: the id ${reference.id.quote()} is used more than once`);
+					else referenced.set(reference.id, reference as MarketReference);
 				});
 		}
 		// the considerations behind the settings: paragraphs of text
 		if (m.notes != undefined && (!Array.isArray(m.notes) || !m.notes.every((note: unknown) => typeof note == "string" && note.length > 0)))
 			problems.push(`${where}: notes must be a list of paragraphs of text`);
+		// what each code means for the market: a description, and the clause (and page) of one of its references
+		const findings: Record<string, MarketFinding> = {};
+		if (m.findings != undefined) {
+			if (!isObject(m.findings)) problems.push(`${where}: findings must be an object`);
+			else
+				Object.entries(m.findings).forEach(([code, finding]) => {
+					const fwhere = `${where}: finding ${code.quote()}`,
+						before = problems.length;
+					if (!SEVERITY_KEY.test(code)) problems.push(`${fwhere} is not a code`);
+					if (!isObject(finding)) return problems.push(`${fwhere} must be an object`);
+					Object.keys(finding)
+						.filter((k) => !FINDING_KEYS.includes(k))
+						.forEach((k) => problems.push(`${fwhere}: unknown property ${k.quote()}`));
+					const { reference, clause, page, description } = finding;
+					const source = typeof reference == "string" ? referenced.get(reference) : undefined;
+					if (!source) problems.push(`${fwhere}: reference must be the id of one of the references`);
+					if (typeof clause != "string" || clause.length == 0) problems.push(`${fwhere}: clause must be given`);
+					if (page != undefined && positiveWholeNumber(page)) problems.push(`${fwhere}: page must be a positive whole number`);
+					if (typeof description != "string" || description.length == 0) problems.push(`${fwhere}: description must be given`);
+					if (!source || problems.length > before) return;
+					// #page= opens a PDF at the page
+					findings[code] = {
+						description: description as string,
+						clause: `${source.title}, ${clause}${page == undefined ? "" : `, page ${page}`}`,
+						url: page == undefined ? source.url : `${source.url}#page=${page}`,
+					};
+				});
+		}
 		// the revisions the market permits: a list of revision names, or every revision when there is none
 		let permitted: A177Revision[] | undefined = undefined;
 		if (m.permitted != undefined) {
@@ -413,8 +448,9 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			id,
 			name: m.name as string,
 			description: m.description as string | undefined,
-			references: Array.isArray(m.references) ? deepFreeze((m.references as { title: string; url: string }[]).map((r) => ({ title: r?.title, url: r?.url }))) : undefined,
+			references: Array.isArray(m.references) ? deepFreeze((m.references as MarketReference[]).map((r) => ({ ...(r?.id == undefined ? {} : { id: r.id }), title: r?.title, url: r?.url }))) : undefined,
 			notes: Array.isArray(m.notes) ? Object.freeze([...(m.notes as string[])]) : undefined,
+			findings: deepFreeze(findings),
 			permitted: permitted ? Object.freeze(permitted) : undefined,
 			permits: (revision: A177Revision) => permitted == undefined || permitted.includes(revision),
 			settings: (revision: A177Revision) => byRevision.get(revision) ?? unknown,

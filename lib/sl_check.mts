@@ -57,7 +57,7 @@ import { DASH_IF_Content_Protection_List, UUID_type, CA_SYSTEM_ID_REGISTRY, Know
 import { CheckDelivery } from "./slr_check.mts"
 import { LoadMarkets } from "./markets.mts"
 import {
-	checkBroadcastLCNRange,
+	checkLCNRangeRequired,
 	checkDirectTuning,
 	checkDisplayNameRequired,
 	checkIcecastContentType,
@@ -3110,7 +3110,7 @@ export default class ServiceListCheck {
 			const tableQualifiers = new Set<string>();
 			LCNtableList.forEachNamedChildElement(dvbi.e_LCNTable, (LCNTable) => {
 				// a market can require an LCN range for broadcast services (#139)
-				checkBroadcastLCNRange(LCNTable, errs);
+				checkLCNRangeRequired(LCNTable, errs);
 				// <LCNTable><TargetRegion>
 				const TargetRegions = new Set<string>();
 				LCNTable.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {

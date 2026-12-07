@@ -10,7 +10,7 @@
 
 import { datatypeIs, DefaultProperty, HasProperty } from "./utils.mts"
 import type { ValidationTiming } from "./safe_fetch.mts"
-import { marketSeverityOf } from "./safe_fetch.mts"
+import { marketFindingOf, marketSeverityOf } from "./safe_fetch.mts"
 import type { ServiceCoverage } from "./schedule_coverage.mts"
 import type { ImageDetails } from "./image_details.mts"
 
@@ -56,6 +56,7 @@ export type ErrorDescriptionType = {
 	code: string;
 	description: string;
 	clause?: string;
+	url?: string; // where the clause can be read
 }
 
 export type ReportedErrorType = {
@@ -469,6 +470,11 @@ export default class ErrorList {
 			if (e.reportInTable) this.#insertErrorData(e.key, newError);
 		}
 		if (e.description) this.errorDescription({ code: e.code, description: e.description, clause: e.clause });
+		else if (!this.codeCounts) {
+			// a finding without a description has the one of the market of the validation, if it gives one (#139)
+			const finding = marketFindingOf(e.code);
+			if (finding) this.errorDescription({ code: e.code, ...finding });
+		}
 	}
 
 	numFatals() {
@@ -537,6 +543,7 @@ export default class ErrorList {
 	 * @param {string}  e.code         Error code, should be the same as @e.code passed to addError
 	 * @param {string}  e.description  A long form description of the stated error code
 	 * @param {string}  e.clause      (optional) the specification clause/section that is violated (only used with @e.description is provided)
+	 * @param {string}  e.url          (optional) where the clause can be read
 	 */
 	errorDescription(e: ErrorDescriptionType) {
 		if (this.codeCounts || !e.code || !e.description) return;
