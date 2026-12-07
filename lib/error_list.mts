@@ -12,6 +12,7 @@ import { datatypeIs, DefaultProperty, HasProperty } from "./utils.mts"
 import type { ValidationTiming } from "./safe_fetch.mts"
 import { marketSeverityOf } from "./safe_fetch.mts"
 import type { ServiceCoverage } from "./schedule_coverage.mts"
+import type { ImageDetails } from "./image_details.mts"
 
 export const ERROR: string = "(E)",
 	DEBUG: string = "(D)",
@@ -149,6 +150,9 @@ export default class ErrorList {
 
 	// for a service list validated with traversal: the coverage of the schedule of each service (issue #122)
 	scheduleCoverage?: ServiceCoverage[]
+
+	// the details of the images checked, including those of traversed documents, when they are asked for (issue #203)
+	images?: ImageDetails[]
 
 	/**
 	 * @param {string}           location     where the document came from (URL or file name)

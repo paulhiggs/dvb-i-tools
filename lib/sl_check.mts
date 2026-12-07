@@ -84,6 +84,7 @@ import { CMCD_custom_stats, LoadKnownCustomKeysRegistry } from "./CMCD_custom_ke
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_ELEMENT, EXTENSION_LOCATION_DASH_INSTANCE, EXTENSION_LOCATION_OTHER_DELIVERY } from "./extension_check.mts"
 import { ValidateAnySignaturePolicy } from "./related_material_checks.mts"
 import { checkReferencedResource, checkSignedResponse, digestsOf, retrieveResource, signaturePolicyOf } from "./resource_checks.mts"
+import { recordImage, recordInlineImage } from "./image_details.mts"
 import { readImageInfo } from "./image_format.mts"
 import { measurePixels } from "./image_pixels.mts"
 import { checkConnection } from "./tls_checks.mts"
@@ -2738,12 +2739,16 @@ export default class ServiceListCheck {
 							const content = inlineDataOf(logo);
 							if (!content) continue;
 							const where = `the inline service logo of service ${id.quote()}`;
-							checkImageVariant(readImageInfo(content), where, service, errs, variant);
-							if (colours) checkImagePixels(await measurePixels(content), where, service, errs, variant);
+							const info = readImageInfo(content),
+								pixels = colours ? await measurePixels(content) : undefined;
+							checkImageVariant(info, where, service, errs, variant);
+							if (pixels) checkImagePixels(pixels, where, service, errs, variant);
+							recordInlineImage(info, pixels, { document: url });
 						}
 						for (const logo of logos.filter((l) => isHTTPURL(l) && !checked.has(l))) {
 							checked.add(logo);
 							const outcome = await retrieveResource(logo, validation, false, true, colours);
+							recordImage(logo, outcome, { document: url });
 							if (!outcome.ok || !outcome.image)
 								errs.addError({
 									code: "MKT016",
@@ -3343,6 +3348,7 @@ export default class ServiceListCheck {
 		// the outermost validation reports how long it took, including the documents it traversed
 		if (scope.depth == 0) {
 			errs.timing = scope.timing();
+			errs.images = scope.imageDetails();
 			errs.market = marketSummary(scope.budget.request.market);
 			errs.imageVariant = scope.budget.request.imageVariant;
 		}

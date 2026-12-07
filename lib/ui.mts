@@ -32,7 +32,12 @@ import { isHTTPURL } from "./pattern_checks.mts"
 import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
-import { definedMarkets } from "./markets.mts"
+import { IMAGE_KINDS, definedMarkets } from "./markets.mts"
+import { IMAGE_KIND_NAMES } from "./market_checks.mts"
+import { IMAGE_VARIANTS } from "./image_variant_definitions.mts"
+import { FORMAT_NAME } from "./image_checks.mts"
+import { IMAGE_TYPE } from "./image_validator.mts"
+import type { ImageCharacteristics, ImageDetails, ImageResponse } from "./image_details.mts"
 import type { MarketDescription, RevisionDescription } from "./market_description.mts"
 import { skippedTraversal } from "./traversal.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES } from "./schedule_coverage.mts"
@@ -44,6 +49,7 @@ export const MODE_UNSPECIFIED = "none",
 	MODE_SLR = "slr",
 	MODE_PL = "pl",
 	MODE_AIT = "ait",
+	MODE_IMAGE = "image",
 	MODE_URL = "url",
 	MODE_FILE = "file";
 
@@ -137,6 +143,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: var(--step--1); font-weight:
 	form:has(#radAIT:checked) .ait-role { display: grid; }
 	form:not(:has(#radSL:checked, #radSLR:checked)) .sl-options { display: none; }
 	form:not(:has(#radSL:checked, #radSLR:checked, #radCG:checked)) .ait-options { display: none; }
+	form:not(:has(#radSL:checked, #radSLR:checked, #radImage:checked)) .market-options { display: none; }
+	form:not(:has(#radImage:checked)) .image-options { display: none; }
+	form:has(#radImage:checked) .document-options, form:has(#radImage:checked) label:has(#imgNo) { display: none; }
 	form:not(:has(#cbTraverse:checked)) .traverse-limit { display: none; }
 }
 .options { display: grid; gap: 10px; }
@@ -146,6 +155,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: var(--step--1); font-weight:
 .choice { display: grid; gap: 6px; padding-top: 4px; }
 .choice-label { font-weight: 500; }
 .choice .seg span { padding: 6px 12px; }
+.choice select { font: inherit; font-size: var(--step--1); padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); color: var(--fg); justify-self: start; max-width: 100%; }
 .check { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: start; }
 .check input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--accent); }
 .check .hint, .check .note { grid-column: 2; }
@@ -191,6 +201,9 @@ td.msg { min-width: 18rem; }
 a.chip:hover { text-decoration: underline; }
 .fragment { margin: 6px 0 0; padding: 6px 9px; font-family: var(--font-mono); font-size: 0.75rem; background: var(--sunken); border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .desc td:first-child { width: 1%; }
+.image-details th { width: 1%; border-top: 1px solid var(--line); vertical-align: top; }
+.image-details td, .images .url { overflow-wrap: anywhere; }
+.images .url { min-width: 16rem; }
 .ref { color: var(--muted); }
 .all-clear { border-radius: var(--radius); padding: 14px 16px; color: var(--ok); background: var(--ok-bg); font-weight: 500; }
 
@@ -569,9 +582,86 @@ function* reportTiming(errs: ErrorList | undefined): Parts {
 	yield `</tbody></table></div><p class="hint timing-note">Times are for each retrieval once it started. Retrievals from different hosts run at the same time, so the totals add up to more than the validation took.</p>${SECTION_END}`;
 }
 
-// the results part of a page: the validation results, the traversed documents and the retrieval timing
+// the characteristics of an image, for the details of the images checked (issue #203)
+const imageDimensions = (image: ImageCharacteristics | undefined): string | undefined => (image?.width != undefined && image.height != undefined ? `${image.width} × ${image.height}` : undefined);
+const imageShape = (image: ImageCharacteristics | undefined): string | undefined => (image?.aspectRatio == undefined ? undefined : `${image.aspectRatio}${image.shape ? ` (${image.shape})` : ""}`);
+const imageFormat = (image: ImageCharacteristics | undefined): string | undefined => image && `${FORMAT_NAME[image.format]}${image.problem ? ` (${image.problem})` : ""}`;
+const imageStatus = (response: ImageResponse): string => response.error ?? `${response.status} ${response.statusText ?? ""}`.trim();
+const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`;
+const imageLink = (url: string): HTML => (isHTTPURL(url) ? html`<a href="${url}" target="_blank" rel="noreferrer">${url}</a>` : html`${url}`);
+
+type Characteristic = [string, string | HTML | undefined];
+const characteristicsOf = (image: ImageCharacteristics | undefined): Characteristic[] => [
+	["Format", imageFormat(image)],
+	["Dimensions", imageDimensions(image)],
+	["Aspect ratio", imageShape(image)],
+	["File size", image?.size == undefined ? undefined : plural(image.size, "byte", "bytes")],
+	["Bits per component", image?.bitsPerComponent == undefined ? undefined : String(image.bitsPerComponent)],
+	["Colour space", image?.cmyk ? "CMYK" : undefined],
+	["Pixel aspect ratio", image?.pixelAspect && `${image.pixelAspect.x}:${image.pixelAspect.y}`],
+	["Transparency", image?.transparency == undefined ? undefined : image.transparency ? "yes" : "no"],
+];
+const pixelsOf = ({ pixels }: ImageDetails): Characteristic[] =>
+	!pixels
+		? []
+		: !pixels.readable
+			? [["Pixels", pixels.problem]]
+			: [
+					["Transparent pixels", percent(pixels.transparentShare)],
+					["Near-white visible pixels", percent(pixels.whiteShare)],
+					["Luminance", String(pixels.luminance)],
+					["Contrast with black", `${pixels.contrastWithBlack}:1`],
+					["Contrast with white", `${pixels.contrastWithWhite}:1`],
+				];
+const responseOf = (response: ImageResponse | undefined, url?: string): Characteristic[] =>
+	!response
+		? []
+		: [
+				["Response", imageStatus(response)],
+				["Retrieved from", response.finalUrl && response.finalUrl != url ? imageLink(response.finalUrl) : undefined],
+				["Content-Type", response.contentType],
+				["Cache-Control", response.cacheControl],
+				["Expires", response.expires],
+				["Retrieval time", response.elapsedMs == undefined ? undefined : formatDuration(response.elapsedMs)],
+			];
+const scaledText = ({ scaled }: ImageDetails): HTML | undefined =>
+	scaled && html`${imageLink(scaled.url)}: ${imageStatus(scaled.response)}${scaled.image && html`, ${imageFormat(scaled.image)} ${imageDimensions(scaled.image)}`}`;
+
+// an image validated on its own: a table of the characteristics of the image, and of the one it is compared with
+function* reportImage(errs: ErrorList): Parts {
+	for (const [i, details] of (errs.images ?? []).entries()) {
+		yield sectionStart(i == 0 ? "image" : `image-${i + 1}`, i == 0 ? "Image" : "Image without the requested width", imageDimensions(details.image) ?? "not read", "");
+		yield `<div class="scroll"><table class="image-details"><tbody>`;
+		const rows: Characteristic[] = [["URL", details.url && imageLink(details.url)], ["File", details.file], ...responseOf(details.response, details.url), ...characteristicsOf(details.image), ...pixelsOf(details), [`Requested at width ${details.scaled?.requestedWidth}`, scaledText(details)]];
+		for (const [name, value] of rows) if (value != undefined) yield html`<tr><th scope="row">${name}</th><td>${value}</td></tr>`;
+		yield `</tbody></table></div>${SECTION_END}`;
+	}
+}
+
+// the details of the images that a document, and the documents it was traversed into, refer to
+const IMAGES_SHOWN_OPEN = 20; // a longer table is closed until it is asked for
+function* reportImages(errs: ErrorList | undefined): Parts {
+	const images = errs?.images;
+	if (!images?.length) return;
+	yield sectionStart("images", "Images", formatCount(images.length), "", "each image that was checked", images.length <= IMAGES_SHOWN_OPEN);
+	yield `<div class="scroll"><table class="images"><thead><tr><th scope="col">Image</th><th scope="col">Response</th><th scope="col">Format</th><th scope="col">Dimensions</th><th scope="col">Aspect ratio</th><th scope="col">File size</th><th scope="col">Other details</th></tr></thead><tbody>`;
+	for (const details of images) {
+		const { image, response } = details;
+		// the line is in the listing of the document that was validated, but not for a traversed document
+		const line = details.line != undefined && (details.document || !errs?.markupXML?.length ? html`line ${details.line}` : html`<a href="#line-${details.line}">line ${details.line}</a>`);
+		const where = joinHTML([details.document, line].filter((w): w is string | HTML => Boolean(w)), raw(", "));
+		const shown = ["Format", "Dimensions", "Aspect ratio", "File size", "Response"];
+		const others = [...responseOf(response, details.url), ...characteristicsOf(image), ...pixelsOf(details), ["Scaled", scaledText(details)] as Characteristic].filter(([name, value]) => value != undefined && !shown.includes(name));
+		yield html`<tr><td class="url">${details.url ? imageLink(details.url) : "inline image"}${where.length > 0 && html`${BR}<span class="ref">${where}</span>`}</td><td>${response && imageStatus(response)}</td><td>${imageFormat(image)}</td><td>${imageDimensions(image)}</td><td>${imageShape(image)}</td><td>${image?.size != undefined && formatCount(image.size)}</td><td>${joinHTML(others.map(([name, value]) => html`${name}: ${value}`), BR)}</td></tr>`;
+	}
+	yield `</tbody></table></div>${SECTION_END}`;
+}
+
+// the results part of a page: the validation results, the images, the traversed documents and the retrieval timing
 function* results(req: express.Request, source: string, error: string[] | undefined, errs: ErrorList | undefined): Parts {
 	yield* tabulateResults(source, error, errs);
+	if (errs?.type == IMAGE_TYPE) yield* reportImage(errs);
+	else yield* reportImages(errs);
 	yield* reportNestedErrors(req, errs);
 	yield* reportScheduleCoverage(errs);
 	yield* reportTiming(errs);
@@ -667,6 +757,7 @@ export type FormModes = {
 	pl: string
 	slr: string
 	ait: string
+	image: string
 	file: string
 	url: string
 	hasSL: boolean
@@ -674,6 +765,7 @@ export type FormModes = {
 	hasCG: boolean
 	hasSLR: boolean
 	hasAIT: boolean
+	hasImage: boolean
 	allowTraversal: boolean
 }
 
@@ -692,6 +784,10 @@ export type FormState = {
 	maxTraversal: string
 	maxDepth: string
 	images: ImageChecking
+	imageDetails: boolean // show the details of the images checked (issue #203)
+	imageKind: string // for an image validated on its own: the kind of image, the image variant and the content type, or ""
+	imageVariant: string
+	contentType: string
 	signatureChecks: "both" | "connection" | "signature" | "none"
 }
 
@@ -827,6 +923,7 @@ export async function drawForm(
 		modes.hasCG && segmentChoice("testtype", modes.cg, "radCG", "Content Guide", form.mode == modes.cg),
 		modes.hasSLR && segmentChoice("testtype", modes.slr, "radSLR", "Service List Registry", form.mode == modes.slr),
 		modes.hasAIT && segmentChoice("testtype", modes.ait, "radAIT", "XML AIT", form.mode == modes.ait),
+		modes.hasImage && segmentChoice("testtype", modes.image, "radImage", "Image", form.mode == modes.image),
 	];
 	const aitRoles = AIT_ROLES.map((role) => segmentChoice("aitRole", role.value, `ait-${role.value}`, role.label, role.value == form.aitrole));
 	const requestTypes = supportedRequests?.map((choice) => segmentChoice(ENTRY_FORM_REQUEST_TYPE_ID, choice.value, choice.value, choice.label, choice.value == form.cgmode));
@@ -835,20 +932,28 @@ export async function drawForm(
 		&& html`<label class="check sl-options"><input type="checkbox" id="cbTraverse" name="traverse"${form.traverse && raw(" checked")}><span>Traverse referenced documents</span><span class="hint">Also validate the schedules, programme information, box sets and service lists that the document refers to.</span><span class="note">This can take a long time: 20 minutes or more for a large service list.</span></label><div class="traverse-limit sl-options"><label for="maxTraversal">Maximum documents</label><input type="text" id="maxTraversal" name="maxTraversal" inputmode="numeric" size="10" value="${form.maxTraversal}" aria-describedby="maxTraversal-hint"><span class="hint" id="maxTraversal-hint">The most documents to traverse: a number, or unlimited. Unlimited can take hours for a large service list. Checking the schedule coverage of a service needs 228 documents (60 with the German market): with fewer, its days are indeterminate.</span><label for="maxDepth">Maximum depth</label><input type="text" id="maxDepth" name="maxDepth" inputmode="numeric" size="10" value="${form.maxDepth}" aria-describedby="maxDepth-hint"><span class="hint" id="maxDepth-hint">The deepest level of documents to traverse into, up to ${maxDepth}. 1 validates only the documents the service list refers to.</span></div>`;
 	const images = form.images;
 	const checks = form.signatureChecks;
-	const signatureChecks = html`<div class="choice" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`;
-	// the markets a service list or registry can be validated for (issue #119), or none: A177 itself
+	const signatureChecks = html`<div class="choice document-options" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`;
+	// the markets a service list, registry or image can be validated for (issue #119), or none: A177 itself
 	const markets = definedMarkets();
 	const marketChoice =
 		markets.length > 0 &&
-		html`<div class="choice sl-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
+		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
 	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}${segmentChoice("images", "colour", "imgColour", "Yes with colour checks", images == "colour")}${segmentChoice("images", "scaled-colour", "imgScaledColour", "Yes with scaling and colour checks", images == "scaled-colour")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests. The colour checks also decode each image, and check its transparency and colours against the image variant of the request.</span></div>`;
+	const imageDetails = html`<label class="check document-options"><input type="checkbox" id="cbImageDetails" name="imageDetails"${form.imageDetails && raw(" checked")}><span>Include image details</span><span class="hint">Show the response, format, dimensions and file size of each image that is checked, not only the findings.</span></label>`;
+	// what a document would say about an image that is validated on its own (issue #203)
+	const option = (value: string, label: string, current: string) => html`<option value="${value}"${value == current && raw(" selected")}>${label}</option>`;
+	const contentTypes = [...new Set(["image/jpeg", "image/png", "image/webp", form.contentType])].filter((type) => type.length > 0);
+	const imageOptions = modes.hasImage
+		&& html`<div class="choice image-options" role="group" aria-labelledby="imageKind-label"><span class="choice-label" id="imageKind-label">Kind of image</span><div class="seg">${segmentChoice("imageKind", "", "kindNone", "Not specified", form.imageKind == "")}${IMAGE_KINDS.map((kind) => segmentChoice("imageKind", kind, `kind-${kind}`, IMAGE_KIND_NAMES[kind][0].toUpperCase() + IMAGE_KIND_NAMES[kind].slice(1), form.imageKind == kind))}</div><span class="hint">With a market, the image is checked against the dimensions and file size the market requires for its kind, if it has any. A177 itself requires none.</span></div>
+<div class="choice image-options"><label class="choice-label" for="imageVariant">Image variant</label><select id="imageVariant" name="imageVariant">${option("", "Not specified", form.imageVariant)}${IMAGE_VARIANTS.map((v) => option(v.value, `${v.value} (${v.label})`, form.imageVariant))}</select><span class="hint">The image_variant of the request for the document that refers to the image, which gives its shape, transparency and colours.</span></div>
+<div class="choice image-options"><label class="choice-label" for="contentType">Content type</label><select id="contentType" name="contentType">${option("", "Not specified", form.contentType)}${contentTypes.map((type) => option(type, type, form.contentType))}</select><span class="hint">The MediaUri@contentType of the image, which its format shall be.</span></div>`;
 
 	res.write(String(html`<form class="panel" id="check-form" method="post" enctype="multipart/form-data"${modes.allowTraversal && raw(" data-live")}>
 <fieldset><legend>What to validate</legend><div class="seg">${types}</div></fieldset>
 <fieldset><legend>Document</legend><div class="source-row">
 <div class="seg" role="group" aria-label="Document source">${segmentChoice("doclocation", modes.url, "radURL", "URL", form.entry == modes.url)}${segmentChoice("doclocation", modes.file, "radFile", "File", form.entry == modes.file)}</div>
 <div class="field field-url"><input type="url" id="XMLurl" name="XMLurl" aria-label="Document URL" placeholder="https://example.com/servicelist.xml" value="${form.url}"></div>
-<div class="field field-file"><input type="file" id="XMLfile" name="XMLfile" aria-label="Document file"><input type="url" id="requestedFrom" name="requestedFrom" aria-label="The URL the file was requested from" aria-describedby="requestedFrom-hint" placeholder="Requested from (optional): https://example.com/servicelist.xml" value="${form.requestedFrom}"><span class="hint" id="requestedFrom-hint">The URL the file was requested from, if it is the response to a request. It is not retrieved, but gives the request that some rules depend on, such as its image_variant, or the format and page_size of a content guide request.</span></div>
+<div class="field field-file"><input type="file" id="XMLfile" name="XMLfile" aria-label="Document file"><input type="url" id="requestedFrom" name="requestedFrom" aria-label="The URL the file was requested from" aria-describedby="requestedFrom-hint" placeholder="Requested from (optional): https://example.com/servicelist.xml" value="${form.requestedFrom}"><span class="hint" id="requestedFrom-hint">The URL the file was requested from, if it is the response to a request. It is not retrieved, but gives the request that some rules depend on, such as its image_variant, the format and page_size of a content guide request, or the width (w) of an image.</span></div>
 </div></fieldset>
 <fieldset class="cg-type"><legend>Content guide query type</legend><div class="seg">${requestTypes}</div></fieldset>
 <fieldset class="ait-role"><legend>How the XML AIT is used</legend><div class="seg">${aitRoles}</div><span class="hint">A linked application of a service or service list, a content deep link (OnDemandProgram ProgramURL or restart), or a Template XML AIT. The rules of A177 differ for each.</span></fieldset>
@@ -856,7 +961,9 @@ export async function drawForm(
 ${marketChoice}
 ${traverse}
 <label class="check ait-options"><input type="checkbox" id="cbAITs" name="aits"${form.aits && raw(" checked")}><span>Validate referenced XML AITs</span><span class="hint">Also retrieve and validate the XML AITs of linked applications, deep links, restart links and templates. Each AIT is validated once, and counts as a traversed document.</span></label>
+${imageOptions}
 ${imageChecking}
+${imageDetails}
 ${signatureChecks}
 </div></fieldset>
 <div class="actions"><button type="submit" class="primary" id="validate">Validate</button><span class="hint" id="submit-hint">${SUBMIT_HINT}</span></div>

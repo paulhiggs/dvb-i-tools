@@ -12,7 +12,8 @@ Validators for DVB-I XML documents defined in DVB Bluebook A177 (revisions r0 to
   - [lib/services.mts](lib/services.mts): `createServices(config)` loads the reference data, and builds the checkers and the SLEPR once.
   - [lib/app.mts](lib/app.mts): `createApp(config, services)` builds the Express application:
     - the middleware: first the spam blocker (`SpamBlocker` in [lib/spam_disruptions.mts](lib/spam_disruptions.mts), #198) when it is enabled, which closes the connection of a host that probed one of `spamBlocker.endpoints` (bans shared in the logs folder), then CORS, `helmet()` with the `CONTENT_SECURITY_POLICY` (`'self'` only, and no `upgrade-insecure-requests`), the page stylesheet and script (`PAGE_ASSETS`), the favicon and the request logging. The form's body parsers (`express-fileupload` with the 10 MB limit, and `express.urlencoded()`) are only on the `/check` route. There are no sessions: the form is drawn from a `FormState`, the defaults or the values just submitted
-    - a router for each feature in [lib/routes/](lib/routes/): `validate.mts` for `/validate_{sl,cg,pl,slr,ait}[_json]`, `check.mts` for `/check`, `slepr.mts` for `/query` and `/reload`, and `info.mts` for `/stats` and `/langs`
+    - a router for each feature in [lib/routes/](lib/routes/): `validate.mts` for `/validate_{sl,cg,pl,slr,ait}[_json]`, `image.mts` for `/validate_image[_json]`, `check.mts` for `/check`, `slepr.mts` for `/query` and `/reload`, and `info.mts` for `/stats` and `/langs`
+    - `/robots.txt` ([lib/robots.mts](lib/robots.mts), also for `csr.ts`): a new endpoint that crawlers should not request is added to its `DISALLOWED`, and every new path to `NEVER_SPAM_PATHS` in `spam_disruptions.mts`
     - the 404 for any method
     - the error handler
 
@@ -68,6 +69,8 @@ Each document type has one checker class. The class is constructed once and reus
 - `ServiceListRegistryCheck` in [lib/slr_check.mts](lib/slr_check.mts)
 - `XmlAitCheck` in [lib/ait_check.mts](lib/ait_check.mts), with names in `MHP_definitions.mts` (#134). `doValidateXmlAit(text, role, errs, options)` takes the role of the AIT (`linked`, `deeplink` or `template`), as the A177 rules differ for each. Its schemas are in `schemas/ts102809/2009/` and `2026/`, each folder with the imports its `mis_xmlait*.xsd` expects (keep them there, unchanged). The service list checker also gets `PlaylistCheck` as `opts.plcheck`, and validates the playlist a DASH service instance refers to as a traversed document with `validatePlaylist()` (#174). The service list and content guide checkers get it as `opts.aitcheck`, and hand the AITs their documents refer to to `validateReferencedAit()` when the request has `aits`, which validates them like a traversed document
 
+An image on its own (`/validate_image` and the Image choice of `/check`, #203) is validated by `ImageValidator` in [lib/image_validator.mts](lib/image_validator.mts) (`doValidateImage(url, errs, options)`, and `doValidateImageFile(content, name, errs, options, url)` for a file uploaded on `/check`). It loads nothing, and uses the rules of [lib/image_checks.mts](lib/image_checks.mts), where the element (`MediaUri`) is `undefined`, so a new image rule is made there and applies to both. `imageOptions()` in `routes/image.mts` checks the values of the endpoint and of the form.
+
 The public entry points are `doValidateServiceList(text, errs, options)`, `doValidateContentGuide(text, type, errs, options)` and the matching methods on the other classes. `ServiceListCheck` holds a `ContentGuideCheck` so that it can validate content guide documents it traverses into.
 
 A validation runs in this order:
@@ -113,7 +116,8 @@ The network calls themselves (`fetch()` in `safeFetch()`, and the work given to 
 
 Two kinds of input reach a validator, and they travel differently:
 - **Choices for the whole validation** are a `ValidationRequest` (`lib/safe_fetch.mts`):
-  - the fields are `traverse`, `maxTraversal`, `images`, `aits`, `market`, `imageVariant`, `report_schema_version` and `log_prefix`
+  - the fields are `traverse`, `maxTraversal`, `images`, `imageDetails`, `aits`, `market`, `imageVariant`, `report_schema_version` and `log_prefix`
+  - `imageDetails` (#203) keeps the details of each image checked, for the results: always for the `_json` endpoints. A place that retrieves or decodes an image records it with `recordImage()` or `recordInlineImage()` ([lib/image_details.mts](lib/image_details.mts)), and each checker sets `errs.images` from `scope.imageDetails()` where it sets `errs.timing`. Only measures are kept, never content
   - `imageVariant` (#153) is the `image_variant` of the URL of the document (`imageVariantOf()`, which refuses a value that is not in table 8 of A177). It is added to every URL the validator builds for a service list, registry response or content guide request with `withImageVariant()` ([lib/image_variants.mts](lib/image_variants.mts)), and to the next pages of paginated responses with `paginationWithImageVariant()`. A new request for a document goes through it too
   - the outermost validation sets them once, from the options it is given: `ValidationScope.open(options)`
   - every document it traverses into uses the same choices, and ignores the options it is given for them

@@ -70,6 +70,7 @@ export const ALL_IN_ONE_OPTIONS: readonly ServerOption[] = [
 	{ name: "noslr", type: Boolean, typeLabel: "{underline flag}", description: "disallow Service List Registry validation" },
 	{ name: "nopl", type: Boolean, typeLabel: "{underline flag}", description: "disallow Playlist validation" },
 	{ name: "noait", type: Boolean, typeLabel: "{underline flag}", description: "disallow XML AIT validation" },
+	{ name: "noimage", type: Boolean, typeLabel: "{underline flag}", description: "disallow the validation of single images" },
 	{ name: "workers", alias: "w", type: Number, description: "The number of worker threads to spawn. Default: 0 (a single process)" },
 	{ name: "allow_traversal", alias: "t", type: Boolean, description: "allow use of metadata traversal" },
 	{

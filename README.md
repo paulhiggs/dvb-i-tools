@@ -118,6 +118,7 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--nopl` flag to disable Playlist validation (default: false)
 - `--noslr` flag to disable Service List Registry validation (default: false)
 - `--noait` flag to disable XML AIT validation (default: false)
+- `--noimage` flag to disable the validation of single images, `/validate_image` (default: false)
 - `--CORSmode [-c] <mode>` select the type of CORS handling
   - `"library"` - default mode - use the Express CORS library
   - `"manual"` - do code based CORS header insertion (not fully implemented or tested)
@@ -194,6 +195,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `features.cg` | `--nocg` (the opposite) | `true` | yes |  | offer Content Guide validation |
 | `features.slr` | `--noslr` (the opposite) | `true` | yes |  | offer Service List Registry validation |
 | `features.ait` | `--noait` (the opposite) | `true` | yes |  | offer XML AIT validation |
+| `features.image` | `--noimage` (the opposite) | `true` | yes |  | offer the validation of single images |
 | `features.csr` | `--nocsr` (the opposite) | `true` | yes |  | offer the SLR function (/query) |
 | `fetch.imageTimeoutMs` |  | `10000` | yes |  | the timeout of the retrieval of an image (ms): images can be large, and do not hold up the traversal (issue #192) |
 | `fetch.maxResponseBytes` |  | `10485760` | yes |  | the largest response that is retrieved |
@@ -214,7 +216,7 @@ The settings (the default of a file or folder is in the program's folder):
 Network scanners crawl the Internet for vulnerable systems, asking each host for paths such as `/wp-login.php`, `/.env` or `/api/route`. The ones seen on the deployments come back about once a day, and try several paths on each visit. With `spamBlocker.enabled` (or `--spam_blocker`), both servers ban a host that asks for one of the `spamBlocker.endpoints` (issue #198):
 - **On its first probe.** The connection is closed without a response, and so is every connection from that host, for any path, while it is banned. To a scanner the server looks like a host that does not answer.
 - **For `spamBlocker.banDays`** (7 by default), so that the scanner's next visit is refused too.
-- **The paths:** each endpoint is a path (`/api`), or a prefix when it ends with `*` (`/wp-*` blocks `/wp-login.php` and `/wp-admin/`). They are compared without case. The default is a list of the paths most probed, coded in the validator (`DEFAULT_SPAM_ENDPOINTS` in `lib/spam_disruptions.mts`, not copied in the repository's files), including `/api`, `/api/*`, `/app`, `/app/*` and `/_next/*`. A deployment adds its own paths to the list with `spamBlocker.additionalEndpoints`, e.g. `"additionalEndpoints": ["/here", "/there*"]` in its local file. Setting `spamBlocker.endpoints` replaces the coded list, so `"endpoints": []` with `additionalEndpoints` uses only the additional paths. An endpoint that matches a path of the validator (`/check`, `/validate_sl`, `/query`, `/stats`, `/ui/…`), or one a browser asks for (`/favicon.ico`, `/robots.txt`, `/apple-touch-icon.png`, `/.well-known/…`), is refused at start-up.
+- **The paths:** each endpoint is a path (`/api`), or a prefix when it ends with `*` (`/wp-*` blocks `/wp-login.php` and `/wp-admin/`). They are compared without case. The default is a list of the paths most probed, coded in the validator (`DEFAULT_SPAM_ENDPOINTS` in `lib/spam_disruptions.mts`, not copied in the repository's files), including `/api`, `/api/*`, `/app`, `/app/*` and `/_next/*`. A deployment adds its own paths to the list with `spamBlocker.additionalEndpoints`, e.g. `"additionalEndpoints": ["/here", "/there*"]` in its local file. Setting `spamBlocker.endpoints` replaces the coded list, so `"endpoints": []` with `additionalEndpoints` uses only the additional paths. An endpoint that matches a path of the validator (`/check`, `/validate_sl`, `/query`, `/stats`, `/robots.txt`, `/ui/…`), or one that legitimate clients ask for (`/sitemap.xml`, `/apple-touch-icon.png`, `/.well-known/…`), is refused at start-up.
 - **The host** is the client's address, `req.ip`: behind a reverse proxy it is the client the proxy gives in `X-Forwarded-For` (the first proxy is trusted). A server that is not behind a proxy should not accept `X-Forwarded-For` from clients, as it would let a scanner choose the address it is banned under. The server's own addresses (`127.x.x.x`, `::1`) are never banned.
 - **The bans are kept** in `spam-bans.json` in the log folder (`files.logs`), when it exists, so that they are shared by the workers (`--workers`) and kept across a restart. Without the folder, each process keeps its own bans until it stops.
 - The blocker is the first thing a request meets, so a blocked or refused request is not in the request log (`access.log`).
@@ -307,6 +309,22 @@ Referenced resources that are not images (applications, program URLs...) have th
 - `IMG011` (warning) the scaled image could not be retrieved, or the server answered `400 Bad Request` (an unsupported width)
 - `IMG012` the scaled image does not keep the aspect ratio of the original (it is cropped or stretched)
 - `IMG013` the scaled image is not a readable image, or is in a different format from the original
+
+An image can also be validated on its own, see [Image validation endpoints](#image-validation-endpoints), which has the codes `IMG017`, `IMG022` and `IMG023`.
+
+#### Image details
+
+The results can include the details of each image that was checked, whether or not there is a finding about it (issue #203): the response, and the format, dimensions, aspect ratio and file size of the image.
+- The **JSON** results always have them, as `images`, when images are checked.
+- The **HTML** results have them in an **Images** table when **Include image details** is selected on the form, or with `image_details=true` for the `/validate_*` endpoints.
+
+Each image URL is there once, at its first reference, including the images of traversed documents. Only these details are kept, not the content of an image. Each entry of `images` has:
+- `url`, or `inline`: true for an inline (`data:`) image, or `file`: the name of an uploaded image
+- `line`, the line of the element that refers to the image, in the listing of the HTML results, and `document`, the URL of the document that refers to it, when that is a traversed document
+- `response`: `status`, `statusText`, `contentType`, `finalUrl` (after any redirects), `expires`, `cacheControl` and `elapsedMs`, or `error` (and `timedOut`) when there was no response
+- `image`: `format`, `width`, `height`, `aspectRatio` (width divided by height), `shape` (`16:9`, `1:1`, `4:3` or `2:3`, when it is within 1% of one), `size` (bytes), `bitsPerComponent`, `pixelAspect`, `transparency`, `cmyk`, and `problem` when it cannot be read. A property that the format or the image does not give is left out
+- `pixels`, with the colour checks: `transparentShare`, `whiteShare`, `luminance`, `contrastWithBlack` and `contrastWithWhite`
+- `scaled`, with the scaling check: the `requestedWidth`, and the `url`, `response` and `image` of the scaled image
 
 ### Image variants
 
@@ -530,11 +548,12 @@ An uploaded file can be up to 10 MB, the same limit as a document sent in the bo
 
 #### GET and POST
 
-Each `/validate_*` endpoint takes the document in one of two ways, with the same query string (issue #163):
+Each `/validate_*` endpoint takes the document in one of two ways, with the same query string (issue #163). `/validate_image` is the exception: it is only a `GET` (see [Image validation endpoints](#image-validation-endpoints)).
+
 - **`GET`**: `url=` is the URL of the document, which the validator retrieves.
 - **`POST`**: the document is the body of the request (`Content-Type: application/xml`), and `url=`, if given, is the URL it was requested with. That URL is **not retrieved**: it is the request the document is the response to, which some rules depend on.
 
-Every other choice is a query parameter, for both: `type` (`/validate_cg`), `role` (`/validate_ait`), `market`, `images`, `aits`, `traverse`, `max_traversal`, `max_depth`, `connection_certificates`, `response_signatures`, and `results`, `nested` and `depth` for the JSON results. For example:
+Every other choice is a query parameter, for both: `type` (`/validate_cg`), `role` (`/validate_ait`), `market`, `images`, `image_details`, `aits`, `traverse`, `max_traversal`, `max_depth`, `connection_certificates`, `response_signatures`, and `results`, `nested` and `depth` for the JSON results. For example:
 
 ```sh
 # validate a published service list
@@ -837,10 +856,41 @@ Each AIT URL is validated once in a validation (a repeat is counted against the 
 - `AIT029` (information) an application of a service provider (`LinkedApplicationCS:2019:3`) or service list (`4.1`, `4.2`, `4.3`) application has no `<icon>`, which it may have (A177r8 clause 5.2.3.1)
 - `AIT030` the AIT cannot be retrieved; `AIT031` its request does not return a `2xx` status
 
+#### Image validation endpoints
+
+`<server>/validate_image?url=<image_url>` validates one image (issue #203), with the rules for the images of a document ([Image checks](#image-checks)), and gives the findings and the characteristics of the image as HTML. `<server>/validate_image_json?url=<image_url>` gives them as JSON, in the same format as `/validate_sl_json`, with the characteristics in `images` ([Image details](#image-details)). Both are only a `GET`: another method is answered with `405`. On the /check form, choose **Image**, and give the URL of the image or upload a file.
+
+An uploaded image is only possible on the form. It has no response, so that is not checked, and it cannot be requested at another width, so the scaling is not checked (`IMG023`, information, when it is asked for). If **Requested from** is the URL the image was requested with, which is not retrieved, its `w` is checked as below (`IMG017`, `IMG010`).
+
+The parameters, all optional except `url`:
+- `url`: the http(s) URL of the image, percent-encoded
+- `images`: `yes` (the default), `scaled`, `colour` or `scaled-colour`, as for a document. `no` is refused
+- `contentType`: the `MediaUri@contentType` that the image is signalled with, e.g. `image/png` (`IMG003`, `IMG005`)
+- `image_variant`: the image variant that the image is for, one of table 8 of A177r8 clause 5.2.8.2.1 (`IMV004` to `IMV009`, see [Image variants](#image-variants))
+- `market`: the market to validate for (see [Markets](#markets)), with the settings of the latest A177 revision that it permits
+- `kind`: the kind of image, `serviceListLogo`, `serviceLogo`, `contentGuideSourceLogo` or `promotionalStillImage`, for the size that the market requires (`IMG020`, `IMG021`). Sizes are only checked with a market
+- `results`, `nested` and `depth`, for the JSON results
+
+A value that is not valid, a repeated parameter or any other parameter is answered with `400`, and the image is not retrieved. A parameter of the image's URL that is not percent-encoded (`&` as `%26`) would otherwise be lost.
+
+**The width of the URL.** `w=<width>` is the only query parameter that A177 defines for an image request (A177r8 clause 5.2.8.2.2). Any others are sent as they are. When the URL of the image has a `w`:
+- `IMG017` it is not a positive whole number, or is given more than once. The image is still requested and checked
+- `IMG010` the image returned does not have that width
+- `IMG011` (warning) the server answered `400 Bad Request`: it does not support the width
+- with `images=scaled`, the image is also requested without `w`, to check that the format and aspect ratio are kept (`IMG012`, `IMG013`). When that image cannot be retrieved, they are not checked, with `IMG011`
+- the size that a market requires is not checked, as it is for the image at the URL that is signalled
+
+Without a `w`, `images=scaled` requests the image at half its width, as for a document.
+
+- `IMG022` (information) the dimensions and file size were not checked against the market: the market has none for the `kind` (Germany has them for `serviceLogo` and `promotionalStillImage` only), the `kind` is not given, or the URL has a `w`
 
 #### Health
 
 `<server>/healthz` answers `200` with `ok` when the server is ready, and `503` with `starting` until the service list registry has been read, or `stopping` while it shuts down. It is not written to the request log.
+
+#### Crawlers
+
+`<server>/robots.txt`, of both servers, asks crawlers not to request `/check`, `/validate_*`, `/query`, `/reload`, `/stats` and `/langs`, as following a link to one can start a validation or reload the registry. `/markets` can be indexed. Only well-behaved crawlers follow it: for the others, see [Spam blocker](#spam-blocker).
 
 #### Security headers
 

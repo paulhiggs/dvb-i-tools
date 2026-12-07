@@ -96,10 +96,10 @@ export function contentGuideRevision(tvaRevision: TVARevision, root: XmlElement,
 	return undefined;
 }
 
-// the A177 revision whose market settings apply to an XML AIT validated on its own: the latest that the market permits
+// the A177 revision whose market settings apply to an XML AIT or an image validated on its own: the latest that the market permits
 export const latestPermittedRevision = (): A177Revision => currentMarketDefinition()?.permitted?.at(-1) ?? A177Revision.latest;
 
-const KIND_NAMES: Record<MarketImageKind, string> = {
+export const IMAGE_KIND_NAMES: Record<MarketImageKind, string> = {
 	serviceListLogo: "service list logo",
 	serviceLogo: "service logo",
 	contentGuideSourceLogo: "content guide source logo",
@@ -116,13 +116,13 @@ const KIND_NAMES: Record<MarketImageKind, string> = {
  * @param {XmlElement}      MediaUri  the element referencing the image
  * @param {ErrorList}       errs      where findings are reported
  */
-export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undefined, where: string, MediaUri: XmlElement, errs: ErrorList): void {
+export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undefined, where: string, MediaUri: XmlElement | undefined, errs: ErrorList): void {
 	const market = currentRequest().market,
 		revision = documentRevision();
 	if (!kind || market == undefined || revision == undefined) return;
 	const required = marketSettings(market, revision).images[kind];
 	if (!required) return;
-	const name = KIND_NAMES[kind];
+	const name = IMAGE_KIND_NAMES[kind];
 	if (required.width != undefined && image.width != undefined && image.height != undefined) {
 		const sizeOK = image.width == required.width && (required.height == undefined || image.height == required.height);
 		if (!sizeOK)

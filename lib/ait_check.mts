@@ -523,6 +523,7 @@ export default class XmlAitCheck {
 		await scope.finish();
 		if (scope.depth == 0) {
 			errs.timing = scope.timing();
+			errs.images = scope.imageDetails();
 			errs.market = marketSummary(scope.budget.request.market);
 		}
 	}

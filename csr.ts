@@ -37,6 +37,7 @@ import ClassificationScheme from "./lib/classification_scheme.mts"
 import { __dirname } from "./lib/data_locations.mts"
 import { restartWorkersOnExit } from "./lib/cluster_restart.mts"
 import { commandLineOptions } from "./lib/command_line.mts"
+import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.mts"
 
 import {} from "./lib/string-extensions.mts"
 
@@ -216,6 +217,7 @@ else {
 
 
 	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")));
+	app.get(ROBOTS_ROUTE, sendRobots);
 	// in library mode, cors() is already applied to all routes by app.use() above
 	if (options.CORSmode == CORSmanual)
 		app.options(SLEPR_query_route, manualCORS);

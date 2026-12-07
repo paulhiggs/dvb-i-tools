@@ -150,6 +150,7 @@ export default class PlaylistCheck {
 		// the outermost validation reports how long it took, including the documents it traversed
 		if (scope.depth == 0) {
 			errs.timing = scope.timing();
+			errs.images = scope.imageDetails();
 			errs.market = marketSummary(scope.budget.request.market);
 		}
 	}

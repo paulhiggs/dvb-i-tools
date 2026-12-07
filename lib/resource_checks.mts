@@ -12,7 +12,7 @@
 
 import SHA from "sha.js"
 
-import { currentFetchPolicy, currentValidation, deferRetrieval, firstReference, normaliseURL, safeFetch, sharedRetrieval, signaturePoliciesInEffect, currentRequest, connectionCertificatesChecked, responseSignaturesChecked, deferTask, imageColours, imageScaling } from "./safe_fetch.mts"
+import { currentFetchPolicy, currentValidation, deferRetrieval, firstReference, normaliseURL, safeFetch, sharedRetrieval, signaturePoliciesInEffect, currentRequest, connectionCertificatesChecked, responseSignaturesChecked, deferTask, isOutermostDocument, imageColours, imageScaling } from "./safe_fetch.mts"
 import type { FetchedResponse, ValidationHandle } from "./safe_fetch.mts"
 import { measurePixels } from "./image_pixels.mts"
 import type { PixelMeasures } from "./image_pixels.mts"
@@ -22,6 +22,7 @@ import { prefetchConnection, reportConnection } from "./tls_checks.mts"
 import { readImageInfo } from "./image_format.mts"
 import type { ImageInfo } from "./image_format.mts"
 import { checkImagePixels, checkInlineImage, inlineImageContent, reportImage, reportImageScaling, scaledURL, scalingWidth } from "./image_checks.mts"
+import { recordImage, recordInlineImage } from "./image_details.mts"
 import { contentDigestCheck, parseInlineImageData } from "./digest_validation.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
 import { tva } from "./TVA_definitions.mts"
@@ -197,13 +198,21 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 	const images = currentRequest().images;
 	const location = element.content.trim(),
 		checkingImage = image != undefined && currentFetchPolicy().checkImages && images != "no";
+	// where the image is, for its details (issue #203): the document is only named when it is a traversed one
+	const reference = { document: isOutermostDocument() ? undefined : errs.source, line: element.line };
 	if (isDataURI(location)) {
 		compareDigests?.(digestsOf(parseInlineImageData(element.content)));
 		if (checkingImage) {
 			checkInlineImage(element, image!.contentType, errs, image!.kind);
 			// the pixels of an inline image are measured with the deferred work, as decoding is asynchronous (issue #179)
-			const content = imageColours(images) ? inlineImageContent(element) : undefined;
-			if (content) deferTask(async () => checkImagePixels(await measurePixels(content), "the inline image", element, errs));
+			const colours = imageColours(images),
+				content = colours || currentRequest().imageDetails ? inlineImageContent(element) : undefined;
+			if (content)
+				deferTask(async () => {
+					const pixels = colours ? await measurePixels(content) : undefined;
+					if (pixels) checkImagePixels(pixels, "the inline image", element, errs);
+					recordInlineImage(readImageInfo(content), pixels, reference);
+				});
 		}
 		return;
 	}
@@ -222,12 +231,13 @@ export function checkReferencedResource(element: XmlElement, documentInfo: Found
 		const target = scaling ? scalingWidth(original) : undefined,
 			request = target ? scaledURL(location, target) : undefined;
 		const scaled = request ? await retrieveResource(request, validation, false, true) : undefined;
-		return { original, target, scaled };
+		return { original, target, request, scaled };
 	})();
 	deferRetrieval(
 		() => work,
-		async ({ original, target, scaled }) => {
+		async ({ original, target, request, scaled }) => {
 			compareDigests?.(original.ok ? (original.digests ?? null) : null);
+			if (imageFirst) recordImage(location, original, reference, scaled && { requestedWidth: target!, url: request!, outcome: scaled });
 			if (imageFirst && reportImage(original, location, image!.contentType, element, errs, image!.kind) && target && scaled)
 				reportImageScaling(original, target, scaled, location, element, errs);
 			await reportSigned(original, location, policy, signed, element, errs, validation);

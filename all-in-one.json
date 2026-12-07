@@ -9,7 +9,7 @@
 		"motd": "",
 		"maxDocumentBytes": 10485760
 	},
-	"features": { "sl": true, "pl": true, "cg": true, "slr": true, "ait": true, "csr": true },
+	"features": { "sl": true, "pl": true, "cg": true, "slr": true, "ait": true, "image": true, "csr": true },
 	"fetch": {
 		"userAgent": "DVB-I validator",
 		"timeoutMs": 3000,

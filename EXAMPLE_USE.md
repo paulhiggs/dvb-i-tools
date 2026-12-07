@@ -11,9 +11,10 @@ The results shown are abbreviated, from a local server on 30 November 2026. They
 - [Service list registry responses: `/validate_slr`](#service-list-registry-responses-validate_slr)
 - [Playlists: `/validate_pl`](#playlists-validate_pl)
 - [XML AITs: `/validate_ait`](#xml-aits-validate_ait)
+- [Images: `/validate_image`](#images-validate_image)
 - [The form: `/check`](#the-form-check)
 - [The registry: `/query`](#the-registry-query)
-- [`/markets`, `/reload`, `/stats`, `/langs` and `/healthz`](#markets-reload-stats-langs-and-healthz)
+- [`/markets`, `/reload`, `/stats`, `/langs`, `/healthz` and `/robots.txt`](#markets-reload-stats-langs-healthz-and-robotstxt)
 - [Errors a client will meet](#errors-a-client-will-meet)
 
 ## Running a server for the examples
@@ -362,6 +363,39 @@ curl -G "<server>/validate_ait_json" --data-urlencode "role=deeplink" --data-url
 - `AIT006a`: the AIT uses the 2009 namespace, which `urn:dvb:mhp:2026` replaces (the German market suppresses it).
 - Its `Content-Type` is checked (`AIT020`, a warning when it is not `application/vnd.dvb.ait+xml`), and for a template its caching headers (`AIT021`), as when a document refers to it (`aits=true`). A POSTed AIT has no response, so neither is checked ([The response of a document](README.md#the-response-of-a-document), issue #172).
 
+## Images: `/validate_image`
+
+One image, given by its URL, is validated as a logo or promotional image of a document is ([Image validation endpoints](README.md#image-validation-endpoints), issue #203). It is only a `GET`. Percent-encode the URL of the image, as it may have a query of its own:
+
+```sh
+curl -G "<server>/validate_image_json" --data-urlencode "url=https://images.example.tv/logo.png"      -d contentType=image/png -d images=scaled-colour -d market=DE -d kind=serviceLogo -d results=tree
+```
+
+```json
+{ "fatals": 0, "errors": 2, "warnings": 0, "informationals": 0, "suppressed": 0,
+  "market": { "id": "DE", "name": "Germany" },
+  "images": [ {
+    "url": "https://images.example.tv/logo.png",
+    "response": { "status": 200, "contentType": "image/png", "finalUrl": "https://images.example.tv/logo.png", "cacheControl": "max-age=300", "elapsedMs": 202 },
+    "image": { "format": "png", "width": 288, "height": 288, "bitsPerComponent": 8, "transparency": true, "size": 26259, "aspectRatio": 1, "shape": "1:1" },
+    "pixels": { "readable": true, "transparentShare": 0.326, "whiteShare": 0, "luminance": 0.301, "contrastWithBlack": 7.012, "contrastWithWhite": 2.995 },
+    "scaled": { "requestedWidth": 144, "url": "https://images.example.tv/logo.png?w=144", "response": { "status": 200, … }, "image": { "format": "png", "width": 288, "height": 288, … } }
+  } ],
+  "document": { "type": "Image", "severity": "error", "codes": { "errors": { "IMG020": 1, "IMG010": 1 } }, … } }
+```
+
+- `IMG020`: the German market requires a service logo to be 320 pixels wide. Without `kind`, the size is not checked (`IMG022`).
+- `IMG010`: the server does not scale the image: with `?w=144` it still returns 288 pixels.
+- `pixels` is there with the colour checks, and `scaled` with the scaling check.
+
+To validate an image that is requested at a width, give its URL with the `w`, which the image returned must have:
+
+```sh
+curl -G "<server>/validate_image_json" --data-urlencode "url=https://images.example.tv/logo.png?w=160"
+```
+
+The JSON results of the other endpoints have the same `images`, with an entry for each image that the documents refer to. For their HTML results, add `image_details=true`.
+
 ## The form: `/check`
 
 `/check` is the form in a browser. A client can also post it.
@@ -377,10 +411,11 @@ curl -X POST "<server>/check" \
 
 `200`, `text/html`: the form, with the results below it.
 
-- **`testtype`:** `sl`, `cg`, `pl`, `slr` or `ait`.
+- **`testtype`:** `sl`, `cg`, `pl`, `slr`, `ait` or `image`.
 - **`requestType`:** the content guide type, as `type` above.
 - **`aitRole`:** the role of an XML AIT.
-- **The other fields** are the options: `market`, `traverse=on`, `maxTraversal`, `maxDepth`, `aits=on`, `images`, `signatureChecks` (`both`, `connection`, `signature`, `none`).
+- **`imageKind`**, **`imageVariant`** and **`contentType`:** for an image, as `kind`, `image_variant` and `contentType` of [`/validate_image`](#images-validate_image). An image can also be uploaded (`doclocation=file`, with `XMLfile`), which `/validate_image` does not offer.
+- **The other fields** are the options: `market`, `traverse=on`, `maxTraversal`, `maxDepth`, `aits=on`, `images`, `imageDetails=on`, `signatureChecks` (`both`, `connection`, `signature`, `none`).
 
 ### With a file
 
@@ -428,11 +463,12 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 - **`/query?queryCapabilities`** lists the extensions the registry supports.
 - **The response depends on the A177 revision** in the client's `User-Agent` (e.g. `DVB-I/A177r8 (;Vendor;Model;1.0;1.0;TV;)`), and has `Vary: User-Agent`.
 
-## `/markets`, `/reload`, `/stats`, `/langs` and `/healthz`
+## `/markets`, `/reload`, `/stats`, `/langs`, `/healthz` and `/robots.txt`
 
 | Endpoint | Returns |
 |---|---|
 | `GET /healthz` | `200`, `text/plain` `ok` (or `stopping` while the server shuts down): for a load balancer or a container's health check |
+| `GET /robots.txt` | `200`, `text/plain`: asks crawlers not to request the endpoints, only `/markets` |
 | `GET /stats` | `200`, an HTML page of the server's counts and its running configuration (without the values that are not to be published) |
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
 | `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
@@ -449,7 +485,8 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | `400` | a Box Set Contents `format` that is not `paginated` or `grouped` | `"parseErr": ["the format \"bogus\" of the URL is not \"paginated\" or \"grouped\" (A177 clause 6.8.4.2)"]` |
 | `400` | the `url=` of a POST that is not an http(s) URL | `"parseErr": ["the url \"servicelist.xml\" of a POST must be the http(s) URL the document was requested with"]` |
 | `400` | an invalid `max_traversal` or `max_depth` | `parseErr` |
-| `405` | a method other than `GET` or `POST` to a `/validate_*` endpoint | `text/plain`, with `Allow: GET, POST` |
+| `400` | a parameter of `/validate_image` that is not valid, repeated or unknown | `"parseErr": ["\"w\" is not a parameter of this endpoint. If it is part of the URL of the image, percent-encode the url parameter (\"&\" is \"%26\")"]` |
+| `405` | a method other than `GET` or `POST` to a `/validate_*` endpoint, or other than `GET` to `/validate_image` | `text/plain`, with `Allow: GET, POST` (or `Allow: GET`) |
 | `413` | a POSTed document (or an uploaded file) larger than 10 MB | |
 
 A document that is refused is not retrieved.

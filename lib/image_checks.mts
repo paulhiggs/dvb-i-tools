@@ -7,7 +7,8 @@
  *
  * Checks of referenced images: that they can be retrieved, that the image matches its signalled media type and the
  * A177 restrictions (A177r8 clause 5.2.8.3), and that the server scales it on request (A177r8 clause 5.2.8.2.2).
- * The retrieval itself is done by checkReferencedResource() in resource_checks.mts
+ * The retrieval itself is done by checkReferencedResource() in resource_checks.mts, and for an image validated on its own,
+ * which no element refers to (issue #203), by image_validator.mts
  */
 
 import { readImageInfo } from "./image_format.mts"
@@ -23,12 +24,12 @@ import { checkImageVariant, checkVariantPixels } from "./image_variants.mts"
 import type { PixelMeasures } from "./image_pixels.mts"
 import type { MarketImageKind } from "./markets.mts"
 
-const IMAGE_KEY = "image checks";
+export const IMAGE_KEY = "image checks";
 const RESPONSE_CLAUSE = "A177r8 clause 5.2.8.3";
-const SCALING_CLAUSE = "A177r8 clause 5.2.8.2.2";
+export const SCALING_CLAUSE = "A177r8 clause 5.2.8.2.2";
 
 const mediaType = (mime: string): string => mime.split(";")[0].trim().toLowerCase();
-const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", gif: "GIF", bmp: "BMP", svg: "SVG", unknown: "unrecognised" };
+export const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", gif: "GIF", bmp: "BMP", svg: "SVG", unknown: "unrecognised" };
 
 /**
  * the URL of an image scaled to a width, using the image resolution query of A177r8 clause 5.2.8.2.2
@@ -66,7 +67,7 @@ export const scalingWidth = (original: ResourceOutcome): number | undefined => {
  * @param {MarketImageKind} kind     the kind of image, for the sizes that a market stipulates (issue #119)
  * @returns {boolean} true if the image could be read and is in a permitted format, so its scaling can be checked
  */
-function checkImageProperties(image: ImageInfo, contentType: string | null, where: string, MediaUri: XmlElement, errs: ErrorList, kind?: MarketImageKind): boolean {
+export function checkImageProperties(image: ImageInfo, contentType: string | null, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, kind?: MarketImageKind): boolean {
 	const report = (code: string, message: string, type?: string, description?: string, clause = RESPONSE_CLAUSE) =>
 		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), ...(description ? { description, clause } : {}) });
 
@@ -141,7 +142,7 @@ export function inlineDataOf(uri: string): Buffer | undefined {
  * @param {ErrorList}     errs      where findings are reported
  * @param {string}        variant   the image variant: by default that of the validation
  */
-export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement, errs: ErrorList, variant: string | undefined = currentRequest().imageVariant): void {
+export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, variant: string | undefined = currentRequest().imageVariant): void {
 	if (!pixels.readable) {
 		errs.addError({ code: "IMG016", message: `the pixels of ${where} cannot be decoded: ${pixels.problem}`, fragment: MediaUri, key: IMAGE_KEY, description: "The image data, not only its header, shall be a readable image." });
 		return;
@@ -159,7 +160,7 @@ export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri:
  * @param {ErrorList}       errs         where findings are reported
  * @returns {boolean} true if the image was retrieved, readable and in a permitted format, so its scaling can be checked
  */
-export function reportImage(original: ResourceOutcome, location: string, contentType: string | null, MediaUri: XmlElement, errs: ErrorList, kind?: MarketImageKind): boolean {
+export function reportImage(original: ResourceOutcome, location: string, contentType: string | null, MediaUri: XmlElement | undefined, errs: ErrorList, kind?: MarketImageKind): boolean {
 	const where = `the image at ${location}`;
 	if (!original.ok) {
 		// an image that did not arrive within the image timeout may be one that is very slow, not one that does not exist (issue #192)
@@ -208,10 +209,10 @@ export function reportImage(original: ResourceOutcome, location: string, content
  * @param {string}          location  the URL of the image
  * @param {XmlElement}      MediaUri  the element referencing the image
  * @param {ErrorList}       errs      where findings are reported
+ * @param {string}          request   the URL requested for that width
  */
-export function reportImageScaling(original: ResourceOutcome, target: number, scaled: ResourceOutcome, location: string, MediaUri: XmlElement, errs: ErrorList): void {
-	const where = `the image at ${location}`,
-		request = scaledURL(location, target);
+export function reportImageScaling(original: ResourceOutcome, target: number, scaled: ResourceOutcome, location: string, MediaUri: XmlElement | undefined, errs: ErrorList, request = scaledURL(location, target)): void {
+	const where = `the image at ${location}`;
 	const scaling = (code: string, message: string, type?: string) =>
 		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), clause: SCALING_CLAUSE,
 			description: "When the client adds ?w=<width> to the image URL, the server shall return the image scaled to that width, keeping its aspect ratio. An unsupported width shall be answered with 400 (Bad Request)." });

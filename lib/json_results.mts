@@ -166,6 +166,8 @@ export function jsonResult(errs: ErrorList, mode: ResultMode = "summary", option
 	if (errs.imageVariant) result.imageVariant = errs.imageVariant;
 	// the coverage of the schedule of each service of a service list validated with traversal (issue #122)
 	if (errs.scheduleCoverage?.length) result.scheduleCoverage = errs.scheduleCoverage;
+	// the details of each image that was checked (issue #203)
+	if (errs.images?.length) result.images = errs.images;
 	if (mode == "tree") result.document = documentTree(errs, options);
 	return result;
 }

@@ -93,6 +93,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	feature("cg", "nocg", "Content Guide validation"),
 	feature("slr", "noslr", "Service List Registry validation"),
 	feature("ait", "noait", "XML AIT validation"),
+	feature("image", "noimage", "the validation of single images"),
 	feature("csr", "nocsr", "the SLR function (/query)"),
 	{ path: "fetch.imageTimeoutMs", option: "image_timeout_ms", type: "positive", default: DEFAULT_IMAGE_TIMEOUT_MS, description: "the timeout of the retrieval of an image (ms)" },
 	{ path: "fetch.maxResponseBytes", option: "max_response_bytes", type: "positive", default: 10 * MB, description: "the largest response that is retrieved" },
