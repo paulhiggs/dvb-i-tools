@@ -207,13 +207,24 @@ a.chip:hover { text-decoration: underline; }
 .ref { color: var(--muted); }
 .all-clear { border-radius: var(--radius); padding: 14px 16px; color: var(--ok); background: var(--ok-bg); font-weight: 500; }
 
+.listing-options { display: none; padding: 10px 18px; font-size: var(--step--1); border-bottom: 1px solid var(--line); }
+.listing-options label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.listing-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+/* long lines wrap to the right of the line numbers, 2ch further in than the start of the line */
 .listing { margin: 0; padding: 8px 0; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.6; counter-reset: ln; overflow-x: auto; }
-.listing > span { display: block; white-space: pre; padding-right: 16px; }
+.listing > span { display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 16px; }
+.listing > span[id] { padding-left: calc(8ch + 14px); text-indent: calc(-8ch - 14px); }
+/* not wrapped: the listing scrolls in its own box, so that its horizontal scrollbar can always be reached */
+@supports selector(:has(*)) {
+	.listing-options { display: block; }
+	.listing-options:has(input:not(:checked)) + .listing { overflow: auto; max-height: 80vh; }
+	.listing-options:has(input:not(:checked)) + .listing > span[id] { white-space: pre; }
+}
 .listing > span[id] { counter-increment: ln; }
-.listing > span[id]::before { content: counter(ln); display: inline-block; width: 6ch; margin-right: 14px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.listing > span[id]::before { content: counter(ln); display: inline-block; text-indent: 0; width: 6ch; margin-right: 14px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .listing > span.s-error, .listing > span.s-warn, .listing > span.s-info, .listing > span.s-supp { background: var(--sev-bg); box-shadow: inset 3px 0 0 var(--sev); }
 .listing > span.s-error::before, .listing > span.s-warn::before, .listing > span.s-info::before, .listing > span.s-supp::before { color: var(--sev); font-weight: 600; }
-.listing > span.f { white-space: pre-wrap; padding-left: calc(6ch + 14px); font-family: var(--font-sans); font-size: var(--step--1); color: var(--sev); background: var(--sev-bg); box-shadow: inset 3px 0 0 var(--sev); }
+.listing > span.f { padding-left: calc(6ch + 14px); font-family: var(--font-sans); font-size: var(--step--1); color: var(--sev); background: var(--sev-bg); box-shadow: inset 3px 0 0 var(--sev); }
 
 .cov-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px; font-size: var(--step--1); color: var(--muted); border-bottom: 1px solid var(--line); align-items: center; }
 .cov-legend .cov { margin-right: 6px; vertical-align: -2px; }
@@ -434,6 +445,8 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 	if (parts.listing && errs && errs.markupXML && errs.markupXML.length > 0) {
 		const flagged = errs.markupXML.reduce((n, line) => n + (line.validationErrors?.length ? 1 : 0), 0);
 		yield sectionStart("listing", "Document with findings marked", plural(errs.markupXML.length, "line", "lines"), "", flagged > 0 ? `${plural(flagged, "line", "lines")} with findings` : undefined);
+		// the stylesheet reads the checkbox, so it needs no script (issue #205)
+		yield `<div class="listing-options"><label><input type="checkbox" id="wrapLines" checked>Wrap long lines</label></div>`;
 		yield `<pre class="listing">`;
 		for (const line of errs.markupXML) {
 			if (line.validationErrors?.length) {
