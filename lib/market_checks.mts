@@ -17,8 +17,7 @@ import type { ImageInfo } from "./image_format.mts"
 import { currentRequest, documentRevision } from "./safe_fetch.mts"
 import { findMarket, marketSettings } from "./markets.mts"
 import type { Market, MarketImageKind, MarketRule, MarketSettings } from "./markets.mts"
-import { A177Revision } from "./revisions.mts"
-import type { TVARevision } from "./revisions.mts"
+import { A177Revision, TVARevision } from "./revisions.mts"
 import { tva } from "./TVA_definitions.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
 import { mhp } from "./MHP_definitions.mts"
@@ -99,6 +98,20 @@ export function contentGuideRevision(tvaRevision: TVARevision, root: XmlElement,
 // the A177 revision whose market settings apply to an XML AIT or an image validated on its own: the latest that the market permits
 export const latestPermittedRevision = (): A177Revision => currentMarketDefinition()?.permitted?.at(-1) ?? A177Revision.latest;
 
+/**
+ * whether a document is of the newest revision that the market of the validation permits, so that it is not reported as out of
+ * date: the market has no newer one for it (#143)
+ *
+ * @param {A177Revision | TVARevision} revision  the revision of the document itself, from its namespace (for a content guide
+ *                                               document, its TV-Anytime revision)
+ * @returns {boolean} true if it is, false if it is not, or when there is no market or it permits every revision
+ */
+export function newestPermitted(revision: A177Revision | TVARevision): boolean {
+	const newest = currentMarketDefinition()?.permitted?.at(-1);
+	if (!newest) return false;
+	return revision instanceof TVARevision ? newest.tvAnytime == revision : newest == revision;
+}
+
 export const IMAGE_KIND_NAMES: Record<MarketImageKind, string> = {
 	serviceListLogo: "service list logo",
 	serviceLogo: "service logo",
@@ -106,9 +119,15 @@ export const IMAGE_KIND_NAMES: Record<MarketImageKind, string> = {
 	promotionalStillImage: "promotional still image",
 };
 
+// an image has an aspect ratio when one of its dimensions is what the other gives, rounded to whole pixels
+function hasAspect(width: number, height: number, aspect: string): boolean {
+	const [across, down] = aspect.split(":").map(Number);
+	return height == Math.round((width * down) / across) || width == Math.round((height * across) / down);
+}
+
 /**
- * check an image against the size and file size that the market of the validation stipulates for its kind (decisions 27
- * and 28 of issue #119). Only the image at the signalled URL is checked, not one scaled with ?w=
+ * check an image against the size, file size and aspect ratio that the market of the validation stipulates for its
+ * kind (decisions 27 and 28 of issue #119, #143 IT-3). Only the image at the signalled URL is checked, not one scaled with ?w=
  *
  * @param {ImageInfo}       image     the properties read from the image
  * @param {MarketImageKind} kind      the kind of image
@@ -138,6 +157,15 @@ export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undef
 			code: "IMG021",
 			type: WARNING,
 			message: `${where} (a ${name}) is ${image.size} bytes, but the market ${market} recommends at most ${required.maxBytes}`,
+			fragment: MediaUri,
+			key: MARKET_KEY,
+		});
+	// (an image without pixels is IMG004)
+	if (required.aspect != undefined && image.width && image.height && !hasAspect(image.width, image.height, required.aspect))
+		errs.addError({
+			code: "IMG024",
+			type: WARNING,
+			message: `${where} (a ${name}) is ${image.width}x${image.height}, but the market ${market} recommends the aspect ratio ${required.aspect}`,
 			fragment: MediaUri,
 			key: MARKET_KEY,
 		});
@@ -206,6 +234,55 @@ export function checkDirectTuning(DVBSDeliveryParameters: XmlElement, errs: Erro
 			fragment: DVBSDeliveryParameters,
 			key: MARKET_KEY,
 		});
+}
+
+const hexId = (id: number): string => `0x${id.toString(16).toUpperCase().padStart(4, "0")}`;
+
+/**
+ * the original_network_ids that the market of the validation recommends for DVB-T services (parameter
+ * dvbt.originalNetworkIds, #143 IT-13). DVBTriplet@origNetId is optional, and is only checked when it is given
+ *
+ * @param {XmlElement} DVBTDeliveryParameters  the <DVBTDeliveryParameters> element
+ * @param {ErrorList}  errs                    where the finding is reported
+ */
+export function checkOriginalNetworkId(DVBTDeliveryParameters: XmlElement, errs: ErrorList): void {
+	const recommended = documentSettings()?.parameters.dvbt.originalNetworkIds;
+	const DVBTriplet = DVBTDeliveryParameters.getAnyNs(dvbi.e_DVBTriplet);
+	const value = DVBTriplet?.attrAnyNsValueOr(dvbi.a_origNetId)?.trim();
+	// (a value that is not an unsignedShort is reported by the XSD validation)
+	if (recommended == undefined || !DVBTriplet || !value || !/^\+?[0-9]+$/.test(value)) return;
+	const id = Number(value);
+	if (!recommended.includes(id))
+		errs.addError({
+			code: "MKT017",
+			type: WARNING,
+			message: `the DVB-T ${dvbi.a_origNetId.attribute(dvbi.e_DVBTriplet)} is ${id} (${hexId(id)}), but the market ${currentRequest().market} recommends ${recommended.map((r) => `${r} (${hexId(r)})`).join(" or ")}`,
+			fragment: DVBTriplet,
+			key: MARKET_KEY,
+		});
+}
+
+/**
+ * the rule terrestrialBroadcastOnly (#143 IT-10): DVB-I is used with terrestrial broadcast only, so a service instance is not
+ * delivered by satellite or cable
+ *
+ * @param {XmlElement} ServiceInstance  the <ServiceInstance> element
+ * @param {string}     thisServiceId    the identifier of its service, for the message
+ * @param {ErrorList}  errs             where the findings are reported
+ */
+export function checkTerrestrialBroadcastOnly(ServiceInstance: XmlElement, thisServiceId: string, errs: ErrorList): void {
+	if (!marketRule("terrestrialBroadcastOnly")) return;
+	[dvbi.e_DVBSDeliveryParameters, dvbi.e_DVBCDeliveryParameters].forEach((name) => {
+		const parameters = ServiceInstance.getAnyNs(name);
+		if (parameters)
+			errs.addError({
+				code: "MKT018",
+				type: WARNING,
+				message: `a ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()} has ${name.elementize()}, but the market ${currentRequest().market} uses DVB-I with terrestrial broadcast only`,
+				fragment: parameters,
+				key: MARKET_KEY,
+			});
+	});
 }
 
 /**

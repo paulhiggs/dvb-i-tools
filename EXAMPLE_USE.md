@@ -517,7 +517,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | Status | When | Body (JSON endpoints) |
 |---|---|---|
 | `200` with `parseErr` | the document could not be retrieved: a timeout, a network failure, or an error status from its server | `"parseErr": ["timeout after 3000ms retrieving …"]`, `["fetch failed"]`, `["error (404:Not Found) handling …"]` |
-| `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\", or \"none\" for no market"]` |
+| `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\", \"IT\", or \"none\" for no market"]` |
 | `400` | a `ua_revision` that the market does not permit, or that is not a revision of A177 | `"parseErr": ["the revision r4 is not permitted by the market DE: the permitted revisions are r6, r7, r8"]` |
 | `400` | an `image_variant` in `url=` that is not one of table 8 | `"parseErr": ["the image_variant \"grey\" of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): …"]` |
 | `400` | a Box Set Contents `format` that is not `paginated` or `grouped` | `"parseErr": ["the format \"bogus\" of the URL is not \"paginated\" or \"grouped\" (A177 clause 6.8.4.2)"]` |

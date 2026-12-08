@@ -33,7 +33,7 @@ import { checkValidLogos, ValidateAnySignaturePolicy } from "./related_material_
 import { checkAttributes, SchemaCheck, SchemaVersionCheck, SchemaLoad, checkTopElementsAndCardinality } from "./schema_checks.mts"
 import { LoadSLschemas, validServiceListLogo, isA177specification_URN, a177versionFromURN } from "./sl_data_versions.mts"
 import { LoadMarkets } from "./markets.mts"
-import { marketSummary, refusedRevision } from "./market_checks.mts"
+import { marketSummary, newestPermitted, refusedRevision } from "./market_checks.mts"
 import { LoadSLRschemas, SLR_GetSchema, SLR_SchemaVersion, SLR_SchemaSpecVersion } from "./slr_data_versions.mts"
 import { tva, tvaEA } from "./TVA_definitions.mts"
 import { parameterCheck, DefaultProperty } from "./utils.mts"
@@ -181,7 +181,7 @@ export default class ServiceListRegistryCheck {
 		const x = SLR_GetSchema(ServiceListRegistry.root.namespaceUri, currentMarket(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)));
 		if (x && x.schema) {
 			SchemaCheck(ServiceListRegistry, x.schema, x.filename, errs, `${errCode}:${SLR_SchemaVersion((ServiceListRegistry.root as XmlElement).documentNamespace())}`);
-			if (report_schema_version) SchemaVersionCheck(ServiceListRegistry, x.status, errs, `${errCode}:`);
+			if (report_schema_version) SchemaVersionCheck(ServiceListRegistry, x.status, errs, `${errCode}:`, newestPermitted(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)));
 			return true;
 		}
 		return false;

@@ -63,9 +63,12 @@ import {
 	checkIcecastContentType,
 	checkInControlReference,
 	checkMarketPostcodes,
+	checkOriginalNetworkId,
 	checkServiceLogoRequired,
 	checkServiceRequirements,
+	checkTerrestrialBroadcastOnly,
 	marketSummary,
+	newestPermitted,
 	refusedRevision,
 } from "./market_checks.mts"
 import { LoadSLschemas, SL_GetSchema, SL_SchemaVersion, SL_SchemaSpecVersion, isA177specification_URN, isContentFinishedBanner, isOutScheduleHours } from "./sl_data_versions.mts"
@@ -1920,6 +1923,8 @@ export default class ServiceListCheck {
 			});
 		}
 
+		checkTerrestrialBroadcastOnly(ServiceInstance, thisServiceId, errs);
+
 		// <ServiceInstance><DVBTDeliveryParameters>
 		const DVBTDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBTDeliveryParameters);
 		if (DVBTDeliveryParameters) {
@@ -1935,6 +1940,7 @@ export default class ServiceListCheck {
 				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) 
 					errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183"));
 			}
+			checkOriginalNetworkId(DVBTDeliveryParameters, errs);
 		}
 
 		// <ServiceInstance><DVBCDeliveryParameters>
@@ -2629,7 +2635,7 @@ export default class ServiceListCheck {
 		const x = SL_GetSchema(ServiceList.root.namespaceUri, currentMarket(SL_SchemaVersion(ServiceList.root.namespaceUri)));
 		if (x && x.schema) {
 			SchemaCheck(ServiceList, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(ServiceList.root.namespaceUri)}`);
-			if (report_schema_version) SchemaVersionCheck(ServiceList, x.status, errs, `${errCode}:`);
+			if (report_schema_version) SchemaVersionCheck(ServiceList, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(ServiceList.root.namespaceUri)));
 			return true;
 		}
 		return false;

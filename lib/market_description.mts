@@ -14,7 +14,7 @@ import { basename } from "path"
 
 import { A177Revision } from "./revisions.mts"
 import { IMAGE_KINDS, MARKET_DEFAULTS, MARKET_RULE_DESCRIPTIONS, MARKET_RULES } from "./markets.mts"
-import type { Market, MarketFinding, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "./markets.mts"
+import type { Market, MarketFinding, MarketImage, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "./markets.mts"
 
 // a value a market changes, with A177's
 export type ParameterDescription = { name: string; text: string; value: string; a177: string };
@@ -24,7 +24,7 @@ export type RevisionDescription = {
 	revisions: string; // e.g. "A177r6", or "A177r3 to A177r5"
 	schemas: { kind: string; file: string }[];
 	parameters: ParameterDescription[];
-	images: { kind: string; width?: number; height?: number; maxBytes?: number }[];
+	images: ({ kind: string } & MarketImage)[];
 	severity: { code: string; severity: string }[];
 	rules: { rule: string; codes: readonly string[]; text: string }[];
 };
@@ -51,6 +51,7 @@ const PARAMETER_TEXTS: { [P in keyof MarketParameters]: { [Q in keyof MarketPara
 	postcode: { digits: "the number of digits of a postcode (MKT003)" },
 	icecast: { contentTypes: "the media types of an Icecast service instance (MKT005)" },
 	imageVariants: { required: "the image variants that every service logo is also available in (MKT014 to MKT016)" },
+	dvbt: { originalNetworkIds: "the original_network_ids recommended for DVB-T service instances, in decimal (MKT017)" },
 	userAgent: {
 		vendorName: "the vendor name in the User-Agent of the validator's requests",
 		modelName: "the model name in the User-Agent",

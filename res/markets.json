@@ -68,5 +68,44 @@
 				}
 			}
 		]
+	},
+	{
+		"id": "IT",
+		"name": "Italy",
+		"description": "The Italian DVB-I market, as defined by the HD Forum Italia UHD Book 2.2, for A177r7.",
+		"references": [
+			{ "id": "book", "title": "HD Forum Italia UHD Book 2.2 (March 2026)", "url": "https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf" },
+			{ "title": "AGCOM Delibera 250/25/CONS, the guidelines on the prominence of services of general interest", "url": "https://www.agcom.it/provvedimenti/delibera-250-25-cons" }
+		],
+		"notes": [
+			"The book refers to A177r7 (2nd edition) only, so a document of another revision is not validated (MKT001).",
+			"Channel numbers are 1 to 999: 1000 to 1023 are not usable (Table 17 of the book, page 67). Nothing is reported for 850 to 999, where receivers place services whose channel number is missing or already used (the Main Overflow): a service with a legitimate channel number in this range keeps it (footnote 17, page 80).",
+			"An image endpoint should support the width parameter, or otherwise return a 16:9 PNG or JPEG image. The shape of the service logo at the signalled URL is always checked (IMG024), also when its server supports the width parameter. That there is a PNG or JPEG image is already a rule of A177.",
+			"The book also recommends values of the network_id for Italian networks (Annex D.5). They are not checked, as a service list does not have the network_id of a DVB-T service.",
+			"The prominence of services of general interest is not checked: the AGCOM guidelines are about the applications on the home page of a device, and do not say how prominence is signalled in a service list."
+		],
+		"findings": {
+			"MKT001": { "reference": "book", "clause": "clause 3: References, [15]", "page": 27, "description": "The basis for DVB-I is A177r7 (2nd edition), so a document of another revision is not validated." },
+			"MKT017": { "reference": "book", "clause": "Annex D.2: Original_network_id", "page": 122, "description": "It is recommended that all terrestrial operators in Italy use the original_network_id 0x217C (8572), to avoid conflicts with other networks in the same area or in neighbouring countries. An operator that DVB has allocated another value, or whose services originate from a satellite network, may keep that value." },
+			"MKT018": { "reference": "book", "clause": "clause 7.5: Service list initialization and maintenance", "page": 78, "description": "For the time being, DVB-I applies only in conjunction with terrestrial delivery. A DVB-I profile for satellite is left for further study (clause 7.4.1.2)." },
+			"IMG024": { "reference": "book", "clause": "clause 7.3: Linear IP services", "page": 75, "description": "Image endpoints should support the width parameter, or otherwise return a 16:9 PNG or JPEG image that the receiver can scale." }
+		},
+		"permitted": ["r7"],
+		"revisions": [
+			{
+				"from": "r7",
+				"to": "r7",
+				"parameters": {
+					"lcn": { "min": 1, "max": 999 },
+					"dvbt": { "originalNetworkIds": [8572] }
+				},
+				"images": {
+					"serviceLogo": { "aspect": "16:9" }
+				},
+				"rules": {
+					"terrestrialBroadcastOnly": true
+				}
+			}
+		]
 	}
 ]
