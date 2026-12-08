@@ -19,7 +19,7 @@ import type { ValidationOptions } from "../safe_fetch.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
-import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, report, requestFromQuery } from "./request_handling.mts"
+import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, recordUserAgent, report, requestFromQuery } from "./request_handling.mts"
 import { isHTTPURL } from "../pattern_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
 
@@ -76,9 +76,10 @@ async function validateDocument(
 		if (boxSet.parseErr) request = { parseErr: boxSet.parseErr, status: 400 };
 		else documentUrl = boxSet.url;
 	}
-	const { document, parseErr, response } = request.options ? await getDocument(req, documentUrl) : { document: undefined, parseErr: request.parseErr, response: undefined };
+	const { document, parseErr, response } = request.options ? await getDocument(req, documentUrl, request.options) : { document: undefined, parseErr: request.parseErr, response: undefined };
 
 	if (document && request.options) await validate(document, errs, request.options, req, documentUrl, response);
+	if (request.options) recordUserAgent(errs, request.options, response != undefined);
 	recordOutcome(res, errs, parseErr);
 	if (request.parseErr && request.status) res.status(request.status);
 	await report(req, res, jsonResponse, errs, config.motd, parseErr);

@@ -21,14 +21,14 @@ import { IMAGE_CHECKING } from "../safe_fetch.mts";
 import type { ImageChecking } from "../safe_fetch.mts";
 import type { ValidatorConfig } from "../config.mts";
 import type { ValidatorServices } from "../services.mts";
-import { checkMethod, getMarket, recordOutcome, report } from "./request_handling.mts";
+import { checkMethod, getMarket, getUserAgentRevision, recordOutcome, recordUserAgent, report } from "./request_handling.mts";
 
 // initialise string formatting extensions
 import {} from "../string-extensions.mts";
 
 // the parameters of the endpoint. Any other is refused: it is most likely part of an image URL that is not percent-encoded,
 // and the image requested would not be the one that was meant
-const PARAMETERS = ["url", "contentType", "image_variant", "kind", "images", "market", "variants", "results", "nested", "depth"];
+const PARAMETERS = ["url", "contentType", "image_variant", "kind", "images", "market", "variants", "ua_revision", "results", "nested", "depth"];
 const IMAGE_CHOICES = IMAGE_CHECKING.filter((choice) => choice != "no");
 
 /**
@@ -80,7 +80,9 @@ function imageRequest(req: express.Request, defaultMarket: string | undefined): 
 	if (!(IMAGE_CHOICES as string[]).includes(images)) return { parseErr: [`images must be one of ${IMAGE_CHOICES.join(", ")}, not ${images.quote()}`] };
 	const { market, parseErr } = getMarket(req, defaultMarket);
 	if (parseErr) return { parseErr };
-	return { url, options: { ...image.options, images: images as ImageChecking, market } };
+	const ua = getUserAgentRevision(req, market);
+	if (ua.parseErr) return { parseErr: ua.parseErr };
+	return { url, options: { ...image.options, images: images as ImageChecking, market, uaRevision: ua.uaRevision } };
 }
 
 /**
@@ -103,6 +105,7 @@ export function imageRouter(config: ValidatorConfig, services: ValidatorServices
 		else {
 			errs.setLocation(request.url);
 			await imagecheck.doValidateImage(request.url, errs, request.options);
+			recordUserAgent(errs, request.options, false);
 		}
 		recordOutcome(res, errs, request.parseErr);
 		await report(req, res, jsonResponse, errs, config.motd, request.parseErr);

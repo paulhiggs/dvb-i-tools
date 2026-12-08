@@ -162,6 +162,8 @@ export function jsonResult(errs: ErrorList, mode: ResultMode = "summary", option
 	if (errs.timing) result.timing = errs.timing;
 	// the market the document was validated for (issue #119)
 	if (errs.market) result.market = errs.market;
+	// the User-Agent of its requests (issue #208)
+	if (errs.userAgent) result.userAgent = errs.userAgent;
 	// the image variant of its requests (issue #153)
 	if (errs.imageVariant) result.imageVariant = errs.imageVariant;
 	// the coverage of the schedule of each service of a service list validated with traversal (issue #122)

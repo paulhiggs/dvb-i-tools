@@ -20,6 +20,8 @@ import type ErrorList from "./error_list.mts"
 import type { ImageDetails } from "./image_details.mts"
 import { findMarket, marketSettings, marketSeverity } from "./markets.mts"
 import type { MarketFinding, MarketSettings, MarketSeverity } from "./markets.mts"
+import { DEFAULT_USER_AGENT_SETTINGS, chooseUserAgentRevision, validationUserAgent } from "./user_agent.mts"
+import type { UserAgentSettings } from "./user_agent.mts"
 import type { A177Revision } from "./revisions.mts"
 
 // the most documents a validation traverses, unless the validation sets its own limit. The server sets its own with
@@ -28,6 +30,7 @@ export const DEFAULT_MAX_TRAVERSAL = 100;
 
 export type FetchPolicy = {
 	allowPrivateAddresses: boolean // when false, URLs whose host is a loopback, private, link-local etc. address are refused
+	userAgent: UserAgentSettings // the parts of the User-Agent of the retrievals that the request and its market do not give (issue #208)
 	maxResponseBytes: number // responses larger than this are rejected
 	timeout: number // milliseconds
 	imageTimeout: number // milliseconds, for the retrieval of an image, which can be large (issue #192)
@@ -45,6 +48,7 @@ export type FetchPolicy = {
 
 const policy: FetchPolicy = {
 	allowPrivateAddresses: true,
+	userAgent: DEFAULT_USER_AGENT_SETTINGS,
 	maxResponseBytes: 10 * 1024 * 1024,
 	timeout: fetch_options.timeout as number,
 	imageTimeout: DEFAULT_IMAGE_TIMEOUT_MS,
@@ -264,14 +268,17 @@ export async function withFetchSlots<T>(host: string, work: () => Promise<T>, va
  *
  * @param {string} url        the URL to retrieve
  * @param {number} timeoutMs  the timeout of this retrieval, instead of the policy's (e.g. imageTimeout for an image)
+ * @param {ValidationOptions} options  the choices of the validation that the document is retrieved for, when it has not
+ *                            started yet, for the User-Agent (issue #208). Otherwise they are those of the validation
  * @returns {Promise<SafeFetchResult>} either the response (which may have a non-2xx status) or the reason the retrieval did not happen or failed
  */
-export async function safeFetch(url: string, validation?: ValidationHandle, timeoutMs?: number): Promise<SafeFetchResult> {
+export async function safeFetch(url: string, validation?: ValidationHandle, timeoutMs?: number, options?: ValidationOptions): Promise<SafeFetchResult> {
 	const refused = checkFetchURL(url);
 	if (refused) return { error: refused };
 	// the retrieval is counted in the timing of the validation it is made for
 	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget;
 	const host = new URL(url).host.toLowerCase(); // checkFetchURL() has parsed the URL
+	const headers = { "User-Agent": requestUserAgent(options ?? budget?.request).value };
 	await acquireHostSlot(host);
 	await acquireFetchSlot();
 	const started = performance.now();
@@ -279,7 +286,7 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
 	const timeout = timeoutMs ?? policy.timeout;
 	try {
 		const { resp, body } = await networkWork(async () => {
-			const resp = await fetch(url, { headers: fetch_options.headers as Record<string, string>, signal: AbortSignal.timeout(timeout) });
+			const resp = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
 			return { resp, body: await readLimitedBody(resp, url) };
 		});
 		outcome = "ok";
@@ -390,6 +397,10 @@ export type ValidationRequest = {
 	imageDetails: boolean; // keep the details of each image checked, for the results (default false, issue #203)
 	aits: boolean; // retrieve and validate the XML AITs that the documents refer to (default false, issue #134)
 	market?: string; // the id of the market the documents are validated for (default none: the A177 baseline, issue #119)
+	uaRevision: string; // the A177 revision in the User-Agent of every retrieval, or "none" (default the market's or the configuration's, issue #208)
+	// the id of the market whose User-Agent is used, when it is not the market of the validation: the default market of the
+	// deployment, for a document of /check that the form's market does not apply to (issue #208)
+	uaMarket?: string;
 	imageVariant?: string; // the image_variant added to each request for a document (default none, issue #153): a value of image_variants.mts
 	report_schema_version: boolean; // report the state of each document's schema (default true)
 	log_prefix?: string; // where the outermost document is archived (default none); traversed documents are not archived
@@ -422,6 +433,21 @@ function requestedMarket(id: string | undefined): string | undefined {
 export const currentMarket = (revision: A177Revision): MarketSettings => marketSettings(currentRequest().market, revision);
 
 /**
+ * the User-Agent of the retrievals of a validation (issue #208)
+ *
+ * @param {ValidationOptions} options  the choices of the validation
+ * @returns {object} its A177 revision, or "none", and the value of the header
+ * @throws {Error} when the revision cannot be used (a request has only one that can: requestFromQuery())
+ */
+export function requestUserAgent(options: ValidationOptions = {}): { revision: string; value: string } {
+	const id = options.uaMarket ?? options.market,
+		market = id ? findMarket(id) : undefined;
+	const { uaRevision, parseErr } = chooseUserAgentRevision(options.uaRevision, policy.userAgent.revision, market);
+	if (parseErr) throw new Error(parseErr.join("\n"));
+	return { revision: uaRevision, value: validationUserAgent(uaRevision, policy.userAgent, market) };
+}
+
+/**
  * the choices for a validation, with defaults for any not given
  */
 export const validationRequest = (options: ValidationOptions = {}): ValidationRequest => ({
@@ -435,6 +461,8 @@ export const validationRequest = (options: ValidationOptions = {}): ValidationRe
 	imageDetails: options.imageDetails ?? false,
 	aits: options.aits ?? false,
 	market: requestedMarket(options.market),
+	uaRevision: requestUserAgent(options).revision,
+	uaMarket: options.uaMarket,
 	imageVariant: options.imageVariant,
 	report_schema_version: options.report_schema_version ?? true,
 	log_prefix: options.log_prefix,

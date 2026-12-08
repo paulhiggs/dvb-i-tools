@@ -38,7 +38,7 @@ const ITALY_PROCESSING = "italy";
 export const SLR_Processing_Modes = [DEFAULT_PROCESSING, ITALY_PROCESSING];
 
 //function parse_UAS_strict(uas) {
-//    const DVBi_UAS_Regexp = /(DVB\-I\/A177r)(\d+)( \(([^;]*);([^;]+);([^;]+);([^;]+);([^;]*);([^;]+);([^;]+)\))?/;
+//    const DVBi_UAS_Regexp = /(DVB\-I\/A177r)(\d+)( \(([^;]*);([^;]+);([^;]+);([^;]+);([^;]+);([^;]+);([^;]+)\))?/;
 //    const found=uas?.match(DVBi_UAS_Regexp);
 //    return found ? {ok: true, version: parseInt(found[2]), capabilities: found[4], vendorname: found[5], modelName: found[6], softwareVersion: found[7], hardwareVersion: found[8], family: found[9], reserved: found[10]} : {ok:false};
 //}
@@ -54,11 +54,15 @@ type parsedUAS = {
 	family?: string
 	reserved?: string
 }
-const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d+)( \(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*)\))?/;
-function parse_UAS_loose(uas?: string): parsedUAS {
+const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d+)( \(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;)]*)\))?/;
+/**
+ * read the User-Agent of a DVB-I client (A177r8 clause 4.6.2). There may be spaces around the fields, and other products after
+ * it (issue #208)
+ */
+export function parse_UAS_loose(uas?: string): parsedUAS {
     const found=uas?.match(DVBi_UAS_Regexp);
     return found 
-		? {ok: true, version: parseInt(found[2]), capabilities: found[4], vendorName: found[5], modelName: found[6], softwareVersion: found[7], hardwareVersion: found[8], family: found[9], reserved: found[10]} 
+		? {ok: true, version: parseInt(found[2]), capabilities: found[4]?.trim(), vendorName: found[5]?.trim(), modelName: found[6]?.trim(), softwareVersion: found[7]?.trim(), hardwareVersion: found[8]?.trim(), family: found[9]?.trim(), reserved: found[10]?.trim()} 
 		: {ok: false};
 }
 

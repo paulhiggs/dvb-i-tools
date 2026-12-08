@@ -26,6 +26,7 @@ import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEO
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
 import { NO_MARKET, chooseMarket } from "./markets.mts"
+import { DEFAULT_USER_AGENT_SETTINGS, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.mts"
 import { HasProperty } from "./utils.mts"
 import { DEFAULT_SPAM_ENDPOINTS, endpointProblem } from "./spam_disruptions.mts"
 import type { StatsType } from "./globals.mts"
@@ -46,8 +47,10 @@ export class ConfigError extends Error {}
  * - limit: a whole number, 1 or more, or "unlimited" (issue #194)
  * - market: the id of a market, or "" or "none" for no market (issue #209). That the market is defined is checked once the
  *   markets are loaded (checkDefaultMarket() in config.mts)
+ * - uaName: a name in the User-Agent of a validation (issue #208)
+ * - uaRevision: the A177 revision in it, "none", or "" for the latest
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit" | "market";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit" | "market" | "uaName" | "uaRevision";
 
 // the value of a "limit" setting with no limit
 export const UNLIMITED = "unlimited";
@@ -72,7 +75,7 @@ const commonSettings = (port: number, workers: { default: number; description: s
 	{ path: "server.workers", option: "workers", type: "count", ...workers },
 	{ path: "server.corsMode", option: "CORSmode", type: "string", values: CORSoptions, default: CORSlibrary, description: "the CORS handling" },
 	{ path: "server.shutdownGraceMs", option: "shutdown_grace_ms", type: "positive", default: SHUTDOWN_GRACE_MS, description: "how long a shutdown waits for the requests in progress (ms)" },
-	{ path: "fetch.userAgent", option: "user_agent", type: "string", default: DEFAULT_USER_AGENT, description: "the User-Agent of every request the server makes" },
+	{ path: "fetch.userAgent", option: "user_agent", type: "string", default: DEFAULT_USER_AGENT, description: "the plain User-Agent, followed by the Node.js version: of the requests for reference data, and of a validation with the revision \"none\"" },
 	{ path: "fetch.timeoutMs", option: "fetch_timeout_ms", type: "positive", default: DEFAULT_FETCH_TIMEOUT_MS, description: "the timeout of a retrieval (ms)" },
 	{ path: "slr.file", option: "CSRfile", type: "path", default: Default_SLEPR.file, description: "the master SLEPR document" },
 	{ path: "slr.mode", option: "SLRmode", type: "string", values: SLR_Processing_Modes, default: DEFAULT_PROCESSING, description: "the processing of the SLR response" },
@@ -98,6 +101,11 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	feature("ait", "noait", "XML AIT validation"),
 	feature("image", "noimage", "the validation of single images"),
 	feature("csr", "nocsr", "the SLR function (/query)"),
+	{ path: "fetch.dvbiUserAgent.revision", option: "ua_revision", type: "uaRevision", default: DEFAULT_USER_AGENT_SETTINGS.revision, description: "the A177 revision in the User-Agent of a validation, when neither the request nor its market gives one, \"none\" for the plain User-Agent, or \"\" for the latest" },
+	{ path: "fetch.dvbiUserAgent.vendorName", option: "ua_vendor_name", type: "uaName", default: DEFAULT_USER_AGENT_SETTINGS.vendorName, description: "the vendor name in the User-Agent of a validation" },
+	{ path: "fetch.dvbiUserAgent.modelName", option: "ua_model_name", type: "uaName", default: DEFAULT_USER_AGENT_SETTINGS.modelName, description: "the model name in the User-Agent of a validation" },
+	{ path: "fetch.dvbiUserAgent.familyName", option: "ua_family_name", type: "uaName", default: DEFAULT_USER_AGENT_SETTINGS.familyName, description: "the family name in the User-Agent of a validation" },
+	{ path: "fetch.dvbiUserAgent.hardwareVersion", option: "ua_hardware_version", type: "uaName", default: DEFAULT_USER_AGENT_SETTINGS.hardwareVersion, description: "the hardware version in the User-Agent of a validation (the CPU architecture and operating system by default)" },
 	{ path: "fetch.imageTimeoutMs", option: "image_timeout_ms", type: "positive", default: DEFAULT_IMAGE_TIMEOUT_MS, description: "the timeout of the retrieval of an image (ms)" },
 	{ path: "fetch.maxResponseBytes", option: "max_response_bytes", type: "positive", default: 10 * MB, description: "the largest response that is retrieved" },
 	{ path: "fetch.concurrency", option: "fetch_concurrency", type: "positive", default: 16, description: "the most documents retrieved at the same time" },
@@ -156,6 +164,10 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 		}
 		case "html":
 			return typeof value == "string" ? undefined : "must be a string of HTML";
+		case "uaName":
+			return userAgentNameProblem(value);
+		case "uaRevision":
+			return value === "" ? undefined : userAgentRevisionProblem(value);
 		case "market":
 			return typeof value == "string" ? undefined : `must be the id of a market, or ${JSON.stringify(NO_MARKET)}`;
 	}
@@ -260,7 +272,7 @@ export const CONFIG_FILES = "config_files";
 // an agreement, the names of files and folders show the server's layout, and the spam blocker's lists would tell a
 // scanner what to avoid. Only whether they have their coded value is shown. The Message Of The Day is shown on every page,
 // so it is not shown again here
-const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "html"];
+const NOT_SHOWN: readonly SettingType[] = ["path", "endpoints", "html", "uaName", "uaRevision"];
 const notShown = (setting: SettingDefinition): boolean => NOT_SHOWN.includes(setting.type) || setting.path == "fetch.userAgent";
 
 /**

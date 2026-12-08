@@ -12,6 +12,7 @@
 	"features": { "sl": true, "pl": true, "cg": true, "slr": true, "ait": true, "image": true, "csr": true },
 	"fetch": {
 		"userAgent": "DVB-I validator",
+		"dvbiUserAgent": { "revision": "", "vendorName": "PaulHiggs", "modelName": "DVB-I-Validator", "familyName": "DVB-I Tools" },
 		"timeoutMs": 3000,
 		"imageTimeoutMs": 10000,
 		"maxResponseBytes": 10485760,

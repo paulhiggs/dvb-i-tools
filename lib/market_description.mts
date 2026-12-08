@@ -51,6 +51,13 @@ const PARAMETER_TEXTS: { [P in keyof MarketParameters]: { [Q in keyof MarketPara
 	postcode: { digits: "the number of digits of a postcode (MKT003)" },
 	icecast: { contentTypes: "the media types of an Icecast service instance (MKT005)" },
 	imageVariants: { required: "the image variants that every service logo is also available in (MKT014 to MKT016)" },
+	userAgent: {
+		vendorName: "the vendor name in the User-Agent of the validator's requests",
+		modelName: "the model name in the User-Agent",
+		familyName: "the family name in the User-Agent",
+		hardwareVersion: "the hardware version in the User-Agent",
+		revision: "the A177 revision in the User-Agent, unless the request asks for another, or none to not identify a DVB-I client",
+	},
 };
 
 // the kinds of image, as named on the page
@@ -72,7 +79,10 @@ function describeSettings(settings: MarketSettings): Omit<RevisionDescription, "
 		for (const [name, text] of Object.entries(PARAMETER_TEXTS[group])) {
 			const value = (settings.parameters[group] as Record<string, unknown>)[name],
 				a177 = (MARKET_DEFAULTS.parameters[group] as Record<string, unknown>)[name];
-			if (shown(value) != shown(a177)) parameters.push({ name: `${group}.${name}`, text: text as string, value: shown(value), a177: shown(a177) });
+			// A177 does not give the parts of the User-Agent: without the market's, they are those of the configuration
+			if (group == "userAgent") {
+				if (value != undefined) parameters.push({ name: `${group}.${name}`, text: text as string, value: shown(value), a177: "as configured" });
+			} else if (shown(value) != shown(a177)) parameters.push({ name: `${group}.${name}`, text: text as string, value: shown(value), a177: shown(a177) });
 		}
 	return {
 		schemas: Object.entries(settings.schemas).map(([kind, schema]) => ({ kind: SCHEMA_NAMES[kind] ?? kind, file: basename((schema as { filename: string }).filename) })),

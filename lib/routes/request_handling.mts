@@ -10,15 +10,17 @@
 
 import express from "express"
 
-import { drawResults, MODE_CG, MODE_IMAGE, MODE_SL, MODE_SLR, MODE_URL } from "../ui.mts"
+import { drawResults, MARKET_MODES, MODE_CG, MODE_SL, MODE_SLR, MODE_URL } from "../ui.mts"
 import type { FormState } from "../ui.mts"
 import ErrorList, { INFORMATION } from "../error_list.mts"
 import { jsonResult } from "../json_results.mts"
 import type { ResultMode } from "../json_results.mts"
 import { keys } from "../common_errors.mts"
-import { safeFetch, IMAGE_CHECKING, currentFetchPolicy, parseTraversalLimit } from "../safe_fetch.mts"
+import { safeFetch, IMAGE_CHECKING, currentFetchPolicy, parseTraversalLimit, requestUserAgent } from "../safe_fetch.mts"
 import type { ImageChecking, ValidationOptions } from "../safe_fetch.mts"
-import { NO_MARKET, chooseMarket } from "../markets.mts"
+import { NO_MARKET, chooseMarket, findMarket } from "../markets.mts"
+import { chooseUserAgentRevision } from "../user_agent.mts"
+import type { ChosenRevision } from "../user_agent.mts"
 import { IMAGE_VARIANTS, isImageVariant, urlImageVariant } from "../image_variants.mts"
 import { documentResponseOf } from "../request_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
@@ -37,13 +39,14 @@ export type DocumentResult = { document?: string; parseErr?: string[]; response?
  * @param {express.Request} req  the request
  * @param {string}          url  for a GET, the URL to request: by default the url query parameter, which a route may have
  *                               completed (e.g. with the default format of a Box Set Contents request, issue #162)
+ * @param {ValidationOptions} options  the choices of the validation, for the User-Agent of the request (issue #208)
  * @returns {DocumentResult} the document, or why it could not be obtained
  */
-export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined) : Promise<DocumentResult> {
+export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined, options: ValidationOptions = {}) : Promise<DocumentResult> {
 	if (req.method == "GET") {
-		const { response: resp, error } = await safeFetch(url as string)
+		const { response: resp, error } = await safeFetch(url as string, undefined, undefined, options)
 		if (resp?.ok) return { document: resp.text(), response: documentResponseOf(resp) }
-		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`] }
+		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`], response: documentResponseOf(resp) }
 		return { parseErr: error ? [error] : undefined }
 	}
 	if (req.method == "POST")
@@ -138,6 +141,29 @@ export const getMarket = (req: express.Request, defaultMarket: string | undefine
 	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), defaultMarket);
 
 /**
+ * the A177 revision in the User-Agent of a validation (issue #208), from the ua_revision of a /validate_* request or the
+ * uaRevision field of /check. Nothing (or an empty value) is the default of the market or the configuration
+ *
+ * @param {string} value   the value of the request, if it has one
+ * @param {string} market  the id of the market of the validation, if any, which must permit the revision
+ * @returns {ChosenRevision} the revision, or "none", or why the value cannot be used
+ */
+export const userAgentRevision = (value: string | undefined, market: string | undefined): ChosenRevision =>
+	chooseUserAgentRevision(value, currentFetchPolicy().userAgent.revision, market == undefined ? undefined : findMarket(market));
+export const getUserAgentRevision = (req: express.Request, market: string | undefined): ChosenRevision => userAgentRevision(requestParameter(req, "ua_revision"), market);
+
+/**
+ * record the User-Agent of the requests of a validation, for its results, when it made any (issue #208)
+ *
+ * @param {ErrorList}         errs       the findings of the validation
+ * @param {ValidationOptions} options    the choices of the validation
+ * @param {boolean}           retrieved  the document itself was requested, before the validation started
+ */
+export function recordUserAgent(errs: ErrorList, options: ValidationOptions, retrieved: boolean): void {
+	if (retrieved || errs.timing?.requests) errs.userAgent = requestUserAgent(options);
+}
+
+/**
  * the image variant of a validation (issue #153): the image_variant of the URL of the document, as a client gives it in
  * its request. Its value must be one of table 8 of A177r8 clause 5.2.8.2.1: another value is refused, and the document is
  * not requested
@@ -160,6 +186,8 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
  * #163; the X- headers named below are deprecated aliases for a POST):
  * - the market (market / X-market, or the deprecated variants / X-variants) and image checking (images / X-images). A market
  *   that is not defined is answered with 400, as the validation cannot be made for it
+ * - the A177 revision in the User-Agent (ua_revision / X-ua-revision, issue #208). One that is unknown, or that the market does
+ *   not permit, is answered with 400 too
  * - the image variant: the image_variant of the URL of the document (url=, for a POST the URL it was requested with), #153
  * - the details of the images checked in the HTML results: image_details=true (issue #203)
  * - turning off the checks of references against their signature policies: connection_certificates=false
@@ -177,10 +205,13 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
 export function requestFromQuery(req: express.Request, defaultMarket: string | undefined, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
 	const { market, parseErr } = getMarket(req, defaultMarket);
 	if (parseErr) return { parseErr, status: 400 };
+	const ua = getUserAgentRevision(req, market);
+	if (ua.parseErr) return { parseErr: ua.parseErr, status: 400 };
 	const options: ValidationOptions = {
 		log_prefix,
 		report_schema_version: true,
 		market,
+		uaRevision: ua.uaRevision,
 		imageVariant: imageVariantOf(documentUrlOf(req)).imageVariant,
 		images: getImageChecking(req),
 		imageDetails: isTrue(requestParameter(req, "image_details")), // always for the _json endpoints (issue #203)
@@ -212,6 +243,9 @@ export function requestFromQuery(req: express.Request, defaultMarket: string | u
 	return { options: { ...options, traverse: true, maxTraversal, maxTraversalDepth } };
 }
 
+// whether the market of the /check form applies to a type of document
+export const hasMarket = (testtype: string): boolean => MARKET_MODES.includes(testtype);
+
 /**
  * the choices of a validation requested with the /check form, from its fields (already checked)
  *
@@ -220,9 +254,11 @@ export function requestFromQuery(req: express.Request, defaultMarket: string | u
  * @param {string}          log_prefix    where the document is archived, if it is
  * @param {number}          maxTraversal  the most documents to traverse, from the form
  * @param {number}          maxTraversalDepth  the deepest level to traverse into, from the form
+ * @param {string}          defaultMarket  the id of the default market of the deployment, if any, whose User-Agent is used for a
+ *                                         document that the market of the form does not apply to (issue #208)
  * @returns {ValidationOptions} the choices for the validation
  */
-export function requestFromCheckForm(form: FormState, testtype: string, log_prefix: string | undefined, maxTraversal: number | undefined, maxTraversalDepth?: number): ValidationOptions {
+export function requestFromCheckForm(form: FormState, testtype: string, log_prefix: string | undefined, maxTraversal: number | undefined, maxTraversalDepth?: number, defaultMarket?: string): ValidationOptions {
 	// the market (also for an image) and traversal are offered for service lists and service list registries, and the validation of referenced
 	// XML AITs also for content guides
 	const list = testtype == MODE_SL || testtype == MODE_SLR;
@@ -230,7 +266,9 @@ export function requestFromCheckForm(form: FormState, testtype: string, log_pref
 	return {
 		log_prefix,
 		report_schema_version: true,
-		market: (list || testtype == MODE_IMAGE) && form.market != NO_MARKET ? form.market : undefined,
+		market: hasMarket(testtype) && form.market != NO_MARKET ? form.market : undefined,
+		uaRevision: form.uaRevision,
+		uaMarket: hasMarket(testtype) ? undefined : defaultMarket,
 		// the image variant of the URL, for the requests for service lists, registry responses and content guides (issue #153)
 		imageVariant: refersToAITs ? imageVariantOf(form.entry == MODE_URL ? form.url : form.requestedFrom || undefined).imageVariant : undefined,
 		traverse: list && form.traverse,
