@@ -24,7 +24,7 @@ import { checkPlaylistResponse, documentResponseOf } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import { traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
 import { FoundDocumentItems } from "./sl_check.mts"
-import { marketSummary, refusedRevision } from "./market_checks.mts"
+import { marketSummary, newestPermitted, refusedRevision } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 
@@ -52,7 +52,7 @@ export default class PlaylistCheck {
 		const x = SL_GetSchema(Playlist.root.namespaceUri);
 		if (x && x.schema) {
 			SchemaCheck(Playlist, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(Playlist.root.namespaceUri)}`);
-			if (report_schema_version) SchemaVersionCheck(Playlist, x.status, errs, `${errCode}:`);
+			if (report_schema_version) SchemaVersionCheck(Playlist, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(Playlist.root.namespaceUri)));
 			return true;
 		}
 		return false;

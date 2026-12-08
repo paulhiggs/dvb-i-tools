@@ -69,7 +69,7 @@ import type { StatsType, LoadOptions } from "./globals.mts"
 
 import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, isOutermostDocument, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.mts"
 import { checkContentGuideResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.mts"
-import { contentGuideRevision, marketSummary } from "./market_checks.mts"
+import { contentGuideRevision, marketSummary, newestPermitted } from "./market_checks.mts"
 import { LoadMarkets } from "./markets.mts"
 
 /**
@@ -409,7 +409,7 @@ export default class ContentGuideCheck {
 		const x = CG_SchemaVersions.find((s) => s.namespace == ns);
 		if (x && x.schema) {
 			SchemaCheck(TVAdoc, x.schema, x.filename, errs, `${errCode}:${CG_SchemaVersion(ns)}`);
-			if (report_schema_version) SchemaVersionCheck(TVAdoc, x.status, errs, `${errCode}a`);
+			if (report_schema_version) SchemaVersionCheck(TVAdoc, x.status, errs, `${errCode}a`, newestPermitted(CG_SchemaVersion(ns)));
 		} 
 		else _rc = false;
 		return _rc;

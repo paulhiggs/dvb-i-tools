@@ -53,6 +53,9 @@ export type MarketParameters = {
 	imageVariants: {
 		required?: readonly string[]; // the image variants that every service logo is also available in (none in A177, #153, #139 DE-3)
 	};
+	dvbt: {
+		originalNetworkIds?: readonly number[]; // the original_network_ids that the market recommends for DVB-T services (none in A177, #143 IT-13)
+	};
 	// the parts of the User-Agent of a validation that replace the configuration's, and its default revision (issue #208)
 	userAgent: Partial<UserAgentNames> & { revision?: string };
 };
@@ -60,10 +63,12 @@ export type MarketParameters = {
 // the kinds of image a market can stipulate a size for (decision 11 of issue #119), by their HowRelated
 export const IMAGE_KINDS = ["serviceListLogo", "serviceLogo", "contentGuideSourceLogo", "promotionalStillImage"] as const;
 export type MarketImageKind = (typeof IMAGE_KINDS)[number];
-// what a market stipulates for a kind of image: its exact width, and optionally height (decision 27), and the largest file
-// size it recommends (decision 28)
-export type MarketImage = Readonly<{ width?: number; height?: number; maxBytes?: number }>;
-const IMAGE_KEYS = ["width", "height", "maxBytes"];
+// what a market stipulates for a kind of image: its exact width, and optionally height (decision 27), the largest file size it
+// recommends (decision 28), and the aspect ratio it recommends, such as "16:9" (#143 IT-3)
+export type MarketImage = Readonly<{ width?: number; height?: number; maxBytes?: number; aspect?: string }>;
+const IMAGE_NUMBERS = ["width", "height", "maxBytes"],
+	IMAGE_KEYS = [...IMAGE_NUMBERS, "aspect"];
+const ASPECT_RATIO = /^[1-9][0-9]*:[1-9][0-9]*$/;
 
 // the rules a market can enable, each with its own codes (market_checks.mts)
 export const MARKET_RULES = [
@@ -76,6 +81,7 @@ export const MARKET_RULES = [
 	"contentGuideSourceRequired",
 	"serviceInstanceRequired",
 	"lcnRangeRequired",
+	"terrestrialBroadcastOnly",
 ] as const;
 export type MarketRule = (typeof MARKET_RULES)[number];
 
@@ -93,6 +99,7 @@ export const MARKET_RULE_DESCRIPTIONS: Readonly<Record<MarketRule, Readonly<{ co
 	contentGuideSourceRequired: { codes: ["MKT011"], text: "every Service has a content guide source: its own, or that of the service list" },
 	serviceInstanceRequired: { codes: ["MKT012"], text: "every Service has at least one ServiceInstance" },
 	lcnRangeRequired: { codes: ["MKT013"], text: "every LCNTable has at least one LCNRange" },
+	terrestrialBroadcastOnly: { codes: ["MKT018"], text: "no ServiceInstance is delivered by satellite or cable (DVBSDeliveryParameters or DVBCDeliveryParameters)" },
 });
 
 // the severity a market gives a code instead of A177's: "suppressed" for findings that are listed, marked as suppressed by
@@ -133,6 +140,7 @@ export const MARKET_DEFAULTS: MarketSettings = deepFreeze({
 		postcode: {}, // A177 permits any postcode format
 		icecast: {}, // A177 does not limit the media types of an Icecast stream
 		imageVariants: {}, // A177 makes no image variant mandatory
+		dvbt: {}, // A177 does not limit the original_network_id
 		userAgent: {}, // the values of the configuration
 	},
 	severity: {},
@@ -177,12 +185,18 @@ const imageVariantList = (value: unknown): string | undefined =>
 	Array.isArray(value) && value.length > 0 && value.every((v) => typeof v == "string" && isImageVariant(v)) && new Set(value).size == value.length
 		? undefined
 		: `must be a list of image variants (${IMAGE_VARIANTS.map((v) => v.value).join(", ")}), each once`;
+// a list of 16-bit identifiers, such as [8572], each once
+const identifierList = (value: unknown): string | undefined =>
+	Array.isArray(value) && value.length > 0 && value.every((v) => wholeNumber(v) == undefined && v <= 0xffff) && new Set(value).size == value.length
+		? undefined
+		: "must be a list of whole numbers up to 65535, each once";
 const PARAMETER_CHECKS: { [P in keyof MarketParameters]: { [Q in keyof MarketParameters[P]]: (value: unknown) => string | undefined } } = {
 	schedule: { daysBefore: wholeNumber, daysAfter: wholeNumber },
 	lcn: { min: positiveWholeNumber, max: positiveWholeNumber },
 	postcode: { digits: positiveWholeNumber },
 	icecast: { contentTypes: mediaTypes },
 	imageVariants: { required: imageVariantList },
+	dvbt: { originalNetworkIds: identifierList },
 	userAgent: { vendorName: userAgentNameProblem, modelName: userAgentNameProblem, familyName: userAgentNameProblem, hardwareVersion: userAgentNameProblem, revision: userAgentRevisionProblem },
 };
 const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const;
@@ -413,10 +427,15 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 						else {
 							const unknown = Object.keys(value).filter((k) => !IMAGE_KEYS.includes(k));
 							unknown.forEach((k) => problems.push(`${iwhere}: unknown property ${k.quote()}`));
-							const bad = IMAGE_KEYS.filter((k) => value[k] != undefined && positiveWholeNumber(value[k]));
+							const bad = IMAGE_NUMBERS.filter((k) => value[k] != undefined && positiveWholeNumber(value[k]));
 							bad.forEach((k) => problems.push(`${iwhere}: ${k} must be a positive whole number`));
+							if (value.aspect != undefined && (typeof value.aspect != "string" || !ASPECT_RATIO.test(value.aspect))) {
+								bad.push("aspect");
+								problems.push(`${iwhere}: aspect must be a ratio, such as "16:9"`);
+							}
 							if (value.height != undefined && value.width == undefined) problems.push(`${iwhere}: a height needs a width`);
-							else if (value.width == undefined && value.maxBytes == undefined) problems.push(`${iwhere}: needs a width or maxBytes`);
+							else if (value.height != undefined && value.aspect != undefined) problems.push(`${iwhere}: has a height or an aspect, not both`);
+							else if (value.width == undefined && value.maxBytes == undefined && value.aspect == undefined) problems.push(`${iwhere}: needs a width, maxBytes or aspect`);
 							else if (unknown.length == 0 && bad.length == 0) range.images[kind] = value as MarketImage;
 						}
 					});

@@ -257,10 +257,12 @@ const errorMessage = (err: unknown): string => (err instanceof Error ? err.messa
  * @param {enum}        publication_state    the publication status of the schema
  * @param {ErrorList}   errs                 array to record any errors
  * @param {string}      errCode              the error code to report with each error
+ * @param {boolean}     newestForMarket      the market of the validation permits no newer revision (newestPermitted()), so an
+ *                                           old one is not reported as out of date (issue #143)
  */
-export function SchemaVersionCheck(document: XmlDocument, publication_state: number, errs: ErrorList, errCode: string) {
+export function SchemaVersionCheck(document: XmlDocument, publication_state: number, errs: ErrorList, errCode: string, newestForMarket: boolean = false) {
 	const ServiceList = (document.root as XmlElement)?.getAnyNs(dvbi.e_ServiceList);
-	if (publication_state & StandardStatus.OLD) {
+	if (publication_state & StandardStatus.OLD && !newestForMarket) {
 		const err1: ReportedErrorType = { code: `${errCode}a`, message: "schema version is out of date", key: "schema version" };
 		if (ServiceList) err1.line = ServiceList.line;
 		errs.addError(err1);

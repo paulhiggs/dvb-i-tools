@@ -1082,7 +1082,7 @@ function* marketRevision(r: RevisionDescription): Parts {
 	yield* marketTable(`Settings for ${r.revisions}: values that differ from A177`, ["Setting", "Market", "A177"], r.parameters.map((p) => [html`<code>${p.name}</code>: ${p.text}`, html`${p.value}`, html`${p.a177}`]));
 	yield* marketTable(`Schemas for ${r.revisions}, used instead of A177's`, ["Document", "Schema"], r.schemas.map((s) => [html`${s.kind}`, html`<code>${s.file}</code>`]));
 	const size = (i: RevisionDescription["images"][number]) => (i.width == undefined ? "any" : i.height == undefined ? `${i.width} pixels wide` : `${i.width}x${i.height} pixels`);
-	yield* marketTable(`Images for ${r.revisions} (IMG020, IMG021)`, ["Image", "Size", "Largest file"], r.images.map((i) => [html`${i.kind}`, html`${size(i)}`, html`${i.maxBytes == undefined ? "any" : `${i.maxBytes.toLocaleString("en")} bytes`}`]));
+	yield* marketTable(`Images for ${r.revisions} (IMG020, IMG021, IMG024)`, ["Image", "Size", "Aspect ratio", "Largest file"], r.images.map((i) => [html`${i.kind}`, html`${size(i)}`, html`${i.aspect ?? "any"}`, html`${i.maxBytes == undefined ? "any" : `${i.maxBytes.toLocaleString("en")} bytes`}`]));
 	yield* marketTable(`Rules for ${r.revisions}, which A177 does not have`, ["Rule", "Codes", "Checks that"], r.rules.map((rule) => [html`<code>${rule.rule}</code>`, html`${rule.codes.join(", ")}`, html`${rule.text}`]));
 	yield* marketTable(`Severities for ${r.revisions}, instead of A177's`, ["Code", "Severity"], r.severity.map((s) => [html`<code>${s.code}</code>`, html`${s.severity}`]));
 }
