@@ -15,6 +15,7 @@ import commandLineArgs from "command-line-args"
 import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.mts"
 import { Default_SLEPR } from "./data_locations.mts"
 import { configureFetchPolicy } from "./safe_fetch.mts"
+import { chooseMarket, isNoMarket } from "./markets.mts"
 import { HasProperty } from "./utils.mts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.mts"
 import { spamEndpoints } from "./spam_disruptions.mts"
@@ -52,13 +53,14 @@ export type ValidatorConfig = Readonly<{
 		maxResponseBytes: number;
 	}>;
 	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal (maxDocuments is Infinity for "unlimited", issue #194)
+	defaultMarket?: string; // the market of a validation whose request names none (issue #209), or undefined for none
 	settings: Readonly<Record<string, unknown>>; // the value of every setting (by its option), for the running configuration of /stats
 	configFiles: readonly string[]; // the configuration files that were read
 }>;
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -98,6 +100,8 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 	// the HTML of the Message Of The Day, from the configuration files (issue #190), or none when it is empty
 	const motd = typeof options.motd == "string" && options.motd.trim().length > 0 ? options.motd : undefined;
 
+	const defaultMarket = (value("default_market") as string).trim();
+
 	return Object.freeze({
 		features: Object.freeze(features),
 		useURLs: options.urls == true,
@@ -130,9 +134,22 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 			maxResponseBytes: value("max_response_bytes") as number,
 		}),
 		traversal: Object.freeze({ maxDocuments: value("max_traversal") === UNLIMITED ? Infinity : (value("max_traversal") as number), maxDepth: value("max_depth") as number }),
+		// whether it is defined is checked by checkDefaultMarket(), as the markets are not loaded yet
+		defaultMarket: defaultMarket.length == 0 || isNoMarket(defaultMarket) ? undefined : defaultMarket,
 		settings: Object.freeze(Object.fromEntries(ALL_IN_ONE_SETTINGS.map((s) => [s.option, value(s.option)]))),
 		configFiles: Object.freeze(Array.isArray(options[CONFIG_FILES]) ? [...(options[CONFIG_FILES] as string[])] : []),
 	});
+}
+
+/**
+ * check that the default market of the configuration is defined (issue #209), once the markets are loaded (LoadMarkets())
+ *
+ * @param {ValidatorConfig} config  the configuration
+ * @throws {ConfigError} when it is not
+ */
+export function checkDefaultMarket(config: ValidatorConfig): void {
+	const { parseErr } = chooseMarket(undefined, config.defaultMarket);
+	if (parseErr) throw new ConfigError(`markets.default: ${parseErr.join("\n")}`);
 }
 
 /**

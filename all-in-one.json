@@ -20,6 +20,7 @@
 		"allowPrivateAddresses": true
 	},
 	"traversal": { "allowed": false, "maxDocuments": 100, "maxDepth": 10 },
+	"markets": { "default": "" },
 	"slr": { "file": "registries/slepr-main.xml", "mode": "default" },
 	"referenceData": { "useURLs": false },
 	"files": { "archive": "arch", "logs": "logs" },

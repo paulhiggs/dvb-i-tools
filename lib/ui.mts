@@ -32,7 +32,7 @@ import { isHTTPURL } from "./pattern_checks.mts"
 import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
-import { IMAGE_KINDS, definedMarkets } from "./markets.mts"
+import { IMAGE_KINDS, NO_MARKET, definedMarkets } from "./markets.mts"
 import { IMAGE_KIND_NAMES } from "./market_checks.mts"
 import { IMAGE_VARIANTS } from "./image_variant_definitions.mts"
 import { FORMAT_NAME } from "./image_checks.mts"
@@ -462,10 +462,11 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 }
 
 
-// the links to validate a traversed document on its own keep the market of the validation that traversed into it (issue #119)
-function* nested_error_row(req: express.Request, errs: ErrorList | undefined, depth: number, market?: string): Parts {
+// the links to validate a traversed document on its own keep the market of the validation that traversed into it (issue
+// #119). They always name it, "none" included, so that they do not depend on the default market of a deployment (issue #209)
+function* nested_error_row(req: express.Request, errs: ErrorList | undefined, depth: number, market: string): Parts {
 	if (!errs || errs.nestedErrors.length == 0) return
-	const forMarket = market ? `&market=${encodeURIComponent(market)}` : ""
+	const forMarket = `&market=${encodeURIComponent(market)}`
 	for (const nest of errs.nestedErrors) {
 		const severity = nest.severity()
 		let validator=undefined, refer: HTML = raw("<b><i>unknown</i></b>")
@@ -538,7 +539,7 @@ function* reportNestedErrors(req: express.Request, errs: ErrorList | undefined):
 	yield html`<div class="filters" role="group" aria-label="Show traversed documents" hidden><span class="lbl">Show</span>${filter("all", "All")}${filter("error", "Errors")}${filter("warn", "Warnings")}${filter("info", "Informational")}${filter("ok", "No findings")}</div>`
 	yield `<div class="scroll"><table class="trav" id="trav" data-show="all"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody>`
 
-	yield* nested_error_row(req, errs, 1, errs.market?.id)
+	yield* nested_error_row(req, errs, 1, errs.market?.id ?? NO_MARKET)
 	yield `</tbody></table></div>${SECTION_END}`
 }
 
@@ -791,7 +792,7 @@ export type FormState = {
 	requestedFrom: string // for an uploaded file, the URL it was requested from, or "" (issue #163)
 	cgmode?: string // the content guide request type
 	aitrole?: string // the role of an XML AIT (linked, deeplink or template)
-	market: string // the id of the market to validate for, or "" for none (the A177 baseline)
+	market: string // the id of the market to validate for, or NO_MARKET for none (the A177 baseline)
 	traverse: boolean
 	aits: boolean // validate the XML AITs that the document refers to
 	maxTraversal: string
@@ -950,7 +951,7 @@ export async function drawForm(
 	const markets = definedMarkets();
 	const marketChoice =
 		markets.length > 0 &&
-		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", "", "marketNone", "None", form.market == "")}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
+		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", "None (A177 baseline)", form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
 	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}${segmentChoice("images", "colour", "imgColour", "Yes with colour checks", images == "colour")}${segmentChoice("images", "scaled-colour", "imgScaledColour", "Yes with scaling and colour checks", images == "scaled-colour")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests. The colour checks also decode each image, and check its transparency and colours against the image variant of the request.</span></div>`;
 	const imageDetails = html`<label class="check document-options"><input type="checkbox" id="cbImageDetails" name="imageDetails"${form.imageDetails && raw(" checked")}><span>Include image details</span><span class="hint">Show the response, format, dimensions and file size of each image that is checked, not only the findings.</span></label>`;
 	// what a document would say about an image that is validated on its own (issue #203)
@@ -1070,9 +1071,10 @@ export async function drawMarkets(req: express.Request, res: express.Response, m
 	res.setHeader("Content-Type", "text/html");
 	await sendHTML(res, (function* () {
 		yield PAGE_TOP("Markets", req.secure);
-		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself. A market changes this page by changing <code>res/markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a></li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
+		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>res/markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
 		for (const m of markets) {
 			yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`;
+			if (m.default) yield html`<p>This is the default market of this validator: a request that names no market is validated for it.</p>`;
 			if (m.description) yield html`<p>${m.description}</p>`;
 			if (m.references.length > 0) yield html`<h3>References</h3><ul>${m.references.map((r) => html`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a></li>`)}</ul>`;
 			if (m.notes.length > 0) yield html`<h3>Considerations</h3>${m.notes.map((n) => html`<p>${n}</p>`)}`;

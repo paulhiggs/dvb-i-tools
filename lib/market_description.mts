@@ -32,6 +32,7 @@ export type RevisionDescription = {
 export type MarketDescription = {
 	id: string;
 	name: string;
+	default: boolean; // the market of a validation whose request names none (issue #209)
 	description?: string;
 	references: readonly MarketReference[];
 	notes: readonly string[];
@@ -88,10 +89,11 @@ const A177_SETTINGS = JSON.stringify(describeSettings(MARKET_DEFAULTS));
  * the description of a market: its revisions are grouped in ranges of the same settings, and only those whose settings differ
  * from A177's are given (for a market that permits only some revisions, only those)
  *
- * @param {Market} market  the market
+ * @param {Market}  market     the market
+ * @param {boolean} isDefault  it is the default market of the deployment
  * @returns {MarketDescription} its description
  */
-export function describeMarket(market: Market): MarketDescription {
+export function describeMarket(market: Market, isDefault = false): MarketDescription {
 	const revisions: RevisionDescription[] = [];
 	let range: { first: A177Revision; last: A177Revision; settings: string } | undefined;
 	const close = () => {
@@ -111,6 +113,7 @@ export function describeMarket(market: Market): MarketDescription {
 	return {
 		id: market.id,
 		name: market.name,
+		default: isDefault,
 		...(market.description ? { description: market.description } : {}),
 		references: market.references ?? [],
 		notes: market.notes ?? [],
