@@ -25,6 +25,7 @@ import { __dirname, Default_SLEPR } from "./data_locations.mts"
 import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.mts"
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
+import { NO_MARKET, chooseMarket } from "./markets.mts"
 import { HasProperty } from "./utils.mts"
 import { DEFAULT_SPAM_ENDPOINTS, endpointProblem } from "./spam_disruptions.mts"
 import type { StatsType } from "./globals.mts"
@@ -43,8 +44,10 @@ export class ConfigError extends Error {}
  *   validator (spam_disruptions.mts)
  * - html: markup the validator shows as it is (the Message Of The Day), or "" for none
  * - limit: a whole number, 1 or more, or "unlimited" (issue #194)
+ * - market: the id of a market, or "" or "none" for no market (issue #209). That the market is defined is checked once the
+ *   markets are loaded (checkDefaultMarket() in config.mts)
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit" | "market";
 
 // the value of a "limit" setting with no limit
 export const UNLIMITED = "unlimited";
@@ -103,6 +106,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	{ path: "traversal.allowed", option: "allow_traversal", type: "boolean", default: false, description: "allow validations to traverse into referenced documents" },
 	{ path: "traversal.maxDocuments", option: "max_traversal", type: "limit", default: DEFAULT_MAX_TRAVERSAL, description: "the most documents a validation traverses, unless it sets its own limit" },
 	{ path: "traversal.maxDepth", option: "max_depth", type: "positive", default: 10, description: "the deepest level a validation traverses into" },
+	{ path: "markets.default", option: "default_market", type: "market", default: "", description: "the market of a validation whose request names none: the id of a market, or \"\" or \"none\" for no market (A177 itself)" },
 	{ path: "files.archive", option: "archive", type: "path", default: resolve(__dirname, "arch"), description: "the folder the documents validated are archived in, used when it exists" },
 ]);
 
@@ -152,6 +156,8 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 		}
 		case "html":
 			return typeof value == "string" ? undefined : "must be a string of HTML";
+		case "market":
+			return typeof value == "string" ? undefined : `must be the id of a market, or ${JSON.stringify(NO_MARKET)}`;
 	}
 }
 
@@ -273,12 +279,13 @@ export function runningConfiguration(settings: readonly SettingDefinition[], opt
 		"configuration files": files.length == 0 ? "none (the coded values)" : files.map((f) => basename(f)).join(", "),
 	};
 	// in the order of the sections of the repository's files
-	const SECTIONS = ["server", "features", "fetch", "traversal", "slr", "referenceData", "files", "spamBlocker"];
+	const SECTIONS = ["server", "features", "fetch", "traversal", "markets", "slr", "referenceData", "files", "spamBlocker"];
 	const section = (setting: SettingDefinition) => SECTIONS.indexOf(setting.path.split(".")[0]);
 	for (const setting of [...settings].sort((x, y) => section(x) - section(y))) {
 		const option = optionOrDefault(settings, options, setting.option);
 		const value = setting.invert ? !option : option;
 		if (notShown(setting)) rows[setting.path] = JSON.stringify(value) == JSON.stringify(setting.default) ? "(default)" : "(set)";
+		else if (setting.type == "market") rows[setting.path] = chooseMarket(value as string, undefined).market ?? NO_MARKET;
 		else rows[setting.path] = typeof value == "string" || typeof value == "number" ? value : JSON.stringify(value);
 	}
 	return rows;

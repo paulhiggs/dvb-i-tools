@@ -18,7 +18,7 @@ import type { ResultMode } from "../json_results.mts"
 import { keys } from "../common_errors.mts"
 import { safeFetch, IMAGE_CHECKING, currentFetchPolicy, parseTraversalLimit } from "../safe_fetch.mts"
 import type { ImageChecking, ValidationOptions } from "../safe_fetch.mts"
-import { definedMarkets, findMarket } from "../markets.mts"
+import { NO_MARKET, chooseMarket } from "../markets.mts"
 import { IMAGE_VARIANTS, isImageVariant, urlImageVariant } from "../image_variants.mts"
 import { documentResponseOf } from "../request_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
@@ -127,19 +127,15 @@ export function signatureChecks(value: unknown): SignatureChecks {
 
 /**
  * the market a /validate_* request is for (issue #119): market (GET) or X-market (POST), or the deprecated variants /
- * X-variants. Nothing (or an empty value) is no market: the A177 baseline
+ * X-variants. "none" is no market, the A177 baseline, and nothing (or an empty value) is the default market of the
+ * deployment (issue #209)
  *
- * @param {express.Request} req  the request
+ * @param {express.Request} req            the request
+ * @param {string}          defaultMarket  the default market of the deployment, undefined for none
  * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined
  */
-export function getMarket(req: express.Request): { market?: string; parseErr?: string[] } {
-	const value = requestParameter(req, "market") ?? requestParameter(req, "variants");
-	if (value == undefined || value.trim().length == 0) return {};
-	const market = findMarket(value);
-	if (market) return { market: market.id };
-	const ids = definedMarkets().map((m) => m.id.quote());
-	return { parseErr: [`the market ${value.quote()} is not defined${ids.length > 0 ? `: the markets are ${ids.join(", ")}` : ""}`] };
-}
+export const getMarket = (req: express.Request, defaultMarket: string | undefined): { market?: string; parseErr?: string[] } =>
+	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), defaultMarket);
 
 /**
  * the image variant of a validation (issue #153): the image_variant of the URL of the document, as a client gives it in
@@ -172,13 +168,14 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
  *   limits (max_traversal / X-max-traversal, max_depth / X-max-depth)
  *
  * @param {express.Request} req         the request
+ * @param {string}          defaultMarket  the market when the request names none (issue #209), undefined for none
  * @param {string}          log_prefix  where the document is archived, if it is
  * @param {ErrorList}       errs        where a note is added when traversal is requested but not allowed
  * @param {object}          traversal   for a document that can traverse: whether the server allows traversal
  * @returns {RequestResult} the choices for the validation, or why a parameter is not valid
  */
-export function requestFromQuery(req: express.Request, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
-	const { market, parseErr } = getMarket(req);
+export function requestFromQuery(req: express.Request, defaultMarket: string | undefined, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
+	const { market, parseErr } = getMarket(req, defaultMarket);
 	if (parseErr) return { parseErr, status: 400 };
 	const options: ValidationOptions = {
 		log_prefix,
@@ -233,7 +230,7 @@ export function requestFromCheckForm(form: FormState, testtype: string, log_pref
 	return {
 		log_prefix,
 		report_schema_version: true,
-		market: (list || testtype == MODE_IMAGE) && form.market.length > 0 ? form.market : undefined,
+		market: (list || testtype == MODE_IMAGE) && form.market != NO_MARKET ? form.market : undefined,
 		// the image variant of the URL, for the requests for service lists, registry responses and content guides (issue #153)
 		imageVariant: refersToAITs ? imageVariantOf(form.entry == MODE_URL ? form.url : form.requestedFrom || undefined).imageVariant : undefined,
 		traverse: list && form.traverse,

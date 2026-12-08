@@ -30,7 +30,7 @@ import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import ImageValidator from "../image_validator.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
-import { findMarket } from "../markets.mts"
+import { NO_MARKET, chooseMarket } from "../markets.mts"
 import { marketSummary } from "../market_checks.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
@@ -48,6 +48,7 @@ async function DVB_I_check(
 		aitcheck: XmlAitCheck | undefined, imagecheck: ImageValidator | undefined,
 		hasSL: boolean, hasPL: boolean, hasCG: boolean, hasSLR: boolean, hasAIT: boolean, hasImage: boolean,
 		allow_traversal: boolean,
+		defaultMarket: string | undefined,
 		motd: string | undefined, 
 		mode: string = MODE_UNSPECIFIED, linktype: string = MODE_UNSPECIFIED) : Promise<void> {
 			
@@ -60,7 +61,7 @@ async function DVB_I_check(
 		requestedFrom: "",
 		cgmode: cgcheck?.supportedRequests[0].value,
 		aitrole: AIT_ROLE_LINKED,
-		market: "",
+		market: chooseMarket(undefined, defaultMarket).market ?? NO_MARKET,
 		traverse: false,
 		aits: false,
 		maxTraversal: currentFetchPolicy().maxTraversalDocuments == Infinity ? "unlimited" : String(currentFetchPolicy().maxTraversalDocuments),
@@ -93,7 +94,7 @@ async function DVB_I_check(
 			XMLurl = field("XMLurl"),
 			maxTraversalField = field("maxTraversal").trim(),
 			maxDepthField = field("maxDepth").trim(),
-			marketField = field("market").trim(),
+			market = chooseMarket(field("market"), defaultMarket),
 			imageKind = field("imageKind").trim(),
 			imageVariant = field("imageVariant").trim(),
 			contentType = field("contentType").trim(),
@@ -119,7 +120,7 @@ async function DVB_I_check(
 		else if (testtype == MODE_CG && requestType.length == 0) parseErr = ["request type not specified"]
 		else if (testtype == MODE_CG && !cgcheck?.supportedRequests.some((r) => r.value == requestType)) parseErr = [`unknown request type ${requestType.quote()}`]
 		else if (testtype == MODE_AIT && aitRole.length > 0 && !aitcheck?.supportedRoles.some((r) => r.value == aitRole)) parseErr = [`unknown XML AIT role ${aitRole.quote()}`]
-		else if (marketField.length > 0 && !findMarket(marketField)) parseErr = [`the market ${marketField.quote()} is not defined`]
+		else if (market.parseErr) parseErr = market.parseErr
 		else if (doclocation != MODE_URL && doclocation != MODE_FILE) parseErr = [`method is not ${MODE_URL.quote()} or ${MODE_FILE.quote()}`]
 		else if (doclocation == MODE_URL && XMLurl.trim().length == 0) parseErr = ["URL not specified"]
 		else if (doclocation == MODE_FILE && !(req.files && req.files.XMLfile)) parseErr = ["File not provided"]
@@ -144,7 +145,7 @@ async function DVB_I_check(
 			requestedFrom,
 			cgmode: requestType.length > 0 ? requestType : defaults.cgmode,
 			aitrole: aitRole.length > 0 ? aitRole : defaults.aitrole,
-			market: findMarket(marketField)?.id ?? "",
+			market: market.parseErr ? defaults.market : (market.market ?? NO_MARKET),
 			traverse: traverseSelected,
 			aits: req.body.aits == "on",
 			maxTraversal: maxTraversalField.length > 0 ? maxTraversalField : defaults.maxTraversal,
@@ -282,7 +283,7 @@ export function checkRouter(config: ValidatorConfig, services: ValidatorServices
 	const formFile = fileupload({ limits: { fileSize: config.maxDocumentBytes }, abortOnLimit: true });
 	if (sl || pl || cg || slr || ait || image)
 		router.all("/check", xmlBody(config.maxDocumentBytes), formFile, FORM_FIELDS, async (req: express.Request, res: express.Response) => {
-			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config.motd);
+			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config.defaultMarket, config.motd);
 		});
 	return router;
 }

@@ -62,7 +62,7 @@ export function imageOptions(
 }
 
 // the URL of the image and the options of the validation, from the query, or why the request is not valid
-function imageRequest(req: express.Request): { url: string; options: Image_Validator_Options; parseErr?: undefined } | { parseErr: string[] } {
+function imageRequest(req: express.Request, defaultMarket: string | undefined): { url: string; options: Image_Validator_Options; parseErr?: undefined } | { parseErr: string[] } {
 	for (const [name, value] of Object.entries(req.query)) {
 		if (!PARAMETERS.includes(name))
 			return {
@@ -78,7 +78,7 @@ function imageRequest(req: express.Request): { url: string; options: Image_Valid
 	if (image.parseErr) return { parseErr: image.parseErr };
 	const images = parameter("images").toLowerCase() || "yes";
 	if (!(IMAGE_CHOICES as string[]).includes(images)) return { parseErr: [`images must be one of ${IMAGE_CHOICES.join(", ")}, not ${images.quote()}`] };
-	const { market, parseErr } = getMarket(req);
+	const { market, parseErr } = getMarket(req, defaultMarket);
 	if (parseErr) return { parseErr };
 	return { url, options: { ...image.options, images: images as ImageChecking, market } };
 }
@@ -98,7 +98,7 @@ export function imageRouter(config: ValidatorConfig, services: ValidatorServices
 	const validateImage = async (req: express.Request, res: express.Response, jsonResponse: boolean): Promise<void> => {
 		if (!checkMethod(req, res, ["GET"])) return;
 		const errs = new ErrorList();
-		const request = imageRequest(req);
+		const request = imageRequest(req, config.defaultMarket);
 		if (request.parseErr) res.status(400);
 		else {
 			errs.setLocation(request.url);

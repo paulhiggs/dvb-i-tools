@@ -184,6 +184,10 @@ const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const;
 const MARKET_KEYS = ["id", "name", "description", "references", "notes", "findings", "permitted", "revisions"],
 	RANGE_KEYS = ["from", "to", "schemas", "parameters", "severity", "images", "rules"];
 
+// the value that asks for no market, the A177 baseline, in any case (issue #209). No market can have it as its id
+export const NO_MARKET = "none";
+export const isNoMarket = (value: string): boolean => value.trim().toLowerCase() == NO_MARKET;
+
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value == "object" && value != null && !Array.isArray(value);
 
 function deepFreeze<T>(value: T): T {
@@ -242,6 +246,7 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 		if (typeof m.id != "string" || !/^[A-Za-z0-9_-]+$/.test(m.id)) problems.push(`${where}: id must be letters, digits, - or _`);
 		else {
 			where = `${source}: market ${m.id.quote()}`;
+			if (isNoMarket(m.id)) problems.push(`${where}: the id ${NO_MARKET.quote()} is reserved, for a validation for no market`);
 			if (ids.has(m.id.toLowerCase())) problems.push(`${where} is defined more than once`);
 			ids.add(m.id.toLowerCase());
 		}
@@ -515,6 +520,28 @@ export function addMarkets(markets: readonly Market[]): void {
  * @returns {Market | undefined} the market, or undefined if none has the id
  */
 export const findMarket = (id: string): Market | undefined => definedMarkets().find((m) => m.id.toLowerCase() == id.trim().toLowerCase());
+
+/**
+ * the market that a request is for (issue #209): the one it names, none when it asks for none (NO_MARKET), or the default
+ * market of the deployment when it does not say (no value, or an empty one)
+ *
+ * @param {string} value          the value of the request, if it has one
+ * @param {string} defaultMarket  the default market of the deployment (ValidatorConfig.defaultMarket), undefined for none
+ * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined
+ */
+export function chooseMarket(value: string | undefined, defaultMarket: string | undefined): { market?: string; parseErr?: string[] } {
+	const id = value == undefined || value.trim().length == 0 ? defaultMarket : value;
+	if (id == undefined || isNoMarket(id)) return {};
+	const market = findMarket(id);
+	if (market) return { market: market.id };
+	return { parseErr: [`the market ${id.quote()} is not defined: ${marketChoices()}`] };
+}
+
+// the values that name a market, or none, for the message about one that is not defined
+function marketChoices(): string {
+	const ids = definedMarkets().map((m) => m.id.quote());
+	return `${ids.length > 0 ? `the markets are ${ids.join(", ")}` : "there are no markets"}, or ${NO_MARKET.quote()} for no market`;
+}
 
 /**
  * the settings of a market for the documents of an A177 revision

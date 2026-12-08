@@ -147,6 +147,23 @@ curl -G "<server>/validate_sl_json" \
 - The 2 requests to the list's own server are the requests for the list in the image variants `DE` requires, `16x9_colour_light` and `16x9_colour_dark` (`MKT014`).
 - An undefined market is answered with `400` (see [Errors](#errors-a-client-will-meet)).
 
+### For no market: `market=none`
+
+```sh
+curl -X POST -H "Content-Type: application/xml" --data-binary @SAT-IPr6.xml "<server>/validate_sl_json?market=none&images=no"
+```
+
+```json
+{
+	"fatals": 0, "errors": 0, "warnings": 0, "informationals": 0, "suppressed": 0,
+	"timing": { "durationMs": 66, "requests": 0, "hosts": [], "...": "..." }
+}
+```
+
+- The document is validated against A177 itself, so the results have no `market`.
+- Without `market`, or with an empty one, the request is for the default market of the deployment (`markets.default`, [Configuration files](README.md#configuration-files)). It is none unless the deployment sets one, but with `"DE"` the same request without `market=none` has 7 errors, from the rules of the German market, and `"market": { "id": "DE", "name": "Germany" }`.
+- `none`, like the id of a market, can be in any case.
+
 ### With traversal: `traverse=true`
 
 ```sh
@@ -472,7 +489,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | `GET /stats` | `200`, an HTML page of the server's counts and its running configuration (without the values that are not to be published) |
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
 | `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
-| `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, description, references, notes, findings, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
+| `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, default, description, references, notes, findings, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
 | `GET /reload` | reads the master registry again, after `registries/slepr-main.xml` is changed |
 
 ## Errors a client will meet
@@ -480,7 +497,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | Status | When | Body (JSON endpoints) |
 |---|---|---|
 | `200` with `parseErr` | the document could not be retrieved: a timeout, a network failure, or an error status from its server | `"parseErr": ["timeout after 3000ms retrieving …"]`, `["fetch failed"]`, `["error (404:Not Found) handling …"]` |
-| `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\""]` |
+| `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\", or \"none\" for no market"]` |
 | `400` | an `image_variant` in `url=` that is not one of table 8 | `"parseErr": ["the image_variant \"grey\" of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): …"]` |
 | `400` | a Box Set Contents `format` that is not `paginated` or `grouped` | `"parseErr": ["the format \"bogus\" of the URL is not \"paginated\" or \"grouped\" (A177 clause 6.8.4.2)"]` |
 | `400` | the `url=` of a POST that is not an http(s) URL | `"parseErr": ["the url \"servicelist.xml\" of a POST must be the http(s) URL the document was requested with"]` |

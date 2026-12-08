@@ -42,17 +42,17 @@ type Validation = (document: string, errs: ErrorList, options: ValidationOptions
  * @param {express.Response} res           the response
  * @param {string}           mode          the type of document (MODE_SL, ...), for the archive
  * @param {Validation}       validate      validates the document
- * @param {string}           motd          the message of the day, for the HTML page
+ * @param {ValidatorConfig}  config        the configuration: the default market, and the message of the day for the HTML page
  * @param {boolean}          jsonResponse  JSON (the _json endpoints) rather than HTML
  * @param {object}           traversal     for a document that can traverse: whether the server allows traversal
  */
 async function validateDocument(
-		req: express.Request, res: express.Response, mode: string, validate: Validation, motd: string | undefined, jsonResponse: boolean, traversal?: { allowed: boolean }) : Promise<void> {
+		req: express.Request, res: express.Response, mode: string, validate: Validation, config: ValidatorConfig, jsonResponse: boolean, traversal?: { allowed: boolean }) : Promise<void> {
 	if (!checkMethod(req, res)) return;
 	const errs = ErrorList.withMarkup();
 	const log_prefix = createPrefix(req, mode);
 	// the request is checked first, so a document is not retrieved for a request that is not valid
-	let request = requestFromQuery(req, log_prefix, errs, traversal);
+	let request = requestFromQuery(req, config.defaultMarket, log_prefix, errs, traversal);
 	// the image variant of the URL applies to the requests for service lists, registry responses and content guides, and
 	// must be one of table 8 of A177 (issue #153)
 	// the URL of the document: for a GET, the URL to retrieve; for a POST, the URL the document was requested with, which is
@@ -81,7 +81,7 @@ async function validateDocument(
 	if (document && request.options) await validate(document, errs, request.options, req, documentUrl, response);
 	recordOutcome(res, errs, parseErr);
 	if (request.parseErr && request.status) res.status(request.status);
-	await report(req, res, jsonResponse, errs, motd, parseErr);
+	await report(req, res, jsonResponse, errs, config.motd, parseErr);
 	document_logger(errs, log_prefix, true, req);
 	res.end();
 }
@@ -96,13 +96,13 @@ async function validateDocument(
 export function validateRouter(config: ValidatorConfig, services: ValidatorServices): express.Router {
 	const router = express.Router();
 	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck } = services;
-	const { motd, allowTraversal } = config;
+	const { allowTraversal } = config;
 	const XML_BODY = xmlBody(config.maxDocumentBytes);
 
 	// the HTML and JSON endpoints of a document type
 	const endpoints = (path: string, mode: string, validate: Validation, traversal?: { allowed: boolean }) => {
-		router.all(path, XML_BODY, (req: express.Request, res: express.Response) => validateDocument(req, res, mode, validate, motd, false, traversal));
-		router.all(`${path}_json`, XML_BODY, (req: express.Request, res: express.Response) => validateDocument(req, res, mode, validate, motd, true, traversal));
+		router.all(path, XML_BODY, (req: express.Request, res: express.Response) => validateDocument(req, res, mode, validate, config, false, traversal));
+		router.all(`${path}_json`, XML_BODY, (req: express.Request, res: express.Response) => validateDocument(req, res, mode, validate, config, true, traversal));
 	};
 	const traversal = { allowed: allowTraversal };
 

@@ -165,6 +165,8 @@ For example, a deployment's `all-in-one.local.json`:
 }
 ```
 
+**The default market** is `markets.default`, for a deployment for one market, e.g. `"markets": { "default": "DE" }` in its `all-in-one.local.json` (issue #209). It is set in the configuration files only; there is no command line option. The id can be in any case, and `""` (the default) and `"none"` are no market. A market that is not defined stops the start-up. See [Markets](#markets) for how a request uses it.
+
 **The Message Of The Day** is `server.motd`: the HTML shown at the top of each page, or none when it is empty (the default). It is set in the configuration files only; there is no command line option, and the validator no longer reads `motd.html`. The content security policy of the pages refuses inline scripts, `<style>` elements and `style` attributes, so the message can only use plain markup and the validator's own classes.
 
 The settings (the default of a file or folder is in the program's folder):
@@ -205,6 +207,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
 | `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit: a positive whole number, or `"unlimited"` (issue #194) |
 | `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into: a positive whole number, never `"unlimited"`, as a traversal goes at most about 6 levels deep (a registry response, a service list, a Box Set Categories, Lists and Contents, a programme and its XML AIT) |
+| `markets.default` |  | `""` | yes |  | the [market](#markets) of a validation whose request names none: the id of a market, or `""` or `"none"` for no market, A177 itself (issue #209) |
 | `files.archive` |  | `"arch"` | yes |  | the folder the documents validated are archived in, used when it exists |
 
 `server.workers` of `csr.json` is 0 for one worker for each CPU (the most is the number of CPUs).
@@ -409,16 +412,19 @@ A validation can be made for a **market**: the settings of a market deployment o
 
 #### The /markets page
 
-`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, what its codes mean (with a link to the clause each comes from), and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references, notes and meanings of the codes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON.
+`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, what its codes mean (with a link to the clause each comes from), and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references, notes and meanings of the codes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON. The default market of the deployment is marked (`"default": true` in the JSON).
 
 The Market choice of the /check form links to each market's section (`/markets#DE`), and so does the market named in the results of a validation. A market changes its settings, description, references or notes in `res/markets.json`, in a pull request: the file cannot be replaced when the server is started (decision 30 of issue #119).
 
 A validation is made for one market, or none (A177 itself). It applies to every document the validation traverses into. The market is chosen with:
-- **Market** on the /check form (for service lists and service list registries)
-- `market=<id>` in the query of a `GET` or a `POST` to a `/validate_*` endpoint. The id can be in any case. An empty value is no market
+- **Market** on the /check form (for service lists, service list registries and images), where the deployment's default market is selected first, and **None (A177 baseline)** is no market
+- `market=<id>` in the query of a `GET` or a `POST` to a `/validate_*` endpoint. The id can be in any case
+- `market=none` (in any case) for no market, whatever the default market of the deployment. No market can have the id `none`
 - `variants=<id>` / `X-variants: <id>`, the earlier names, which are **deprecated** but still accepted. When both are given, `market` is used
 
-A market that is not defined is answered with `400` and a `parseErr` naming the markets that are, since the validation cannot be made for it. (Before markets, an unknown `variants=` value was ignored.)
+A request to a `/validate_*` endpoint with no `market`, or an empty one, is for the **default market** of the deployment (`markets.default`, see [Configuration files](#configuration-files)), which is no market unless the deployment sets one (issue #209). A client that needs the same results from every deployment always gives `market`, as the links to each traversed document in the HTML results do (`&market=none` included).
+
+A market that is not defined is answered with `400` and a `parseErr` naming the markets that are, and `none`, since the validation cannot be made for it. (Before markets, an unknown `variants=` value was ignored.)
 
 #### The markets file
 
