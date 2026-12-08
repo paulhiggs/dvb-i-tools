@@ -147,6 +147,8 @@ export default class ErrorList {
 	// for the document a validation was requested for: how long the validation took, and the retrievals it made
 	timing?: ValidationTiming
 	market?: { id: string; name: string } // the market the document was validated for (issue #119), if any
+	// the User-Agent of the requests made, if any were: its A177 revision, or "none", and the value of the header (issue #208)
+	userAgent?: { revision: string; value: string }
 	imageVariant?: string // the image_variant of the requests of the validation (issue #153), if any
 
 	// for a service list validated with traversal: the coverage of the schedule of each service (issue #122)

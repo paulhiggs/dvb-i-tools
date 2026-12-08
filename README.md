@@ -159,7 +159,7 @@ For example, a deployment's `all-in-one.local.json`:
 ```json
 {
 	"server": { "motd": "<p>This validator is updated on Mondays.</p>" },
-	"fetch": { "userAgent": "Example validator/1.0 (operations@example.com)" },
+	"fetch": { "userAgent": "Example validator/1.0 (operations@example.com)", "dvbiUserAgent": { "revision": "none" } },
 	"traversal": { "allowed": true, "maxDocuments": 500 },
 	"spamBlocker": { "enabled": true, "banDays": 14 }
 }
@@ -180,7 +180,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `server.workers` | `--workers` | `0` | yes | yes | the number of cluster workers, or 0 for a single process |
 | `server.corsMode` | `--CORSmode` | `"library"` | yes | yes | the CORS handling (`manual`, `library`, `none`) |
 | `server.shutdownGraceMs` |  | `8000` | yes | yes | how long a shutdown waits for the requests in progress (ms) |
-| `fetch.userAgent` |  | `"DVB-I validator"` | yes | yes | the User-Agent of every request the server makes |
+| `fetch.userAgent` |  | `"DVB-I validator"` | yes | yes | the plain [User-Agent](#user-agent), followed by the Node.js version: of the requests for reference data, and of a validation with the revision `"none"` |
 | `fetch.timeoutMs` |  | `3000` | yes | yes | the timeout of a retrieval (ms) |
 | `slr.file` | `--CSRfile` | `"registries/slepr-main.xml"` | yes | yes | the master SLEPR document |
 | `slr.mode` | `--SLRmode` | `"default"` | yes | yes | the processing of the SLR response (`default`, `italy`) |
@@ -199,6 +199,11 @@ The settings (the default of a file or folder is in the program's folder):
 | `features.ait` | `--noait` (the opposite) | `true` | yes |  | offer XML AIT validation |
 | `features.image` | `--noimage` (the opposite) | `true` | yes |  | offer the validation of single images |
 | `features.csr` | `--nocsr` (the opposite) | `true` | yes |  | offer the SLR function (/query) |
+| `fetch.dvbiUserAgent.revision` |  | `""` | yes |  | the A177 revision in the [User-Agent](#user-agent) of a validation (`"r0"` to `"r8"`), when neither the request nor its market gives one, `"none"` for the plain User-Agent, or `""` for the latest (issue #208) |
+| `fetch.dvbiUserAgent.vendorName` |  | `"PaulHiggs"` | yes |  | the vendor name in it |
+| `fetch.dvbiUserAgent.modelName` |  | `"DVB-I-Validator"` | yes |  | the model name in it |
+| `fetch.dvbiUserAgent.familyName` |  | `"DVB-I Tools"` | yes |  | the family name in it |
+| `fetch.dvbiUserAgent.hardwareVersion` |  | the CPU architecture and operating system, e.g. `"x64 Linux"` | yes |  | the hardware version in it. The repository's file does not give it, as it depends on the server |
 | `fetch.imageTimeoutMs` |  | `10000` | yes |  | the timeout of the retrieval of an image (ms): images can be large, and do not hold up the traversal (issue #192) |
 | `fetch.maxResponseBytes` |  | `10485760` | yes |  | the largest response that is retrieved |
 | `fetch.concurrency` | `--fetch_concurrency` | `16` | yes |  | the most documents retrieved at the same time |
@@ -368,6 +373,34 @@ Every colour has a contrast of at least 4.58 with black or with white, so a mid 
 
 A market can also require that every service logo is available in some variants (`imageVariants.required`, see [The markets file](#the-markets-file)). The German market requires `16x9_colour_light` and `16x9_colour_dark`: a service list validated for `DE` is also requested with each of them, and compared with the service list itself (`MKT014` to `MKT016`).
 
+### User-Agent
+
+The requests of a validation, for the document, the documents it traverses into, images and XML AITs, identify the validator as a DVB-I client (A177r8 clause 4.6.2, issue #208):
+
+```
+DVB-I/A177r8 (; PaulHiggs; DVB-I-Validator; 1.13.46; x64 Linux; DVB-I Tools;) Node.js/26
+```
+
+The fields are the capabilities (empty: reserved), the vendor name, model name, software version (always the validator's), hardware version, family name, and a last one that is also reserved. The major version of Node.js follows. The exact versions of Node.js and of the operating system are not sent.
+
+A server can adapt its response to the **A177 revision**, as a service list registry does. It is the first of these that is given:
+1. the request: `ua_revision=r6` in the query of a `/validate_*` endpoint, for a `GET` or a `POST` (`X-ua-revision` for a `POST` also), or **User-Agent** on the /check form. It is `r0` to `r8`, in any case
+2. the market: its parameter `userAgent.revision` (see [The markets file](#the-markets-file))
+3. the configuration: `fetch.dvbiUserAgent.revision`. When the market does not permit it, the highest revision the market permits is used
+4. the latest revision
+
+With the revision **`none`**, the validator does not identify itself as a DVB-I client: it sends the plain `fetch.userAgent` and the version of Node.js, `DVB-I validator Node.js/26`. The requests for reference data (`--urls`), of both servers, always do.
+
+**A deployment that has its own `fetch.userAgent`**, such as one given by the operator of a service list, sends it for validations only with the revision `none`: it sets `"dvbiUserAgent": { "revision": "none" }` in the `fetch` of its `all-in-one.local.json`. The version of Node.js still follows it.
+
+A revision that is not one of A177, or that the market of the request does not permit, is answered with `400` and a `parseErr`, and nothing is requested. `none` is always permitted.
+
+The names are those of the configuration (`fetch.dvbiUserAgent`), and each is replaced by the one of the market's `userAgent` parameter when it has one. A name is printable ASCII text that is not empty, without `;`, `(` or `)`: another stops the start-up.
+
+On the /check form, the market applies only to service lists, service list registries and images. A content guide, playlist or XML AIT is validated there for no market, but its requests have the User-Agent of the **default market** of the deployment (`markets.default`): its names, its default revision and the revisions it permits, as a server may refuse a User-Agent that it does not support.
+
+The User-Agent is in the results when the validation made any requests: in the heading of the HTML results ("requested as …"), and as `userAgent` (`{ "revision", "value" }`) in the JSON results. The links to each traversed document in the HTML results have its `ua_revision`.
+
 ### Signature policy checks
 
 A `@verificationPolicy` names a signature policy (A177r8 clause 7.6). Policies are defined in the `<SignaturePolicies>` of a service list or a service list registry. A content guide document reached by traversal uses the policies of the service list it was reached from. A service list reached from a registry uses its own policies.
@@ -447,6 +480,8 @@ A market that is not defined is answered with `400` and a `parseErr` naming the 
     | `lcn.min`, `lcn.max` | positive whole numbers: the range of channel numbers in an `LCNTable`: `LCN@channelNumber` (`SL264`), `LCNRange@start` (`SL266`) and `LCNRange@end` (`SL267`). `min` must not be above `max` | 1, 9999 |
     | `postcode.digits` | a positive whole number: the number of digits of the postcodes of the service list's regions (`MKT003`, an error): a `Postcode` and the `@from` and `@to` of a `PostcodeRange` have exactly that many digits (and `@from` is not after `@to`), and a `WildcardPostcode` has fewer digits beside its single `*`, which stands for at least one digit | none |
     | `icecast.contentTypes` | a list of media types, such as `["audio/mpeg", "audio/aac"]`: an Icecast service instance (an `IdentifierBasedDeliveryParameters` whose identifier starts `urn:dvb:icecast:v1`, A177r8 annex K) has a `@contentType`, and it is one of them, in any case (`MKT005`, an error) | none |
+    | `userAgent.vendorName`, `userAgent.modelName`, `userAgent.familyName`, `userAgent.hardwareVersion` | the names in the [User-Agent](#user-agent) of a validation for the market, instead of the configuration's. As the revision of a document is not known before it is requested, they are those of the revision in the User-Agent | as configured |
+    | `userAgent.revision` | the A177 revision in the User-Agent of a validation for the market, unless the request asks for another: one that the market permits, or `"none"`. When ranges give different ones, the one of the highest revision is used | as configured |
     | `imageVariants.required` | a list of image variants of A177r8 clause 5.2.8.2.1 (table 8), each once, such as `["16x9_colour_light", "16x9_colour_dark"]`: every service logo of a service list is also available in each of them. The service list is also requested with each variant (`image_variant=`, see [Image variants](#image-variants)), and a service with a service logo in its `Service` must have one in each (`MKT014`, an error). A variant that cannot be retrieved or is not a service list is `MKT015` (an error). With images checked, the service logos of each variant are retrieved and checked against it (`IMV004`, `IMV005`), and one that cannot be retrieved is `MKT016` (an error). This needs the URL of the service list: a service list that is POSTed or uploaded without its URL, and has a service logo, has `REQ001` (information) instead (see [GET and POST](#get-and-post)). The variant the service list was requested with is not requested again | none |
   - `severity`: the severity of codes for the market, instead of A177's: `"error"`, `"warning"`, `"information"`, `"suppressed"` for findings that are shown but not counted, or `"off"` for findings that do not apply to the market. A key is a code (`"SL264"`), or a prefix of codes followed by `*` (`"SI020-1-*"`, `"SL24*"`), which has at least the letters and one digit. A code's own entry wins, and otherwise the longest prefix that it starts with. The code itself is never changed
   - `images`: what the market stipulates for each kind of image: `serviceListLogo`, `serviceLogo`, `contentGuideSourceLogo` and `promotionalStillImage` (by their `HowRelated`). Each has a `width`, which the image must match exactly, with an optional `height` that it must also match (without it, any height and aspect ratio is accepted), and an optional `maxBytes`, the largest file size the market recommends. Each is a positive whole number, and either a `width` or `maxBytes` is needed. A later range replaces what an earlier one gives for a kind. A177 itself stipulates no sizes. They are checked only when images are checked (**Image checking** Yes, `images=yes|scaled`), for the image at the signalled URL (not one scaled with `?w=`) and for inline (`data:`) images:
@@ -570,7 +605,7 @@ Each `/validate_*` endpoint takes the document in one of two ways, with the same
 - **`GET`**: `url=` is the URL of the document, which the validator retrieves.
 - **`POST`**: the document is the body of the request (`Content-Type: application/xml`), and `url=`, if given, is the URL it was requested with. That URL is **not retrieved**: it is the request the document is the response to, which some rules depend on.
 
-Every other choice is a query parameter, for both: `type` (`/validate_cg`), `role` (`/validate_ait`), `market`, `images`, `image_details`, `aits`, `traverse`, `max_traversal`, `max_depth`, `connection_certificates`, `response_signatures`, and `results`, `nested` and `depth` for the JSON results. For example:
+Every other choice is a query parameter, for both: `type` (`/validate_cg`), `role` (`/validate_ait`), `market`, `ua_revision` (see [User-Agent](#user-agent)), `images`, `image_details`, `aits`, `traverse`, `max_traversal`, `max_depth`, `connection_certificates`, `response_signatures`, and `results`, `nested` and `depth` for the JSON results. For example:
 
 ```sh
 # validate a published service list
@@ -885,6 +920,7 @@ The parameters, all optional except `url`:
 - `contentType`: the `MediaUri@contentType` that the image is signalled with, e.g. `image/png` (`IMG003`, `IMG005`)
 - `image_variant`: the image variant that the image is for, one of table 8 of A177r8 clause 5.2.8.2.1 (`IMV004` to `IMV009`, see [Image variants](#image-variants))
 - `market`: the market to validate for (see [Markets](#markets)), with the settings of the latest A177 revision that it permits
+- `ua_revision`: the A177 revision in the User-Agent of the request for the image (see [User-Agent](#user-agent))
 - `kind`: the kind of image, `serviceListLogo`, `serviceLogo`, `contentGuideSourceLogo` or `promotionalStillImage`, for the size that the market requires (`IMG020`, `IMG021`). Sizes are only checked with a market
 - `results`, `nested` and `depth`, for the JSON results
 

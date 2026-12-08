@@ -19,6 +19,7 @@ import { chooseMarket, isNoMarket } from "./markets.mts"
 import { HasProperty } from "./utils.mts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.mts"
 import { spamEndpoints } from "./spam_disruptions.mts"
+import type { UserAgentSettings } from "./user_agent.mts"
 import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 
 // initialise string formatting extensions
@@ -47,7 +48,8 @@ export type ValidatorConfig = Readonly<{
 		allowPrivateAddresses: boolean;
 		fetchConcurrency?: number;
 		fetchesPerHost?: number;
-		userAgent: string; // of every request the server makes
+		userAgent: string; // the plain User-Agent, of the requests for reference data
+		dvbiUserAgent: UserAgentSettings; // the parts of the User-Agent of a validation (issue #208)
 		timeoutMs: number;
 		imageTimeoutMs: number; // of the retrieval of an image (issue #192)
 		maxResponseBytes: number;
@@ -60,7 +62,7 @@ export type ValidatorConfig = Readonly<{
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "ua_revision", "ua_vendor_name", "ua_model_name", "ua_family_name", "ua_hardware_version", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -129,6 +131,13 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 			fetchConcurrency,
 			fetchesPerHost,
 			userAgent: value("user_agent") as string,
+			dvbiUserAgent: Object.freeze({
+				revision: value("ua_revision") as string,
+				vendorName: value("ua_vendor_name") as string,
+				modelName: value("ua_model_name") as string,
+				familyName: value("ua_family_name") as string,
+				hardwareVersion: value("ua_hardware_version") as string,
+			}),
 			timeoutMs: value("fetch_timeout_ms") as number,
 			imageTimeoutMs: value("image_timeout_ms") as number,
 			maxResponseBytes: value("max_response_bytes") as number,
@@ -153,7 +162,7 @@ export function checkDefaultMarket(config: ValidatorConfig): void {
 }
 
 /**
- * set the fetch policy for the validations made through the server, and the settings of the process (the User-Agent and
+ * set the fetch policy for the validations made through the server, and the settings of the process (the plain User-Agent and
  * timeout of the retrievals of reference data, the shutdown grace period, and the archive and log folders)
  */
 export function applyFetchPolicy(config: ValidatorConfig): void {
@@ -166,6 +175,7 @@ export function applyFetchPolicy(config: ValidatorConfig): void {
 	});
 	configureFetchPolicy({
 		allowPrivateAddresses: config.fetch.allowPrivateAddresses,
+		userAgent: config.fetch.dvbiUserAgent,
 		timeout: config.fetch.timeoutMs,
 		imageTimeout: config.fetch.imageTimeoutMs,
 		maxResponseBytes: config.fetch.maxResponseBytes,

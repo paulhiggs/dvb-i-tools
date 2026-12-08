@@ -35,7 +35,7 @@ import { marketSummary } from "../market_checks.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
-import { imageChecking, imageVariantOf, parseDepthLimit, recordOutcome, requestFromCheckForm, signatureChecks } from "./request_handling.mts"
+import { hasMarket, imageChecking, imageVariantOf, parseDepthLimit, recordOutcome, recordUserAgent, requestFromCheckForm, signatureChecks, userAgentRevision } from "./request_handling.mts"
 import { imageOptions } from "./image.mts"
 import { xmlBody } from "./validate.mts"
 
@@ -54,14 +54,21 @@ async function DVB_I_check(
 			
 	// the form's choices are not kept between requests: a new form has the defaults, and the form with the results shows
 	// the values just submitted
+	const defaultMode = mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode;
+	const deploymentMarket = chooseMarket(undefined, defaultMarket).market;
+	// the revision in the User-Agent (issue #208): the one asked for, which the market must permit, or the default. A document that
+	// the form's market does not apply to has the User-Agent of the default market of the deployment, as its server may refuse
+	// another
+	const revisionFor = (testtype: string, market: string | undefined, value?: string) => userAgentRevision(value, hasMarket(testtype) ? market : deploymentMarket);
 	const defaults: FormState = {
-		mode: mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode,
+		mode: defaultMode,
 		entry: linktype == MODE_UNSPECIFIED ? MODE_URL : linktype,
 		url: "",
 		requestedFrom: "",
 		cgmode: cgcheck?.supportedRequests[0].value,
 		aitrole: AIT_ROLE_LINKED,
-		market: chooseMarket(undefined, defaultMarket).market ?? NO_MARKET,
+		market: deploymentMarket ?? NO_MARKET,
+		uaRevision: revisionFor(defaultMode, deploymentMarket).uaRevision!,
 		traverse: false,
 		aits: false,
 		maxTraversal: currentFetchPolicy().maxTraversalDocuments == Infinity ? "unlimited" : String(currentFetchPolicy().maxTraversalDocuments),
@@ -74,7 +81,7 @@ async function DVB_I_check(
 		signatureChecks: "both",
 	};
 
-	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal };
+	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal, defaultMarket: deploymentMarket };
 	if (!req.body?.testtype) 
 		await drawForm(req, res, FormArguments, defaults, (cgcheck && cgcheck.supportedRequests) ? cgcheck.supportedRequests : null, motd, undefined, undefined);
 	else {
@@ -95,6 +102,7 @@ async function DVB_I_check(
 			maxTraversalField = field("maxTraversal").trim(),
 			maxDepthField = field("maxDepth").trim(),
 			market = chooseMarket(field("market"), defaultMarket),
+			ua = revisionFor(testtype, market.market, field("uaRevision")),
 			imageKind = field("imageKind").trim(),
 			imageVariant = field("imageVariant").trim(),
 			contentType = field("contentType").trim(),
@@ -121,6 +129,7 @@ async function DVB_I_check(
 		else if (testtype == MODE_CG && !cgcheck?.supportedRequests.some((r) => r.value == requestType)) parseErr = [`unknown request type ${requestType.quote()}`]
 		else if (testtype == MODE_AIT && aitRole.length > 0 && !aitcheck?.supportedRoles.some((r) => r.value == aitRole)) parseErr = [`unknown XML AIT role ${aitRole.quote()}`]
 		else if (market.parseErr) parseErr = market.parseErr
+		else if (ua.parseErr) parseErr = ua.parseErr
 		else if (doclocation != MODE_URL && doclocation != MODE_FILE) parseErr = [`method is not ${MODE_URL.quote()} or ${MODE_FILE.quote()}`]
 		else if (doclocation == MODE_URL && XMLurl.trim().length == 0) parseErr = ["URL not specified"]
 		else if (doclocation == MODE_FILE && !(req.files && req.files.XMLfile)) parseErr = ["File not provided"]
@@ -146,6 +155,7 @@ async function DVB_I_check(
 			cgmode: requestType.length > 0 ? requestType : defaults.cgmode,
 			aitrole: aitRole.length > 0 ? aitRole : defaults.aitrole,
 			market: market.parseErr ? defaults.market : (market.market ?? NO_MARKET),
+			uaRevision: ua.uaRevision ?? revisionFor(testtype, market.market).uaRevision!,
 			traverse: traverseSelected,
 			aits: req.body.aits == "on",
 			maxTraversal: maxTraversalField.length > 0 ? maxTraversalField : defaults.maxTraversal,
@@ -159,7 +169,7 @@ async function DVB_I_check(
 		};
 		const log_prefix = createPrefix(req, testtype);
 		// the choices for the validation, and every document it traverses into
-		const request = requestFromCheckForm(form, testtype, log_prefix, maxTraversal, maxDepth);
+		const request = requestFromCheckForm(form, testtype, log_prefix, maxTraversal, maxDepth, deploymentMarket);
 		const errs = ErrorList.withMarkup();
 
 		// the live view (issue #104) asks for the progress of the validation as events, one JSON object on each line, followed by
@@ -188,7 +198,8 @@ async function DVB_I_check(
 					{
 						errs.setLocation(XMLurl)
 						if (image) break; // retrieved by its validation
-						const { response: resp, error } = await safeFetch(requestUrl!);
+						const { response: resp, error } = await safeFetch(requestUrl!, undefined, undefined, request);
+						if (resp) recordUserAgent(errs, request, true);
 						if (error)
 							parseErr = [error];
 						if (resp) {
@@ -249,6 +260,7 @@ async function DVB_I_check(
 			const file = req.files!.XMLfile as fileupload.UploadedFile;
 			return imagecheck?.doValidateImageFile(file.data, file.name, errs, options, contextUrl);
 		});
+		if (!parseErr) recordUserAgent(errs, request, false);
 		observer.stop?.();
 
 		if (live) {

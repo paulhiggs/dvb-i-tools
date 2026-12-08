@@ -164,6 +164,26 @@ curl -X POST -H "Content-Type: application/xml" --data-binary @SAT-IPr6.xml "<se
 - Without `market`, or with an empty one, the request is for the default market of the deployment (`markets.default`, [Configuration files](README.md#configuration-files)). It is none unless the deployment sets one, but with `"DE"` the same request without `market=none` has 7 errors, from the rules of the German market, and `"market": { "id": "DE", "name": "Germany" }`.
 - `none`, like the id of a market, can be in any case.
 
+### As a client of another A177 revision: `ua_revision=r6`
+
+```sh
+curl -G "<server>/validate_sl_json" --data-urlencode "url=https://servicelist.example.tv/SAT-IPr6.xml" \
+     --data-urlencode "ua_revision=r6" --data-urlencode "images=no"
+```
+
+```json
+{
+	"fatals": 0, "errors": 0, "warnings": 0, "informationals": 0, "suppressed": 0,
+	"timing": { "durationMs": 62, "...": "..." },
+	"userAgent": { "revision": "r6", "value": "DVB-I/A177r6 (; PaulHiggs; DVB-I-Validator; 1.13.46; x64 Linux; DVB-I Tools;) Node.js/26" }
+}
+```
+
+- Every request of the validation has this User-Agent ([User-Agent](README.md#user-agent)), so a server that adapts its response to the A177 revision gives the one for A177r6. Without `ua_revision` it is the market's, the configuration's or the latest.
+- `userAgent` is in the results of every validation that made a request. The other examples leave it out.
+- `ua_revision=none` does not identify a DVB-I client: `"userAgent": { "revision": "none", "value": "DVB-I validator Node.js/26" }`.
+- A revision that the market does not permit is answered with `400` (see [Errors](#errors-a-client-will-meet)).
+
 ### With traversal: `traverse=true`
 
 ```sh
@@ -432,7 +452,7 @@ curl -X POST "<server>/check" \
 - **`requestType`:** the content guide type, as `type` above.
 - **`aitRole`:** the role of an XML AIT.
 - **`imageKind`**, **`imageVariant`** and **`contentType`:** for an image, as `kind`, `image_variant` and `contentType` of [`/validate_image`](#images-validate_image). An image can also be uploaded (`doclocation=file`, with `XMLfile`), which `/validate_image` does not offer.
-- **The other fields** are the options: `market`, `traverse=on`, `maxTraversal`, `maxDepth`, `aits=on`, `images`, `imageDetails=on`, `signatureChecks` (`both`, `connection`, `signature`, `none`).
+- **The other fields** are the options: `market`, `uaRevision` (`r0` to `r8`, or `none`), `traverse=on`, `maxTraversal`, `maxDepth`, `aits=on`, `images`, `imageDetails=on`, `signatureChecks` (`both`, `connection`, `signature`, `none`).
 
 ### With a file
 
@@ -478,7 +498,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 - **An invalid value** is answered with `400`, `text/plain`: `[invalid TargetCountry [XXX]]`.
 - **The matching** is the one `/validate_slr` checks a response with (`REQ010`): several values of a parameter are alternatives, an offering with no value for a parameter matches it, and `TargetCountry` and `Language` are compared without regard to case.
 - **`/query?queryCapabilities`** lists the extensions the registry supports.
-- **The response depends on the A177 revision** in the client's `User-Agent` (e.g. `DVB-I/A177r8 (;Vendor;Model;1.0;1.0;TV;)`), and has `Vary: User-Agent`.
+- **The response depends on the A177 revision** in the client's `User-Agent` (e.g. `DVB-I/A177r8 (; Vendor; Model; 1.0; 1.0; TV;)`, with or without the spaces, and other products may follow), and has `Vary: User-Agent`.
 
 ## `/markets`, `/reload`, `/stats`, `/langs`, `/healthz` and `/robots.txt`
 
@@ -498,6 +518,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 |---|---|---|
 | `200` with `parseErr` | the document could not be retrieved: a timeout, a network failure, or an error status from its server | `"parseErr": ["timeout after 3000ms retrieving …"]`, `["fetch failed"]`, `["error (404:Not Found) handling …"]` |
 | `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\", or \"none\" for no market"]` |
+| `400` | a `ua_revision` that the market does not permit, or that is not a revision of A177 | `"parseErr": ["the revision r4 is not permitted by the market DE: the permitted revisions are r6, r7, r8"]` |
 | `400` | an `image_variant` in `url=` that is not one of table 8 | `"parseErr": ["the image_variant \"grey\" of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): …"]` |
 | `400` | a Box Set Contents `format` that is not `paginated` or `grouped` | `"parseErr": ["the format \"bogus\" of the URL is not \"paginated\" or \"grouped\" (A177 clause 6.8.4.2)"]` |
 | `400` | the `url=` of a POST that is not an http(s) URL | `"parseErr": ["the url \"servicelist.xml\" of a POST must be the http(s) URL the document was requested with"]` |

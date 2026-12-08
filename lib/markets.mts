@@ -25,6 +25,8 @@ import { fetch_options } from "./globals.mts"
 import type { LoadOptions } from "./globals.mts"
 import { readmyfile } from "./utils.mts"
 import { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.mts"
+import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.mts"
+import type { UserAgentNames } from "./user_agent.mts"
 
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
@@ -51,6 +53,8 @@ export type MarketParameters = {
 	imageVariants: {
 		required?: readonly string[]; // the image variants that every service logo is also available in (none in A177, #153, #139 DE-3)
 	};
+	// the parts of the User-Agent of a validation that replace the configuration's, and its default revision (issue #208)
+	userAgent: Partial<UserAgentNames> & { revision?: string };
 };
 
 // the kinds of image a market can stipulate a size for (decision 11 of issue #119), by their HowRelated
@@ -129,6 +133,7 @@ export const MARKET_DEFAULTS: MarketSettings = deepFreeze({
 		postcode: {}, // A177 permits any postcode format
 		icecast: {}, // A177 does not limit the media types of an Icecast stream
 		imageVariants: {}, // A177 makes no image variant mandatory
+		userAgent: {}, // the values of the configuration
 	},
 	severity: {},
 	images: {},
@@ -178,6 +183,7 @@ const PARAMETER_CHECKS: { [P in keyof MarketParameters]: { [Q in keyof MarketPar
 	postcode: { digits: positiveWholeNumber },
 	icecast: { contentTypes: mediaTypes },
 	imageVariants: { required: imageVariantList },
+	userAgent: { vendorName: userAgentNameProblem, modelName: userAgentNameProblem, familyName: userAgentNameProblem, hardwareVersion: userAgentNameProblem, revision: userAgentRevisionProblem },
 };
 const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const;
 
@@ -373,7 +379,12 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 						else
 							Object.entries(values).forEach(([name, value]) => {
 								const check = checks[name];
-								const problem = check ? check(value) : "is not a parameter";
+								let problem = check ? check(value) : "is not a parameter";
+								// the default revision of the User-Agent is one that a request for the market could ask for
+								if (!problem && group == "userAgent" && name == "revision") {
+									const revisions = [...permittedUserAgentRevisions({ permitted }), NO_REVISION];
+									if (!revisions.includes((value as string).trim().toLowerCase())) problem = `must be a revision that the market permits, or "none": ${revisions.join(", ")}`;
+								}
 								if (problem) problems.push(`${rwhere}: ${`${group}.${name}`.quote()} ${problem}`);
 								else (range.parameters[group] ??= {})[name] = value;
 							});

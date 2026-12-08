@@ -33,6 +33,8 @@ import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
 import { IMAGE_KINDS, NO_MARKET, definedMarkets } from "./markets.mts"
+import type { Market } from "./markets.mts"
+import { NO_REVISION, USER_AGENT_REVISIONS, defaultUserAgentRevision, permittedUserAgentRevisions } from "./user_agent.mts"
 import { IMAGE_KIND_NAMES } from "./market_checks.mts"
 import { IMAGE_VARIANTS } from "./image_variant_definitions.mts"
 import { FORMAT_NAME } from "./image_checks.mts"
@@ -52,6 +54,8 @@ export const MODE_UNSPECIFIED = "none",
 	MODE_IMAGE = "image",
 	MODE_URL = "url",
 	MODE_FILE = "file";
+// the types of document that the market of the /check form applies to
+export const MARKET_MODES: readonly string[] = [MODE_SL, MODE_SLR, MODE_IMAGE];
 
 const MESSAGES_IN_ORDER = true; // when true outputs the errors, warnings and informations in the 'document order'. false==ouotput in order found
 const SHOW_LINE_NUMBER = false; // include the line number in the XML document where the error was found
@@ -372,7 +376,9 @@ function* resultsHead(source: string, errs: ErrorList | undefined): Parts {
 	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${errs.market.name} (${errs.market.id})</a>`;
 	// and the image variant of its requests (issue #153)
 	const variant = errs?.imageVariant && html`with image variant ${errs.imageVariant}`;
-	const meta = joinHTML([errs?.type, market, variant, errs?.timing && timingSummary(errs.timing)].filter((m) => m && m.length > 0), raw(" · "));
+	// and the User-Agent of its requests (issue #208)
+	const userAgent = errs?.userAgent && html`requested as <code>${errs.userAgent.value}</code>`;
+	const meta = joinHTML([errs?.type, market, variant, userAgent, errs?.timing && timingSummary(errs.timing)].filter((m) => m && m.length > 0), raw(" · "));
 	yield html`<section class="results-head" aria-label="Results"><span class="eyebrow">Results</span><div class="source">${source}</div>${meta.length > 0 && html`<div class="meta">${meta}</div>`}</section>`;
 }
 
@@ -463,10 +469,11 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 
 
 // the links to validate a traversed document on its own keep the market of the validation that traversed into it (issue
-// #119). They always name it, "none" included, so that they do not depend on the default market of a deployment (issue #209)
-function* nested_error_row(req: express.Request, errs: ErrorList | undefined, depth: number, market: string): Parts {
+// #119). They always name it, "none" included, so that they do not depend on the default market of a deployment (issue #209),
+// and the revision in the User-Agent that the document was requested with (issue #208)
+function* nested_error_row(req: express.Request, errs: ErrorList | undefined, depth: number, market: string, uaRevision?: string): Parts {
 	if (!errs || errs.nestedErrors.length == 0) return
-	const forMarket = `&market=${encodeURIComponent(market)}`
+	const forMarket = `&market=${encodeURIComponent(market)}${uaRevision ? `&ua_revision=${encodeURIComponent(uaRevision)}` : ""}`
 	for (const nest of errs.nestedErrors) {
 		const severity = nest.severity()
 		let validator=undefined, refer: HTML = raw("<b><i>unknown</i></b>")
@@ -508,7 +515,7 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 				yield html`<span class="c ${LIST_CLASS[list]}">${code}${count > 1 && ` ×${count}`}</span>`
 		for (const msg of nest.debugs) yield html`<span class="dbg">${msg.code} ${msg.message}</span>`
 		yield html`</td><td>${(nest.references ?? 1) > 1 && formatCount(nest.references!)}</td></tr>`
-		yield* nested_error_row(req, nest, depth+1, market)
+		yield* nested_error_row(req, nest, depth+1, market, uaRevision)
 	}
 }
 
@@ -539,7 +546,7 @@ function* reportNestedErrors(req: express.Request, errs: ErrorList | undefined):
 	yield html`<div class="filters" role="group" aria-label="Show traversed documents" hidden><span class="lbl">Show</span>${filter("all", "All")}${filter("error", "Errors")}${filter("warn", "Warnings")}${filter("info", "Informational")}${filter("ok", "No findings")}</div>`
 	yield `<div class="scroll"><table class="trav" id="trav" data-show="all"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody>`
 
-	yield* nested_error_row(req, errs, 1, errs.market?.id ?? NO_MARKET)
+	yield* nested_error_row(req, errs, 1, errs.market?.id ?? NO_MARKET, errs.userAgent?.revision)
 	yield `</tbody></table></div>${SECTION_END}`
 }
 
@@ -781,6 +788,7 @@ export type FormModes = {
 	hasAIT: boolean
 	hasImage: boolean
 	allowTraversal: boolean
+	defaultMarket?: string // the id of the default market of the deployment, if any (issue #208)
 }
 
 // the choices shown on the /check form: the defaults, or the values just submitted (there are no sessions, so nothing is
@@ -793,6 +801,7 @@ export type FormState = {
 	cgmode?: string // the content guide request type
 	aitrole?: string // the role of an XML AIT (linked, deeplink or template)
 	market: string // the id of the market to validate for, or NO_MARKET for none (the A177 baseline)
+	uaRevision: string // the A177 revision in the User-Agent, or "none" (issue #208)
 	traverse: boolean
 	aits: boolean // validate the XML AITs that the document refers to
 	maxTraversal: string
@@ -826,6 +835,8 @@ const LIVE_VIEW =
  * the script of every page (issue #89: the pages have no inline scripts, so the content security policy only allows scripts
  * from the validator itself). Each part does nothing on a page without the elements it uses:
  * - the severity filter of the traversed documents table, which is hidden without scripting (all rows are then shown)
+ * - the revisions of the User-Agent on the /check form: only those that the market permits, with its default selected unless
+ *   another was chosen. For a document that the form's market does not apply to, it is the default market of the deployment (without scripting they are all shown, and one that is not permitted is refused)
  * - feedback while a validation from the /check form is running (the form works without it). The note that traversal can
  *   take many minutes is only given when traversal is selected for a document that can traverse
  * - the live view, when the form has data-live (the server offers traversal)
@@ -841,8 +852,20 @@ document.addEventListener("click",function(e){
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){showFilters(document)});else showFilters(document);
 var f=document.getElementById("check-form"),b=document.getElementById("validate"),h=document.getElementById("submit-hint");
 if(!f||!b||!h)return;
-var TYPES=${JSON.stringify([MODE_SL, MODE_SLR])},SEV=${JSON.stringify(SEVERITY_CLASS)},LIST=${JSON.stringify(LIST_CLASS)},LIVE_VIEW=${JSON.stringify(LIVE_VIEW)};
+var TYPES=${JSON.stringify([MODE_SL, MODE_SLR])},MARKET_TYPES=${JSON.stringify(MARKET_MODES)},SEV=${JSON.stringify(SEVERITY_CLASS)},LIST=${JSON.stringify(LIST_CLASS)},LIVE_VIEW=${JSON.stringify(LIVE_VIEW)};
 var HINT=${JSON.stringify(SUBMIT_HINT)},live=f.hasAttribute("data-live");
+var ua=document.getElementById("uaRevision"),uaDefault=null;
+function revisions(){
+	if(!ua)return;
+	var k=f.querySelector('input[name="testtype"]:checked'),m=k&&MARKET_TYPES.indexOf(k.value)>=0?f.querySelector('input[name="market"]:checked'):null;
+	var all=JSON.parse(ua.dataset.markets),c=all[m?m.value:ua.dataset.defaultMarket],untouched=ua.value===uaDefault;
+	Array.prototype.forEach.call(ua.options,function(o){o.hidden=o.disabled=c.revisions.indexOf(o.value)<0});
+	if(untouched||c.revisions.indexOf(ua.value)<0)ua.value=c.default;
+	uaDefault=c.default;
+}
+f.addEventListener("change",function(e){if(e.target.name=="market"||e.target.name=="testtype")revisions()});
+window.addEventListener("pageshow",revisions);
+revisions();
 function traversing(){var t=document.getElementById("cbTraverse"),k=f.querySelector('input[name="testtype"]:checked');return !!(t&&t.checked&&k&&TYPES.indexOf(k.value)>=0)}
 function done(){b.disabled=false;b.textContent="Validate";h.textContent=HINT}
 f.addEventListener("submit",function(){b.disabled=true;b.textContent="Validating\\u2026";h.textContent=live&&traversing()?"Validating. With traversal, a large service list can take many minutes.":"Validating\\u2026"});
@@ -957,6 +980,10 @@ export async function drawForm(
 	// what a document would say about an image that is validated on its own (issue #203)
 	const option = (value: string, label: string, current: string) => html`<option value="${value}"${value == current && raw(" selected")}>${label}</option>`;
 	const contentTypes = [...new Set(["image/jpeg", "image/png", "image/webp", form.contentType])].filter((type) => type.length > 0);
+	// the revision in the User-Agent (issue #208), with those that each market permits and its default, for the page script
+	const revisionsOf = (market?: Market) => ({ revisions: [...permittedUserAgentRevisions(market), NO_REVISION], default: defaultUserAgentRevision(currentFetchPolicy().userAgent.revision, market) });
+	const marketRevisions = JSON.stringify(Object.fromEntries([[NO_MARKET, revisionsOf()], ...markets.map((m) => [m.id, revisionsOf(m)])]));
+	const userAgentChoice = html`<div class="choice"><label class="choice-label" for="uaRevision">User-Agent</label><select id="uaRevision" name="uaRevision" data-markets="${marketRevisions}" data-default-market="${modes.defaultMarket ?? NO_MARKET}">${USER_AGENT_REVISIONS.toReversed().map((r) => option(r, `DVB-I client, A177${r}`, form.uaRevision))}${option(NO_REVISION, "None (not a DVB-I client)", form.uaRevision)}</select><span class="hint">The A177 revision that the validator gives in its requests. A server can adapt its response to it.</span></div>`;
 	const imageOptions = modes.hasImage
 		&& html`<div class="choice image-options" role="group" aria-labelledby="imageKind-label"><span class="choice-label" id="imageKind-label">Kind of image</span><div class="seg">${segmentChoice("imageKind", "", "kindNone", "Not specified", form.imageKind == "")}${IMAGE_KINDS.map((kind) => segmentChoice("imageKind", kind, `kind-${kind}`, IMAGE_KIND_NAMES[kind][0].toUpperCase() + IMAGE_KIND_NAMES[kind].slice(1), form.imageKind == kind))}</div><span class="hint">With a market, the image is checked against the dimensions and file size the market requires for its kind, if it has any. A177 itself requires none.</span></div>
 <div class="choice image-options"><label class="choice-label" for="imageVariant">Image variant</label><select id="imageVariant" name="imageVariant">${option("", "Not specified", form.imageVariant)}${IMAGE_VARIANTS.map((v) => option(v.value, `${v.value} (${v.label})`, form.imageVariant))}</select><span class="hint">The image_variant of the request for the document that refers to the image, which gives its shape, transparency and colours.</span></div>
@@ -973,6 +1000,7 @@ export async function drawForm(
 <fieldset class="ait-role"><legend>How the XML AIT is used</legend><div class="seg">${aitRoles}</div><span class="hint">A linked application of a service or service list, a content deep link (OnDemandProgram ProgramURL or restart), or a Template XML AIT. The rules of A177 differ for each.</span></fieldset>
 <fieldset><legend>Options</legend><div class="options">
 ${marketChoice}
+${userAgentChoice}
 ${traverse}
 <label class="check ait-options"><input type="checkbox" id="cbAITs" name="aits"${form.aits && raw(" checked")}><span>Validate referenced XML AITs</span><span class="hint">Also retrieve and validate the XML AITs of linked applications, deep links, restart links and templates. Each AIT is validated once, and counts as a traversed document.</span></label>
 ${imageOptions}

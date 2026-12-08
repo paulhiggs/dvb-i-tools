@@ -59,8 +59,9 @@ export const documentResponseOf = (response: { contentType: string | null; expir
 // the media type of a Content-Type, without its parameters (e.g. "; charset=utf-8"), in lower case
 export const mediaTypeOf = (contentType: string | null | undefined): string => (contentType ?? "").split(";")[0].trim().toLowerCase();
 
-// the media types of a service list (A177r8 clause 5.1.2): application/xml, or application/vnd.dvb.dvbisl+xml for a
-// device that is not identified as a DVB-I client (clause 4.6.2), as the validator's own User-Agent is not
+// the media types of a service list (A177r8 clause 5.1.2): application/xml, or application/vnd.dvb.dvbisl+xml "in
+// certain situations such as" a device that is not identified as a DVB-I client. That is only an example, so both are accepted
+// whatever User-Agent the validator sent (issue #208)
 const SERVICE_LIST_MEDIA_TYPES = ["application/xml", "application/vnd.dvb.dvbisl+xml"];
 
 /**
