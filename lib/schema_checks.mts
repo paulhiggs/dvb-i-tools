@@ -269,6 +269,10 @@ function validationDetails(err: unknown) {
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err))
 
+// why xml-formatter could not format a document (issue #221). Its error for a document it cannot parse says "Failed to parse XML",
+// with the reason ("Not Well-Formed XML") as its cause, but some of its errors ("Found multiple root nodes") have no cause
+const formatterReason = (err: unknown): string => (err instanceof Error && err.cause != undefined ? `${errorMessage(err)}: ${errorMessage(err.cause)}` : errorMessage(err))
+
 /**
  * report if the schema version being used is not 'formal'
  *
@@ -317,7 +321,7 @@ export function SchemaLoad(document: string, errs: ErrorList, errCode: string): 
 	try {
 		prettyXML = formatXml(document.replace(/(\n\t)/gm, "\n"), { collapseContent: true, lineSeparator: "\n" })
 	} catch (err) {
-		errs.addError({ type: FATAL, code: `${errCode}-10`, message: `XML format failed: ${err instanceof Error ? err.cause : err}`, key: keys.k_MalformedXML })
+		errs.addError({ type: FATAL, code: `${errCode}-10`, message: `XML format failed: ${formatterReason(err)}`, key: keys.k_MalformedXML })
 		return null
 	}
 	try {
