@@ -282,8 +282,8 @@ export function SchemaVersionCheck(document: XmlDocument, publication_state: num
  * @returns {XMLDocument}  an XML document structure
  */
 export function SchemaLoad(document: string, errs: ErrorList, errCode: string): XmlDocument | null {
-	// eslint-disable-next-line no-useless-assignment
-	let tmp = null, prettyXML = null;
+	let prettyXML: string;
+	let tmp: XmlDocument;
 	try {
 		// this parse of the raw document is only used to report errors with their original positions,
 		// the document returned is parsed from the formatted text below

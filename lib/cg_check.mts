@@ -2810,8 +2810,15 @@ export default class ContentGuideCheck {
 	 * @param {CG_Validator_Options} options             the endpoints of the document
 	 * @param {number}               _o.childCount       the value from the @numItems attribute of the "category group" (not used)
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	/* private */ #CheckGroupInformationBoxsetContents(ProgramDescription: XmlElement, requestType: string, groupIds: CaseInsensitiveSet | null, errs: ErrorList, options: CG_Validator_Options | undefined, _o: {childCount: number}|null) : void {
+	/* private */ #CheckGroupInformationBoxsetContents(
+		ProgramDescription: XmlElement,
+		requestType: string,
+		groupIds: CaseInsensitiveSet | null,
+		errs: ErrorList,
+		options: CG_Validator_Options | undefined,
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		_o: {childCount: number}|null
+	) : void {
 		if (!parameterCheck("CheckGroupInformationBoxsetContents", ProgramDescription, tva.e_ProgramDescription, errs, "GIC000")) return;
 
 		if (requestType != CG_REQUEST_BS_CONTENTS) {

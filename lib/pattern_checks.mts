@@ -111,9 +111,9 @@ export function isHTTPURL(url: string) : boolean {
 	try {
 		const sss = new URL(url);
 		return HTTPprotocolRegex.test(sss.protocol);
-	} 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-empty 
-	catch (err) {}
+	} catch {
+		// not a URL
+	}
 	return false;
 }
 
@@ -133,9 +133,9 @@ export function isHTTSPURL(url: string) : boolean {
 	try {
 		const sss = new URL(url);
 		return HTTPSprotocolRegex.test(sss.protocol);
-	} 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-empty
-	catch (err) {}
+	} catch {
+		// not a URL
+	}
 	return false;
 }
 
@@ -152,9 +152,9 @@ export function isHTTPPathURL(url: string) : boolean {
 	try {
 		const sss = new URL(url);
 		return url.endsWith("/") && HTTPprotocolRegex.test(sss.protocol);
-	} 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-empty
-	catch (err) {}
+	} catch {
+		// not a URL
+	}
 	return false;
 }
 
@@ -169,9 +169,9 @@ export const isURL = (url: string) : boolean => {
 		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const sss = new URL(url);
 		return true;
-	} 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-empty
-	catch (err) {}
+	} catch {
+		// not a URL
+	}
 	return false;
 };
 export const isURN = (urn: string): boolean => URNregex.test(urn)

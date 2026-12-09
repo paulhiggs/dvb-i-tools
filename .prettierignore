@@ -1,0 +1,8 @@
+# Prettier formats the code and JSON files of the validator and its testsuite (issue #217), with the globs of
+# the format scripts of package.json. These are not ours to format:
+
+# managed by npm
+package-lock.json
+
+# reference data defined by the standards groups, kept as published
+/res/
