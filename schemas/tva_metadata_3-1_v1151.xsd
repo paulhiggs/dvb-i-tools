@@ -6,6 +6,7 @@
 	<!ENTITY digest_value "[&base64_char;]*">
 	<!ENTITY digest_algorithm "[a-z][a-z0-9-]*">
 	<!ENTITY digest "&digest_algorithm;=:&digest_value;:">
+	<!ENTITY uri "[a-zA-Z][a-zA-Z0-9+.\-]*:[^\s,]+">
 ]>
 <schema xmlns:tva="urn:tva:metadata:2027" xmlns:mpeg7="urn:tva:mpeg7:2008" xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:tva:metadata:2027" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<annotation>
@@ -13,7 +14,7 @@
 	</annotation>
 	<annotation>
 		<documentation xml:lang="en">Changes for this new version of the TVA specification </documentation>
-		<documentation xml:lang="en"> 1. addition of DeviceType element in RelatedMaterialType</documentation>
+		<documentation xml:lang="en"> 1. addition of deviceType attribute in ExtendedURIType</documentation>
 	</annotation>
 	<import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
 	<import namespace="urn:tva:mpeg7:2008" schemaLocation="tva_mpeg7.xsd"/>
@@ -57,12 +58,18 @@
 				<attribute name="uriType" type="mpeg7:termReferenceType"/>
 				<attribute name="integrity" type="tva:integrityListType"/>
 				<attribute name="verificationPolicy" type="anyURI"/>
+				<attribute name="deviceType" type="tva:UriList"/>
 			</extension>
 		</simpleContent>
 	</complexType>
 	<simpleType name="integrityListType">
 		<restriction base="string">
 			<pattern value="&digest;(,&digest;)*"/>
+		</restriction>
+	</simpleType>
+	<simpleType name="UriList">
+		<restriction base="string">
+			<pattern value="&uri;:[^\s,]+(,\s*&uri;)*"/>
 		</restriction>
 	</simpleType>
 	<complexType name="TVAMediaLocatorType">
@@ -288,7 +295,6 @@
 			</element>
 			<element name="SourceMediaLocator" type="mpeg7:MediaLocatorType" minOccurs="0"/>
 			<element name="AccessibilityAttributes" type="tva:AccessibilityAttributesType" minOccurs="0"/>
-			<element name="DeviceType" type="tva:ControlledTermType" minOccurs="0" maxOccurs="unbounded"/>
 		</sequence>
 		<attribute ref="xml:lang"/>
 	</complexType>

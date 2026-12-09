@@ -21,7 +21,9 @@ import { isHTTPURL, isInlineImage, isDataURI } from "./pattern_checks.mts"
 import { cg_InvalidHrefValue, InvalidURL, keys } from "./common_errors.mts"
 import { parameterCheck } from "./utils.mts"
 import { CG_SchemaVersion } from "./cg_check.mts"
-import { cgVersions } from "./DVB-I_definitions.mts"
+import { cgVersions, slVersions } from "./DVB-I_definitions.mts"
+import { SL_SchemaVersion } from "./sl_data_versions.mts"
+import { SLR_SchemaVersion } from "./slr_data_versions.mts"
 import { checkReferencedResource, ValidateAnySignaturePolicy } from "./resource_checks.mts"
 
 import type { FoundDocumentItems } from "./sl_check.mts"
@@ -220,6 +222,9 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 	if (!RelatedMaterial) return
 
 	const specifiedMediaTypes: string[] = []
+	const namespace = RelatedMaterial.documentNamespace(),
+		revision = SL_SchemaVersion(namespace).known ? SL_SchemaVersion(namespace) : SLR_SchemaVersion(namespace),
+		fromA177r8 = revision >= slVersions.r8
 	RelatedMaterial.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) => {
 		checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }], tvaEC.MediaLocator, false, errs, `${errCode}-1`)
 		checkAttributes(MediaLocator, [], [dvbi.a_contentLanguage, dvbi.a_verificationPolicy], dvbiEA.MediaLocator, errs, `${errCode}-2`)
@@ -227,7 +232,8 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 		const MediaLocator_language = MediaLocator.attrAnyNsValueOr(dvbi.a_contentLanguage)
 		if (MediaLocator_language) checkLanguage(MediaLocator_language, MediaLocator, errs, `${errCode}-3`)
 		MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
-			checkAttributes(MediaUri, [tva.a_contentType], [tva.a_integrity, tva.a_verificationPolicy], tvaEA.MediaUri, errs, `${errCode}-4`)
+			// @integrity and @verificationPolicy are in TV-Anytime 2027, imported from A177r8. @deviceType is only for a linked application (#132)
+			checkAttributes(MediaUri, [tva.a_contentType], fromA177r8 ? [tva.a_integrity, tva.a_verificationPolicy] : [], tvaEA.MediaUri, errs, `${errCode}-4`)
 			const MediaURI_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 			if (MediaURI_contentType) {
 				if (!isAllowedImageMime(MediaURI_contentType))

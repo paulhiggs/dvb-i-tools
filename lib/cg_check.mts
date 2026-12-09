@@ -1192,7 +1192,14 @@ export default class ContentGuideCheck {
 						let hasAuxiliaryURI = false
 						locator.forEachNamedChildElement(tva.e_AuxiliaryURI, (AuxiliaryURI: XmlElement) => {
 							hasAuxiliaryURI = true
-							checkAttributes(AuxiliaryURI, [tva.a_contentType], [tva.a_integrity, tva.a_verificationPolicy], tvaEA.AuxiliaryURI, errs, "TA010")
+							checkAttributes(
+								AuxiliaryURI,
+								[tva.a_contentType],
+								CG_SchemaVersion(AuxiliaryURI.documentNamespace()) >= cgVersions.r3 ? [tva.a_integrity, tva.a_verificationPolicy] : [],
+								tvaEA.AuxiliaryURI,
+								errs,
+								"TA010"
+							)
 							const contentType = AuxiliaryURI.attrAnyNsValueOr(tva.a_contentType)
 							if (contentType && contentType != dvbi.XML_AIT_CONTENT_TYPE)
 								errs.addError({
