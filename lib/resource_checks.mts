@@ -12,7 +12,23 @@
 
 import SHA from "sha.js"
 
-import { currentFetchPolicy, currentValidation, deferRetrieval, firstReference, normaliseURL, safeFetch, sharedRetrieval, signaturePoliciesInEffect, currentRequest, connectionCertificatesChecked, responseSignaturesChecked, deferTask, isOutermostDocument, imageColours, imageScaling } from "./safe_fetch.mts"
+import {
+	currentFetchPolicy,
+	currentValidation,
+	deferRetrieval,
+	firstReference,
+	normaliseURL,
+	safeFetch,
+	sharedRetrieval,
+	signaturePoliciesInEffect,
+	currentRequest,
+	connectionCertificatesChecked,
+	responseSignaturesChecked,
+	deferTask,
+	isOutermostDocument,
+	imageColours,
+	imageScaling,
+} from "./safe_fetch.mts"
 import type { FetchedResponse, ValidationHandle } from "./safe_fetch.mts"
 import { measurePixels } from "./image_pixels.mts"
 import type { PixelMeasures } from "./image_pixels.mts"
@@ -35,36 +51,36 @@ import { isDataURI, isHTTPURL, isHTTSPURL } from "./pattern_checks.mts"
 import type { FoundDocumentItems } from "./sl_check.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 
-export type Digests = { sha1: string; sha256: string };
+export type Digests = { sha1: string; sha256: string }
 
 /**
  * the result of retrieving a resource. Only what the checks need is kept (not the content), as the result is kept for
  * the rest of the validation so the resource is not retrieved again
  */
 export type ResourceOutcome = {
-	ok: boolean; // a 2xx response was received
-	error?: string; // why the resource could not be retrieved
-	timedOut?: boolean; // it was not retrieved within the timeout (issue #192)
-	pixels?: PixelMeasures; // the measures of the pixels of an image, when the colour checks are asked for (issue #179)
-	elapsedMs?: number; // how long the retrieval took
-	status?: number;
-	statusText?: string;
-	contentType?: string | null; // the Content-Type response header
-	digests?: Digests; // of the content, for a 2xx response
-	image?: ImageInfo; // the image properties read from the content, for a 2xx response
-	url?: string; // the URL the response came from, after any redirects
-	signature?: SignatureEvaluation; // the X-JWS-Signature of the response, when response signatures are checked
-	expires?: string | null; // the Expires response header
-	cacheControl?: string | null; // the Cache-Control response header
+	ok: boolean // a 2xx response was received
+	error?: string // why the resource could not be retrieved
+	timedOut?: boolean // it was not retrieved within the timeout (issue #192)
+	pixels?: PixelMeasures // the measures of the pixels of an image, when the colour checks are asked for (issue #179)
+	elapsedMs?: number // how long the retrieval took
+	status?: number
+	statusText?: string
+	contentType?: string | null // the Content-Type response header
+	digests?: Digests // of the content, for a 2xx response
+	image?: ImageInfo // the image properties read from the content, for a 2xx response
+	url?: string // the URL the response came from, after any redirects
+	signature?: SignatureEvaluation // the X-JWS-Signature of the response, when response signatures are checked
+	expires?: string | null // the Expires response header
+	cacheControl?: string | null // the Cache-Control response header
 	// the content, only when the retrieval is asked to keep it: an XML AIT that is also validated (issue #134), which removes
 	// it once it has been validated, so that it is not kept until the validation finishes
-	text?: string;
-};
+	text?: string
+}
 
 export const digestsOf = (content: Buffer | string): Digests => ({
 	sha1: SHA("sha1").update(content).digest("hex"),
 	sha256: SHA("sha256").update(content).digest("hex"),
-});
+})
 
 /**
  * retrieve a resource, once per validation
@@ -77,12 +93,18 @@ export const digestsOf = (content: Buffer | string): Digests => ({
  * @param {boolean}          pixels       measure the pixels of the image (the colour checks, issue #179)
  * @returns {Promise<ResourceOutcome>} the result of the retrieval. It never rejects
  */
-export function retrieveResource(url: string, validation?: ValidationHandle, keepContent: boolean = false, image: boolean = false, pixels: boolean = false): Promise<ResourceOutcome> {
+export function retrieveResource(
+	url: string,
+	validation?: ValidationHandle,
+	keepContent: boolean = false,
+	image: boolean = false,
+	pixels: boolean = false
+): Promise<ResourceOutcome> {
 	return sharedRetrieval(
 		`resource ${normaliseURL(url)}`,
 		async (): Promise<ResourceOutcome> => {
-			const { response, error, timedOut, elapsedMs } = await safeFetch(url, validation, image ? currentFetchPolicy().imageTimeout : undefined);
-			if (!response) return { ok: false, error, timedOut, elapsedMs };
+			const { response, error, timedOut, elapsedMs } = await safeFetch(url, validation, image ? currentFetchPolicy().imageTimeout : undefined)
+			if (!response) return { ok: false, error, timedOut, elapsedMs }
 			const outcome: ResourceOutcome = {
 				elapsedMs,
 				ok: response.ok,
@@ -92,20 +114,20 @@ export function retrieveResource(url: string, validation?: ValidationHandle, kee
 				url: response.url,
 				expires: response.expires,
 				cacheControl: response.cacheControl,
-			};
-			if (response.ok) {
-				const content = response.buffer();
-				if (keepContent) outcome.text = response.text();
-				outcome.digests = digestsOf(content);
-				outcome.image = readImageInfo(content);
-				if (pixels) outcome.pixels = await measurePixels(content);
-				// the signature is evaluated now, while the content is available, and compared with any policy when reported
-				if (responseSignaturesChecked(validation)) outcome.signature = evaluateSignature(response.jwsSignature, content, response.reportingEndpoints);
 			}
-			return outcome;
+			if (response.ok) {
+				const content = response.buffer()
+				if (keepContent) outcome.text = response.text()
+				outcome.digests = digestsOf(content)
+				outcome.image = readImageInfo(content)
+				if (pixels) outcome.pixels = await measurePixels(content)
+				// the signature is evaluated now, while the content is available, and compared with any policy when reported
+				if (responseSignaturesChecked(validation)) outcome.signature = evaluateSignature(response.jwsSignature, content, response.reportingEndpoints)
+			}
+			return outcome
 		},
 		validation
-	);
+	)
 }
 
 /**
@@ -121,15 +143,15 @@ export function retrieveResource(url: string, validation?: ValidationHandle, kee
  */
 export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string): SignaturePolicy | undefined {
 	if (!element) {
-		errs.addError({ type: APPLICATION, code: "VSP000", message: "ValidateAnySignaturePolicy() called with element==null" });
-		return undefined;
+		errs.addError({ type: APPLICATION, code: "VSP000", message: "ValidateAnySignaturePolicy() called with element==null" })
+		return undefined
 	}
 
-	const policyId = element.attrAnyNsValueOr(dvbi.a_verificationPolicy);
-	if (!policyId) return undefined;
+	const policyId = element.attrAnyNsValueOr(dvbi.a_verificationPolicy)
+	if (!policyId) return undefined
 
 	const inherited = !documentInfo.definesPolicies,
-		policies = inherited ? signaturePoliciesInEffect() : documentInfo.signaturePolicies;
+		policies = inherited ? signaturePoliciesInEffect() : documentInfo.signaturePolicies
 	if (!policies) {
 		errs.addError({
 			type: INFORMATION,
@@ -137,11 +159,11 @@ export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: Fo
 			message: "document type does not define signature policies, and was not reached from a service list that does. ID checking is skipped",
 			fragment: element,
 			key: keys.k_SignaturePolicies,
-		});
-		return undefined;
+		})
+		return undefined
 	}
 
-	const policy = policies.get(policyId);
+	const policy = policies.get(policyId)
 	if (!policy)
 		errs.addError({
 			type: WARNING,
@@ -149,7 +171,7 @@ export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: Fo
 			message: `${policyId.quote()} is not defined in ${inherited ? "the service list that refers to this document" : "this document"}`,
 			fragment: element,
 			key: keys.k_SignaturePolicies,
-		});
+		})
 
 	if (!isHTTSPURL(element.content.trim()))
 		errs.addError({
@@ -158,14 +180,14 @@ export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: Fo
 			message: "Signature validation is only applicable to secure (https) connections",
 			fragment: element,
 			key: keys.k_SignaturePolicies,
-		});
-	return policy;
+		})
+	return policy
 }
 
 export type ResourceCheckCodes = {
-	digest: string; // error code prefix for the content digest checks
-	policy?: string; // error code prefix for the signature policy checks, which are skipped when not given
-};
+	digest: string // error code prefix for the content digest checks
+	policy?: string // error code prefix for the signature policy checks, which are skipped when not given
+}
 
 /**
  * check a resource referenced by an element: its signature policy (@verificationPolicy), its content digests
@@ -183,70 +205,76 @@ export type ResourceCheckCodes = {
  * @param {object}             image         when the resource is an image: its signalled MediaUri@contentType, and its kind
  *                                           when a market can stipulate its size (issue #119)
  */
-export function checkReferencedResource(element: XmlElement, documentInfo: FoundDocumentItems, errs: ErrorList, codes: ResourceCheckCodes, image?: { contentType: string | null; kind?: MarketImageKind }): void {
-	const compareDigests = contentDigestCheck(element, errs, codes.digest);
-	const policy = codes.policy ? ValidateAnySignaturePolicy(element, documentInfo, errs, codes.policy) : undefined;
-	if (!element) return;
+export function checkReferencedResource(
+	element: XmlElement,
+	documentInfo: FoundDocumentItems,
+	errs: ErrorList,
+	codes: ResourceCheckCodes,
+	image?: { contentType: string | null; kind?: MarketImageKind }
+): void {
+	const compareDigests = contentDigestCheck(element, errs, codes.digest)
+	const policy = codes.policy ? ValidateAnySignaturePolicy(element, documentInfo, errs, codes.policy) : undefined
+	if (!element) return
 
 	// with retrieval turned off (the test documents, whose URLs are made up), the attributes are checked, but nothing is
 	// retrieved, so the content is not compared (issue #123). An inline (data:) resource needs no retrieval
 	if (!currentFetchPolicy().retrieveReferencedResources && !isDataURI(element.content.trim())) {
-		compareDigests?.(undefined);
-		return;
+		compareDigests?.(undefined)
+		return
 	}
 
-	const images = currentRequest().images;
+	const images = currentRequest().images
 	const location = element.content.trim(),
-		checkingImage = image != undefined && currentFetchPolicy().checkImages && images != "no";
+		checkingImage = image != undefined && currentFetchPolicy().checkImages && images != "no"
 	// where the image is, for its details (issue #203): the document is only named when it is a traversed one
-	const reference = { document: isOutermostDocument() ? undefined : errs.source, line: element.line };
+	const reference = { document: isOutermostDocument() ? undefined : errs.source, line: element.line }
 	if (isDataURI(location)) {
-		compareDigests?.(digestsOf(parseInlineImageData(element.content)));
+		compareDigests?.(digestsOf(parseInlineImageData(element.content)))
 		if (checkingImage) {
-			checkInlineImage(element, image!.contentType, errs, image!.kind);
+			checkInlineImage(element, image!.contentType, errs, image!.kind)
 			// the pixels of an inline image are measured with the deferred work, as decoding is asynchronous (issue #179)
 			const colours = imageColours(images),
-				content = colours || currentRequest().imageDetails ? inlineImageContent(element) : undefined;
+				content = colours || currentRequest().imageDetails ? inlineImageContent(element) : undefined
 			if (content)
 				deferTask(async () => {
-					const pixels = colours ? await measurePixels(content) : undefined;
-					if (pixels) checkImagePixels(pixels, "the inline image", element, errs);
-					recordInlineImage(readImageInfo(content), pixels, reference);
-				});
+					const pixels = colours ? await measurePixels(content) : undefined
+					if (pixels) checkImagePixels(pixels, "the inline image", element, errs)
+					recordInlineImage(readImageInfo(content), pixels, reference)
+				})
 		}
-		return;
+		return
 	}
 
-	const imageFirst = checkingImage && isHTTPURL(location) && firstReference("image", location);
-	const signed = signedChecks(location, policy);
-	if (!compareDigests && !imageFirst && !signed.signature && !signed.certificates) return;
+	const imageFirst = checkingImage && isHTTPURL(location) && firstReference("image", location)
+	const signed = signedChecks(location, policy)
+	if (!compareDigests && !imageFirst && !signed.signature && !signed.certificates) return
 
 	const validation = currentValidation(),
-		scaling = imageFirst && imageScaling(images);
+		scaling = imageFirst && imageScaling(images)
 	// an XML AIT that is also validated (aits) keeps its content, so that its validation uses this retrieval (issue #134)
-	const keepContent = currentRequest().aits && element.attrAnyNsValueOr(tva.a_contentType) == dvbi.XML_AIT_CONTENT_TYPE;
-	if (signed.certificates) prefetchConnection(location, validation);
+	const keepContent = currentRequest().aits && element.attrAnyNsValueOr(tva.a_contentType) == dvbi.XML_AIT_CONTENT_TYPE
+	if (signed.certificates) prefetchConnection(location, validation)
 	const work = (async () => {
-		const original = await retrieveResource(location, validation, keepContent, image != undefined, imageFirst && imageColours(images));
+		const original = await retrieveResource(location, validation, keepContent, image != undefined, imageFirst && imageColours(images))
 		const target = scaling ? scalingWidth(original) : undefined,
-			request = target ? scaledURL(location, target) : undefined;
-		const scaled = request ? await retrieveResource(request, validation, false, true) : undefined;
-		return { original, target, request, scaled };
-	})();
+			request = target ? scaledURL(location, target) : undefined
+		const scaled = request ? await retrieveResource(request, validation, false, true) : undefined
+		return { original, target, request, scaled }
+	})()
 	deferRetrieval(
 		() => work,
 		async ({ original, target, request, scaled }) => {
-			compareDigests?.(original.ok ? (original.digests ?? null) : null);
-			if (imageFirst) recordImage(location, original, reference, scaled && { requestedWidth: target!, url: request!, outcome: scaled });
+			compareDigests?.(original.ok ? (original.digests ?? null) : null)
+			if (imageFirst) recordImage(location, original, reference, scaled && { requestedWidth: target!, url: request!, outcome: scaled })
 			if (imageFirst && reportImage(original, location, image!.contentType, element, errs, image!.kind) && target && scaled)
-				reportImageScaling(original, target, scaled, location, element, errs);
-			await reportSigned(original, location, policy, signed, element, errs, validation);
+				reportImageScaling(original, target, scaled, location, element, errs)
+			await reportSigned(original, location, policy, signed, element, errs, validation)
 		}
-	);
+	)
 }
 
 // which checks of its signature policy are made for a retrieved resource
-type SignedChecks = { signature: boolean; certificates: boolean };
+type SignedChecks = { signature: boolean; certificates: boolean }
 
 /**
  * the checks of a resource's signature policy that are made: the response to a resource with a signature policy is
@@ -254,19 +282,35 @@ type SignedChecks = { signature: boolean; certificates: boolean };
  * as far as the server and the request ask for them
  */
 function signedChecks(url: string, policy: SignaturePolicy | undefined): SignedChecks {
-	const signed = policy != undefined && isHTTPURL(url) && firstReference(`signed ${policy.policyId}`, url);
-	return { signature: signed && responseSignaturesChecked(), certificates: signed && connectionCertificatesChecked() };
+	const signed = policy != undefined && isHTTPURL(url) && firstReference(`signed ${policy.policyId}`, url)
+	return { signature: signed && responseSignaturesChecked(), certificates: signed && connectionCertificatesChecked() }
 }
 
 /**
  * report the checks of a resource's signature policy, from its retrieval
  */
-async function reportSigned(original: ResourceOutcome, url: string, policy: SignaturePolicy | undefined, checks: SignedChecks, element: XmlElement, errs: ErrorList, validation?: ValidationHandle): Promise<void> {
-	if (!policy) return;
-	const finalURL = original.url ?? url;
+async function reportSigned(
+	original: ResourceOutcome,
+	url: string,
+	policy: SignaturePolicy | undefined,
+	checks: SignedChecks,
+	element: XmlElement,
+	errs: ErrorList,
+	validation?: ValidationHandle
+): Promise<void> {
+	if (!policy) return
+	const finalURL = original.url ?? url
 	if (checks.signature)
-		reportSignature(original.ok ? original.signature : undefined, url, finalURL, policy, element, errs, original.ok ? undefined : (original.error ?? `${original.status} ${original.statusText}`));
-	if (checks.certificates) await reportConnection(element, finalURL, policy, errs, validation);
+		reportSignature(
+			original.ok ? original.signature : undefined,
+			url,
+			finalURL,
+			policy,
+			element,
+			errs,
+			original.ok ? undefined : (original.error ?? `${original.status} ${original.statusText}`)
+		)
+	if (checks.certificates) await reportConnection(element, finalURL, policy, errs, validation)
 }
 
 /**
@@ -281,15 +325,15 @@ async function reportSigned(original: ResourceOutcome, url: string, policy: Sign
  * @param {ErrorList}       errs     where findings are reported
  */
 export function checkSignedLocation(url: string, element: XmlElement, policy: SignaturePolicy, errs: ErrorList): void {
-	const signed = signedChecks(url, policy);
-	if (!signed.signature && !signed.certificates) return;
-	const validation = currentValidation();
-	if (signed.certificates) prefetchConnection(url, validation);
-	const retrieval = retrieveResource(url, validation);
+	const signed = signedChecks(url, policy)
+	if (!signed.signature && !signed.certificates) return
+	const validation = currentValidation()
+	if (signed.certificates) prefetchConnection(url, validation)
+	const retrieval = retrieveResource(url, validation)
 	deferRetrieval(
 		() => retrieval,
 		(original) => reportSigned(original, url, policy, signed, element, errs, validation)
-	);
+	)
 }
 
 /**
@@ -300,8 +344,8 @@ export function checkSignedLocation(url: string, element: XmlElement, policy: Si
  * @returns {SignaturePolicy | undefined} the policy, if the element refers to one that is defined
  */
 export function signaturePolicyOf(element: XmlElement): SignaturePolicy | undefined {
-	const policyId = element?.attrAnyNsValueOr(dvbi.a_verificationPolicy);
-	return policyId ? signaturePoliciesInEffect()?.get(policyId) : undefined;
+	const policyId = element?.attrAnyNsValueOr(dvbi.a_verificationPolicy)
+	return policyId ? signaturePoliciesInEffect()?.get(policyId) : undefined
 }
 
 /**
@@ -316,8 +360,15 @@ export function signaturePolicyOf(element: XmlElement): SignaturePolicy | undefi
  * @param {ErrorList}        errs        where findings are reported (the results of the retrieved document)
  * @param {ValidationHandle} validation  the validation the response belongs to
  */
-export async function checkSignedResponse(element: XmlElement, url: string, response: FetchedResponse, policy: SignaturePolicy, errs: ErrorList, validation?: ValidationHandle): Promise<void> {
+export async function checkSignedResponse(
+	element: XmlElement,
+	url: string,
+	response: FetchedResponse,
+	policy: SignaturePolicy,
+	errs: ErrorList,
+	validation?: ValidationHandle
+): Promise<void> {
 	if (responseSignaturesChecked(validation))
-		reportSignature(evaluateSignature(response.jwsSignature, response.buffer(), response.reportingEndpoints), url, response.url, policy, element, errs);
-	await reportConnection(element, response.url, policy, errs, validation);
+		reportSignature(evaluateSignature(response.jwsSignature, response.buffer(), response.reportingEndpoints), url, response.url, policy, element, errs)
+	await reportConnection(element, response.url, policy, errs, validation)
 }

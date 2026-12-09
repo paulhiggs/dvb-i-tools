@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Check Extension elements in DVB-I Service Lists and Service List Registry responses
  */
 
@@ -18,17 +18,16 @@ import ErrorList from "./error_list.mts"
 export const EXTENSION_LOCATION_SERVICE_LIST_REGISTRY: number = 101,
 	EXTENSION_LOCATION_SERVICE_ELEMENT: number = 201,
 	EXTENSION_LOCATION_DASH_INSTANCE: number = 202,
-	EXTENSION_LOCATION_OTHER_DELIVERY: number = 203;
+	EXTENSION_LOCATION_OTHER_DELIVERY: number = 203
 
-
-export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList, errCode: string) : void {
-	if (!parameterCheck("CheckExtension", extn, null, errs, "CE000")) return;
+export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList, errCode: string): void {
+	if (!parameterCheck("CheckExtension", extn, null, errs, "CE000")) return
 
 	// extension type is checked in schema validation
-	const extn_extensionName = extn.attrAnyNsValueOr(dvbi.a_extensionName);
+	const extn_extensionName = extn.attrAnyNsValueOr(dvbi.a_extensionName)
 	if (!extn_extensionName) return
 
-	const where = (extension: string, location: string) => `${extension} extension only permitted in ${location}`;
+	const where = (extension: string, location: string) => `${extension} extension only permitted in ${location}`
 	switch (extn_extensionName) {
 		case "DVB-HB":
 			if (extLoc != EXTENSION_LOCATION_DASH_INSTANCE)
@@ -37,8 +36,8 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 					message: where("DVB-HB", "DVB DASH service instance"),
 					fragment: extn,
 					key: keys.k_Extensibility,
-				});
-			break;
+				})
+			break
 		case hbbtv.serviceIdentifierTriplet_extension:
 			if (extLoc != EXTENSION_LOCATION_SERVICE_ELEMENT)
 				errs.addError({
@@ -46,8 +45,8 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 					message: where("HbbTV", "Service List"),
 					fragment: extn,
 					key: keys.k_Extensibility,
-				});
-			break;
+				})
+			break
 		case "vnd.apple.mpegurl":
 			if (extLoc != EXTENSION_LOCATION_OTHER_DELIVERY && extLoc != EXTENSION_LOCATION_SERVICE_LIST_REGISTRY)
 				errs.addError({
@@ -55,8 +54,8 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 					message: where("HLS", "Service List Registry or Service List"),
 					fragment: extn,
 					key: keys.k_Extensibility,
-				});
-			break;
+				})
+			break
 		default:
 			errs.addError({
 				type: WARNING,
@@ -64,6 +63,6 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 				key: "unknown extension",
 				fragment: extn,
 				message: `extension ${extn_extensionName.quote()} is not known to this tool`,
-			});
+			})
 	}
 }

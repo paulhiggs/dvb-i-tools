@@ -26,7 +26,7 @@ import type { A177Revision } from "./revisions.mts"
 
 // the most documents a validation traverses, unless the validation sets its own limit. The server sets its own with
 // traversal.maxDocuments of the configuration file (maxTraversalDocuments of the fetch policy, issue #147)
-export const DEFAULT_MAX_TRAVERSAL = 100;
+export const DEFAULT_MAX_TRAVERSAL = 100
 
 export type FetchPolicy = {
 	allowPrivateAddresses: boolean // when false, URLs whose host is a loopback, private, link-local etc. address are refused
@@ -44,7 +44,7 @@ export type FetchPolicy = {
 	// retrieve the resources that a document refers to, for their content digests, signature policies and image checks
 	// (checkReferencedResource()). The test documents turn it off, as the URLs in them are made up (issue #123)
 	retrieveReferencedResources: boolean
-};
+}
 
 const policy: FetchPolicy = {
 	allowPrivateAddresses: true,
@@ -62,26 +62,27 @@ const policy: FetchPolicy = {
 	checkConnectionCertificates: false,
 	checkResponseSignatures: false,
 	retrieveReferencedResources: true,
-};
+}
 
 /*
  * limit on the number of retrievals in progress. Waiting for a slot does not count towards the retrieval timeout
  */
-let activeFetches = 0;
-const waitingFetches: (() => void)[] = [];
+let activeFetches = 0
+const waitingFetches: (() => void)[] = []
 
 async function acquireFetchSlot(): Promise<void> {
 	if (activeFetches < Math.max(1, policy.fetchConcurrency)) {
-		activeFetches++;
-		return;
+		activeFetches++
+		return
 	}
-	await new Promise<void>((resolve) => waitingFetches.push(resolve));
+	await new Promise<void>((resolve) => waitingFetches.push(resolve))
 }
 
 function releaseFetchSlot(): void {
-	const next = waitingFetches.shift();
-	if (next) next(); // the slot passes directly to the next waiting retrieval
-	else activeFetches--;
+	const next = waitingFetches.shift()
+	if (next)
+		next() // the slot passes directly to the next waiting retrieval
+	else activeFetches--
 }
 
 /*
@@ -89,38 +90,38 @@ function releaseFetchSlot(): void {
  * every programme) is not sent more requests at once than it can answer within the timeout. A retrieval waits for its
  * host slot before taking one of the fetchConcurrency slots, so retrievals from other hosts are not held up
  */
-const hostFetches = new Map<string, { active: number; waiting: (() => void)[] }>();
+const hostFetches = new Map<string, { active: number; waiting: (() => void)[] }>()
 
 async function acquireHostSlot(host: string): Promise<void> {
-	let state = hostFetches.get(host);
-	if (!state) hostFetches.set(host, (state = { active: 0, waiting: [] }));
+	let state = hostFetches.get(host)
+	if (!state) hostFetches.set(host, (state = { active: 0, waiting: [] }))
 	if (state.active < Math.max(1, policy.fetchesPerHost)) {
-		state.active++;
-		return;
+		state.active++
+		return
 	}
-	await new Promise<void>((resolve) => state.waiting.push(resolve));
+	await new Promise<void>((resolve) => state.waiting.push(resolve))
 }
 
 function releaseHostSlot(host: string): void {
-	const state = hostFetches.get(host);
-	if (!state) return;
-	const next = state.waiting.shift();
-	if (next) next();
-	else if (--state.active == 0) hostFetches.delete(host);
+	const state = hostFetches.get(host)
+	if (!state) return
+	const next = state.waiting.shift()
+	if (next) next()
+	else if (--state.active == 0) hostFetches.delete(host)
 }
 
 /**
  * update the fetch policy - unspecified values are unchanged
  */
 export function configureFetchPolicy(update: Partial<FetchPolicy>): void {
-	Object.assign(policy, update);
+	Object.assign(policy, update)
 }
 
-export const currentFetchPolicy = (): Readonly<FetchPolicy> => ({ ...policy });
+export const currentFetchPolicy = (): Readonly<FetchPolicy> => ({ ...policy })
 
 // address ranges that should not be reachable from a public validator
-const privateRanges = new BlockList();
-[
+const privateRanges = new BlockList()
+;[
 	["0.0.0.0", 8], // "this" network
 	["10.0.0.0", 8], // RFC 1918
 	["100.64.0.0", 10], // carrier grade NAT
@@ -132,18 +133,18 @@ const privateRanges = new BlockList();
 	["198.18.0.0", 15], // benchmarking
 	["224.0.0.0", 4], // multicast
 	["240.0.0.0", 4], // reserved, includes broadcast
-].forEach(([net, prefix]) => privateRanges.addSubnet(net as string, prefix as number, "ipv4"));
-[
+].forEach(([net, prefix]) => privateRanges.addSubnet(net as string, prefix as number, "ipv4"))
+;[
 	["::", 128], // unspecified
 	["::1", 128], // loopback
 	["fc00::", 7], // unique local
 	["fe80::", 10], // link-local
 	["ff00::", 8], // multicast
-].forEach(([net, prefix]) => privateRanges.addSubnet(net as string, prefix as number, "ipv6"));
+].forEach(([net, prefix]) => privateRanges.addSubnet(net as string, prefix as number, "ipv6"))
 
 // IPv4-mapped IPv6 addresses, as written (::ffff:127.0.0.1) or as normalised by URL (::ffff:7f00:1)
 const IPV4_MAPPED = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i,
-	IPV4_MAPPED_HEX = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i;
+	IPV4_MAPPED_HEX = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i
 
 /**
  * determine if the host part of a URL names this machine or a private/local network address.
@@ -153,23 +154,26 @@ const IPV4_MAPPED = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i,
  * @returns {boolean} true if the host is a local or private address
  */
 export function isPrivateHost(hostname: string): boolean {
-	let host = hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
-	if (host == "localhost" || host.endsWith(".localhost")) return true;
-	const mapped = host.match(IPV4_MAPPED);
-	if (mapped) host = mapped[1];
-	const mappedHex = host.match(IPV4_MAPPED_HEX);
+	let host = hostname
+		.toLowerCase()
+		.replace(/^\[|\]$/g, "")
+		.replace(/\.$/, "")
+	if (host == "localhost" || host.endsWith(".localhost")) return true
+	const mapped = host.match(IPV4_MAPPED)
+	if (mapped) host = mapped[1]
+	const mappedHex = host.match(IPV4_MAPPED_HEX)
 	if (mappedHex) {
 		const hi = parseInt(mappedHex[1], 16),
-			lo = parseInt(mappedHex[2], 16);
-		host = `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`;
+			lo = parseInt(mappedHex[2], 16)
+		host = `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`
 	}
 	switch (isIP(host)) {
 		case 4:
-			return privateRanges.check(host, "ipv4");
+			return privateRanges.check(host, "ipv4")
 		case 6:
-			return privateRanges.check(host, "ipv6");
+			return privateRanges.check(host, "ipv6")
 	}
-	return false;
+	return false
 }
 
 /**
@@ -179,16 +183,16 @@ export function isPrivateHost(hostname: string): boolean {
  * @returns {string | null} null if the URL can be fetched, otherwise the reason it cannot
  */
 export function checkFetchURL(url: unknown): string | null {
-	if (typeof url != "string" || url.length == 0) return "URL not specified";
-	let parsed: URL;
+	if (typeof url != "string" || url.length == 0) return "URL not specified"
+	let parsed: URL
 	try {
-		parsed = new URL(url);
+		parsed = new URL(url)
 	} catch {
-		return `${url} is not a valid URL`;
+		return `${url} is not a valid URL`
 	}
-	if (!["http:", "https:"].includes(parsed.protocol)) return `${url} is not an HTTP(S) URL`;
-	if (!policy.allowPrivateAddresses && isPrivateHost(parsed.hostname)) return `retrieval from local or private addresses is not permitted (${parsed.hostname})`;
-	return null;
+	if (!["http:", "https:"].includes(parsed.protocol)) return `${url} is not an HTTP(S) URL`
+	if (!policy.allowPrivateAddresses && isPrivateHost(parsed.hostname)) return `retrieval from local or private addresses is not permitted (${parsed.hostname})`
+	return null
 }
 
 export type FetchedResponse = {
@@ -203,25 +207,25 @@ export type FetchedResponse = {
 	cacheControl: string | null // the Cache-Control response header (A177r8 clause 5.2.4.4.5)
 	text(): string
 	buffer(): Buffer
-};
+}
 // the result of a retrieval: the response, or why there is none (and whether that is a timeout), and how long it took
-export type SafeFetchResult = { response?: FetchedResponse; error?: string; timedOut?: boolean; elapsedMs?: number };
+export type SafeFetchResult = { response?: FetchedResponse; error?: string; timedOut?: boolean; elapsedMs?: number }
 
 /**
  * read a response body, stopping if it grows beyond the policy limit
  */
 async function readLimitedBody(response: Response, url: string): Promise<Buffer> {
-	const declared = Number(response.headers.get("content-length"));
-	if (declared > policy.maxResponseBytes) throw new Error(`content size at ${url} over limit: ${policy.maxResponseBytes}`);
-	if (!response.body) return Buffer.alloc(0);
-	const chunks: Uint8Array[] = [];
-	let total = 0;
+	const declared = Number(response.headers.get("content-length"))
+	if (declared > policy.maxResponseBytes) throw new Error(`content size at ${url} over limit: ${policy.maxResponseBytes}`)
+	if (!response.body) return Buffer.alloc(0)
+	const chunks: Uint8Array[] = []
+	let total = 0
 	for await (const chunk of response.body) {
-		total += chunk.byteLength;
-		if (total > policy.maxResponseBytes) throw new Error(`content size at ${url} over limit: ${policy.maxResponseBytes}`);
-		chunks.push(chunk);
+		total += chunk.byteLength
+		if (total > policy.maxResponseBytes) throw new Error(`content size at ${url} over limit: ${policy.maxResponseBytes}`)
+		chunks.push(chunk)
 	}
-	return Buffer.concat(chunks);
+	return Buffer.concat(chunks)
 }
 
 /**
@@ -241,25 +245,25 @@ async function readLimitedBody(response: Response, url: string): Promise<Buffer>
  * reachable, and through its budget every result of the validation, long after it has finished (dvb-i-tools #99). The
  * network work does not need the context: the slots and the timing are handled by the caller
  */
-const outsideValidations = AsyncLocalStorage.snapshot();
-const networkWork = <T,>(work: () => Promise<T>): Promise<T> => outsideValidations(work);
+const outsideValidations = AsyncLocalStorage.snapshot()
+const networkWork = <T,>(work: () => Promise<T>): Promise<T> => outsideValidations(work)
 
 export async function withFetchSlots<T>(host: string, work: () => Promise<T>, validation?: ValidationHandle, outcomeOf?: (result: T) => "ok" | "timeout" | "error"): Promise<T> {
-	const key = host.toLowerCase();
-	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget;
-	await acquireHostSlot(key);
-	await acquireFetchSlot();
-	const started = performance.now();
-	let outcome: "ok" | "timeout" | "error" = "error";
+	const key = host.toLowerCase()
+	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget
+	await acquireHostSlot(key)
+	await acquireFetchSlot()
+	const started = performance.now()
+	let outcome: "ok" | "timeout" | "error" = "error"
 	try {
-		const result = await networkWork(work);
-		outcome = outcomeOf ? outcomeOf(result) : "ok";
-		return result;
+		const result = await networkWork(work)
+		outcome = outcomeOf ? outcomeOf(result) : "ok"
+		return result
 	} finally {
-		releaseFetchSlot();
-		releaseHostSlot(key);
+		releaseFetchSlot()
+		releaseHostSlot(key)
 		// counted in the timing of the validation, like a retrieval
-		if (budget) recordFetch(budget, key, performance.now() - started, outcome);
+		if (budget) recordFetch(budget, key, performance.now() - started, outcome)
 	}
 }
 
@@ -273,23 +277,23 @@ export async function withFetchSlots<T>(host: string, work: () => Promise<T>, va
  * @returns {Promise<SafeFetchResult>} either the response (which may have a non-2xx status) or the reason the retrieval did not happen or failed
  */
 export async function safeFetch(url: string, validation?: ValidationHandle, timeoutMs?: number, options?: ValidationOptions): Promise<SafeFetchResult> {
-	const refused = checkFetchURL(url);
-	if (refused) return { error: refused };
+	const refused = checkFetchURL(url)
+	if (refused) return { error: refused }
 	// the retrieval is counted in the timing of the validation it is made for
-	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget;
-	const host = new URL(url).host.toLowerCase(); // checkFetchURL() has parsed the URL
-	const headers = { "User-Agent": requestUserAgent(options ?? budget?.request).value };
-	await acquireHostSlot(host);
-	await acquireFetchSlot();
-	const started = performance.now();
-	let outcome: "ok" | "timeout" | "error" = "error";
-	const timeout = timeoutMs ?? policy.timeout;
+	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget
+	const host = new URL(url).host.toLowerCase() // checkFetchURL() has parsed the URL
+	const headers = { "User-Agent": requestUserAgent(options ?? budget?.request).value }
+	await acquireHostSlot(host)
+	await acquireFetchSlot()
+	const started = performance.now()
+	let outcome: "ok" | "timeout" | "error" = "error"
+	const timeout = timeoutMs ?? policy.timeout
 	try {
 		const { resp, body } = await networkWork(async () => {
-			const resp = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
-			return { resp, body: await readLimitedBody(resp, url) };
-		});
-		outcome = "ok";
+			const resp = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) })
+			return { resp, body: await readLimitedBody(resp, url) }
+		})
+		outcome = "ok"
 		return {
 			response: {
 				ok: resp.ok,
@@ -305,15 +309,19 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
 				buffer: () => body,
 			},
 			elapsedMs: performance.now() - started,
-		};
+		}
 	} catch (error) {
-		const timedOut = error instanceof Error && error.name == "TimeoutError";
-		if (timedOut) outcome = "timeout";
-		return { error: timedOut ? `timeout after ${timeout}ms retrieving ${url}` : `${error instanceof Error ? error.message : error}`, timedOut, elapsedMs: performance.now() - started };
+		const timedOut = error instanceof Error && error.name == "TimeoutError"
+		if (timedOut) outcome = "timeout"
+		return {
+			error: timedOut ? `timeout after ${timeout}ms retrieving ${url}` : `${error instanceof Error ? error.message : error}`,
+			timedOut,
+			elapsedMs: performance.now() - started,
+		}
 	} finally {
-		releaseFetchSlot();
-		releaseHostSlot(host);
-		if (budget) recordFetch(budget, host, performance.now() - started, outcome);
+		releaseFetchSlot()
+		releaseHostSlot(host)
+		if (budget) recordFetch(budget, host, performance.now() - started, outcome)
 	}
 }
 
@@ -331,56 +339,56 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
  * were registered, so the results are reported in the same order and nesting as when the tasks ran sequentially.
  */
 type DeferredTask = {
-	retrieve?: () => Promise<unknown>;
-	complete: (retrieved: unknown) => Promise<void>;
-};
-type SettledRetrieval = { value: unknown } | { error: unknown };
+	retrieve?: () => Promise<unknown>
+	complete: (retrieved: unknown) => Promise<void>
+}
+type SettledRetrieval = { value: unknown } | { error: unknown }
 
 // something that records the results of a requested traversal, and counts how many times the URL is referenced
-export type TraversalRequest = { references?: number };
+export type TraversalRequest = { references?: number }
 
 // the retrievals made from one host during a validation
-type HostFetches = { durations: number[]; timeouts: number; errors: number };
+type HostFetches = { durations: number[]; timeouts: number; errors: number }
 
 function recordFetch(budget: TraversalBudget, host: string, duration: number, outcome: "ok" | "timeout" | "error"): void {
-	let fetches = budget.fetches.get(host);
-	if (!fetches) budget.fetches.set(host, (fetches = { durations: [], timeouts: 0, errors: 0 }));
-	fetches.durations.push(duration);
-	if (outcome == "timeout") fetches.timeouts++;
-	else if (outcome == "error") fetches.errors++;
+	let fetches = budget.fetches.get(host)
+	if (!fetches) budget.fetches.set(host, (fetches = { durations: [], timeouts: 0, errors: 0 }))
+	fetches.durations.push(duration)
+	if (outcome == "timeout") fetches.timeouts++
+	else if (outcome == "error") fetches.errors++
 }
 
 export type HostTiming = {
-	host: string;
-	requests: number;
-	totalMs: number; // the time spent retrieving from the host (retrievals from different hosts overlap)
-	averageMs: number;
-	p95Ms: number; // 95% of the retrievals took this long or less
-	maxMs: number;
-	timeouts: number;
-	errors: number; // network errors other than timeouts (an HTTP error status is not counted)
-};
+	host: string
+	requests: number
+	totalMs: number // the time spent retrieving from the host (retrievals from different hosts overlap)
+	averageMs: number
+	p95Ms: number // 95% of the retrievals took this long or less
+	maxMs: number
+	timeouts: number
+	errors: number // network errors other than timeouts (an HTTP error status is not counted)
+}
 
 // how long a validation took, and the retrievals it made (including those of the documents it traversed)
 export type ValidationTiming = {
-	durationMs: number;
-	documentsTraversed: number;
-	resourcesRetrieved: number; // referenced resources (images, applications...) retrieved, each once
-	imagesChecked: number;
-	requests: number;
-	timeouts: number;
-	errors: number;
-	hosts: HostTiming[]; // slowest (most time spent) first
-};
+	durationMs: number
+	documentsTraversed: number
+	resourcesRetrieved: number // referenced resources (images, applications...) retrieved, each once
+	imagesChecked: number
+	requests: number
+	timeouts: number
+	errors: number
+	hosts: HostTiming[] // slowest (most time spent) first
+}
 
 // how referenced images are checked: not at all, retrieved and checked (the default), also requested scaled to check that
 // the server scales them (A177r8 clause 5.2.8.2.2, which doubles the image requests), and either with their pixels decoded
 // for the colour checks (issue #179)
-export type ImageChecking = "no" | "yes" | "scaled" | "colour" | "scaled-colour";
-export const IMAGE_CHECKING: ImageChecking[] = ["no", "yes", "scaled", "colour", "scaled-colour"];
+export type ImageChecking = "no" | "yes" | "scaled" | "colour" | "scaled-colour"
+export const IMAGE_CHECKING: ImageChecking[] = ["no", "yes", "scaled", "colour", "scaled-colour"]
 // whether a choice asks for the scaled request, and for the colour checks
-export const imageScaling = (images: ImageChecking): boolean => images == "scaled" || images == "scaled-colour";
-export const imageColours = (images: ImageChecking): boolean => images == "colour" || images == "scaled-colour";
+export const imageScaling = (images: ImageChecking): boolean => images == "scaled" || images == "scaled-colour"
+export const imageColours = (images: ImageChecking): boolean => images == "colour" || images == "scaled-colour"
 
 /**
  * the choices made for a whole validation by the request that started it. They are set once, by the outermost validation,
@@ -388,26 +396,26 @@ export const imageColours = (images: ImageChecking): boolean => images == "colou
  * validators' options (e.g. SL_Validator_Options), which are the way a caller gives them
  */
 export type ValidationRequest = {
-	traverse: boolean; // validate the documents referenced from the document (default false)
-	maxTraversal: number; // the most documents to traverse (Infinity for no limit; default the fetch policy's)
-	maxTraversalDepth: number; // the deepest level of documents to traverse into: at most, and by default, the fetch policy's
-	connectionCertificates: boolean; // check HTTPS certificate chains against signature policies, when the server does (default true)
-	responseSignatures: boolean; // check X-JWS-Signature of responses against signature policies, when the server does (default true)
-	images: ImageChecking; // how referenced images are checked (default "yes")
-	imageDetails: boolean; // keep the details of each image checked, for the results (default false, issue #203)
-	aits: boolean; // retrieve and validate the XML AITs that the documents refer to (default false, issue #134)
-	market?: string; // the id of the market the documents are validated for (default none: the A177 baseline, issue #119)
-	uaRevision: string; // the A177 revision in the User-Agent of every retrieval, or "none" (default the market's or the configuration's, issue #208)
+	traverse: boolean // validate the documents referenced from the document (default false)
+	maxTraversal: number // the most documents to traverse (Infinity for no limit; default the fetch policy's)
+	maxTraversalDepth: number // the deepest level of documents to traverse into: at most, and by default, the fetch policy's
+	connectionCertificates: boolean // check HTTPS certificate chains against signature policies, when the server does (default true)
+	responseSignatures: boolean // check X-JWS-Signature of responses against signature policies, when the server does (default true)
+	images: ImageChecking // how referenced images are checked (default "yes")
+	imageDetails: boolean // keep the details of each image checked, for the results (default false, issue #203)
+	aits: boolean // retrieve and validate the XML AITs that the documents refer to (default false, issue #134)
+	market?: string // the id of the market the documents are validated for (default none: the A177 baseline, issue #119)
+	uaRevision: string // the A177 revision in the User-Agent of every retrieval, or "none" (default the market's or the configuration's, issue #208)
 	// the id of the market whose User-Agent is used, when it is not the market of the validation: the default market of the
 	// deployment, for a document of /check that the form's market does not apply to (issue #208)
-	uaMarket?: string;
-	imageVariant?: string; // the image_variant added to each request for a document (default none, issue #153): a value of image_variants.mts
-	report_schema_version: boolean; // report the state of each document's schema (default true)
-	log_prefix?: string; // where the outermost document is archived (default none); traversed documents are not archived
-};
+	uaMarket?: string
+	imageVariant?: string // the image_variant added to each request for a document (default none, issue #153): a value of image_variants.mts
+	report_schema_version: boolean // report the state of each document's schema (default true)
+	log_prefix?: string // where the outermost document is archived (default none); traversed documents are not archived
+}
 
 // the choices of a request, as a caller gives them: any that are left out take their default
-export type ValidationOptions = Partial<ValidationRequest>;
+export type ValidationOptions = Partial<ValidationRequest>
 
 /**
  * the id of the market a validation is for, as it is defined (e.g. "DE" for "de")
@@ -417,10 +425,10 @@ export type ValidationOptions = Partial<ValidationRequest>;
  * @throws {Error} when no market has the id (a request names only a market that is defined: getMarket())
  */
 function requestedMarket(id: string | undefined): string | undefined {
-	if (id == undefined || id.trim().length == 0) return undefined;
-	const market = findMarket(id);
-	if (!market) throw new Error(`the market "${id}" is not defined`);
-	return market.id;
+	if (id == undefined || id.trim().length == 0) return undefined
+	const market = findMarket(id)
+	if (!market) throw new Error(`the market "${id}" is not defined`)
+	return market.id
 }
 
 /**
@@ -430,7 +438,7 @@ function requestedMarket(id: string | undefined): string | undefined {
  * @param {A177Revision} revision  the A177 revision of the document
  * @returns {MarketSettings} the settings
  */
-export const currentMarket = (revision: A177Revision): MarketSettings => marketSettings(currentRequest().market, revision);
+export const currentMarket = (revision: A177Revision): MarketSettings => marketSettings(currentRequest().market, revision)
 
 /**
  * the User-Agent of the retrievals of a validation (issue #208)
@@ -441,10 +449,10 @@ export const currentMarket = (revision: A177Revision): MarketSettings => marketS
  */
 export function requestUserAgent(options: ValidationOptions = {}): { revision: string; value: string } {
 	const id = options.uaMarket ?? options.market,
-		market = id ? findMarket(id) : undefined;
-	const { uaRevision, parseErr } = chooseUserAgentRevision(options.uaRevision, policy.userAgent.revision, market);
-	if (parseErr) throw new Error(parseErr.join("\n"));
-	return { revision: uaRevision, value: validationUserAgent(uaRevision, policy.userAgent, market) };
+		market = id ? findMarket(id) : undefined
+	const { uaRevision, parseErr } = chooseUserAgentRevision(options.uaRevision, policy.userAgent.revision, market)
+	if (parseErr) throw new Error(parseErr.join("\n"))
+	return { revision: uaRevision, value: validationUserAgent(uaRevision, policy.userAgent, market) }
 }
 
 /**
@@ -466,7 +474,7 @@ export const validationRequest = (options: ValidationOptions = {}): ValidationRe
 	imageVariant: options.imageVariant,
 	report_schema_version: options.report_schema_version ?? true,
 	log_prefix: options.log_prefix,
-});
+})
 
 /**
  * read a limit on the number of documents to traverse: a positive whole number, or "unlimited"
@@ -475,28 +483,28 @@ export const validationRequest = (options: ValidationOptions = {}): ValidationRe
  * @returns {number | undefined} the limit (Infinity for "unlimited"), or undefined if the value is not valid
  */
 export function parseTraversalLimit(value: unknown): number | undefined {
-	if (typeof value != "string") return undefined;
-	const v = value.trim().toLowerCase();
-	if (v == "unlimited") return Infinity;
-	return /^[1-9][0-9]*$/.test(v) ? Number(v) : undefined;
+	if (typeof value != "string") return undefined
+	const v = value.trim().toLowerCase()
+	if (v == "unlimited") return Infinity
+	return /^[1-9][0-9]*$/.test(v) ? Number(v) : undefined
 }
 
 type TraversalBudget = {
-	request: ValidationRequest;
-	started: number; // when the validation started (performance.now())
-	fetches: Map<string, HostFetches>; // the retrievals made for the validation, by host
-	documents: number; // number of documents retrieved by traversal
-	traversed: Set<string>; // URLs of the documents retrieved by traversal
-	requested: Map<string, TraversalRequest>; // the first request to traverse into each URL
-	retrievals: Map<string, Promise<unknown>>; // retrievals shared by the checks of a validation, by key (see sharedRetrieval())
-	images: Map<string, ImageDetails>; // the details of the images checked, in the order reported (see recordImageDetails())
-	referenced: Set<string>; // resources that have been checked, by kind and URL (see firstReference())
-	observer?: ValidationObserver; // follows the progress of the validation (see observeValidation())
-	stopped?: boolean; // set by stopAllValidations(), when the server is shutting down
-};
+	request: ValidationRequest
+	started: number // when the validation started (performance.now())
+	fetches: Map<string, HostFetches> // the retrievals made for the validation, by host
+	documents: number // number of documents retrieved by traversal
+	traversed: Set<string> // URLs of the documents retrieved by traversal
+	requested: Map<string, TraversalRequest> // the first request to traverse into each URL
+	retrievals: Map<string, Promise<unknown>> // retrievals shared by the checks of a validation, by key (see sharedRetrieval())
+	images: Map<string, ImageDetails> // the details of the images checked, in the order reported (see recordImageDetails())
+	referenced: Set<string> // resources that have been checked, by kind and URL (see firstReference())
+	observer?: ValidationObserver // follows the progress of the validation (see observeValidation())
+	stopped?: boolean // set by stopAllValidations(), when the server is shutting down
+}
 
 // the validations in progress, so they can be stopped when the server shuts down
-const activeValidations = new Set<TraversalBudget>();
+const activeValidations = new Set<TraversalBudget>()
 
 /**
  * stop every validation in progress, e.g. when the server is shutting down: as when a validation is cancelled, the deferred
@@ -505,8 +513,8 @@ const activeValidations = new Set<TraversalBudget>();
  * @returns {number} the number of validations stopped
  */
 export function stopAllValidations(): number {
-	for (const budget of activeValidations) budget.stopped = true;
-	return activeValidations.size;
+	for (const budget of activeValidations) budget.stopped = true
+	return activeValidations.size
 }
 
 /**
@@ -514,16 +522,16 @@ export function stopAllValidations(): number {
  * optional. The document methods are called from traversal.mts with the results (ErrorList) of each traversed document
  */
 export interface ValidationObserver {
-	attached?(validation: ValidationHandle): void; // the validation has started (its handle gives validationTiming())
-	rulesChecked?(): void; // the outermost document's own rules have been checked; its deferred work (traversal...) follows
-	requested?(document: ErrorList, parent: ErrorList): void; // a traversal into a document has been requested
-	started?(document: ErrorList): void; // a traversed document has been retrieved, and is being validated
-	finished?(document: ErrorList): void; // a traversed document, and the documents it traversed into, have been validated
-	skipped?(document: ErrorList): void; // a requested document was not traversed, as a traversal limit was reached
-	readonly cancelled?: boolean; // when true, the validation stops: deferred work that has not been done is dropped
+	attached?(validation: ValidationHandle): void // the validation has started (its handle gives validationTiming())
+	rulesChecked?(): void // the outermost document's own rules have been checked; its deferred work (traversal...) follows
+	requested?(document: ErrorList, parent: ErrorList): void // a traversal into a document has been requested
+	started?(document: ErrorList): void // a traversed document has been retrieved, and is being validated
+	finished?(document: ErrorList): void // a traversed document, and the documents it traversed into, have been validated
+	skipped?(document: ErrorList): void // a requested document was not traversed, as a traversal limit was reached
+	readonly cancelled?: boolean // when true, the validation stops: deferred work that has not been done is dropped
 }
 
-const observing = new AsyncLocalStorage<ValidationObserver>(); // the observer for validations started by observeValidation()
+const observing = new AsyncLocalStorage<ValidationObserver>() // the observer for validations started by observeValidation()
 
 /**
  * run work (a call to a validator) so that the validation it starts is followed by an observer
@@ -532,7 +540,7 @@ const observing = new AsyncLocalStorage<ValidationObserver>(); // the observer f
  * @param {() => Promise<T>}   work      the work, which starts one (outermost) validation
  * @returns {Promise<T>} the result of the work
  */
-export const observeValidation = <T,>(observer: ValidationObserver, work: () => Promise<T>): Promise<T> => observing.run(observer, work);
+export const observeValidation = <T,>(observer: ValidationObserver, work: () => Promise<T>): Promise<T> => observing.run(observer, work)
 
 /**
  * the reason a traversal is not performed, as reported to the user
@@ -543,51 +551,62 @@ export const observeValidation = <T,>(observer: ValidationObserver, work: () => 
  *   TRAV003  the maximum number of traversed documents has been reached
  */
 export type TraversalRefusal = {
-	code: string;
-	message: string;
-};
+	code: string
+	message: string
+}
 
-const refusal = (code: string, url: string, reason: string): TraversalRefusal => ({ code, message: `traversal into ${url} skipped, ${reason}` });
+const refusal = (code: string, url: string, reason: string): TraversalRefusal => ({ code, message: `traversal into ${url} skipped, ${reason}` })
 
 // compare URLs in their normalised form, so trivially different spellings of the same URL are treated as one
 const normaliseURL = (url: string): string => {
 	try {
-		return new URL(url).href;
+		return new URL(url).href
 	} catch {
-		return url;
+		return url
 	}
-};
+}
 
 // what a retrieval shared within a validation is replaced with once the validation has finished
-const RELEASED: Promise<unknown> = Promise.resolve(undefined);
-const runningScope = new AsyncLocalStorage<ValidationScope>(); // the scope whose deferred tasks are being performed
-const openScopes: ValidationScope[] = []; // scopes whose synchronous rules are being checked (innermost last)
+const RELEASED: Promise<unknown> = Promise.resolve(undefined)
+const runningScope = new AsyncLocalStorage<ValidationScope>() // the scope whose deferred tasks are being performed
+const openScopes: ValidationScope[] = [] // scopes whose synchronous rules are being checked (innermost last)
 
 export class ValidationScope {
-	readonly depth: number; // 0 for the document being validated, 1 for a document it references, ...
+	readonly depth: number // 0 for the document being validated, 1 for a document it references, ...
 	// the depth counted against maxTraversalDepth: the depth, except that the next page of a paginated response (A177 clause
 	// 6.9) is at the depth of the first page, so that every page of the response can be traversed
-	readonly traversalDepth: number;
-	readonly budget: TraversalBudget; // shared by all the scopes of one validation
+	readonly traversalDepth: number
+	readonly budget: TraversalBudget // shared by all the scopes of one validation
 	// the signature policies that @verificationPolicy references are resolved against: those defined by the document being
 	// validated (a service list or registry), or else those of the document that traversed into it
-	signaturePolicies: ReadonlyMap<string, SignaturePolicy> | undefined;
+	signaturePolicies: ReadonlyMap<string, SignaturePolicy> | undefined
 	// the A177 revision whose market settings apply to the document being validated (issue #119): its own, or else that of
 	// the document that traversed into it (a content guide document takes that of its service list)
-	revision: A177Revision | undefined;
-	#tasks: DeferredTask[] = [];
-	#open = true;
+	revision: A177Revision | undefined
+	#tasks: DeferredTask[] = []
+	#open = true
 
 	private constructor(parent: ValidationScope | undefined, options: ValidationOptions, nextPage: boolean) {
-		this.depth = parent ? parent.depth + 1 : 0;
-		this.traversalDepth = parent ? parent.traversalDepth + (nextPage ? 0 : 1) : 0;
-		this.signaturePolicies = parent?.signaturePolicies;
-		this.revision = parent?.revision;
-		if (parent) this.budget = parent.budget;
+		this.depth = parent ? parent.depth + 1 : 0
+		this.traversalDepth = parent ? parent.traversalDepth + (nextPage ? 0 : 1) : 0
+		this.signaturePolicies = parent?.signaturePolicies
+		this.revision = parent?.revision
+		if (parent) this.budget = parent.budget
 		else {
-			this.budget = { request: validationRequest(options), started: performance.now(), fetches: new Map<string, HostFetches>(), documents: 0, traversed: new Set<string>(), requested: new Map<string, TraversalRequest>(), retrievals: new Map<string, Promise<unknown>>(), images: new Map<string, ImageDetails>(), referenced: new Set<string>(), observer: observing.getStore() };
-			this.budget.observer?.attached?.(this.budget);
-			activeValidations.add(this.budget);
+			this.budget = {
+				request: validationRequest(options),
+				started: performance.now(),
+				fetches: new Map<string, HostFetches>(),
+				documents: 0,
+				traversed: new Set<string>(),
+				requested: new Map<string, TraversalRequest>(),
+				retrievals: new Map<string, Promise<unknown>>(),
+				images: new Map<string, ImageDetails>(),
+				referenced: new Set<string>(),
+				observer: observing.getStore(),
+			}
+			this.budget.observer?.attached?.(this.budget)
+			activeValidations.add(this.budget)
 		}
 	}
 
@@ -600,13 +619,13 @@ export class ValidationScope {
 	 *                                      traversal depth is that of the page that refers to it
 	 */
 	static open(options: ValidationOptions = {}, nextPage = false): ValidationScope {
-		const scope = new ValidationScope(runningScope.getStore(), options, nextPage);
-		openScopes.push(scope);
-		return scope;
+		const scope = new ValidationScope(runningScope.getStore(), options, nextPage)
+		openScopes.push(scope)
+		return scope
 	}
 
 	defer(task: DeferredTask): void {
-		this.#tasks.push(task);
+		this.#tasks.push(task)
 	}
 
 	/**
@@ -614,14 +633,14 @@ export class ValidationScope {
 	 * tasks, and the tasks are completed in the order they were registered
 	 */
 	async finish(): Promise<void> {
-		this.#close();
-		const observer = this.budget.observer;
-		const stopped = () => this.budget.stopped || observer?.cancelled;
-		if (this.depth == 0) observer?.rulesChecked?.();
-		const started: { task: DeferredTask; retrieval: Promise<SettledRetrieval> }[] = [];
+		this.#close()
+		const observer = this.budget.observer
+		const stopped = () => this.budget.stopped || observer?.cancelled
+		if (this.depth == 0) observer?.rulesChecked?.()
+		const started: { task: DeferredTask; retrieval: Promise<SettledRetrieval> }[] = []
 		const startAhead = () => {
 			while (started.length < Math.max(1, policy.fetchConcurrency) && this.#tasks.length > 0 && !stopped()) {
-				const task = this.#tasks.shift()!;
+				const task = this.#tasks.shift()!
 				// the retrieve part is started in this scope, so claimTraversal() counts it against this validation.
 				// Its synchronous start (e.g. claiming the budget) runs now, so claims are made in registration order
 				const retrieval: Promise<SettledRetrieval> = task.retrieve
@@ -629,38 +648,38 @@ export class ValidationScope {
 							(value) => ({ value }),
 							(error) => ({ error })
 						)
-					: Promise.resolve({ value: undefined });
-				started.push({ task, retrieval });
+					: Promise.resolve({ value: undefined })
+				started.push({ task, retrieval })
 			}
-		};
-		startAhead();
+		}
+		startAhead()
 		while (started.length > 0) {
-			const { task, retrieval } = started.shift()!;
-			const settled = await retrieval;
+			const { task, retrieval } = started.shift()!
+			const settled = await retrieval
 			// a cancelled validation (e.g. the client has gone away) or one stopped as the server shuts down drops the work not
 			// yet done; retrievals in progress finish but are not used
 			if (stopped()) {
-				this.#tasks.length = 0;
-				return;
+				this.#tasks.length = 0
+				return
 			}
-			startAhead(); // keep the window full while this task is completed
-			if ("error" in settled) throw settled.error;
-			await runningScope.run(this, () => task.complete(settled.value));
+			startAhead() // keep the window full while this task is completed
+			if ("error" in settled) throw settled.error
+			await runningScope.run(this, () => task.complete(settled.value))
 		}
 	}
 
 	#close(): void {
-		if (!this.#open) return;
-		this.#open = false;
-		const ix = openScopes.lastIndexOf(this);
-		if (ix != -1) openScopes.splice(ix, 1);
+		if (!this.#open) return
+		this.#open = false
+		const ix = openScopes.lastIndexOf(this)
+		if (ix != -1) openScopes.splice(ix, 1)
 	}
 
 	[Symbol.dispose](): void {
-		this.#close();
+		this.#close()
 		if (this.depth == 0) {
-			activeValidations.delete(this.budget);
-			this.#release();
+			activeValidations.delete(this.budget)
+			this.#release()
 		}
 	}
 
@@ -671,12 +690,12 @@ export class ValidationScope {
 	 * Something that still refers to the scope (see networkWork()) then keeps only a small record (dvb-i-tools #99)
 	 */
 	#release(): void {
-		const budget = this.budget;
-		budget.requested.clear();
-		budget.traversed.clear();
-		budget.images.clear();
-		for (const key of budget.retrievals.keys()) budget.retrievals.set(key, RELEASED);
-		budget.observer = undefined;
+		const budget = this.budget
+		budget.requested.clear()
+		budget.traversed.clear()
+		budget.images.clear()
+		for (const key of budget.retrievals.keys()) budget.retrievals.set(key, RELEASED)
+		budget.observer = undefined
 	}
 
 	/**
@@ -684,7 +703,7 @@ export class ValidationScope {
 	 * traversed. Call after finish() of the validation's own (outermost) scope
 	 */
 	timing(): ValidationTiming {
-		return validationTiming(this.budget);
+		return validationTiming(this.budget)
 	}
 
 	/**
@@ -694,7 +713,7 @@ export class ValidationScope {
 	 * @returns {ImageDetails[] | undefined} the details, or undefined when there are none, or they were not asked for
 	 */
 	imageDetails(): ImageDetails[] | undefined {
-		return this.budget.images.size > 0 ? [...this.budget.images.values()] : undefined;
+		return this.budget.images.size > 0 ? [...this.budget.images.values()] : undefined
 	}
 }
 
@@ -705,10 +724,10 @@ export class ValidationScope {
  * @returns {ValidationTiming} the timing so far
  */
 export function validationTiming(validation: ValidationHandle): ValidationTiming {
-	const budget = validation as TraversalBudget;
+	const budget = validation as TraversalBudget
 	const hosts: HostTiming[] = [...budget.fetches].map(([host, f]) => {
-		const sorted = [...f.durations].sort((a, b) => a - b);
-		const total = sorted.reduce((a, b) => a + b, 0);
+		const sorted = [...f.durations].sort((a, b) => a - b)
+		const total = sorted.reduce((a, b) => a + b, 0)
 		return {
 			host,
 			requests: sorted.length,
@@ -718,10 +737,10 @@ export function validationTiming(validation: ValidationHandle): ValidationTiming
 			maxMs: Math.round(sorted[sorted.length - 1]),
 			timeouts: f.timeouts,
 			errors: f.errors,
-		};
-	});
-	hosts.sort((a, b) => b.totalMs - a.totalMs);
-	const keys = (set: Iterable<string>, prefix: string) => [...set].filter((k) => k.startsWith(prefix)).length;
+		}
+	})
+	hosts.sort((a, b) => b.totalMs - a.totalMs)
+	const keys = (set: Iterable<string>, prefix: string) => [...set].filter((k) => k.startsWith(prefix)).length
 	return {
 		durationMs: Math.round(performance.now() - budget.started),
 		documentsTraversed: budget.documents,
@@ -731,7 +750,7 @@ export function validationTiming(validation: ValidationHandle): ValidationTiming
 		timeouts: hosts.reduce((n, h) => n + h.timeouts, 0),
 		errors: hosts.reduce((n, h) => n + h.errors, 0),
 		hosts,
-	};
+	}
 }
 
 /**
@@ -739,15 +758,15 @@ export function validationTiming(validation: ValidationHandle): ValidationTiming
  *
  * @returns {ValidationObserver | undefined} the observer, if the validation has one
  */
-export const currentObserver = (): ValidationObserver | undefined => (openScopes.at(-1) ?? runningScope.getStore())?.budget.observer;
+export const currentObserver = (): ValidationObserver | undefined => (openScopes.at(-1) ?? runningScope.getStore())?.budget.observer
 
 /**
  * register work to be done when the current validation finishes its synchronous rules
  */
 export function deferTask(task: () => Promise<void>): void {
-	const scope = openScopes.at(-1);
-	if (!scope) throw new Error("deferTask() called outside a validation scope");
-	scope.defer({ complete: task });
+	const scope = openScopes.at(-1)
+	if (!scope) throw new Error("deferTask() called outside a validation scope")
+	scope.defer({ complete: task })
 }
 
 /**
@@ -759,9 +778,9 @@ export function deferTask(task: () => Promise<void>): void {
  * @param {(retrieved: T) => Promise<void>} complete  uses the retrieved result (validation, error reporting)
  */
 export function deferRetrieval<T>(retrieve: () => Promise<T>, complete: (retrieved: T) => Promise<void>): void {
-	const scope = openScopes.at(-1);
-	if (!scope) throw new Error("deferRetrieval() called outside a validation scope");
-	scope.defer({ retrieve, complete: complete as (retrieved: unknown) => Promise<void> });
+	const scope = openScopes.at(-1)
+	if (!scope) throw new Error("deferRetrieval() called outside a validation scope")
+	scope.defer({ retrieve, complete: complete as (retrieved: unknown) => Promise<void> })
 }
 
 /**
@@ -776,11 +795,11 @@ export function deferRetrieval<T>(retrieve: () => Promise<T>, complete: (retriev
  * @returns {TraversalRefusal | null} null if the traversal can be scheduled, otherwise the reason it cannot
  */
 export function allowTraversal(url: string, nextPage = false): TraversalRefusal | null {
-	const scope = openScopes.at(-1);
-	if (!scope) return refusal("TRAV000", url, "traversal requested outside a validation");
-	const depth = scope.budget.request.maxTraversalDepth;
-	if (scope.traversalDepth + (nextPage ? 0 : 1) > depth) return refusal("TRAV002", url, `maximum traversal depth (${depth}) reached`);
-	return null;
+	const scope = openScopes.at(-1)
+	if (!scope) return refusal("TRAV000", url, "traversal requested outside a validation")
+	const depth = scope.budget.request.maxTraversalDepth
+	if (scope.traversalDepth + (nextPage ? 0 : 1) > depth) return refusal("TRAV002", url, `maximum traversal depth (${depth}) reached`)
+	return null
 }
 
 /**
@@ -793,11 +812,11 @@ export function allowTraversal(url: string, nextPage = false): TraversalRefusal 
  *                                         undefined if the URL has not been requested before
  */
 export function repeatedTraversal(url: string): TraversalRequest | undefined {
-	const scope = openScopes.at(-1);
-	if (!scope) return undefined;
-	const first = scope.budget.requested.get(normaliseURL(url));
-	if (first) first.references = (first.references ?? 1) + 1;
-	return first;
+	const scope = openScopes.at(-1)
+	if (!scope) return undefined
+	const first = scope.budget.requested.get(normaliseURL(url))
+	if (first) first.references = (first.references ?? 1) + 1
+	return first
 }
 
 /**
@@ -810,10 +829,10 @@ export function repeatedTraversal(url: string): TraversalRequest | undefined {
  * @param {boolean}          nextPage  the document is the next page of a paginated response (see allowTraversal())
  */
 export function recordTraversal(url: string, request: TraversalRequest, nextPage = false): void {
-	const scope = openScopes.at(-1);
-	if (!scope || allowTraversal(url, nextPage)) return;
-	request.references = 1;
-	scope.budget.requested.set(normaliseURL(url), request);
+	const scope = openScopes.at(-1)
+	if (!scope || allowTraversal(url, nextPage)) return
+	request.references = 1
+	scope.budget.requested.set(normaliseURL(url), request)
 }
 
 /**
@@ -824,18 +843,18 @@ export function recordTraversal(url: string, request: TraversalRequest, nextPage
  * @returns {TraversalRefusal | null} null if the document can be retrieved, otherwise the reason it cannot
  */
 export function claimTraversal(url: string): TraversalRefusal | null {
-	const scope = runningScope.getStore();
-	if (!scope) return refusal("TRAV000", url, "traversal performed outside a validation");
-	const key = normaliseURL(url);
-	if (scope.budget.traversed.has(key)) return { code: "TRAV001", message: `skipped - ${url} already validated` };
-	const limit = scope.budget.request.maxTraversal;
-	if (scope.budget.documents >= limit) return refusal("TRAV003", url, `maximum number of traversed documents (${limit}) reached`);
-	scope.budget.documents++;
-	scope.budget.traversed.add(key);
-	return null;
+	const scope = runningScope.getStore()
+	if (!scope) return refusal("TRAV000", url, "traversal performed outside a validation")
+	const key = normaliseURL(url)
+	if (scope.budget.traversed.has(key)) return { code: "TRAV001", message: `skipped - ${url} already validated` }
+	const limit = scope.budget.request.maxTraversal
+	if (scope.budget.documents >= limit) return refusal("TRAV003", url, `maximum number of traversed documents (${limit}) reached`)
+	scope.budget.documents++
+	scope.budget.traversed.add(key)
+	return null
 }
 
-export type TraversalRetrieval = SafeFetchResult & { refused?: TraversalRefusal };
+export type TraversalRetrieval = SafeFetchResult & { refused?: TraversalRefusal }
 
 /**
  * perform a retrieval once per validation: the first call with a key starts it, and later calls with the same key (in
@@ -851,14 +870,14 @@ export type TraversalRetrieval = SafeFetchResult & { refused?: TraversalRefusal 
  * @returns {Promise<T>} the result of the retrieval
  */
 export function sharedRetrieval<T>(key: string, retrieve: () => Promise<T>, validation?: ValidationHandle): Promise<T> {
-	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget;
-	if (!budget) return retrieve();
-	let retrieval = budget.retrievals.get(key) as Promise<T> | undefined;
+	const budget = (validation as TraversalBudget | undefined) ?? (runningScope.getStore() ?? openScopes.at(-1))?.budget
+	if (!budget) return retrieve()
+	let retrieval = budget.retrievals.get(key) as Promise<T> | undefined
 	if (!retrieval) {
-		retrieval = retrieve();
-		budget.retrievals.set(key, retrieval);
+		retrieval = retrieve()
+		budget.retrievals.set(key, retrieval)
 	}
-	return retrieval;
+	return retrieval
 }
 
 /**
@@ -871,15 +890,15 @@ export function sharedRetrieval<T>(key: string, retrieve: () => Promise<T>, vali
  * @returns {boolean} true for the first reference to the URL (and outside a validation), false for a repeat
  */
 export function firstReference(kind: string, url: string, validation?: ValidationHandle): boolean {
-	const budget = (validation as TraversalBudget | undefined) ?? openScopes.at(-1)?.budget;
-	if (!budget) return true;
-	const key = `${kind} ${normaliseURL(url)}`;
-	if (budget.referenced.has(key)) return false;
-	budget.referenced.add(key);
-	return true;
+	const budget = (validation as TraversalBudget | undefined) ?? openScopes.at(-1)?.budget
+	if (!budget) return true
+	const key = `${kind} ${normaliseURL(url)}`
+	if (budget.referenced.has(key)) return false
+	budget.referenced.add(key)
+	return true
 }
 
-export { normaliseURL };
+export { normaliseURL }
 
 /**
  * keep the details of an image for the results, when the validation asks for them (imageDetails, issue #203)
@@ -888,10 +907,10 @@ export { normaliseURL };
  * @param {Function} details  gives the details. It is only called when they are kept
  */
 export function recordImageDetails(url: string | undefined, details: () => ImageDetails): void {
-	const budget = (openScopes.at(-1) ?? runningScope.getStore())?.budget;
-	if (!budget?.request.imageDetails) return;
-	const key = url == undefined ? `inline ${budget.images.size}` : normaliseURL(url);
-	if (!budget.images.has(key)) budget.images.set(key, details());
+	const budget = (openScopes.at(-1) ?? runningScope.getStore())?.budget
+	if (!budget?.request.imageDetails) return
+	const key = url == undefined ? `inline ${budget.images.size}` : normaliseURL(url)
+	if (!budget.images.has(key)) budget.images.set(key, details())
 }
 
 /**
@@ -900,8 +919,8 @@ export function recordImageDetails(url: string | undefined, details: () => Image
  * into
  */
 export function setSignaturePolicies(policies: ReadonlyMap<string, SignaturePolicy>): void {
-	const scope = openScopes.at(-1);
-	if (scope) scope.signaturePolicies = policies;
+	const scope = openScopes.at(-1)
+	if (scope) scope.signaturePolicies = policies
 }
 
 /**
@@ -911,7 +930,7 @@ export function setSignaturePolicies(policies: ReadonlyMap<string, SignaturePoli
  * @returns {ReadonlyMap<string, SignaturePolicy> | undefined} the policies, or undefined if there are none in effect
  */
 export function signaturePoliciesInEffect(): ReadonlyMap<string, SignaturePolicy> | undefined {
-	return (openScopes.at(-1) ?? runningScope.getStore())?.signaturePolicies;
+	return (openScopes.at(-1) ?? runningScope.getStore())?.signaturePolicies
 }
 
 /**
@@ -922,8 +941,8 @@ export function signaturePoliciesInEffect(): ReadonlyMap<string, SignaturePolicy
  * @param {A177Revision} revision  the revision
  */
 export function setDocumentRevision(revision: A177Revision): void {
-	const scope = openScopes.at(-1);
-	if (scope) scope.revision = revision;
+	const scope = openScopes.at(-1)
+	if (scope) scope.revision = revision
 }
 
 /**
@@ -932,7 +951,7 @@ export function setDocumentRevision(revision: A177Revision): void {
  * @returns {A177Revision | undefined} the revision, or undefined when it is not known (yet)
  */
 export function documentRevision(): A177Revision | undefined {
-	return (openScopes.at(-1) ?? runningScope.getStore())?.revision;
+	return (openScopes.at(-1) ?? runningScope.getStore())?.revision
 }
 
 /**
@@ -944,10 +963,10 @@ export function documentRevision(): A177Revision | undefined {
  */
 export function marketSeverityOf(code: string): { severity: MarketSeverity; market: string } | undefined {
 	const market = currentRequest().market,
-		revision = documentRevision();
-	if (market == undefined || revision == undefined) return undefined;
-	const severity = marketSeverity(marketSettings(market, revision), code);
-	return severity ? { severity, market } : undefined;
+		revision = documentRevision()
+	if (market == undefined || revision == undefined) return undefined
+	const severity = marketSeverity(marketSettings(market, revision), code)
+	return severity ? { severity, market } : undefined
 }
 
 /**
@@ -958,12 +977,12 @@ export function marketSeverityOf(code: string): { severity: MarketSeverity; mark
  */
 export function marketFindingOf(code: string): MarketFinding | undefined {
 	const market = currentRequest().market,
-		findings = market == undefined ? undefined : findMarket(market)?.findings;
-	return findings && Object.hasOwn(findings, code) ? findings[code] : undefined;
+		findings = market == undefined ? undefined : findMarket(market)?.findings
+	return findings && Object.hasOwn(findings, code) ? findings[code] : undefined
 }
 
 // identifies a validation (with its nested validations), for sharedRetrieval()
-export type ValidationHandle = object;
+export type ValidationHandle = object
 
 /**
  * the validation whose rules are being checked, or whose deferred work is being performed
@@ -971,7 +990,7 @@ export type ValidationHandle = object;
  * @returns {ValidationHandle | undefined} the validation, or undefined outside a validation
  */
 export function currentValidation(): ValidationHandle | undefined {
-	return (openScopes.at(-1) ?? runningScope.getStore())?.budget;
+	return (openScopes.at(-1) ?? runningScope.getStore())?.budget
 }
 
 /**
@@ -981,35 +1000,32 @@ export function currentValidation(): ValidationHandle | undefined {
  * @returns {Readonly<ValidationRequest>} the choices, which are the defaults outside a validation
  */
 export function currentRequest(): Readonly<ValidationRequest> {
-	return (openScopes.at(-1) ?? runningScope.getStore())?.budget.request ?? validationRequest();
+	return (openScopes.at(-1) ?? runningScope.getStore())?.budget.request ?? validationRequest()
 }
 
 /**
  * the choices of a validation, given its handle (from currentValidation()), or else of the validation whose rules are being
  * checked. Use when the call is made after the rule that requested it, e.g. when a retrieval has completed
  */
-export const requestFor = (validation?: ValidationHandle): Readonly<ValidationRequest> =>
-	(validation as TraversalBudget | undefined)?.request ?? currentRequest();
+export const requestFor = (validation?: ValidationHandle): Readonly<ValidationRequest> => (validation as TraversalBudget | undefined)?.request ?? currentRequest()
 
 /**
  * whether HTTPS certificate chains are checked against signature policies for a validation: the server must enable the
  * check (checkConnectionCertificates), and the request must not turn it off
  */
-export const connectionCertificatesChecked = (validation?: ValidationHandle): boolean =>
-	policy.checkConnectionCertificates && requestFor(validation).connectionCertificates;
+export const connectionCertificatesChecked = (validation?: ValidationHandle): boolean => policy.checkConnectionCertificates && requestFor(validation).connectionCertificates
 
 /**
  * whether response signatures (X-JWS-Signature) are checked against signature policies for a validation: the server must
  * enable the check (checkResponseSignatures), and the request must not turn it off
  */
-export const responseSignaturesChecked = (validation?: ValidationHandle): boolean =>
-	policy.checkResponseSignatures && requestFor(validation).responseSignatures;
+export const responseSignaturesChecked = (validation?: ValidationHandle): boolean => policy.checkResponseSignatures && requestFor(validation).responseSignatures
 
 /**
  * whether the document whose rules are being checked is the one the validation was requested for, rather than one it
  * traversed into. Only that document is archived (log_prefix)
  */
-export const isOutermostDocument = (): boolean => (openScopes.at(-1)?.depth ?? 0) == 0;
+export const isOutermostDocument = (): boolean => (openScopes.at(-1)?.depth ?? 0) == 0
 
 /**
  * the retrieve part of a traversal (for deferRetrieval): claim the document against the validation's budget, then
@@ -1019,7 +1035,7 @@ export const isOutermostDocument = (): boolean => (openScopes.at(-1)?.depth ?? 0
  * @returns {Promise<TraversalRetrieval>} the refusal, or the result of the retrieval
  */
 export async function retrieveTraversal(url: string): Promise<TraversalRetrieval> {
-	const refused = claimTraversal(url);
-	if (refused) return { refused };
-	return await safeFetch(url);
+	const refused = claimTraversal(url)
+	if (refused) return { refused }
+	return await safeFetch(url)
 }

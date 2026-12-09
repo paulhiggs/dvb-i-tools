@@ -4,15 +4,15 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Definitions made by TV-Anytime in versions of ETSI TS 102 822-3-1
  */
 
 import { mpeg7 } from "./MPEG7_definitions.mts"
 
-export const TVA_CSmetadata: string = "urn:tva:metadata:cs";
+export const TVA_CSmetadata: string = "urn:tva:metadata:cs"
 
-export const tva = new class {
+export const tva = new (class {
 	SYNOPSIS_BRIEF_LABEL: string = "brief"
 	SYNOPSIS_BRIEF_LENGTH: number = 30
 	SYNOPSIS_SHORT_LABEL: string = "short"
@@ -208,7 +208,7 @@ export const tva = new class {
 	a_href: string = "href"
 	a_index: string = "index"
 	a_integrity: string = "integrity"
-	a_lang= mpeg7.a_lang
+	a_lang = mpeg7.a_lang
 	a_length: string = "length"
 	a_maximum: string = "maximum"
 	a_metadataOriginIDRef: string = "metadataOriginIDRef"
@@ -238,15 +238,15 @@ export const tva = new class {
 	t_ProgramGroupTypeType: string = "ProgramGroupTypeType"
 
 	cs_PromotionalStillImage: string = `${TVA_CSmetadata}:HowRelatedCS:2012:19`
-};
+})()
 
 const tvaBaseMemberOfTypeAttributes: string[] = [tva.a_crid, tva.a_index],
 	tvaControlledTermTypeAttributes: string[] = [tva.a_href],
 	tvafragmentIdentificationAttributes: string[] = [tva.a_fragmentId, tva.a_fragmentVersion, tva.a_fragmentExpirationDate],
 	tvaExtendedURITypeAttributes: string[] = [tva.a_contentType, tva.a_uriType, tva.a_integrity, tva.a_verificationPolicy],
-	mpeg7UniqueIDTypeAttributes: string[] = [mpeg7.a_type, mpeg7.a_organization, mpeg7.a_authority, mpeg7.a_encoding];
+	mpeg7UniqueIDTypeAttributes: string[] = [mpeg7.a_type, mpeg7.a_organization, mpeg7.a_authority, mpeg7.a_encoding]
 
-export const tvaEA = new class {
+export const tvaEA = new (class {
 	// EA = Element-Attributes - the attributes that are defiend for each element
 	AudioAttributes: string[] = []
 	AudioLanguage: string[] = [tva.a_purpose, mpeg7.a_type, mpeg7.a_supplemental]
@@ -256,7 +256,9 @@ export const tvaEA = new class {
 	EpisodeOf: string[] = tvaBaseMemberOfTypeAttributes
 	ExplanatoryText: string[] = [tva.a_length, tva.a_lang]
 	Genre: string[] = [tva.a_type, tva.a_metadataOriginIDRef].concat(tvaControlledTermTypeAttributes)
-	GroupInformation: string[] = [tva.a_groupId, tva.a_lang, tva.a_ordered, tva.a_numOfItems, tva.a_metadataOriginIDRef, tva.a_serviceIDRef].concat(tvafragmentIdentificationAttributes)
+	GroupInformation: string[] = [tva.a_groupId, tva.a_lang, tva.a_ordered, tva.a_numOfItems, tva.a_metadataOriginIDRef, tva.a_serviceIDRef].concat(
+		tvafragmentIdentificationAttributes
+	)
 	GroupType: string[] = [tva.a_type, tva.a_value]
 	HowRelated: string[] = tvaControlledTermTypeAttributes
 	Keyword: string[] = [tva.a_lang, tva.a_type, tva.a_metadataOriginIDRef]
@@ -277,12 +279,12 @@ export const tvaEA = new class {
 	StillPictureFormat: string[] = [tva.a_horizontalSize, tva.a_verticalSize, tva.a_href]
 	Synopsis: string[] = [tva.a_length, tva.a_lang]
 	Title: string[] = [tva.a_type, tva.a_lang]
-};
+})()
 
-const ProgramLocationType: string[] = [tva.e_Program, tva.e_ProgramURL, tva.e_AuxiliaryURL, tva.e_InstanceMetadataId, tva.e_InstanceDescription];
-export const BaseAccessibilityAttributesType: string[] = [tva.e_AppInformation, tva.e_Personalisation];
+const ProgramLocationType: string[] = [tva.e_Program, tva.e_ProgramURL, tva.e_AuxiliaryURL, tva.e_InstanceMetadataId, tva.e_InstanceDescription]
+export const BaseAccessibilityAttributesType: string[] = [tva.e_AppInformation, tva.e_Personalisation]
 
-export const tvaEC = new class {
+export const tvaEC = new (class {
 	// EC = Element-Children - the child elements or each element
 	AccessibilityAttributes: string[] = [
 		tva.e_SubtitleAttributes,
@@ -308,13 +310,7 @@ export const tvaEC = new class {
 		tva.e_AccessibilityAttributes,
 	]
 	CaptioningAttributes: string[] = [tva.e_Coding, tva.e_BitRate]
-	CreditsItem: string[] = [
-		tva.e_PersonName, "PersonNameIDRef", 
-		tva.e_OrganizationName, "OrganizationNameIDRef", 
-		tva.e_Character, 
-		"PresentationRole", 
-		tva.e_RelatedMaterial,
-	]
+	CreditsItem: string[] = [tva.e_PersonName, "PersonNameIDRef", tva.e_OrganizationName, "OrganizationNameIDRef", tva.e_Character, "PresentationRole", tva.e_RelatedMaterial]
 	BasicDescription: string[] = [
 		tva.e_Title,
 		tva.e_MediaTitle,
@@ -421,10 +417,20 @@ export const tvaEC = new class {
 		tva.e_LastShowing,
 		tva.e_Free,
 	].concat(ProgramLocationType)
-	BroadcastEvent =  this.ScheduleEvent
+	BroadcastEvent = this.ScheduleEvent
 	ScreenReaderAttributes: string[] = [tva.e_Purpose, tva.e_ScreenReaderLanguage].concat(BaseAccessibilityAttributesType)
 	SigningAttributes: string[] = [tva.e_Coding, tva.e_SignLanguage, tva.e_Closed].concat(BaseAccessibilityAttributesType)
 	SpokenSubtitlesAttributes: string[] = [tva.e_AudioAttributes].concat(BaseAccessibilityAttributesType)
 	SubtitleAttributes: string[] = [tva.e_Carriage, tva.e_Coding, tva.e_SubtitleLanguage, tva.e_Purpose, tva.e_SuitableForTTS].concat(BaseAccessibilityAttributesType)
-	VideoAttributes: string[] = [tva.e_Coding, tva.e_Scan, tva.e_HorizontalSize, tva.e_VerticalSize, tva.e_AspectRatio, tva.e_Color, tva.e_FrameRate, tva.e_BitRate, tva.e_BitsPerSample]
-};
+	VideoAttributes: string[] = [
+		tva.e_Coding,
+		tva.e_Scan,
+		tva.e_HorizontalSize,
+		tva.e_VerticalSize,
+		tva.e_AspectRatio,
+		tva.e_Color,
+		tva.e_FrameRate,
+		tva.e_BitRate,
+		tva.e_BitsPerSample,
+	]
+})()

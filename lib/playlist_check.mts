@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Check a play list (A177r8bis clause 5.7.1). A playlist is given to /validate_pl or /check, or reached from the
  * UriBasedLocation of a DASH service instance of a service list validated with traversal (issue #174)
  */
@@ -35,27 +35,26 @@ import type { StatsType, LoadOptions } from "./globals.mts"
 export type PL_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse; contentType?: string }
 
 export default class PlaylistCheck {
-	#numRequests;
+	#numRequests
 
 	constructor(opts: LoadOptions) {
-		LoadSLschemas(opts);
-		LoadMarkets(opts);
-		this.#numRequests = 0;
+		LoadSLschemas(opts)
+		LoadMarkets(opts)
+		this.#numRequests = 0
 	}
 
-	stats() : StatsType {
-		return {numRequests: this.#numRequests};
+	stats(): StatsType {
+		return { numRequests: this.#numRequests }
 	}
 
-
-	/*private*/ #doSchemaVerification(Playlist: XmlDocument, errs: ErrorList, errCode: string, report_schema_version: boolean = true) : boolean {
-		const x = SL_GetSchema(Playlist.root.namespaceUri);
+	/*private*/ #doSchemaVerification(Playlist: XmlDocument, errs: ErrorList, errCode: string, report_schema_version: boolean = true): boolean {
+		const x = SL_GetSchema(Playlist.root.namespaceUri)
 		if (x && x.schema) {
-			SchemaCheck(Playlist, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(Playlist.root.namespaceUri)}`);
-			if (report_schema_version) SchemaVersionCheck(Playlist, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(Playlist.root.namespaceUri)));
-			return true;
+			SchemaCheck(Playlist, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(Playlist.root.namespaceUri)}`)
+			if (report_schema_version) SchemaVersionCheck(Playlist, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(Playlist.root.namespaceUri)))
+			return true
 		}
-		return false;
+		return false
 	}
 
 	/**
@@ -67,25 +66,24 @@ export default class PlaylistCheck {
 	 *                      log_prefix            the first part of the logging location (or null if no logging)
 	 *                      report_schema_version report the state of the schema in the error/warning list
 	 */
-	/*public*/ async doValidatePlaylist(PLtext: string, errs: ErrorList, options: PL_Validator_Options = {}) : Promise<void> {
-		this.#numRequests++;
+	/*public*/ async doValidatePlaylist(PLtext: string, errs: ErrorList, options: PL_Validator_Options = {}): Promise<void> {
+		this.#numRequests++
 		// collects any network work, performed once the rules below have been checked
-		using scope = ValidationScope.open(options);
-		const request = currentRequest();
+		using scope = ValidationScope.open(options)
+		const request = currentRequest()
 		if (!PLtext) {
 			errs.addError({
 				type: APPLICATION,
 				code: "PL000",
 				message: "doValidatePlaylist() called with PLtext==null",
-			});
-			return;
+			})
+			return
 		}
 
-
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
-		using PL = SchemaLoad(PLtext, errs, "PL001");
-		if (!PL) return;
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false);
+		using PL = SchemaLoad(PLtext, errs, "PL001")
+		if (!PL) return
+		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (PL.root.name !== dvbi.e_Playlist) {
 			errs.addError({
@@ -95,8 +93,8 @@ export default class PlaylistCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.7.1",
 				description: `the root element of the play list XML instance document must be ${dvbi.e_Playlist.elementize()}`,
-			});
-			return;
+			})
+			return
 		}
 
 		if (!PL.root.namespaceUri) {
@@ -107,20 +105,20 @@ export default class PlaylistCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.4.1",
 				description: `the namespace for ${dvbi.e_Playlist.elementize()} is required to ensure appropriate syntax and semantic checking`,
-			});
-			return;
+			})
+			return
 		}
 
-		const ns = PL.root.namespaceUri;
+		const ns = PL.root.namespaceUri
 		// the market settings of its revision apply to the findings of the playlist (issue #119)
-		setDocumentRevision(SL_SchemaVersion(ns));
+		setDocumentRevision(SL_SchemaVersion(ns))
 		// a revision that the market does not permit is reported, and the playlist is not validated (decision 29)
-		if (refusedRevision(SL_SchemaVersion(ns), PL.root as XmlElement, errs)) return;
+		if (refusedRevision(SL_SchemaVersion(ns), PL.root as XmlElement, errs)) return
 		// the Content-Type of the response it came in, when it has one (issue #174): the @contentType of its reference, or the
 		// media type of a playlist in its revision
 		if (options.documentResponse) {
-			const expected = options.contentType ?? (SL_SchemaVersion(ns) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST);
-			checkPlaylistResponse(options.documentResponse, expected, options.contentType != undefined, options.documentUrl, PL.root as XmlElement, errs);
+			const expected = options.contentType ?? (SL_SchemaVersion(ns) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST)
+			checkPlaylistResponse(options.documentResponse, expected, options.contentType != undefined, options.documentUrl, PL.root as XmlElement, errs)
 		}
 
 		if (!this.#doSchemaVerification(PL as XmlDocument, errs, "PL005", request.report_schema_version)) {
@@ -128,33 +126,29 @@ export default class PlaylistCheck {
 				code: "PL010",
 				message: `Unsupported namespace ${ns.quote()}`,
 				key: keys.k_XSDValidation,
-			});
-			return;
+			})
+			return
 		}
-		const Playlist = PL.root as XmlElement;
+		const Playlist = PL.root as XmlElement
 
 		// <Playlist><PlaylistEntry>: the URL of a DVB-DASH MPD. In A177r8bis it is a uriWithVerificationPolicy, whose
 		// @verificationPolicy is one of the signature policies of the service list that refers to the playlist (issue #174). It has
 		// no @integrity, so the content digest check (PL013) only applies to one that the schema reports
-		const documentInfo = new FoundDocumentItems(false);
+		const documentInfo = new FoundDocumentItems(false)
 		Playlist.forEachNamedChildElement(dvbi.e_PlaylistEntry, (PlaylistEntry) => {
-			if (!isHTTPURL(PlaylistEntry.content))
-				errs.addError(
-					InvalidURL(PlaylistEntry.content, PlaylistEntry, dvbi.e_PlaylistEntry.elementize(), "PL012")
-				);
-			checkReferencedResource(PlaylistEntry, documentInfo, errs, { digest: "PL013", policy: "PL014" });
-		});
+			if (!isHTTPURL(PlaylistEntry.content)) errs.addError(InvalidURL(PlaylistEntry.content, PlaylistEntry, dvbi.e_PlaylistEntry.elementize(), "PL012"))
+			checkReferencedResource(PlaylistEntry, documentInfo, errs, { digest: "PL013", policy: "PL014" })
+		})
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
-		await scope.finish();
+		await scope.finish()
 		// the outermost validation reports how long it took, including the documents it traversed
 		if (scope.depth == 0) {
-			errs.timing = scope.timing();
-			errs.images = scope.imageDetails();
-			errs.market = marketSummary(scope.budget.request.market);
+			errs.timing = scope.timing()
+			errs.images = scope.imageDetails()
+			errs.market = marketSummary(scope.budget.request.market)
 		}
 	}
-
 
 	/**
 	 * validate a playlist that a service list refers to (issue #174), as a traversed document: retrieved after the rules of
@@ -166,26 +160,28 @@ export default class PlaylistCheck {
 	 * @param {ErrorList}  errs         the results of the traversed playlist (from nestedTraversal())
 	 */
 	/* public */ validatePlaylist(Location: XmlElement, requestUrl: string, contentType: string, errs: ErrorList): void {
-		const limited = allowTraversal(requestUrl);
+		const limited = allowTraversal(requestUrl)
 		if (limited) {
-			errs.addError({ code: limited.code, type: WARNING, message: limited.message, fragment: Location, key: keys.k_Traversal });
-			traversalSkipped(errs);
-			return;
+			errs.addError({ code: limited.code, type: WARNING, message: limited.message, fragment: Location, key: keys.k_Traversal })
+			traversalSkipped(errs)
+			return
 		}
-		deferRetrieval(() => retrieveTraversal(requestUrl), async ({ refused, response: resp, error }) => {
-			if (refused) {
-				errs.addError({ code: refused.code, type: WARNING, message: refused.message, fragment: Location, key: keys.k_Traversal });
-				traversalSkipped(errs);
-				return;
+		deferRetrieval(
+			() => retrieveTraversal(requestUrl),
+			async ({ refused, response: resp, error }) => {
+				if (refused) {
+					errs.addError({ code: refused.code, type: WARNING, message: refused.message, fragment: Location, key: keys.k_Traversal })
+					traversalSkipped(errs)
+					return
+				}
+				traversalStarted(errs)
+				if (error) errs.addError({ code: "VPL001", message: `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal })
+				if (resp) {
+					if (resp.ok) await this.doValidatePlaylist(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), contentType })
+					else errs.addError({ code: "VPL002", message: `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_Traversal })
+				}
+				traversalFinished(errs)
 			}
-			traversalStarted(errs);
-			if (error)
-				errs.addError({ code: "VPL001", message: `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal });
-			if (resp) {
-				if (resp.ok) await this.doValidatePlaylist(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), contentType });
-				else errs.addError({ code: "VPL002", message: `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_Traversal });
-			}
-			traversalFinished(errs);
-		});
+		)
 	}
 }

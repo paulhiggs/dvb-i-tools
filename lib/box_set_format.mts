@@ -14,20 +14,20 @@
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-export const FORMAT_PARAMETER = "format";
+export const FORMAT_PARAMETER = "format"
 export const FORMAT_PAGINATED = "paginated",
-	FORMAT_GROUPED = "grouped";
-export type BoxSetFormat = typeof FORMAT_PAGINATED | typeof FORMAT_GROUPED;
-const FORMATS: readonly string[] = [FORMAT_PAGINATED, FORMAT_GROUPED];
+	FORMAT_GROUPED = "grouped"
+export type BoxSetFormat = typeof FORMAT_PAGINATED | typeof FORMAT_GROUPED
+const FORMATS: readonly string[] = [FORMAT_PAGINATED, FORMAT_GROUPED]
 
 // the value of the format parameter of a URL, or undefined if it has none (or the URL cannot be parsed)
 const formatParameter = (url: string): string | undefined => {
 	try {
-		return new URL(url).searchParams.get(FORMAT_PARAMETER) ?? undefined;
+		return new URL(url).searchParams.get(FORMAT_PARAMETER) ?? undefined
 	} catch {
-		return undefined;
+		return undefined
 	}
-};
+}
 
 /**
  * the format of the Box Set Contents response to a request: that of its format parameter, or the default (paginated)
@@ -37,9 +37,9 @@ const formatParameter = (url: string): string | undefined => {
  * @returns {BoxSetFormat | undefined} the format, or undefined when the URL has a value that is not a format
  */
 export function boxSetFormat(url: string): BoxSetFormat | undefined {
-	const value = formatParameter(url);
-	if (value == undefined) return FORMAT_PAGINATED;
-	return FORMATS.includes(value) ? (value as BoxSetFormat) : undefined;
+	const value = formatParameter(url)
+	if (value == undefined) return FORMAT_PAGINATED
+	return FORMATS.includes(value) ? (value as BoxSetFormat) : undefined
 }
 
 /**
@@ -51,11 +51,11 @@ export function boxSetFormat(url: string): BoxSetFormat | undefined {
  * @returns {string} the URL with a format
  */
 export function withBoxSetFormat(url: string): string {
-	if (formatParameter(url) != undefined) return url;
-	const hash = url.indexOf("#");
-	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)];
-	const separator = !base.includes("?") ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&";
-	return `${base}${separator}${FORMAT_PARAMETER}=${FORMAT_PAGINATED}${fragment}`;
+	if (formatParameter(url) != undefined) return url
+	const hash = url.indexOf("#")
+	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)]
+	const separator = !base.includes("?") ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&"
+	return `${base}${separator}${FORMAT_PARAMETER}=${FORMAT_PAGINATED}${fragment}`
 }
 
 /**
@@ -65,8 +65,8 @@ export function withBoxSetFormat(url: string): string {
  * @returns {object} the URL to request, or why it is refused (a format that is not paginated or grouped)
  */
 export function boxSetRequest(url: string): { url?: string; parseErr?: string[] } {
-	const value = formatParameter(url);
+	const value = formatParameter(url)
 	if (value != undefined && !FORMATS.includes(value))
-		return { parseErr: [`the format ${value.quote()} of the URL is not ${FORMAT_PAGINATED.quote()} or ${FORMAT_GROUPED.quote()} (A177 clause 6.8.4.2)`] };
-	return { url: withBoxSetFormat(url) };
+		return { parseErr: [`the format ${value.quote()} of the URL is not ${FORMAT_PAGINATED.quote()} or ${FORMAT_GROUPED.quote()} (A177 clause 6.8.4.2)`] }
+	return { url: withBoxSetFormat(url) }
 }

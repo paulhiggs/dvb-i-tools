@@ -31,16 +31,16 @@ import {} from "./string-extensions.mts"
 
 // the parts that the configuration and a market can give. The others are fixed: the capabilities and the last field are
 // reserved for future use, and the software version is that of the validator
-export type UserAgentNames = { vendorName: string; modelName: string; familyName: string; hardwareVersion: string };
-export type UserAgentSettings = Readonly<UserAgentNames & { revision: string }>; // the default revision: "" for the latest
+export type UserAgentNames = { vendorName: string; modelName: string; familyName: string; hardwareVersion: string }
+export type UserAgentSettings = Readonly<UserAgentNames & { revision: string }> // the default revision: "" for the latest
 
 // the revision that asks for a User-Agent that does not identify a DVB-I client
-export const NO_REVISION = "none";
+export const NO_REVISION = "none"
 
-const SOFTWARE_VERSION: string = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options)).version;
+const SOFTWARE_VERSION: string = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options)).version
 
 // the CPU architecture and the name of the operating system. Its version is not given, so that the servers are not told it
-const HARDWARE_VERSION = `${os.arch()} ${os.type()}`.replace(/[^\x20-\x7e]|[;()]/g, "").trim() || "unknown";
+const HARDWARE_VERSION = `${os.arch()} ${os.type()}`.replace(/[^\x20-\x7e]|[;()]/g, "").trim() || "unknown"
 
 export const DEFAULT_USER_AGENT_SETTINGS: UserAgentSettings = Object.freeze({
 	revision: "",
@@ -48,14 +48,14 @@ export const DEFAULT_USER_AGENT_SETTINGS: UserAgentSettings = Object.freeze({
 	modelName: "DVB-I-Validator",
 	familyName: "DVB-I Tools",
 	hardwareVersion: HARDWARE_VERSION,
-});
+})
 
 // the name of a revision in a request, a market and the configuration: r0 ... r8
-const nameOf = (revision: A177Revision): string => `r${revision.level}`;
-const revisionNamed = (name: string): A177Revision | undefined => A177Revision.all.find((r) => nameOf(r) == name);
-export const USER_AGENT_REVISIONS: readonly string[] = Object.freeze(A177Revision.all.map(nameOf));
+const nameOf = (revision: A177Revision): string => `r${revision.level}`
+const revisionNamed = (name: string): A177Revision | undefined => A177Revision.all.find((r) => nameOf(r) == name)
+export const USER_AGENT_REVISIONS: readonly string[] = Object.freeze(A177Revision.all.map(nameOf))
 
-const normalised = (value: string): string => value.trim().toLowerCase();
+const normalised = (value: string): string => value.trim().toLowerCase()
 
 /**
  * check a name of the User-Agent, from the configuration or a market. It cannot be empty (A177r8 clause 4.6.2, and for the
@@ -64,8 +64,8 @@ const normalised = (value: string): string => value.trim().toLowerCase();
  * @returns {string | undefined} what is wrong with it (to follow its name), or undefined when it is valid
  */
 export function userAgentNameProblem(value: unknown): string | undefined {
-	const valid = typeof value == "string" && value.trim().length > 0 && /^[\x20-\x7e]*$/.test(value) && !/[;()]/.test(value);
-	return valid ? undefined : `must be printable ASCII text that is not empty, without ";", "(" or ")"`;
+	const valid = typeof value == "string" && value.trim().length > 0 && /^[\x20-\x7e]*$/.test(value) && !/[;()]/.test(value)
+	return valid ? undefined : `must be printable ASCII text that is not empty, without ";", "(" or ")"`
 }
 
 /**
@@ -74,13 +74,13 @@ export function userAgentNameProblem(value: unknown): string | undefined {
  * @returns {string | undefined} what is wrong with it (to follow its name), or undefined when it is valid
  */
 export function userAgentRevisionProblem(value: unknown): string | undefined {
-	const valid = typeof value == "string" && (normalised(value) == NO_REVISION || revisionNamed(normalised(value)) != undefined);
-	return valid ? undefined : `must be a revision of A177 (${USER_AGENT_REVISIONS.join(", ")}) or "${NO_REVISION}"`;
+	const valid = typeof value == "string" && (normalised(value) == NO_REVISION || revisionNamed(normalised(value)) != undefined)
+	return valid ? undefined : `must be a revision of A177 (${USER_AGENT_REVISIONS.join(", ")}) or "${NO_REVISION}"`
 }
 
 // the revisions a request for a market can ask for, as well as "none": those that the market permits
 export const permittedUserAgentRevisions = (market: Pick<Market, "permitted"> | undefined): readonly string[] =>
-	market?.permitted ? market.permitted.map(nameOf) : USER_AGENT_REVISIONS;
+	market?.permitted ? market.permitted.map(nameOf) : USER_AGENT_REVISIONS
 
 /**
  * the revision of a User-Agent when the request does not ask for one: the market's, or else the configuration's (the latest
@@ -92,15 +92,15 @@ export const permittedUserAgentRevisions = (market: Pick<Market, "permitted"> | 
  */
 export function defaultUserAgentRevision(configured: string, market: Market | undefined): string {
 	// a market can give a revision for some of the A177 revisions only: the one for the highest is used
-	const ofMarket = (market?.permitted ?? A177Revision.all).map((r) => market?.settings(r).parameters.userAgent.revision).findLast((revision) => revision != undefined);
-	if (ofMarket) return normalised(ofMarket);
-	const revision = normalised(configured) || nameOf(A177Revision.latest);
-	if (revision == NO_REVISION) return revision;
-	const permitted = permittedUserAgentRevisions(market);
-	return permitted.includes(revision) ? revision : permitted.at(-1)!;
+	const ofMarket = (market?.permitted ?? A177Revision.all).map((r) => market?.settings(r).parameters.userAgent.revision).findLast((revision) => revision != undefined)
+	if (ofMarket) return normalised(ofMarket)
+	const revision = normalised(configured) || nameOf(A177Revision.latest)
+	if (revision == NO_REVISION) return revision
+	const permitted = permittedUserAgentRevisions(market)
+	return permitted.includes(revision) ? revision : permitted.at(-1)!
 }
 
-export type ChosenRevision = { uaRevision: string; parseErr?: undefined } | { uaRevision?: undefined; parseErr: string[] };
+export type ChosenRevision = { uaRevision: string; parseErr?: undefined } | { uaRevision?: undefined; parseErr: string[] }
 
 /**
  * the revision of the User-Agent of a validation
@@ -112,15 +112,15 @@ export type ChosenRevision = { uaRevision: string; parseErr?: undefined } | { ua
  *                           that the market permits
  */
 export function chooseUserAgentRevision(value: string | undefined, configured: string, market: Market | undefined): ChosenRevision {
-	if (value == undefined || value.trim().length == 0) return { uaRevision: defaultUserAgentRevision(configured, market) };
-	const uaRevision = normalised(value);
-	if (uaRevision == NO_REVISION) return { uaRevision };
+	if (value == undefined || value.trim().length == 0) return { uaRevision: defaultUserAgentRevision(configured, market) }
+	const uaRevision = normalised(value)
+	if (uaRevision == NO_REVISION) return { uaRevision }
 	if (!revisionNamed(uaRevision))
-		return { parseErr: [`the User-Agent revision ${value.quote()} is not a revision of A177: the revisions are ${USER_AGENT_REVISIONS.join(", ")}, or ${NO_REVISION.quote()}`] };
-	const permitted = permittedUserAgentRevisions(market);
+		return { parseErr: [`the User-Agent revision ${value.quote()} is not a revision of A177: the revisions are ${USER_AGENT_REVISIONS.join(", ")}, or ${NO_REVISION.quote()}`] }
+	const permitted = permittedUserAgentRevisions(market)
 	if (!permitted.includes(uaRevision))
-		return { parseErr: [`the revision ${uaRevision} is not permitted by the market ${market!.id}: the permitted revisions are ${permitted.join(", ")}`] };
-	return { uaRevision };
+		return { parseErr: [`the revision ${uaRevision} is not permitted by the market ${market!.id}: the permitted revisions are ${permitted.join(", ")}`] }
+	return { uaRevision }
 }
 
 /**
@@ -132,10 +132,10 @@ export function chooseUserAgentRevision(value: string | undefined, configured: s
  * @returns {string} the value of the header
  */
 export function validationUserAgent(uaRevision: string, settings: UserAgentSettings, market: Market | undefined): string {
-	const revision = revisionNamed(uaRevision);
-	if (!revision) return userAgent();
+	const revision = revisionNamed(uaRevision)
+	if (!revision) return userAgent()
 	// the settings of a market are for an A177 revision: here that of the User-Agent, as the document's is not known yet
-	const names: UserAgentNames = { ...settings, ...market?.settings(revision).parameters.userAgent };
-	const fields = [names.vendorName, names.modelName, SOFTWARE_VERSION, names.hardwareVersion, names.familyName].map((field) => field.trim());
-	return `DVB-I/A177${nameOf(revision)} (; ${fields.join("; ")};) ${NODE_PRODUCT}`;
+	const names: UserAgentNames = { ...settings, ...market?.settings(revision).parameters.userAgent }
+	const fields = [names.vendorName, names.modelName, SOFTWARE_VERSION, names.hardwareVersion, names.familyName].map((field) => field.trim())
+	return `DVB-I/A177${nameOf(revision)} (; ${fields.join("; ")};) ${NODE_PRODUCT}`
 }

@@ -43,15 +43,14 @@ export type DocumentResult = { document?: string; parseErr?: string[]; response?
  * @param {ValidationOptions} options  the choices of the validation, for the User-Agent of the request (issue #208)
  * @returns {DocumentResult} the document, or why it could not be obtained
  */
-export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined, options: ValidationOptions = {}) : Promise<DocumentResult> {
+export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined, options: ValidationOptions = {}): Promise<DocumentResult> {
 	if (req.method == "GET") {
 		const { response: resp, error } = await safeFetch(url as string, undefined, undefined, options)
 		if (resp?.ok) return { document: resp.text(), response: documentResponseOf(resp) }
 		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`], response: documentResponseOf(resp) }
 		return { parseErr: error ? [error] : undefined }
 	}
-	if (req.method == "POST")
-		return { document: typeof req.body == "string" ? req.body : undefined }
+	if (req.method == "POST") return { document: typeof req.body == "string" ? req.body : undefined }
 	return {}
 }
 
@@ -65,21 +64,24 @@ const ALLOWED_VALIDATION_METHODS = ["GET", "POST"]
  * @param {string[]}         allowed  the methods of the endpoint
  * @returns {boolean} true if the request method is allowed, otherwise a 405 response has been sent and the request should not be processed further
  */
-export function checkMethod(req: express.Request, res: express.Response, allowed = ALLOWED_VALIDATION_METHODS) : boolean {
+export function checkMethod(req: express.Request, res: express.Response, allowed = ALLOWED_VALIDATION_METHODS): boolean {
 	if (allowed.includes(req.method)) return true
-	res.status(405).set("Allow", allowed.join(", ")).type("text/plain").send(`method ${req.method} is not allowed, use ${allowed.join(" or ")}`)
+	res
+		.status(405)
+		.set("Allow", allowed.join(", "))
+		.type("text/plain")
+		.send(`method ${req.method} is not allowed, use ${allowed.join(" or ")}`)
 	return false
 }
-
 
 /**
  * how a request asks for referenced images to be checked: "no", "yes", "scaled", "colour" or "scaled-colour" (issue #179). For a /validate_* endpoint this is
  * the images query parameter (GET) or the X-images header (POST); for /check it is the images form field.
  * Anything else (including nothing) is "yes"
  */
-export function imageChecking(value: unknown) : ImageChecking {
-	const v = typeof value == "string" ? value.toLowerCase() : "";
-	return (IMAGE_CHECKING as string[]).includes(v) ? (v as ImageChecking) : "yes";
+export function imageChecking(value: unknown): ImageChecking {
+	const v = typeof value == "string" ? value.toLowerCase() : ""
+	return (IMAGE_CHECKING as string[]).includes(v) ? (v as ImageChecking) : "yes"
 }
 /**
  * a parameter of a /validate_* request: from the query, for a GET and for a POST (whose body is the document), as the two
@@ -91,13 +93,13 @@ export function imageChecking(value: unknown) : ImageChecking {
  * @returns {string | undefined} its value, or undefined when it is not given
  */
 const requestParameter = (req: express.Request, name: string): string | undefined => {
-	const query = req.query?.[name];
-	if (typeof query == "string") return query;
-	if (req.method != "POST") return undefined;
-	const header = req.header(`X-${name.replace(/_/g, "-")}`);
-	return typeof header == "string" ? header : undefined;
-};
-export const getImageChecking = (req: express.Request) : ImageChecking => imageChecking(requestParameter(req, "images"));
+	const query = req.query?.[name]
+	if (typeof query == "string") return query
+	if (req.method != "POST") return undefined
+	const header = req.header(`X-${name.replace(/_/g, "-")}`)
+	return typeof header == "string" ? header : undefined
+}
+export const getImageChecking = (req: express.Request): ImageChecking => imageChecking(requestParameter(req, "images"))
 
 /**
  * the URL of the document of a /validate_* request: for a GET, the URL to retrieve; for a POST, the URL the document in
@@ -106,9 +108,9 @@ export const getImageChecking = (req: express.Request) : ImageChecking => imageC
  * @param {express.Request} req  the request
  * @returns {string | undefined} the url query parameter, or undefined when it is not given
  */
-export const documentUrlOf = (req: express.Request): string | undefined => (typeof req.query?.url == "string" && req.query.url.trim().length > 0 ? req.query.url.trim() : undefined);
-const isTrue = (value: string | undefined): boolean => value != undefined && ["true", "on", "yes", "1"].includes(value.trim().toLowerCase());
-const isFalse = (value: string | undefined): boolean => value != undefined && ["false", "off", "no", "0"].includes(value.trim().toLowerCase());
+export const documentUrlOf = (req: express.Request): string | undefined => (typeof req.query?.url == "string" && req.query.url.trim().length > 0 ? req.query.url.trim() : undefined)
+const isTrue = (value: string | undefined): boolean => value != undefined && ["true", "on", "yes", "1"].includes(value.trim().toLowerCase())
+const isFalse = (value: string | undefined): boolean => value != undefined && ["false", "off", "no", "0"].includes(value.trim().toLowerCase())
 
 /**
  * read a limit on the depth of traversal: a positive whole number. A value above the server's limit is lowered to it
@@ -117,16 +119,16 @@ const isFalse = (value: string | undefined): boolean => value != undefined && ["
  * @returns {number | undefined} the depth, or undefined if the value is not valid
  */
 export function parseDepthLimit(value: string): number | undefined {
-	const v = value.trim();
-	return /^[1-9][0-9]*$/.test(v) ? Number(v) : undefined;
+	const v = value.trim()
+	return /^[1-9][0-9]*$/.test(v) ? Number(v) : undefined
 }
 
 // which checks of references against their signature policies a /check form asks for (the "signatureChecks" field)
-export type SignatureChecks = "both" | "connection" | "signature" | "none";
-export const SIGNATURE_CHECKS: SignatureChecks[] = ["both", "connection", "signature", "none"];
+export type SignatureChecks = "both" | "connection" | "signature" | "none"
+export const SIGNATURE_CHECKS: SignatureChecks[] = ["both", "connection", "signature", "none"]
 export function signatureChecks(value: unknown): SignatureChecks {
-	const v = typeof value == "string" ? value.toLowerCase() : "";
-	return (SIGNATURE_CHECKS as string[]).includes(v) ? (v as SignatureChecks) : "both";
+	const v = typeof value == "string" ? value.toLowerCase() : ""
+	return (SIGNATURE_CHECKS as string[]).includes(v) ? (v as SignatureChecks) : "both"
 }
 
 /**
@@ -140,7 +142,7 @@ export function signatureChecks(value: unknown): SignatureChecks {
  *                   or not allowed
  */
 export const getMarket = (req: express.Request, markets: MarketChoice): { market?: string; parseErr?: string[] } =>
-	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), markets);
+	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), markets)
 
 /**
  * the A177 revision in the User-Agent of a validation (issue #208), from the ua_revision of a /validate_* request or the
@@ -151,8 +153,8 @@ export const getMarket = (req: express.Request, markets: MarketChoice): { market
  * @returns {ChosenRevision} the revision, or "none", or why the value cannot be used
  */
 export const userAgentRevision = (value: string | undefined, market: string | undefined): ChosenRevision =>
-	chooseUserAgentRevision(value, currentFetchPolicy().userAgent.revision, market == undefined ? undefined : findMarket(market));
-export const getUserAgentRevision = (req: express.Request, market: string | undefined): ChosenRevision => userAgentRevision(requestParameter(req, "ua_revision"), market);
+	chooseUserAgentRevision(value, currentFetchPolicy().userAgent.revision, market == undefined ? undefined : findMarket(market))
+export const getUserAgentRevision = (req: express.Request, market: string | undefined): ChosenRevision => userAgentRevision(requestParameter(req, "ua_revision"), market)
 
 /**
  * record the User-Agent of the requests of a validation, for its results, when it made any (issue #208)
@@ -162,7 +164,7 @@ export const getUserAgentRevision = (req: express.Request, market: string | unde
  * @param {boolean}           retrieved  the document itself was requested, before the validation started
  */
 export function recordUserAgent(errs: ErrorList, options: ValidationOptions, retrieved: boolean): void {
-	if (retrieved || errs.timing?.requests) errs.userAgent = requestUserAgent(options);
+	if (retrieved || errs.timing?.requests) errs.userAgent = requestUserAgent(options)
 }
 
 /**
@@ -174,10 +176,14 @@ export function recordUserAgent(errs: ErrorList, options: ValidationOptions, ret
  * @returns {object} the image variant (undefined for none), or why the URL's value cannot be used
  */
 export function imageVariantOf(url: string | undefined): { imageVariant?: string; parseErr?: string[] } {
-	const inURL = url ? urlImageVariant(url) : undefined;
-	if (inURL == undefined) return {};
-	if (isImageVariant(inURL)) return { imageVariant: inURL };
-	return { parseErr: [`the image_variant ${inURL.quote()} of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): ${IMAGE_VARIANTS.map((v) => v.value).join(", ")}`] };
+	const inURL = url ? urlImageVariant(url) : undefined
+	if (inURL == undefined) return {}
+	if (isImageVariant(inURL)) return { imageVariant: inURL }
+	return {
+		parseErr: [
+			`the image_variant ${inURL.quote()} of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): ${IMAGE_VARIANTS.map((v) => v.value).join(", ")}`,
+		],
+	}
 }
 
 // the choices for a validation, or why the request is not valid (with the HTTP status to answer with, when it is not 200)
@@ -205,10 +211,10 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
  * @returns {RequestResult} the choices for the validation, or why a parameter is not valid
  */
 export function requestFromQuery(req: express.Request, markets: MarketChoice, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
-	const { market, parseErr } = getMarket(req, markets);
-	if (parseErr) return { parseErr, status: 400 };
-	const ua = getUserAgentRevision(req, market);
-	if (ua.parseErr) return { parseErr: ua.parseErr, status: 400 };
+	const { market, parseErr } = getMarket(req, markets)
+	if (parseErr) return { parseErr, status: 400 }
+	const ua = getUserAgentRevision(req, market)
+	if (ua.parseErr) return { parseErr: ua.parseErr, status: 400 }
 	const options: ValidationOptions = {
 		log_prefix,
 		report_schema_version: true,
@@ -220,8 +226,8 @@ export function requestFromQuery(req: express.Request, markets: MarketChoice, lo
 		aits: isTrue(requestParameter(req, "aits")),
 		connectionCertificates: !isFalse(requestParameter(req, "connection_certificates")),
 		responseSignatures: !isFalse(requestParameter(req, "response_signatures")),
-	};
-	if (!traversal || !isTrue(requestParameter(req, "traverse"))) return { options };
+	}
+	if (!traversal || !isTrue(requestParameter(req, "traverse"))) return { options }
 
 	if (!traversal.allowed) {
 		errs?.addError({
@@ -229,24 +235,24 @@ export function requestFromQuery(req: express.Request, markets: MarketChoice, lo
 			code: "TRAV004",
 			message: "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so referenced documents are not validated",
 			key: keys.k_Traversal,
-		});
-		return { options };
+		})
+		return { options }
 	}
-	const limit = requestParameter(req, "max_traversal");
-	const maxTraversal = limit == undefined || limit.trim().length == 0 ? currentFetchPolicy().maxTraversalDocuments : parseTraversalLimit(limit);
+	const limit = requestParameter(req, "max_traversal")
+	const maxTraversal = limit == undefined || limit.trim().length == 0 ? currentFetchPolicy().maxTraversalDocuments : parseTraversalLimit(limit)
 	if (maxTraversal == undefined) {
-		return { parseErr: [`the maximum number of documents to traverse must be a positive whole number or ${"unlimited".quote()}, not ${limit!.quote()}`] };
+		return { parseErr: [`the maximum number of documents to traverse must be a positive whole number or ${"unlimited".quote()}, not ${limit!.quote()}`] }
 	}
-	const depth = requestParameter(req, "max_depth");
-	const maxTraversalDepth = depth == undefined || depth.trim().length == 0 ? undefined : parseDepthLimit(depth);
+	const depth = requestParameter(req, "max_depth")
+	const maxTraversalDepth = depth == undefined || depth.trim().length == 0 ? undefined : parseDepthLimit(depth)
 	if (depth != undefined && depth.trim().length > 0 && maxTraversalDepth == undefined) {
-		return { parseErr: [`the maximum depth of traversal must be a positive whole number, not ${depth.quote()}`] };
+		return { parseErr: [`the maximum depth of traversal must be a positive whole number, not ${depth.quote()}`] }
 	}
-	return { options: { ...options, traverse: true, maxTraversal, maxTraversalDepth } };
+	return { options: { ...options, traverse: true, maxTraversal, maxTraversalDepth } }
 }
 
 // whether the market of the /check form applies to a type of document
-export const hasMarket = (testtype: string): boolean => MARKET_MODES.includes(testtype);
+export const hasMarket = (testtype: string): boolean => MARKET_MODES.includes(testtype)
 
 /**
  * the choices of a validation requested with the /check form, from its fields (already checked)
@@ -260,11 +266,18 @@ export const hasMarket = (testtype: string): boolean => MARKET_MODES.includes(te
  *                                         document that the market of the form does not apply to (issue #208)
  * @returns {ValidationOptions} the choices for the validation
  */
-export function requestFromCheckForm(form: FormState, testtype: string, log_prefix: string | undefined, maxTraversal: number | undefined, maxTraversalDepth?: number, defaultMarket?: string): ValidationOptions {
+export function requestFromCheckForm(
+	form: FormState,
+	testtype: string,
+	log_prefix: string | undefined,
+	maxTraversal: number | undefined,
+	maxTraversalDepth?: number,
+	defaultMarket?: string
+): ValidationOptions {
 	// the market (also for an image) and traversal are offered for service lists and service list registries, and the validation of referenced
 	// XML AITs also for content guides
-	const list = testtype == MODE_SL || testtype == MODE_SLR;
-	const refersToAITs = list || testtype == MODE_CG;
+	const list = testtype == MODE_SL || testtype == MODE_SLR
+	const refersToAITs = list || testtype == MODE_CG
 	return {
 		log_prefix,
 		report_schema_version: true,
@@ -281,9 +294,8 @@ export function requestFromCheckForm(form: FormState, testtype: string, log_pref
 		aits: refersToAITs && form.aits,
 		connectionCertificates: ["both", "connection"].includes(form.signatureChecks),
 		responseSignatures: ["both", "signature"].includes(form.signatureChecks),
-	};
+	}
 }
-
 
 /**
  * record the outcome of a validation in res.locals, for the request log
@@ -293,8 +305,8 @@ export function requestFromCheckForm(form: FormState, testtype: string, log_pref
  * @param {string[]}         parseErr  why the document could not be obtained or validated, if it could not
  */
 export function recordOutcome(res: express.Response, errs: ErrorList, parseErr: string[] | undefined): void {
-	res.locals.parseErr = parseErr;
-	res.locals.diags = { countErrors: errs.numErrors(), countWarnings: errs.numWarnings(), countInforms: errs.numInformationals() };
+	res.locals.parseErr = parseErr
+	res.locals.diags = { countErrors: errs.numErrors(), countWarnings: errs.numWarnings(), countInforms: errs.numInformationals() }
 }
 
 /**
@@ -307,7 +319,14 @@ export function recordOutcome(res: express.Response, errs: ErrorList, parseErr: 
  * @param {string}           motd          the message of the day, for the HTML page
  * @param {string[]}         parseErr      why the document could not be obtained or validated, if it could not
  */
-export async function report(req: express.Request, res: express.Response, jsonResponse: boolean, errs: ErrorList, motd: string | undefined, parseErr: string[] | undefined) : Promise<void> {
+export async function report(
+	req: express.Request,
+	res: express.Response,
+	jsonResponse: boolean,
+	errs: ErrorList,
+	motd: string | undefined,
+	parseErr: string[] | undefined
+): Promise<void> {
 	if (jsonResponse) {
 		res.setHeader("Content-Type", "application/json")
 		if (!parseErr) delete errs.markupXML
@@ -317,7 +336,5 @@ export async function report(req: express.Request, res: express.Response, jsonRe
 		const mode: ResultMode = req.query.results == "all" ? "all" : req.query.results == "tree" ? "tree" : "summary"
 		const depth = typeof req.query.depth == "string" && /^\d+$/.test(req.query.depth) ? Number(req.query.depth) : undefined
 		res.write(JSON.stringify(jsonResult(errs, mode, { problemsOnly: req.query.nested == "problems", maxDepth: depth }, parseErr)))
-	}
-	else 
-		await drawResults(req, res, motd, parseErr, errs)
+	} else await drawResults(req, res, motd, parseErr, errs)
 }

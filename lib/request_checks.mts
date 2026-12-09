@@ -21,7 +21,7 @@ import { isOutermostDocument } from "./safe_fetch.mts"
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-export const REQUEST_KEY = "request";
+export const REQUEST_KEY = "request"
 
 /**
  * report the checks that depend on the request and were not made, as the URL the document was requested with is not known
@@ -33,36 +33,37 @@ export const REQUEST_KEY = "request";
  * @param {ErrorList}  errs    where the finding is reported
  */
 export function reportNoRequest(checks: string[], root: XmlElement, errs: ErrorList): void {
-	if (checks.length == 0 || !isOutermostDocument()) return;
+	if (checks.length == 0 || !isOutermostDocument()) return
 	errs.addError({
 		type: INFORMATION,
 		code: "REQ001",
 		message: `the URL that this document was requested with is not known (it was sent without url=, or uploaded without Requested from), so these checks, which depend on the request, were not made: ${checks.join("; ")}`,
 		line: root.line,
 		key: REQUEST_KEY,
-		description: "Give the URL the document was requested with as url= (for a POST to a /validate_* endpoint) or as Requested from (for a file on the /check form). It is not retrieved",
-	});
+		description:
+			"Give the URL the document was requested with as url= (for a POST to a /validate_* endpoint) or as Requested from (for a file on the /check form). It is not retrieved",
+	})
 }
 
 // the response a document came in (issue #172): its headers, which some rules apply to. A value of the document, given by
 // the routes for a document given by URL, and by the traversal for a traversed document. A POSTed document has none
 export type DocumentResponse = Readonly<{
-	contentType: string | null; // the Content-Type header
-	expires: string | null; // the Expires header
-	cacheControl: string | null; // the Cache-Control header
-}>;
+	contentType: string | null // the Content-Type header
+	expires: string | null // the Expires header
+	cacheControl: string | null // the Cache-Control header
+}>
 
 // the response of a retrieval, as a DocumentResponse
 export const documentResponseOf = (response: { contentType: string | null; expires: string | null; cacheControl: string | null }): DocumentResponse =>
-	Object.freeze({ contentType: response.contentType, expires: response.expires, cacheControl: response.cacheControl });
+	Object.freeze({ contentType: response.contentType, expires: response.expires, cacheControl: response.cacheControl })
 
 // the media type of a Content-Type, without its parameters (e.g. "; charset=utf-8"), in lower case
-export const mediaTypeOf = (contentType: string | null | undefined): string => (contentType ?? "").split(";")[0].trim().toLowerCase();
+export const mediaTypeOf = (contentType: string | null | undefined): string => (contentType ?? "").split(";")[0].trim().toLowerCase()
 
 // the media types of a service list (A177r8 clause 5.1.2): application/xml, or application/vnd.dvb.dvbisl+xml "in
 // certain situations such as" a device that is not identified as a DVB-I client. That is only an example, so both are accepted
 // whatever User-Agent the validator sent (issue #208)
-const SERVICE_LIST_MEDIA_TYPES = ["application/xml", "application/vnd.dvb.dvbisl+xml"];
+const SERVICE_LIST_MEDIA_TYPES = ["application/xml", "application/vnd.dvb.dvbisl+xml"]
 
 /**
  * the Content-Type of a service list (RSP001, issue #172): "A Service List shall be made available using HTTP ... using
@@ -75,19 +76,20 @@ const SERVICE_LIST_MEDIA_TYPES = ["application/xml", "application/vnd.dvb.dvbisl
  * @param {ErrorList}        errs      where the finding is reported
  */
 export function checkServiceListResponse(response: DocumentResponse, url: string | undefined, root: XmlElement, errs: ErrorList): void {
-	if (SERVICE_LIST_MEDIA_TYPES.includes(mediaTypeOf(response.contentType))) return;
+	if (SERVICE_LIST_MEDIA_TYPES.includes(mediaTypeOf(response.contentType))) return
 	errs.addError({
 		code: "RSP001",
 		message: `the service list${url ? ` ${url.quote()}` : ""} is delivered with Content-Type ${(response.contentType ?? "(none)").quote()}, not ${SERVICE_LIST_MEDIA_TYPES.map((t) => t.quote()).join(" or ")}`,
 		line: root.line,
 		key: "Content-Type",
 		clause: "A177r8 clause 5.1.2",
-		description: "A Service List shall be made available using HTTP using the Media Type application/xml, or application/vnd.dvb.dvbisl+xml for a device that is not identified as a DVB-I client",
-	});
+		description:
+			"A Service List shall be made available using HTTP using the Media Type application/xml, or application/vnd.dvb.dvbisl+xml for a device that is not identified as a DVB-I client",
+	})
 }
 
 // an XML media type: application/xml, text/xml, or a type with the +xml suffix (RFC 7303)
-const isXMLMediaType = (mediaType: string): boolean => ["application/xml", "text/xml"].includes(mediaType) || mediaType.endsWith("+xml");
+const isXMLMediaType = (mediaType: string): boolean => ["application/xml", "text/xml"].includes(mediaType) || mediaType.endsWith("+xml")
 
 /**
  * the Content-Type of a service list registry response (RSP003, issue #172). A177r8 clause 5.1.3.2 does not give a media
@@ -99,7 +101,7 @@ const isXMLMediaType = (mediaType: string): boolean => ["application/xml", "text
  * @param {ErrorList}        errs      where the finding is reported
  */
 export function checkRegistryResponse(response: DocumentResponse, url: string | undefined, root: XmlElement, errs: ErrorList): void {
-	if (isXMLMediaType(mediaTypeOf(response.contentType))) return;
+	if (isXMLMediaType(mediaTypeOf(response.contentType))) return
 	errs.addError({
 		type: WARNING,
 		code: "RSP003",
@@ -108,7 +110,7 @@ export function checkRegistryResponse(response: DocumentResponse, url: string | 
 		key: "Content-Type",
 		clause: "A177r8 clause 5.1.3.2",
 		description: "The query response shall be in the form of an XML document",
-	});
+	})
 }
 
 /**
@@ -124,7 +126,7 @@ export function checkRegistryResponse(response: DocumentResponse, url: string | 
  * @param {ErrorList}     errs         where the finding is reported
  */
 export function checkContentGuideResponse(contentType: string | null, expected: string, url: string, Location: XmlElement, errs: ErrorList): void {
-	if (mediaTypeOf(contentType) == mediaTypeOf(expected)) return;
+	if (mediaTypeOf(contentType) == mediaTypeOf(expected)) return
 	errs.addError({
 		type: WARNING,
 		code: "RSP002",
@@ -132,7 +134,7 @@ export function checkContentGuideResponse(contentType: string | null, expected: 
 		fragment: Location,
 		key: "Content-Type",
 		description: "The @contentType of a content guide endpoint in the service list gives the media type of its responses",
-	});
+	})
 }
 
 /**
@@ -148,7 +150,7 @@ export function checkContentGuideResponse(contentType: string | null, expected: 
  * @param {ErrorList}        errs      where the finding is reported
  */
 export function checkPlaylistResponse(response: DocumentResponse, expected: string, signalled: boolean, url: string | undefined, root: XmlElement, errs: ErrorList): void {
-	if (mediaTypeOf(response.contentType) == mediaTypeOf(expected)) return;
+	if (mediaTypeOf(response.contentType) == mediaTypeOf(expected)) return
 	errs.addError({
 		type: WARNING,
 		code: "RSP004",
@@ -157,5 +159,5 @@ export function checkPlaylistResponse(response: DocumentResponse, expected: stri
 		key: "Content-Type",
 		clause: "A177r8bis clause 5.2.7.2",
 		description: "The @contentType of the UriBasedLocation gives the media type of a playlist: application/vnd.dvb.dash-playlist+xml (application/xml before A177r8)",
-	});
+	})
 }

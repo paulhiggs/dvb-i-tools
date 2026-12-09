@@ -17,12 +17,21 @@ import type { UploadedFile } from "express-fileupload"
 import { __dirname } from "./data_locations.mts"
 
 import { APPLICATION, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "./error_list.mts"
-import ErrorList from "./error_list.mts";
+import ErrorList from "./error_list.mts"
 import type { ErrorType, SeverityList } from "./error_list.mts"
 import type { ImageChecking, ValidationTiming } from "./safe_fetch.mts"
 
 import type { CGRequestType } from "./cg_check.mts"
-import { CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_WINDOW, CG_REQUEST_PROGRAM, CG_REQUEST_MORE_EPISODES, CG_REQUEST_BS_CATEGORIES, CG_REQUEST_BS_LISTS, CG_REQUEST_BS_CONTENTS } from "./cg_check.mts"
+import {
+	CG_REQUEST_SCHEDULE_TIME,
+	CG_REQUEST_SCHEDULE_NOWNEXT,
+	CG_REQUEST_SCHEDULE_WINDOW,
+	CG_REQUEST_PROGRAM,
+	CG_REQUEST_MORE_EPISODES,
+	CG_REQUEST_BS_CATEGORIES,
+	CG_REQUEST_BS_LISTS,
+	CG_REQUEST_BS_CONTENTS,
+} from "./cg_check.mts"
 
 import { AIT_ROLES, AIT_TYPE_PREFIX } from "./MHP_definitions.mts"
 import { PLAYLIST_TYPE } from "./traversal.mts"
@@ -53,21 +62,21 @@ export const MODE_UNSPECIFIED = "none",
 	MODE_AIT = "ait",
 	MODE_IMAGE = "image",
 	MODE_URL = "url",
-	MODE_FILE = "file";
+	MODE_FILE = "file"
 // the types of document that the market of the /check form applies to
-export const MARKET_MODES: readonly string[] = [MODE_SL, MODE_SLR, MODE_IMAGE];
+export const MARKET_MODES: readonly string[] = [MODE_SL, MODE_SLR, MODE_IMAGE]
 
-const MESSAGES_IN_ORDER = true; // when true outputs the errors, warnings and informations in the 'document order'. false==ouotput in order found
-const SHOW_LINE_NUMBER = false; // include the line number in the XML document where the error was found
+const MESSAGES_IN_ORDER = true // when true outputs the errors, warnings and informations in the 'document order'. false==ouotput in order found
+const SHOW_LINE_NUMBER = false // include the line number in the XML document where the error was found
 
-const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString());
+const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
 
 export const BREAK = "<br/>",
-	LINE = "<hr/>";
-const BR = raw(BREAK);
+	LINE = "<hr/>"
+const BR = raw(BREAK)
 
-const formatCount = (n: number): string => n.toLocaleString("en-GB");
-const plural = (n: number, one: string, many: string): string => `${formatCount(n)} ${n == 1 ? one : many}`;
+const formatCount = (n: number): string => n.toLocaleString("en-GB")
+const plural = (n: number, one: string, many: string): string => `${formatCount(n)} ${n == 1 ? one : many}`
 
 /**
  * the stylesheet for all pages. Colours are defined as custom properties, with a dark set used when the browser
@@ -282,7 +291,7 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
 	.source-row { grid-template-columns: 1fr; }
 	form.panel { padding: 16px; }
 }
-`.replace(/\n\t*/g, "\n");
+`.replace(/\n\t*/g, "\n")
 
 /**
  * the top of a page, up to and including the message of the day
@@ -295,51 +304,53 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
  *                                after the form instead, so that the form works while the results are still arriving
  * @returns {string} the HTML
  */
-export function PAGE_TOP(pageTitle: string, secure: boolean, label?:string, motd?:string, scriptInHead: boolean = true): string {
+export function PAGE_TOP(pageTitle: string, secure: boolean, label?: string, motd?: string, scriptInHead: boolean = true): string {
 	// dont allow Chrome to translate the page - seems to 'detect' German
-	const METAS = raw('<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1">');
-	const HEAD = html`<head>${METAS}<title>${pageTitle}</title><link rel="stylesheet" href="${STYLESHEET_ASSET.href}">${scriptInHead && html`<script src="${SCRIPT_ASSET.href}" defer></script>`}</head>`;
-	const BARS = html`<div class="bars" aria-hidden="true">${raw("<span></span>".repeat(7))}</div>`;
-	const NAV = html`<nav aria-label="Validator links"><a href="${pkg?.repository?.url}" target="_blank" rel="noopener noreferrer">Source</a><a href="${pkg?.bugs?.url}" target="_blank" rel="noopener noreferrer">Report an issue</a><a href="/stats">Statistics</a></nav>`;
-	const MASTHEAD = html`<header class="masthead">${BARS}<div class="masthead-row"><div class="brand"><h1>${label ?? pageTitle}</h1><span class="version">${pkg.name} v${pkg.version} · ${secure ? "https" : "http"}</span></div>${NAV}</div></header>`;
+	const METAS = raw('<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1">')
+	const HEAD = html`<head>${METAS}<title>${pageTitle}</title><link rel="stylesheet" href="${STYLESHEET_ASSET.href}">${scriptInHead && html`<script src="${SCRIPT_ASSET.href}" defer></script>`}</head>`
+	const BARS = html`<div class="bars" aria-hidden="true">${raw("<span></span>".repeat(7))}</div>`
+	const NAV = html`<nav aria-label="Validator links"><a href="${pkg?.repository?.url}" target="_blank" rel="noopener noreferrer">Source</a><a href="${pkg?.bugs?.url}" target="_blank" rel="noopener noreferrer">Report an issue</a><a href="/stats">Statistics</a></nav>`
+	const MASTHEAD = html`<header class="masthead">${BARS}<div class="masthead-row"><div class="brand"><h1>${label ?? pageTitle}</h1><span class="version">${pkg.name} v${pkg.version} · ${secure ? "https" : "http"}</span></div>${NAV}</div></header>`
 	// the message of the day is HTML provided by whoever runs the server
-	const MOTD = motd && html`<div class="motd">${raw(motd)}</div>`;
-	return html`<!DOCTYPE html>\n<html lang="en">${HEAD}<body><div class="page">${MASTHEAD}${MOTD}`.markup;
+	const MOTD = motd && html`<div class="motd">${raw(motd)}</div>`
+	return html`<!DOCTYPE html>\n<html lang="en">${HEAD}<body><div class="page">${MASTHEAD}${MOTD}`.markup
 }
 
-export const PAGE_BOTTOM = html`<footer><span>${pkg.name} v${pkg.version} by ${text(pkg.author)}</span><span>Report issues at <a href="${pkg?.bugs?.url}">${pkg?.bugs?.url}</a></span></footer></div></body></html>`.markup;
+export const PAGE_BOTTOM =
+	html`<footer><span>${pkg.name} v${pkg.version} by ${text(pkg.author)}</span><span>Report issues at <a href="${pkg?.bugs?.url}">${pkg?.bugs?.url}</a></span></footer></div></body></html>`
+		.markup
 
 // the CSS class for each value of ErrorList.severity(), used by the severity filter of the traversed documents table
-const SEVERITY_CLASS = ["s-ok", "s-debug", "s-info", "s-warn", "s-error", "s-fatal"];
-const LIST_CLASS: Record<SeverityList, string> = { fatals: "s-fatal", errors: "s-error", warnings: "s-warn", informationals: "s-info", suppressed: "s-supp" };
+const SEVERITY_CLASS = ["s-ok", "s-debug", "s-info", "s-warn", "s-error", "s-fatal"]
+const LIST_CLASS: Record<SeverityList, string> = { fatals: "s-fatal", errors: "s-error", warnings: "s-warn", informationals: "s-info", suppressed: "s-supp" }
 
 // the parts of a page, written in order by sendHTML()
-type Parts = Generator<HTML | string>;
+type Parts = Generator<HTML | string>
 
 const tabulateMessage = function* (value: ErrorType): Parts {
-	const anchor = HasProperty(value, "line") ? `#line-${value.line}` : null;
-	const code = text(value.code);
-	yield "<tr>";
-	if (SHOW_LINE_NUMBER) yield html`<td>${HasProperty(value, "line") ? value.line : ""}</td>`;
-	yield html`<td>${anchor ? html`<a class="chip" href="${anchor}">${code}</a>` : html`<span class="chip">${code}</span>`}</td>`;
-	yield html`<td class="msg">${text(value.message)}${value.element && html`<pre class="fragment">${text(value.element)}</pre>`}</td>`;
-	yield "</tr>";
-};
+	const anchor = HasProperty(value, "line") ? `#line-${value.line}` : null
+	const code = text(value.code)
+	yield "<tr>"
+	if (SHOW_LINE_NUMBER) yield html`<td>${HasProperty(value, "line") ? value.line : ""}</td>`
+	yield html`<td>${anchor ? html`<a class="chip" href="${anchor}">${code}</a>` : html`<span class="chip">${code}</span>`}</td>`
+	yield html`<td class="msg">${text(value.message)}${value.element && html`<pre class="fragment">${text(value.element)}</pre>`}</td>`
+	yield "</tr>"
+}
 
-const lineCompareFn = (a: ErrorType, b: ErrorType) => a?.line && b?.line ? a.line - b.line : 0;
+const lineCompareFn = (a: ErrorType, b: ErrorType) => (a?.line && b?.line ? a.line - b.line : 0)
 
 // a collapsible section of the results, open unless stated
 const sectionStart = (id: string, title: string, count: string, severityClass: string, aside?: string, open = true) =>
-	html`<details class="section ${severityClass}" id="${id}"${open && raw(" open")}><summary>${title} <span class="count">${count}</span>${aside && html`<span class="aside">${aside}</span>`}</summary><div class="section-body">`;
-const SECTION_END = "</div></details>";
+	html`<details class="section ${severityClass}" id="${id}"${open && raw(" open")}><summary>${title} <span class="count">${count}</span>${aside && html`<span class="aside">${aside}</span>`}</summary><div class="section-body">`
+const SECTION_END = "</div></details>"
 
 const ErrorTable = function* (errors: ErrorType[], id: string, title: string, severityClass: string, open = true): Parts {
-	yield sectionStart(id, title, formatCount(errors.length), severityClass, MESSAGES_IN_ORDER ? "in document order" : undefined, open);
-	yield html`<div class="scroll"><table><thead><tr>${SHOW_LINE_NUMBER && raw("<th>Line</th>")}<th scope="col">Code</th><th scope="col">Finding</th></tr></thead><tbody>`;
-	if (MESSAGES_IN_ORDER) errors.sort(lineCompareFn);
-	for (const e of errors) yield* tabulateMessage(e);
-	yield `</tbody></table></div>${SECTION_END}`;
-};
+	yield sectionStart(id, title, formatCount(errors.length), severityClass, MESSAGES_IN_ORDER ? "in document order" : undefined, open)
+	yield html`<div class="scroll"><table><thead><tr>${SHOW_LINE_NUMBER && raw("<th>Line</th>")}<th scope="col">Code</th><th scope="col">Finding</th></tr></thead><tbody>`
+	if (MESSAGES_IN_ORDER) errors.sort(lineCompareFn)
+	for (const e of errors) yield* tabulateMessage(e)
+	yield `</tbody></table></div>${SECTION_END}`
+}
 
 // how the type of a message attached to a line in the marked up document is shown
 const MESSAGE_TYPE: [string, string][] = [
@@ -348,125 +359,138 @@ const MESSAGE_TYPE: [string, string][] = [
 	[APPLICATION, "Application error"],
 	[WARNING, "Warning"],
 	[SUPPRESSED, "Suppressed"],
-];
+]
 const messageText = (message: string): string => {
-	const type = MESSAGE_TYPE.find(([prefix]) => message.startsWith(`${prefix} `));
-	return type ? `${type[1]} ${message.slice(type[0].length + 1)}` : message;
-};
+	const type = MESSAGE_TYPE.find(([prefix]) => message.startsWith(`${prefix} `))
+	return type ? `${type[1]} ${message.slice(type[0].length + 1)}` : message
+}
 
 // what the results of a document show: the live view of the document's own results (while the documents it traverses
 // into are validated) has no head, as the live view has its own, and no marked up listing, which comes in the final
 // results. Its findings are collapsed, so the traversed documents below them can be seen as they are added
-type ResultsParts = { head: boolean; listing: boolean; open: boolean };
-const ALL_PARTS: ResultsParts = { head: true, listing: true, open: true };
+type ResultsParts = { head: boolean; listing: boolean; open: boolean }
+const ALL_PARTS: ResultsParts = { head: true, listing: true, open: true }
 
 function* tabulateResults(source: string, error: string[] | undefined, errs: ErrorList | undefined, parts: ResultsParts = ALL_PARTS): Parts {
-	if (!error && !errs) return; // nothing has been validated yet
+	if (!error && !errs) return // nothing has been validated yet
 
-	if (parts.head) yield* resultsHead(source, errs);
-	if (error) yield html`<div class="alert s-error" role="alert">${error.map((e) => html`<p>${text(e)}</p>`)}</div>`;
-	yield* resultsBody(error, errs, parts);
+	if (parts.head) yield* resultsHead(source, errs)
+	if (error) yield html`<div class="alert s-error" role="alert">${error.map((e) => html`<p>${text(e)}</p>`)}</div>`
+	yield* resultsBody(error, errs, parts)
 }
 
 // the section of a market on the /markets page (issue #119)
-const marketLink = (id: string): string => `/markets#${encodeURIComponent(id)}`;
+const marketLink = (id: string): string => `/markets#${encodeURIComponent(id)}`
 
 function* resultsHead(source: string, errs: ErrorList | undefined): Parts {
 	// the market the document was validated for (issue #119)
-	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${errs.market.name} (${errs.market.id})</a>`;
+	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${errs.market.name} (${errs.market.id})</a>`
 	// and the image variant of its requests (issue #153)
-	const variant = errs?.imageVariant && html`with image variant ${errs.imageVariant}`;
+	const variant = errs?.imageVariant && html`with image variant ${errs.imageVariant}`
 	// and the User-Agent of its requests (issue #208)
-	const userAgent = errs?.userAgent && html`requested as <code>${errs.userAgent.value}</code>`;
-	const meta = joinHTML([errs?.type, market, variant, userAgent, errs?.timing && timingSummary(errs.timing)].filter((m) => m && m.length > 0), raw(" · "));
-	yield html`<section class="results-head" aria-label="Results"><span class="eyebrow">Results</span><div class="source">${source}</div>${meta.length > 0 && html`<div class="meta">${meta}</div>`}</section>`;
+	const userAgent = errs?.userAgent && html`requested as <code>${errs.userAgent.value}</code>`
+	const meta = joinHTML(
+		[errs?.type, market, variant, userAgent, errs?.timing && timingSummary(errs.timing)].filter((m) => m && m.length > 0),
+		raw(" · ")
+	)
+	yield html`<section class="results-head" aria-label="Results"><span class="eyebrow">Results</span><div class="source">${source}</div>${meta.length > 0 && html`<div class="meta">${meta}</div>`}</section>`
 }
 
 function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, parts: ResultsParts): Parts {
-	let resultsShown = false;
+	let resultsShown = false
 	if (errs) {
 		const badge = (count: number, id: string, label: string, severityClass: string) =>
 			count > 0
 				? html`<a class="badge ${severityClass}" href="#${id}"><span class="n">${formatCount(count)}</span><span class="label">${label}</span></a>`
-				: html`<span class="badge zero ${severityClass}"><span class="n">0</span><span class="label">${label}</span></span>`;
-		yield html`<div class="badges">${badge(errs.numFatals(), "fatals", "fatal", "s-fatal")}${badge(errs.numErrors(), "errors", "errors", "s-error")}${badge(errs.numWarnings(), "warnings", "warnings", "s-warn")}${badge(errs.numInformationals(), "informationals", "informational", "s-info")}${errs.numSuppressed() > 0 && badge(errs.numSuppressed(), "suppressed", "suppressed by the market", "s-supp")}</div>`;
+				: html`<span class="badge zero ${severityClass}"><span class="n">0</span><span class="label">${label}</span></span>`
+		yield html`<div class="badges">${badge(errs.numFatals(), "fatals", "fatal", "s-fatal")}${badge(errs.numErrors(), "errors", "errors", "s-error")}${badge(errs.numWarnings(), "warnings", "warnings", "s-warn")}${badge(errs.numInformationals(), "informationals", "informational", "s-info")}${errs.numSuppressed() > 0 && badge(errs.numSuppressed(), "suppressed", "suppressed by the market", "s-supp")}</div>`
 
 		if (errs.numCountsFatal() > 0 || errs.numCountsErr() > 0 || errs.numCountsWarn() > 0 || errs.numCountsInfo() > 0) {
-			yield `<div class="categories" role="group" aria-label="Counts by category">`;
-			for (const f of errs.countsFatal) yield html`<span class="cat s-fatal">${text(f.key)} <b>${formatCount(f.count)}</b></span>`;
-			for (const e of errs.countsErr) yield html`<span class="cat">${text(e.key)} <b>${formatCount(e.count)}</b></span>`;
-			for (const w of errs.countsWarn) yield html`<span class="cat s-warn">${text(w.key)} <b>${formatCount(w.count)}</b></span>`;
-			for (const i of errs.countsInfo) yield html`<span class="cat s-info">${text(i.key)} <b>${formatCount(i.count)}</b></span>`;
-			yield "</div>";
-			resultsShown = true;
+			yield `<div class="categories" role="group" aria-label="Counts by category">`
+			for (const f of errs.countsFatal) yield html`<span class="cat s-fatal">${text(f.key)} <b>${formatCount(f.count)}</b></span>`
+			for (const e of errs.countsErr) yield html`<span class="cat">${text(e.key)} <b>${formatCount(e.count)}</b></span>`
+			for (const w of errs.countsWarn) yield html`<span class="cat s-warn">${text(w.key)} <b>${formatCount(w.count)}</b></span>`
+			for (const i of errs.countsInfo) yield html`<span class="cat s-info">${text(i.key)} <b>${formatCount(i.count)}</b></span>`
+			yield "</div>"
+			resultsShown = true
 		}
 
 		if (errs.numFatals() > 0) {
-			yield* ErrorTable(errs.fatals, "fatals", "Fatal errors (further validation aborted)", "s-fatal", parts.open);
-			resultsShown = true;
+			yield* ErrorTable(errs.fatals, "fatals", "Fatal errors (further validation aborted)", "s-fatal", parts.open)
+			resultsShown = true
 		}
 
 		if (errs.numErrors() > 0) {
-			yield* ErrorTable(errs.errors, "errors", "Errors", "s-error", parts.open);
-			resultsShown = true;
+			yield* ErrorTable(errs.errors, "errors", "Errors", "s-error", parts.open)
+			resultsShown = true
 		}
 
 		if (errs.numWarnings() > 0) {
-			yield* ErrorTable(errs.warnings, "warnings", "Warnings", "s-warn", parts.open);
-			resultsShown = true;
+			yield* ErrorTable(errs.warnings, "warnings", "Warnings", "s-warn", parts.open)
+			resultsShown = true
 		}
 
 		if (errs.numInformationals() > 0) {
-			yield* ErrorTable(errs.informationals, "informationals", "Informational", "s-info", parts.open);
-			resultsShown = true;
+			yield* ErrorTable(errs.informationals, "informationals", "Informational", "s-info", parts.open)
+			resultsShown = true
 		}
 
 		// the findings that the market of the validation suppresses (issue #119), which are not counted above
-		if (errs.numSuppressed() > 0) yield* ErrorTable(errs.suppressed, "suppressed", `Suppressed by the market${errs.market ? ` ${errs.market.name} (${errs.market.id})` : ""}`, "s-supp", parts.open);
+		if (errs.numSuppressed() > 0)
+			yield* ErrorTable(errs.suppressed, "suppressed", `Suppressed by the market${errs.market ? ` ${errs.market.name} (${errs.market.id})` : ""}`, "s-supp", parts.open)
 
 		if (errs.debugs.length > 0) {
-			yield sectionStart("debug", "Debug messages", formatCount(errs.debugs.length), "s-debug");
-			yield `<div class="scroll"><table><thead><tr><th scope="col">Code</th><th scope="col">Message</th></tr></thead><tbody>`;
-			for (const d of errs.debugs) yield html`<tr><td><span class="chip">${d.code}</span></td><td class="msg">${d.message}</td></tr>`;
-			yield `</tbody></table></div>${SECTION_END}`;
-			resultsShown = true;
+			yield sectionStart("debug", "Debug messages", formatCount(errs.debugs.length), "s-debug")
+			yield `<div class="scroll"><table><thead><tr><th scope="col">Code</th><th scope="col">Message</th></tr></thead><tbody>`
+			for (const d of errs.debugs) yield html`<tr><td><span class="chip">${d.code}</span></td><td class="msg">${d.message}</td></tr>`
+			yield `</tbody></table></div>${SECTION_END}`
+			resultsShown = true
 		}
 	}
 
-	if (!error && !resultsShown) yield `<div class="all-clear">No errors, warnings or informational messages</div>`;
+	if (!error && !resultsShown) yield `<div class="all-clear">No errors, warnings or informational messages</div>`
 	else if (errs?.errorDescriptions.length) {
-		yield sectionStart("descriptions", "What the codes mean", formatCount(errs.errorDescriptions.length), "");
-		yield `<div class="scroll"><table class="desc"><tbody>`;
+		yield sectionStart("descriptions", "What the codes mean", formatCount(errs.errorDescriptions.length), "")
+		yield `<div class="scroll"><table class="desc"><tbody>`
 		for (const desc of errs.errorDescriptions) {
-			yield html`<tr><td><span class="chip">${text(desc.code)}</span></td>`;
+			yield html`<tr><td><span class="chip">${text(desc.code)}</span></td>`
 			// the first line break of the description starts a new line
-			const breakAt = desc.description.indexOf("\n");
-			yield html`<td>${breakAt < 0 ? text(desc.description) : html`${text(desc.description.slice(0, breakAt))}${BR}${text(desc.description.slice(breakAt + 1))}`}`;
-			if (desc.clause && desc.clause.length) yield html`${BR}<span class="ref">Reference: ${desc.url ? html`<a href="${desc.url}" target="_blank" rel="noopener noreferrer">${desc.clause}</a>` : desc.clause}</span>`;
-			yield "</td></tr>";
+			const breakAt = desc.description.indexOf("\n")
+			yield html`<td>${breakAt < 0 ? text(desc.description) : html`${text(desc.description.slice(0, breakAt))}${BR}${text(desc.description.slice(breakAt + 1))}`}`
+			if (desc.clause && desc.clause.length)
+				yield html`${BR}<span class="ref">Reference: ${desc.url ? html`<a href="${desc.url}" target="_blank" rel="noopener noreferrer">${desc.clause}</a>` : desc.clause}</span>`
+			yield "</td></tr>"
 		}
-		yield `</tbody></table></div>${SECTION_END}`;
+		yield `</tbody></table></div>${SECTION_END}`
 	}
 
 	if (parts.listing && errs && errs.markupXML && errs.markupXML.length > 0) {
-		const flagged = errs.markupXML.reduce((n, line) => n + (line.validationErrors?.length ? 1 : 0), 0);
-		yield sectionStart("listing", "Document with findings marked", plural(errs.markupXML.length, "line", "lines"), "", flagged > 0 ? `${plural(flagged, "line", "lines")} with findings` : undefined);
+		const flagged = errs.markupXML.reduce((n, line) => n + (line.validationErrors?.length ? 1 : 0), 0)
+		yield sectionStart(
+			"listing",
+			"Document with findings marked",
+			plural(errs.markupXML.length, "line", "lines"),
+			"",
+			flagged > 0 ? `${plural(flagged, "line", "lines")} with findings` : undefined
+		)
 		// the stylesheet reads the checkbox, so it needs no script (issue #205)
-		yield `<div class="listing-options"><label><input type="checkbox" id="wrapLines" checked>Wrap long lines</label></div>`;
-		yield `<pre class="listing">`;
+		yield `<div class="listing-options"><label><input type="checkbox" id="wrapLines" checked>Wrap long lines</label></div>`
+		yield `<pre class="listing">`
 		for (const line of errs.markupXML) {
 			if (line.validationErrors?.length) {
-				const all = line.validationErrors.join(" ");
-				const severityClass = all.includes(FATAL) || all.includes(ERROR) || all.includes(APPLICATION) ? "s-error" : all.includes(WARNING) ? "s-warn" : all.includes(INFORMATION) ? "s-info" : "s-supp";
-				yield html`<span id="line-${line.ix}" class="${severityClass}">${text(line.value)}</span>`;
-				yield html`<span class="f ${severityClass}">${joinHTML(line.validationErrors.map((message) => text(messageText(message))), BR)}</span>`;
-			}
-			else yield html`<span id="line-${line.ix}">${text(line.value)}</span>`;
+				const all = line.validationErrors.join(" ")
+				const severityClass =
+					all.includes(FATAL) || all.includes(ERROR) || all.includes(APPLICATION) ? "s-error" : all.includes(WARNING) ? "s-warn" : all.includes(INFORMATION) ? "s-info" : "s-supp"
+				yield html`<span id="line-${line.ix}" class="${severityClass}">${text(line.value)}</span>`
+				yield html`<span class="f ${severityClass}">${joinHTML(
+					line.validationErrors.map((message) => text(messageText(message))),
+					BR
+				)}</span>`
+			} else yield html`<span id="line-${line.ix}">${text(line.value)}</span>`
 		}
-		yield `</pre>${SECTION_END}`;
+		yield `</pre>${SECTION_END}`
 	}
 }
-
 
 // the links to validate a traversed document on its own keep the market of the validation that traversed into it (issue
 // #119). They always name it, "none" included, so that they do not depend on the default market of a deployment (issue #209),
@@ -476,14 +500,15 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 	const forMarket = `&market=${encodeURIComponent(market)}${uaRevision ? `&ua_revision=${encodeURIComponent(uaRevision)}` : ""}`
 	for (const nest of errs.nestedErrors) {
 		const severity = nest.severity()
-		let validator=undefined, refer: HTML = raw("<b><i>unknown</i></b>")
+		let validator = undefined,
+			refer: HTML = raw("<b><i>unknown</i></b>")
 		if (nest.source && nest.description) {
 			switch (nest.type) {
 				case "SL":
-					validator=`${req.protocol}://${req.host}/validate_sl?url=${encodeURIComponent(nest.source)}${forMarket}`
+					validator = `${req.protocol}://${req.host}/validate_sl?url=${encodeURIComponent(nest.source)}${forMarket}`
 					break
 				case PLAYLIST_TYPE:
-					validator=`${req.protocol}://${req.host}/validate_pl?url=${encodeURIComponent(nest.source)}${forMarket}`
+					validator = `${req.protocol}://${req.host}/validate_pl?url=${encodeURIComponent(nest.source)}${forMarket}`
 					break
 				case CG_REQUEST_SCHEDULE_TIME:
 				case CG_REQUEST_SCHEDULE_NOWNEXT:
@@ -493,29 +518,30 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 				case CG_REQUEST_BS_CATEGORIES:
 				case CG_REQUEST_BS_LISTS:
 				case CG_REQUEST_BS_CONTENTS:
-					validator=`${req.protocol}://${req.host}/validate_cg?url=${encodeURIComponent(nest.source)}&type=${encodeURIComponent(nest.type)}${forMarket}`
+					validator = `${req.protocol}://${req.host}/validate_cg?url=${encodeURIComponent(nest.source)}&type=${encodeURIComponent(nest.type)}${forMarket}`
 					break
 				default:
 					// an XML AIT is validated with the role it has in the referring document
 					if (nest.type?.startsWith(AIT_TYPE_PREFIX))
-						validator=`${req.protocol}://${req.host}/validate_ait?url=${encodeURIComponent(nest.source)}&role=${encodeURIComponent(nest.type.slice(AIT_TYPE_PREFIX.length))}${forMarket}`
+						validator = `${req.protocol}://${req.host}/validate_ait?url=${encodeURIComponent(nest.source)}&role=${encodeURIComponent(nest.type.slice(AIT_TYPE_PREFIX.length))}${forMarket}`
 			}
 			// only link to HTTP(S) locations - the source is taken from the validated document and could be a javascript: or data: URL
 			let isHTTP = false
-			try { isHTTP = isHTTPURL(nest.source) } catch { /* malformed %-encoding in the URL */ }
+			try {
+				isHTTP = isHTTPURL(nest.source)
+			} catch {
+				/* malformed %-encoding in the URL */
+			}
 			const href = validator ?? (isHTTP ? nest.source : undefined)
-			refer = href
-				? html`<a target="_blank" rel="noopener noreferrer" href="${href}">${nest.description}</a>`
-				: html`${nest.description}`
+			refer = href ? html`<a target="_blank" rel="noopener noreferrer" href="${href}">${nest.description}</a>` : html`${nest.description}`
 		}
 		// the codes reported are shown as chips in their severity colours; the row's class is used by the severity filter
 		yield html`<tr class="${SEVERITY_CLASS[severity]} d${Math.min(depth, 10)}"><td>${refer}${nest.source && html`<span class="url">${nest.source}</span>`}</td><td>`
 		for (const list of ["fatals", "errors", "warnings", "informationals", "suppressed"] as SeverityList[])
-			for (const [code, count] of nest.codesReported(list))
-				yield html`<span class="c ${LIST_CLASS[list]}">${code}${count > 1 && ` ×${count}`}</span>`
+			for (const [code, count] of nest.codesReported(list)) yield html`<span class="c ${LIST_CLASS[list]}">${code}${count > 1 && ` ×${count}`}</span>`
 		for (const msg of nest.debugs) yield html`<span class="dbg">${msg.code} ${msg.message}</span>`
 		yield html`</td><td>${(nest.references ?? 1) > 1 && formatCount(nest.references!)}</td></tr>`
-		yield* nested_error_row(req, nest, depth+1, market, uaRevision)
+		yield* nested_error_row(req, nest, depth + 1, market, uaRevision)
 	}
 }
 
@@ -524,16 +550,16 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 function traversalCounts(errs: ErrorList): { rows: number; documents: number; skipped: number; repeats: number } {
 	let rows = 0,
 		skipped = 0,
-		repeats = 0;
-	const pending = [...errs.nestedErrors];
+		repeats = 0
+	const pending = [...errs.nestedErrors]
 	while (pending.length > 0) {
-		const nest = pending.pop()!;
-		rows++;
-		if (skippedTraversal(nest)) skipped++;
-		repeats += (nest.references ?? 1) - 1;
-		pending.push(...nest.nestedErrors);
+		const nest = pending.pop()!
+		rows++
+		if (skippedTraversal(nest)) skipped++
+		repeats += (nest.references ?? 1) - 1
+		pending.push(...nest.nestedErrors)
 	}
-	return { rows, documents: rows - skipped, skipped, repeats };
+	return { rows, documents: rows - skipped, skipped, repeats }
 }
 
 function* reportNestedErrors(req: express.Request, errs: ErrorList | undefined): Parts {
@@ -552,66 +578,79 @@ function* reportNestedErrors(req: express.Request, errs: ErrorList | undefined):
 
 // the coverage of the schedule of each service, as a row of days (issue #122): a strip of cells, green for a day the
 // programme events cover, orange for part of a day, red for none, and grey when a traversal limit left it indeterminate
-const COVERAGE_LABEL: Record<DayState, string> = { full: "fully covered", partial: "partly covered", none: "not covered", indeterminate: "indeterminate (traversal limit)" };
+const COVERAGE_LABEL: Record<DayState, string> = { full: "fully covered", partial: "partly covered", none: "not covered", indeterminate: "indeterminate (traversal limit)" }
 
 function* reportScheduleCoverage(errs: ErrorList | undefined): Parts {
-	const services = errs?.scheduleCoverage;
-	if (!services || services.length == 0) return;
-	const today = new Date().toISOString().slice(0, 10);
-	const { daysBefore, daysAfter } = services[0];
-	const gaps = services.filter((s) => s.counts.partial + s.counts.none > 0).length;
-	const span = daysBefore == daysAfter ? `${daysBefore} days either side of today` : `${daysBefore} days before and ${daysAfter} days after today`;
-	yield sectionStart("coverage", "Schedule coverage", formatCount(services.length), gaps > 0 ? "s-warn" : "", `${span} (UTC)`);
-	yield html`<div class="cov-legend">${DAY_STATES.map((state) => html`<span><span class="cov ${state}"></span>${COVERAGE_LABEL[state]}</span>`)}<span>The outlined day is today. A gap of up to ${COVERAGE_TOLERANCE_MS / 60000} minutes is not counted.</span></div>`;
-	yield `<div class="scroll"><table class="cov-table"><thead><tr><th scope="col">Service</th><th scope="col" class="n">Full</th><th scope="col" class="n">Partial</th><th scope="col" class="n">None</th><th scope="col" class="n">Indeterminate</th><th scope="col">Days</th></tr></thead><tbody>`;
+	const services = errs?.scheduleCoverage
+	if (!services || services.length == 0) return
+	const today = new Date().toISOString().slice(0, 10)
+	const { daysBefore, daysAfter } = services[0]
+	const gaps = services.filter((s) => s.counts.partial + s.counts.none > 0).length
+	const span = daysBefore == daysAfter ? `${daysBefore} days either side of today` : `${daysBefore} days before and ${daysAfter} days after today`
+	yield sectionStart("coverage", "Schedule coverage", formatCount(services.length), gaps > 0 ? "s-warn" : "", `${span} (UTC)`)
+	yield html`<div class="cov-legend">${DAY_STATES.map((state) => html`<span><span class="cov ${state}"></span>${COVERAGE_LABEL[state]}</span>`)}<span>The outlined day is today. A gap of up to ${COVERAGE_TOLERANCE_MS / 60000} minutes is not counted.</span></div>`
+	yield `<div class="scroll"><table class="cov-table"><thead><tr><th scope="col">Service</th><th scope="col" class="n">Full</th><th scope="col" class="n">Partial</th><th scope="col" class="n">None</th><th scope="col" class="n">Indeterminate</th><th scope="col">Days</th></tr></thead><tbody>`
 	for (const service of services) {
-		const { full, partial, none, indeterminate } = service.counts;
-		const label = `${service.service}: ${full} days fully covered, ${partial} partly, ${none} not covered, ${indeterminate} indeterminate`;
-		const days = service.days.map((d) => html`<span class="cov ${d.state}${d.date == today && raw(" today")}" title="${d.date}: ${COVERAGE_LABEL[d.state]}, ${formatCount(d.coveredMinutes)} minutes"></span>`);
-		const users = service.services.filter((s) => s != service.service);
-		yield html`<tr class="${partial + none > 0 ? "s-warn" : "s-ok"}"><td class="url">${service.service}${users.length > 0 && html`<br><span class="hint">for ${users.join(", ")}</span>`}</td><td class="n">${formatCount(full)}</td><td class="n">${formatCount(partial)}</td><td class="n">${formatCount(none)}</td><td class="n">${formatCount(indeterminate)}</td><td><div class="cov-days" role="img" aria-label="${label}">${days}</div></td></tr>`;
+		const { full, partial, none, indeterminate } = service.counts
+		const label = `${service.service}: ${full} days fully covered, ${partial} partly, ${none} not covered, ${indeterminate} indeterminate`
+		const days = service.days.map(
+			(d) => html`<span class="cov ${d.state}${d.date == today && raw(" today")}" title="${d.date}: ${COVERAGE_LABEL[d.state]}, ${formatCount(d.coveredMinutes)} minutes"></span>`
+		)
+		const users = service.services.filter((s) => s != service.service)
+		yield html`<tr class="${partial + none > 0 ? "s-warn" : "s-ok"}"><td class="url">${service.service}${users.length > 0 && html`<br><span class="hint">for ${users.join(", ")}</span>`}</td><td class="n">${formatCount(full)}</td><td class="n">${formatCount(partial)}</td><td class="n">${formatCount(none)}</td><td class="n">${formatCount(indeterminate)}</td><td><div class="cov-days" role="img" aria-label="${label}">${days}</div></td></tr>`
 	}
-	yield `</tbody></table></div>${SECTION_END}`;
+	yield `</tbody></table></div>${SECTION_END}`
 }
 
 // a duration, e.g. "850 ms", "15.2 s" or "7 min 12 s"
 const formatDuration = (ms: number): string => {
-	if (ms < 1000) return `${Math.round(ms)} ms`;
-	if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`;
-	const s = Math.round(ms / 1000);
-	return s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
-};
+	if (ms < 1000) return `${Math.round(ms)} ms`
+	if (ms < 60000) return `${(ms / 1000).toFixed(1)} s`
+	const s = Math.round(ms / 1000)
+	return s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`
+}
 
 // how long the validation took, and what it retrieved, for the results header
 function timingSummary(timing: ValidationTiming): HTML {
-	const parts: (string | HTML)[] = [`validated in ${formatDuration(timing.durationMs)}`];
-	if (timing.documentsTraversed > 0) parts.push(plural(timing.documentsTraversed, "document traversed", "documents traversed"));
+	const parts: (string | HTML)[] = [`validated in ${formatDuration(timing.durationMs)}`]
+	if (timing.documentsTraversed > 0) parts.push(plural(timing.documentsTraversed, "document traversed", "documents traversed"))
 	if (timing.resourcesRetrieved > 0)
-		parts.push(`${plural(timing.resourcesRetrieved, "resource retrieved", "resources retrieved")}${timing.imagesChecked > 0 ? ` (${plural(timing.imagesChecked, "image", "images")} checked)` : ""}`);
-	if (timing.timeouts > 0) parts.push(html`<a href="#timing">${plural(timing.timeouts, "timeout", "timeouts")}</a>`);
-	return joinHTML(parts, raw(" · "));
+		parts.push(
+			`${plural(timing.resourcesRetrieved, "resource retrieved", "resources retrieved")}${timing.imagesChecked > 0 ? ` (${plural(timing.imagesChecked, "image", "images")} checked)` : ""}`
+		)
+	if (timing.timeouts > 0) parts.push(html`<a href="#timing">${plural(timing.timeouts, "timeout", "timeouts")}</a>`)
+	return joinHTML(parts, raw(" · "))
 }
 
 // the time spent retrieving from each host, which shows which servers slowed the validation down
 function* reportTiming(errs: ErrorList | undefined): Parts {
-	const timing = errs?.timing;
-	if (!timing || timing.hosts.length == 0) return;
-	yield sectionStart("timing", "Retrieval timing", plural(timing.requests, "request", "requests"), timing.timeouts > 0 ? "s-warn" : "", `${plural(timing.hosts.length, "host", "hosts")}, most time first`, false);
-	yield `<div class="scroll"><table class="timing"><thead><tr><th scope="col">Host</th><th scope="col">Requests</th><th scope="col">Total time</th><th scope="col">Average</th><th scope="col">95%</th><th scope="col">Slowest</th><th scope="col">Timeouts</th><th scope="col">Errors</th></tr></thead><tbody>`;
+	const timing = errs?.timing
+	if (!timing || timing.hosts.length == 0) return
+	yield sectionStart(
+		"timing",
+		"Retrieval timing",
+		plural(timing.requests, "request", "requests"),
+		timing.timeouts > 0 ? "s-warn" : "",
+		`${plural(timing.hosts.length, "host", "hosts")}, most time first`,
+		false
+	)
+	yield `<div class="scroll"><table class="timing"><thead><tr><th scope="col">Host</th><th scope="col">Requests</th><th scope="col">Total time</th><th scope="col">Average</th><th scope="col">95%</th><th scope="col">Slowest</th><th scope="col">Timeouts</th><th scope="col">Errors</th></tr></thead><tbody>`
 	for (const h of timing.hosts)
-		yield html`<tr${h.timeouts > 0 && raw(' class="s-warn"')}><td class="url">${h.host}</td><td>${formatCount(h.requests)}</td><td>${formatDuration(h.totalMs)}</td><td>${formatDuration(h.averageMs)}</td><td>${formatDuration(h.p95Ms)}</td><td>${formatDuration(h.maxMs)}</td><td>${h.timeouts > 0 && formatCount(h.timeouts)}</td><td>${h.errors > 0 && formatCount(h.errors)}</td></tr>`;
-	yield `</tbody></table></div><p class="hint timing-note">Times are for each retrieval once it started. Retrievals from different hosts run at the same time, so the totals add up to more than the validation took.</p>${SECTION_END}`;
+		yield html`<tr${h.timeouts > 0 && raw(' class="s-warn"')}><td class="url">${h.host}</td><td>${formatCount(h.requests)}</td><td>${formatDuration(h.totalMs)}</td><td>${formatDuration(h.averageMs)}</td><td>${formatDuration(h.p95Ms)}</td><td>${formatDuration(h.maxMs)}</td><td>${h.timeouts > 0 && formatCount(h.timeouts)}</td><td>${h.errors > 0 && formatCount(h.errors)}</td></tr>`
+	yield `</tbody></table></div><p class="hint timing-note">Times are for each retrieval once it started. Retrievals from different hosts run at the same time, so the totals add up to more than the validation took.</p>${SECTION_END}`
 }
 
 // the characteristics of an image, for the details of the images checked (issue #203)
-const imageDimensions = (image: ImageCharacteristics | undefined): string | undefined => (image?.width != undefined && image.height != undefined ? `${image.width} × ${image.height}` : undefined);
-const imageShape = (image: ImageCharacteristics | undefined): string | undefined => (image?.aspectRatio == undefined ? undefined : `${image.aspectRatio}${image.shape ? ` (${image.shape})` : ""}`);
-const imageFormat = (image: ImageCharacteristics | undefined): string | undefined => image && `${FORMAT_NAME[image.format]}${image.problem ? ` (${image.problem})` : ""}`;
-const imageStatus = (response: ImageResponse): string => response.error ?? `${response.status} ${response.statusText ?? ""}`.trim();
-const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`;
-const imageLink = (url: string): HTML => (isHTTPURL(url) ? html`<a href="${url}" target="_blank" rel="noreferrer">${url}</a>` : html`${url}`);
+const imageDimensions = (image: ImageCharacteristics | undefined): string | undefined =>
+	image?.width != undefined && image.height != undefined ? `${image.width} × ${image.height}` : undefined
+const imageShape = (image: ImageCharacteristics | undefined): string | undefined =>
+	image?.aspectRatio == undefined ? undefined : `${image.aspectRatio}${image.shape ? ` (${image.shape})` : ""}`
+const imageFormat = (image: ImageCharacteristics | undefined): string | undefined => image && `${FORMAT_NAME[image.format]}${image.problem ? ` (${image.problem})` : ""}`
+const imageStatus = (response: ImageResponse): string => response.error ?? `${response.status} ${response.statusText ?? ""}`.trim()
+const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`
+const imageLink = (url: string): HTML => (isHTTPURL(url) ? html`<a href="${url}" target="_blank" rel="noreferrer">${url}</a>` : html`${url}`)
 
-type Characteristic = [string, string | HTML | undefined];
+type Characteristic = [string, string | HTML | undefined]
 const characteristicsOf = (image: ImageCharacteristics | undefined): Characteristic[] => [
 	["Format", imageFormat(image)],
 	["Dimensions", imageDimensions(image)],
@@ -621,7 +660,7 @@ const characteristicsOf = (image: ImageCharacteristics | undefined): Characteris
 	["Colour space", image?.cmyk ? "CMYK" : undefined],
 	["Pixel aspect ratio", image?.pixelAspect && `${image.pixelAspect.x}:${image.pixelAspect.y}`],
 	["Transparency", image?.transparency == undefined ? undefined : image.transparency ? "yes" : "no"],
-];
+]
 const pixelsOf = ({ pixels }: ImageDetails): Characteristic[] =>
 	!pixels
 		? []
@@ -633,7 +672,7 @@ const pixelsOf = ({ pixels }: ImageDetails): Characteristic[] =>
 					["Luminance", String(pixels.luminance)],
 					["Contrast with black", `${pixels.contrastWithBlack}:1`],
 					["Contrast with white", `${pixels.contrastWithWhite}:1`],
-				];
+				]
 const responseOf = (response: ImageResponse | undefined, url?: string): Characteristic[] =>
 	!response
 		? []
@@ -644,54 +683,70 @@ const responseOf = (response: ImageResponse | undefined, url?: string): Characte
 				["Cache-Control", response.cacheControl],
 				["Expires", response.expires],
 				["Retrieval time", response.elapsedMs == undefined ? undefined : formatDuration(response.elapsedMs)],
-			];
+			]
 const scaledText = ({ scaled }: ImageDetails): HTML | undefined =>
-	scaled && html`${imageLink(scaled.url)}: ${imageStatus(scaled.response)}${scaled.image && html`, ${imageFormat(scaled.image)} ${imageDimensions(scaled.image)}`}`;
+	scaled && html`${imageLink(scaled.url)}: ${imageStatus(scaled.response)}${scaled.image && html`, ${imageFormat(scaled.image)} ${imageDimensions(scaled.image)}`}`
 
 // an image validated on its own: a table of the characteristics of the image, and of the one it is compared with
 function* reportImage(errs: ErrorList): Parts {
 	for (const [i, details] of (errs.images ?? []).entries()) {
-		yield sectionStart(i == 0 ? "image" : `image-${i + 1}`, i == 0 ? "Image" : "Image without the requested width", imageDimensions(details.image) ?? "not read", "");
-		yield `<div class="scroll"><table class="image-details"><tbody>`;
-		const rows: Characteristic[] = [["URL", details.url && imageLink(details.url)], ["File", details.file], ...responseOf(details.response, details.url), ...characteristicsOf(details.image), ...pixelsOf(details), [`Requested at width ${details.scaled?.requestedWidth}`, scaledText(details)]];
-		for (const [name, value] of rows) if (value != undefined) yield html`<tr><th scope="row">${name}</th><td>${value}</td></tr>`;
-		yield `</tbody></table></div>${SECTION_END}`;
+		yield sectionStart(i == 0 ? "image" : `image-${i + 1}`, i == 0 ? "Image" : "Image without the requested width", imageDimensions(details.image) ?? "not read", "")
+		yield `<div class="scroll"><table class="image-details"><tbody>`
+		const rows: Characteristic[] = [
+			["URL", details.url && imageLink(details.url)],
+			["File", details.file],
+			...responseOf(details.response, details.url),
+			...characteristicsOf(details.image),
+			...pixelsOf(details),
+			[`Requested at width ${details.scaled?.requestedWidth}`, scaledText(details)],
+		]
+		for (const [name, value] of rows) if (value != undefined) yield html`<tr><th scope="row">${name}</th><td>${value}</td></tr>`
+		yield `</tbody></table></div>${SECTION_END}`
 	}
 }
 
 // the details of the images that a document, and the documents it was traversed into, refer to
-const IMAGES_SHOWN_OPEN = 20; // a longer table is closed until it is asked for
+const IMAGES_SHOWN_OPEN = 20 // a longer table is closed until it is asked for
 function* reportImages(errs: ErrorList | undefined): Parts {
-	const images = errs?.images;
-	if (!images?.length) return;
-	yield sectionStart("images", "Images", formatCount(images.length), "", "each image that was checked", images.length <= IMAGES_SHOWN_OPEN);
-	yield `<div class="scroll"><table class="images"><thead><tr><th scope="col">Image</th><th scope="col">Response</th><th scope="col">Format</th><th scope="col">Dimensions</th><th scope="col">Aspect ratio</th><th scope="col">File size</th><th scope="col">Other details</th></tr></thead><tbody>`;
+	const images = errs?.images
+	if (!images?.length) return
+	yield sectionStart("images", "Images", formatCount(images.length), "", "each image that was checked", images.length <= IMAGES_SHOWN_OPEN)
+	yield `<div class="scroll"><table class="images"><thead><tr><th scope="col">Image</th><th scope="col">Response</th><th scope="col">Format</th><th scope="col">Dimensions</th><th scope="col">Aspect ratio</th><th scope="col">File size</th><th scope="col">Other details</th></tr></thead><tbody>`
 	for (const details of images) {
-		const { image, response } = details;
+		const { image, response } = details
 		// the line is in the listing of the document that was validated, but not for a traversed document
-		const line = details.line != undefined && (details.document || !errs?.markupXML?.length ? html`line ${details.line}` : html`<a href="#line-${details.line}">line ${details.line}</a>`);
-		const where = joinHTML([details.document, line].filter((w): w is string | HTML => Boolean(w)), raw(", "));
-		const shown = ["Format", "Dimensions", "Aspect ratio", "File size", "Response"];
-		const others = [...responseOf(response, details.url), ...characteristicsOf(image), ...pixelsOf(details), ["Scaled", scaledText(details)] as Characteristic].filter(([name, value]) => value != undefined && !shown.includes(name));
-		yield html`<tr><td class="url">${details.url ? imageLink(details.url) : "inline image"}${where.length > 0 && html`${BR}<span class="ref">${where}</span>`}</td><td>${response && imageStatus(response)}</td><td>${imageFormat(image)}</td><td>${imageDimensions(image)}</td><td>${imageShape(image)}</td><td>${image?.size != undefined && formatCount(image.size)}</td><td>${joinHTML(others.map(([name, value]) => html`${name}: ${value}`), BR)}</td></tr>`;
+		const line =
+			details.line != undefined && (details.document || !errs?.markupXML?.length ? html`line ${details.line}` : html`<a href="#line-${details.line}">line ${details.line}</a>`)
+		const where = joinHTML(
+			[details.document, line].filter((w): w is string | HTML => Boolean(w)),
+			raw(", ")
+		)
+		const shown = ["Format", "Dimensions", "Aspect ratio", "File size", "Response"]
+		const others = [...responseOf(response, details.url), ...characteristicsOf(image), ...pixelsOf(details), ["Scaled", scaledText(details)] as Characteristic].filter(
+			([name, value]) => value != undefined && !shown.includes(name)
+		)
+		yield html`<tr><td class="url">${details.url ? imageLink(details.url) : "inline image"}${where.length > 0 && html`${BR}<span class="ref">${where}</span>`}</td><td>${response && imageStatus(response)}</td><td>${imageFormat(image)}</td><td>${imageDimensions(image)}</td><td>${imageShape(image)}</td><td>${image?.size != undefined && formatCount(image.size)}</td><td>${joinHTML(
+			others.map(([name, value]) => html`${name}: ${value}`),
+			BR
+		)}</td></tr>`
 	}
-	yield `</tbody></table></div>${SECTION_END}`;
+	yield `</tbody></table></div>${SECTION_END}`
 }
 
 // the results part of a page: the validation results, the images, the traversed documents and the retrieval timing
 function* results(req: express.Request, source: string, error: string[] | undefined, errs: ErrorList | undefined): Parts {
-	yield* tabulateResults(source, error, errs);
-	if (errs?.type == IMAGE_TYPE) yield* reportImage(errs);
-	else yield* reportImages(errs);
-	yield* reportNestedErrors(req, errs);
-	yield* reportScheduleCoverage(errs);
-	yield* reportTiming(errs);
+	yield* tabulateResults(source, error, errs)
+	if (errs?.type == IMAGE_TYPE) yield* reportImage(errs)
+	else yield* reportImages(errs)
+	yield* reportNestedErrors(req, errs)
+	yield* reportScheduleCoverage(errs)
+	yield* reportTiming(errs)
 }
 
 // the results part of a page, then the page bottom
 function* resultsPage(req: express.Request, source: string, error: string[] | undefined, errs: ErrorList | undefined): Parts {
-	yield* results(req, source, error, errs);
-	yield PAGE_BOTTOM;
+	yield* results(req, source, error, errs)
+	yield PAGE_BOTTOM
 }
 
 /**
@@ -703,7 +758,7 @@ function* resultsPage(req: express.Request, source: string, error: string[] | un
  */
 export const liveDocumentResults = (errs: ErrorList): string =>
 	[...tabulateResults("", undefined, errs, { head: false, listing: false, open: false })].join("") +
-	"<p class=\"hint live-note\">Findings of images, signature policies and traversal limits, and the document with its findings marked, are shown when the validation finishes.</p>";
+	'<p class="hint live-note">Findings of images, signature policies and traversal limits, and the document with its findings marked, are shown when the validation finishes.</p>'
 
 /**
  * the name of the document given with the /check form: its URL, or the name of the file
@@ -714,11 +769,11 @@ export const liveDocumentResults = (errs: ErrorList): string =>
 export function checkedSource(req: express.Request): string {
 	switch (req.body?.doclocation) {
 		case MODE_URL:
-			return typeof req.body?.XMLurl == "string" ? req.body.XMLurl : "";
+			return typeof req.body?.XMLurl == "string" ? req.body.XMLurl : ""
 		case MODE_FILE:
-			return (req.files?.XMLfile as UploadedFile)?.name ?? "";
+			return (req.files?.XMLfile as UploadedFile)?.name ?? ""
 	}
-	return "";
+	return ""
 }
 
 /**
@@ -731,10 +786,10 @@ export function checkedSource(req: express.Request): string {
  * @param {ErrorList}        errs   the results
  */
 export async function sendCheckResults(req: express.Request, res: express.Response, error: string[] | undefined, errs: ErrorList): Promise<void> {
-	await sendHTML(res, results(req, checkedSource(req), error, errs));
+	await sendHTML(res, results(req, checkedSource(req), error, errs))
 }
 
-const WRITE_CHUNK_SIZE = 64 * 1024; // characters joined into each write to the response
+const WRITE_CHUNK_SIZE = 64 * 1024 // characters joined into each write to the response
 
 /**
  * write the parts of a page to the response, joined into chunks of about WRITE_CHUNK_SIZE characters. When the response
@@ -746,30 +801,30 @@ const WRITE_CHUNK_SIZE = 64 * 1024; // characters joined into each write to the 
  */
 async function sendHTML(res: express.Response, parts: Iterable<HTML | string>): Promise<void> {
 	let chunk: string[] = [],
-		size = 0;
+		size = 0
 	const flush = async (): Promise<boolean> => {
-		if (res.destroyed) return false;
-		const ok = res.write(chunk.join(""));
-		chunk = [];
-		size = 0;
+		if (res.destroyed) return false
+		const ok = res.write(chunk.join(""))
+		chunk = []
+		size = 0
 		if (!ok && !res.destroyed)
 			await new Promise<void>((resolve) => {
 				const done = () => {
-					res.off("drain", done);
-					res.off("close", done);
-					resolve();
-				};
-				res.on("drain", done);
-				res.on("close", done);
-			});
-		return !res.destroyed;
-	};
-	for (const part of parts) {
-		chunk.push(String(part));
-		size += part.length;
-		if (size >= WRITE_CHUNK_SIZE && !(await flush())) return;
+					res.off("drain", done)
+					res.off("close", done)
+					resolve()
+				}
+				res.on("drain", done)
+				res.on("close", done)
+			})
+		return !res.destroyed
 	}
-	if (size > 0) await flush();
+	for (const part of parts) {
+		chunk.push(String(part))
+		size += part.length
+		if (size >= WRITE_CHUNK_SIZE && !(await flush())) return
+	}
+	if (size > 0) await flush()
 }
 
 export type FormModes = {
@@ -817,9 +872,9 @@ export type FormState = {
 
 // a choice shown as one of a row of buttons
 const segmentChoice = (name: string, value: string, id: string, label: string, checked: boolean) =>
-	html`<label><input type="radio" name="${name}" value="${value}" id="${id}"${checked && raw(" checked")}><span>${label}</span></label>`;
+	html`<label><input type="radio" name="${name}" value="${value}" id="${id}"${checked && raw(" checked")}><span>${label}</span></label>`
 
-const SUBMIT_HINT = "Results appear below this form.";
+const SUBMIT_HINT = "Results appear below this form."
 
 // the live view of a validation with traversal (issue #104): when traversal is selected for a service list or registry,
 // the form is sent with fetch() asking for progress events (application/x-ndjson). The document's own results are shown
@@ -830,7 +885,7 @@ const LIVE_VIEW =
 	`<section class="results-head" aria-label="Results"><span class="eyebrow">Validating</span><div class="source live-source"></div><div class="meta live-market" hidden></div><div class="meta live-status">Retrieving and checking the document…</div></section>` +
 	`<div class="live-root"></div>` +
 	`<details class="section" open><summary>Traversed documents <span class="count live-count">0</span><span class="aside">validated so far, in the order referenced</span></summary><div class="section-body">` +
-	`<div class="scroll"><table class="trav"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody class="live-rows"></tbody></table></div></div></details>`;
+	`<div class="scroll"><table class="trav"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody class="live-rows"></tbody></table></div></div></details>`
 
 /**
  * the script of every page (issue #89: the pages have no inline scripts, so the content security policy only allows scripts
@@ -932,28 +987,30 @@ f.addEventListener("submit",function(ev){
 	}).catch(failed);
 });
 })();
-`;
+`
 
 // a file that the pages load from the validator. Its address has a hash of its content, so it can be cached for a long time
-export type PageAsset = { path: string; href: string; type: string; body: string };
-const pageAsset = (path: string, type: string, body: string): PageAsset =>
-	({ path, type, body, href: `${path}?v=${createHash("sha256").update(body).digest("hex").slice(0, 12)}` });
-const STYLESHEET_ASSET = pageAsset("/ui/validator.css", "text/css; charset=utf-8", STYLESHEET);
-const SCRIPT_ASSET = pageAsset("/ui/validator.js", "text/javascript; charset=utf-8", PAGE_SCRIPT);
+export type PageAsset = { path: string; href: string; type: string; body: string }
+const pageAsset = (path: string, type: string, body: string): PageAsset => ({ path, type, body, href: `${path}?v=${createHash("sha256").update(body).digest("hex").slice(0, 12)}` })
+const STYLESHEET_ASSET = pageAsset("/ui/validator.css", "text/css; charset=utf-8", STYLESHEET)
+const SCRIPT_ASSET = pageAsset("/ui/validator.js", "text/javascript; charset=utf-8", PAGE_SCRIPT)
 // the stylesheet and script of the pages, served by app.mts
-export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET];
+export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET]
 
 export async function drawForm(
-		req: express.Request, res: express.Response,
-		modes: FormModes,
-		form: FormState,
-		supportedRequests: CGRequestType[] | null,
-		motd?: string, error?: string[], errs?: ErrorList) : Promise<express.Response> {
+	req: express.Request,
+	res: express.Response,
+	modes: FormModes,
+	form: FormState,
+	supportedRequests: CGRequestType[] | null,
+	motd?: string,
+	error?: string[],
+	errs?: ErrorList
+): Promise<express.Response> {
+	const ENTRY_FORM_REQUEST_TYPE_ID = "requestType"
 
-	const ENTRY_FORM_REQUEST_TYPE_ID = "requestType";
-
-	res.setHeader("Content-Type", "text/html");
-	res.write(PAGE_TOP("DVB-I Validator", req.secure, "DVB-I Validator", motd, false));
+	res.setHeader("Content-Type", "text/html")
+	res.write(PAGE_TOP("DVB-I Validator", req.secure, "DVB-I Validator", motd, false))
 
 	const types = [
 		modes.hasSL && segmentChoice("testtype", modes.sl, "radSL", "Service List", form.mode == modes.sl),
@@ -962,35 +1019,44 @@ export async function drawForm(
 		modes.hasSLR && segmentChoice("testtype", modes.slr, "radSLR", "Service List Registry", form.mode == modes.slr),
 		modes.hasAIT && segmentChoice("testtype", modes.ait, "radAIT", "XML AIT", form.mode == modes.ait),
 		modes.hasImage && segmentChoice("testtype", modes.image, "radImage", "Image", form.mode == modes.image),
-	];
-	const aitRoles = AIT_ROLES.map((role) => segmentChoice("aitRole", role.value, `ait-${role.value}`, role.label, role.value == form.aitrole));
-	const requestTypes = supportedRequests?.map((choice) => segmentChoice(ENTRY_FORM_REQUEST_TYPE_ID, choice.value, choice.value, choice.label, choice.value == form.cgmode));
-	const maxDepth = currentFetchPolicy().maxTraversalDepth; // the server's limit, which a request can lower
-	const traverse = modes.allowTraversal
-		&& html`<label class="check sl-options"><input type="checkbox" id="cbTraverse" name="traverse"${form.traverse && raw(" checked")}><span>Traverse referenced documents</span><span class="hint">Also validate the schedules, programme information, box sets and service lists that the document refers to.</span><span class="note">This can take a long time: 20 minutes or more for a large service list.</span></label><div class="traverse-limit sl-options"><label for="maxTraversal">Maximum documents</label><input type="text" id="maxTraversal" name="maxTraversal" inputmode="numeric" size="10" value="${form.maxTraversal}" aria-describedby="maxTraversal-hint"><span class="hint" id="maxTraversal-hint">The most documents to traverse: a number, or unlimited. Unlimited can take hours for a large service list. Checking the schedule coverage of a service needs 228 documents (60 with the German market): with fewer, its days are indeterminate.</span><label for="maxDepth">Maximum depth</label><input type="text" id="maxDepth" name="maxDepth" inputmode="numeric" size="10" value="${form.maxDepth}" aria-describedby="maxDepth-hint"><span class="hint" id="maxDepth-hint">The deepest level of documents to traverse into, up to ${maxDepth}. 1 validates only the documents the service list refers to.</span></div>`;
-	const images = form.images;
-	const checks = form.signatureChecks;
-	const signatureChecks = html`<div class="choice document-options" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`;
+	]
+	const aitRoles = AIT_ROLES.map((role) => segmentChoice("aitRole", role.value, `ait-${role.value}`, role.label, role.value == form.aitrole))
+	const requestTypes = supportedRequests?.map((choice) => segmentChoice(ENTRY_FORM_REQUEST_TYPE_ID, choice.value, choice.value, choice.label, choice.value == form.cgmode))
+	const maxDepth = currentFetchPolicy().maxTraversalDepth // the server's limit, which a request can lower
+	const traverse =
+		modes.allowTraversal &&
+		html`<label class="check sl-options"><input type="checkbox" id="cbTraverse" name="traverse"${form.traverse && raw(" checked")}><span>Traverse referenced documents</span><span class="hint">Also validate the schedules, programme information, box sets and service lists that the document refers to.</span><span class="note">This can take a long time: 20 minutes or more for a large service list.</span></label><div class="traverse-limit sl-options"><label for="maxTraversal">Maximum documents</label><input type="text" id="maxTraversal" name="maxTraversal" inputmode="numeric" size="10" value="${form.maxTraversal}" aria-describedby="maxTraversal-hint"><span class="hint" id="maxTraversal-hint">The most documents to traverse: a number, or unlimited. Unlimited can take hours for a large service list. Checking the schedule coverage of a service needs 228 documents (60 with the German market): with fewer, its days are indeterminate.</span><label for="maxDepth">Maximum depth</label><input type="text" id="maxDepth" name="maxDepth" inputmode="numeric" size="10" value="${form.maxDepth}" aria-describedby="maxDepth-hint"><span class="hint" id="maxDepth-hint">The deepest level of documents to traverse into, up to ${maxDepth}. 1 validates only the documents the service list refers to.</span></div>`
+	const images = form.images
+	const checks = form.signatureChecks
+	const signatureChecks = html`<div class="choice document-options" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`
 	// the markets a service list, registry or image can be validated for (issue #119), or none: A177 itself
-	const markets = modes.markets;
+	const markets = modes.markets
 	const marketChoice =
 		markets.length > 0 &&
-		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", "None (A177 baseline)", form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
-	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}${segmentChoice("images", "colour", "imgColour", "Yes with colour checks", images == "colour")}${segmentChoice("images", "scaled-colour", "imgScaledColour", "Yes with scaling and colour checks", images == "scaled-colour")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests. The colour checks also decode each image, and check its transparency and colours against the image variant of the request.</span></div>`;
-	const imageDetails = html`<label class="check document-options"><input type="checkbox" id="cbImageDetails" name="imageDetails"${form.imageDetails && raw(" checked")}><span>Include image details</span><span class="hint">Show the response, format, dimensions and file size of each image that is checked, not only the findings.</span></label>`;
+		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", "None (A177 baseline)", form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(
+			markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`),
+			raw(", ")
+		)}.</span></div>`
+	const imageChecking = html`<div class="choice" role="group" aria-labelledby="images-label"><span class="choice-label" id="images-label">Image checking</span><div class="seg">${segmentChoice("images", "no", "imgNo", "No", images == "no")}${segmentChoice("images", "yes", "imgYes", "Yes", images == "yes")}${segmentChoice("images", "scaled", "imgScaled", "Yes and scaled", images == "scaled")}${segmentChoice("images", "colour", "imgColour", "Yes with colour checks", images == "colour")}${segmentChoice("images", "scaled-colour", "imgScaledColour", "Yes with scaling and colour checks", images == "scaled-colour")}</div><span class="hint">Yes retrieves each referenced image once and checks its format, size, colour depth and pixel aspect ratio. Yes and scaled also requests each image at half its width with ?w= to check that the server scales it, which doubles the image requests. The colour checks also decode each image, and check its transparency and colours against the image variant of the request.</span></div>`
+	const imageDetails = html`<label class="check document-options"><input type="checkbox" id="cbImageDetails" name="imageDetails"${form.imageDetails && raw(" checked")}><span>Include image details</span><span class="hint">Show the response, format, dimensions and file size of each image that is checked, not only the findings.</span></label>`
 	// what a document would say about an image that is validated on its own (issue #203)
-	const option = (value: string, label: string, current: string) => html`<option value="${value}"${value == current && raw(" selected")}>${label}</option>`;
-	const contentTypes = [...new Set(["image/jpeg", "image/png", "image/webp", form.contentType])].filter((type) => type.length > 0);
+	const option = (value: string, label: string, current: string) => html`<option value="${value}"${value == current && raw(" selected")}>${label}</option>`
+	const contentTypes = [...new Set(["image/jpeg", "image/png", "image/webp", form.contentType])].filter((type) => type.length > 0)
 	// the revision in the User-Agent (issue #208), with those that each market permits and its default, for the page script
-	const revisionsOf = (market?: Market) => ({ revisions: [...permittedUserAgentRevisions(market), NO_REVISION], default: defaultUserAgentRevision(currentFetchPolicy().userAgent.revision, market) });
-	const marketRevisions = JSON.stringify(Object.fromEntries([[NO_MARKET, revisionsOf()], ...markets.map((m) => [m.id, revisionsOf(m)])]));
-	const userAgentChoice = html`<div class="choice"><label class="choice-label" for="uaRevision">User-Agent</label><select id="uaRevision" name="uaRevision" data-markets="${marketRevisions}" data-default-market="${modes.defaultMarket ?? NO_MARKET}">${USER_AGENT_REVISIONS.toReversed().map((r) => option(r, `DVB-I client, A177${r}`, form.uaRevision))}${option(NO_REVISION, "None (not a DVB-I client)", form.uaRevision)}</select><span class="hint">The A177 revision that the validator gives in its requests. A server can adapt its response to it.</span></div>`;
-	const imageOptions = modes.hasImage
-		&& html`<div class="choice image-options" role="group" aria-labelledby="imageKind-label"><span class="choice-label" id="imageKind-label">Kind of image</span><div class="seg">${segmentChoice("imageKind", "", "kindNone", "Not specified", form.imageKind == "")}${IMAGE_KINDS.map((kind) => segmentChoice("imageKind", kind, `kind-${kind}`, IMAGE_KIND_NAMES[kind][0].toUpperCase() + IMAGE_KIND_NAMES[kind].slice(1), form.imageKind == kind))}</div><span class="hint">With a market, the image is checked against the dimensions and file size the market requires for its kind, if it has any. A177 itself requires none.</span></div>
+	const revisionsOf = (market?: Market) => ({
+		revisions: [...permittedUserAgentRevisions(market), NO_REVISION],
+		default: defaultUserAgentRevision(currentFetchPolicy().userAgent.revision, market),
+	})
+	const marketRevisions = JSON.stringify(Object.fromEntries([[NO_MARKET, revisionsOf()], ...markets.map((m) => [m.id, revisionsOf(m)])]))
+	const userAgentChoice = html`<div class="choice"><label class="choice-label" for="uaRevision">User-Agent</label><select id="uaRevision" name="uaRevision" data-markets="${marketRevisions}" data-default-market="${modes.defaultMarket ?? NO_MARKET}">${USER_AGENT_REVISIONS.toReversed().map((r) => option(r, `DVB-I client, A177${r}`, form.uaRevision))}${option(NO_REVISION, "None (not a DVB-I client)", form.uaRevision)}</select><span class="hint">The A177 revision that the validator gives in its requests. A server can adapt its response to it.</span></div>`
+	const imageOptions =
+		modes.hasImage &&
+		html`<div class="choice image-options" role="group" aria-labelledby="imageKind-label"><span class="choice-label" id="imageKind-label">Kind of image</span><div class="seg">${segmentChoice("imageKind", "", "kindNone", "Not specified", form.imageKind == "")}${IMAGE_KINDS.map((kind) => segmentChoice("imageKind", kind, `kind-${kind}`, IMAGE_KIND_NAMES[kind][0].toUpperCase() + IMAGE_KIND_NAMES[kind].slice(1), form.imageKind == kind))}</div><span class="hint">With a market, the image is checked against the dimensions and file size the market requires for its kind, if it has any. A177 itself requires none.</span></div>
 <div class="choice image-options"><label class="choice-label" for="imageVariant">Image variant</label><select id="imageVariant" name="imageVariant">${option("", "Not specified", form.imageVariant)}${IMAGE_VARIANTS.map((v) => option(v.value, `${v.value} (${v.label})`, form.imageVariant))}</select><span class="hint">The image_variant of the request for the document that refers to the image, which gives its shape, transparency and colours.</span></div>
-<div class="choice image-options"><label class="choice-label" for="contentType">Content type</label><select id="contentType" name="contentType">${option("", "Not specified", form.contentType)}${contentTypes.map((type) => option(type, type, form.contentType))}</select><span class="hint">The MediaUri@contentType of the image, which its format shall be.</span></div>`;
+<div class="choice image-options"><label class="choice-label" for="contentType">Content type</label><select id="contentType" name="contentType">${option("", "Not specified", form.contentType)}${contentTypes.map((type) => option(type, type, form.contentType))}</select><span class="hint">The MediaUri@contentType of the image, which its format shall be.</span></div>`
 
-	res.write(String(html`<form class="panel" id="check-form" method="post" enctype="multipart/form-data"${modes.allowTraversal && raw(" data-live")}>
+	res.write(
+		String(html`<form class="panel" id="check-form" method="post" enctype="multipart/form-data"${modes.allowTraversal && raw(" data-live")}>
 <fieldset><legend>What to validate</legend><div class="seg">${types}</div></fieldset>
 <fieldset><legend>Document</legend><div class="source-row">
 <div class="seg" role="group" aria-label="Document source">${segmentChoice("doclocation", modes.url, "radURL", "URL", form.entry == modes.url)}${segmentChoice("doclocation", modes.file, "radFile", "File", form.entry == modes.file)}</div>
@@ -1010,48 +1076,49 @@ ${imageDetails}
 ${signatureChecks}
 </div></fieldset>
 <div class="actions"><button type="submit" class="primary" id="validate">Validate</button><span class="hint" id="submit-hint">${SUBMIT_HINT}</span></div>
-</form><script src="${SCRIPT_ASSET.href}"></script>`));
+</form><script src="${SCRIPT_ASSET.href}"></script>`)
+	)
 
 	// the results are in one element, which the live view replaces (issue #104)
-	res.write(`<div id="results">`);
-	await sendHTML(res, results(req, checkedSource(req), error, errs));
-	if (!res.destroyed) res.write(`</div>${PAGE_BOTTOM}`);
-	return res;
+	res.write(`<div id="results">`)
+	await sendHTML(res, results(req, checkedSource(req), error, errs))
+	if (!res.destroyed) res.write(`</div>${PAGE_BOTTOM}`)
+	return res
 }
 
-export async function drawResults(req: express.Request, res: express.Response, motd?: string, error?: string[], errs?: ErrorList) : Promise<express.Response>{
-	res.setHeader("Content-Type", "text/html");
-	res.write(PAGE_TOP("DVB-I Validator", req.secure, "DVB-I Validator", motd));
-	await sendHTML(res, resultsPage(req, req.query.url ? req.query.url as string: "uploaded list", error, errs));
-	return res;
+export async function drawResults(req: express.Request, res: express.Response, motd?: string, error?: string[], errs?: ErrorList): Promise<express.Response> {
+	res.setHeader("Content-Type", "text/html")
+	res.write(PAGE_TOP("DVB-I Validator", req.secure, "DVB-I Validator", motd))
+	await sendHTML(res, resultsPage(req, req.query.url ? (req.query.url as string) : "uploaded list", error, errs))
+	return res
 }
 
 // a table of statistics: an item and its value on each row
 function* statsSection(group: string, stats: StatsType): Parts {
-	yield html`<section class="panel stats"><h2>${group}</h2>`;
-	if (Object.keys(stats).length === 0) yield `<p class="hint">No statistics</p>`;
+	yield html`<section class="panel stats"><h2>${group}</h2>`
+	if (Object.keys(stats).length === 0) yield `<p class="hint">No statistics</p>`
 	else {
-		yield `<div class="scroll"><table><thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead><tbody>`;
-		for (const key of Object.getOwnPropertyNames(stats)) yield html`<tr><td>${key}</td><td>${stats[key]}</td></tr>`;
-		yield "</tbody></table></div>";
+		yield `<div class="scroll"><table><thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead><tbody>`
+		for (const key of Object.getOwnPropertyNames(stats)) yield html`<tr><td>${key}</td><td>${stats[key]}</td></tr>`
+		yield "</tbody></table></div>"
 	}
-	yield "</section>";
+	yield "</section>"
 }
 
 // a table of values, 10 to a row (20 when they are all short)
 function* valuesSection(group: string, values: string[]): Parts {
-	yield html`<section class="panel stats"><h2>${group}</h2>`;
-	if (values.length == 0) yield `<p class="hint">No values</p>`;
+	yield html`<section class="panel stats"><h2>${group}</h2>`
+	if (values.length == 0) yield `<p class="hint">No values</p>`
 	else {
-		yield `<div class="scroll"><table>`;
-		const perRow = values.some((value) => value.length > 4) ? 10 : 20;
+		yield `<div class="scroll"><table>`
+		const perRow = values.some((value) => value.length > 4) ? 10 : 20
 		for (let i = 0; i < values.length; i++) {
-			if (i % perRow == 0) yield i == 0 ? "<tr>" : "</tr><tr>";
-			yield html`<td>${values[i]}</td>`;
+			if (i % perRow == 0) yield i == 0 ? "<tr>" : "</tr><tr>"
+			yield html`<td>${values[i]}</td>`
 		}
-		yield "</tr></table></div>";
+		yield "</tr></table></div>"
 	}
-	yield "</section>";
+	yield "</section>"
 }
 
 /**
@@ -1062,30 +1129,53 @@ function* valuesSection(group: string, values: string[]): Parts {
  * @param {[string, StatsType][]} groups  the name and statistics of each group
  */
 export async function drawStats(req: express.Request, res: express.Response, groups: [string, StatsType][]): Promise<void> {
-	res.setHeader("Content-Type", "text/html");
-	await sendHTML(res, (function* () {
-		yield PAGE_TOP("Validator Stats", req.secure);
-		for (const [group, stats] of groups) yield* statsSection(group, stats);
-		yield PAGE_BOTTOM;
-	})());
+	res.setHeader("Content-Type", "text/html")
+	await sendHTML(
+		res,
+		(function* () {
+			yield PAGE_TOP("Validator Stats", req.secure)
+			for (const [group, stats] of groups) yield* statsSection(group, stats)
+			yield PAGE_BOTTOM
+		})()
+	)
 }
 
 // a table of a market's settings, when it has any
 function* marketTable(caption: string, head: string[], rows: HTML[][]): Parts {
-	if (rows.length == 0) return;
-	yield html`<h3>${caption}</h3><div class="scroll"><table><thead><tr>${head.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>`;
-	for (const row of rows) yield html`<tr>${row.map((cell) => html`<td>${cell}</td>`)}</tr>`;
-	yield "</tbody></table></div>";
+	if (rows.length == 0) return
+	yield html`<h3>${caption}</h3><div class="scroll"><table><thead><tr>${head.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>`
+	for (const row of rows) yield html`<tr>${row.map((cell) => html`<td>${cell}</td>`)}</tr>`
+	yield "</tbody></table></div>"
 }
 
 // the settings of a market for a range of A177 revisions
 function* marketRevision(r: RevisionDescription): Parts {
-	yield* marketTable(`Settings for ${r.revisions}: values that differ from A177`, ["Setting", "Market", "A177"], r.parameters.map((p) => [html`<code>${p.name}</code>: ${p.text}`, html`${p.value}`, html`${p.a177}`]));
-	yield* marketTable(`Schemas for ${r.revisions}, used instead of A177's`, ["Document", "Schema"], r.schemas.map((s) => [html`${s.kind}`, html`<code>${s.file}</code>`]));
-	const size = (i: RevisionDescription["images"][number]) => (i.width == undefined ? "any" : i.height == undefined ? `${i.width} pixels wide` : `${i.width}x${i.height} pixels`);
-	yield* marketTable(`Images for ${r.revisions} (IMG020, IMG021, IMG024)`, ["Image", "Size", "Aspect ratio", "Largest file"], r.images.map((i) => [html`${i.kind}`, html`${size(i)}`, html`${i.aspect ?? "any"}`, html`${i.maxBytes == undefined ? "any" : `${i.maxBytes.toLocaleString("en")} bytes`}`]));
-	yield* marketTable(`Rules for ${r.revisions}, which A177 does not have`, ["Rule", "Codes", "Checks that"], r.rules.map((rule) => [html`<code>${rule.rule}</code>`, html`${rule.codes.join(", ")}`, html`${rule.text}`]));
-	yield* marketTable(`Severities for ${r.revisions}, instead of A177's`, ["Code", "Severity"], r.severity.map((s) => [html`<code>${s.code}</code>`, html`${s.severity}`]));
+	yield* marketTable(
+		`Settings for ${r.revisions}: values that differ from A177`,
+		["Setting", "Market", "A177"],
+		r.parameters.map((p) => [html`<code>${p.name}</code>: ${p.text}`, html`${p.value}`, html`${p.a177}`])
+	)
+	yield* marketTable(
+		`Schemas for ${r.revisions}, used instead of A177's`,
+		["Document", "Schema"],
+		r.schemas.map((s) => [html`${s.kind}`, html`<code>${s.file}</code>`])
+	)
+	const size = (i: RevisionDescription["images"][number]) => (i.width == undefined ? "any" : i.height == undefined ? `${i.width} pixels wide` : `${i.width}x${i.height} pixels`)
+	yield* marketTable(
+		`Images for ${r.revisions} (IMG020, IMG021, IMG024)`,
+		["Image", "Size", "Aspect ratio", "Largest file"],
+		r.images.map((i) => [html`${i.kind}`, html`${size(i)}`, html`${i.aspect ?? "any"}`, html`${i.maxBytes == undefined ? "any" : `${i.maxBytes.toLocaleString("en")} bytes`}`])
+	)
+	yield* marketTable(
+		`Rules for ${r.revisions}, which A177 does not have`,
+		["Rule", "Codes", "Checks that"],
+		r.rules.map((rule) => [html`<code>${rule.rule}</code>`, html`${rule.codes.join(", ")}`, html`${rule.text}`])
+	)
+	yield* marketTable(
+		`Severities for ${r.revisions}, instead of A177's`,
+		["Code", "Severity"],
+		r.severity.map((s) => [html`<code>${s.code}</code>`, html`${s.severity}`])
+	)
 }
 
 /**
@@ -1097,24 +1187,32 @@ function* marketRevision(r: RevisionDescription): Parts {
  * @param {MarketDescription[]} markets  the markets
  */
 export async function drawMarkets(req: express.Request, res: express.Response, markets: MarketDescription[]): Promise<void> {
-	res.setHeader("Content-Type", "text/html");
-	await sendHTML(res, (function* () {
-		yield PAGE_TOP("Markets", req.secure);
-		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
-		for (const m of markets) {
-			yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`;
-			if (m.default) yield html`<p>This is the default market of this validator: a request that names no market is validated for it.</p>`;
-			if (m.description) yield html`<p>${m.description}</p>`;
-			if (m.references.length > 0) yield html`<h3>References</h3><ul>${m.references.map((r) => html`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a></li>`)}</ul>`;
-			if (m.notes.length > 0) yield html`<h3>Considerations</h3>${m.notes.map((n) => html`<p>${n}</p>`)}`;
-			yield html`<h3>A177 revisions</h3><p>${m.permitted ? `Only ${m.permitted.join(", ")}: a document of another revision is reported with MKT001 and not validated.` : "Every revision."}</p>`;
-			for (const r of m.revisions) yield* marketRevision(r);
-			yield* marketTable("What the codes mean for this market", ["Code", "Meaning", "Reference"], m.findings.map((f) => [html`<code>${f.code}</code>`, html`${f.description}`, html`<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.clause}</a>`]));
-			if (m.revisions.length == 0) yield html`<p class="hint">The settings are those of A177.</p>`;
-			yield "</section>";
-		}
-		yield PAGE_BOTTOM;
-	})());
+	res.setHeader("Content-Type", "text/html")
+	await sendHTML(
+		res,
+		(function* () {
+			yield PAGE_TOP("Markets", req.secure)
+			yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`
+			for (const m of markets) {
+				yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`
+				if (m.default) yield html`<p>This is the default market of this validator: a request that names no market is validated for it.</p>`
+				if (m.description) yield html`<p>${m.description}</p>`
+				if (m.references.length > 0)
+					yield html`<h3>References</h3><ul>${m.references.map((r) => html`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.title}</a></li>`)}</ul>`
+				if (m.notes.length > 0) yield html`<h3>Considerations</h3>${m.notes.map((n) => html`<p>${n}</p>`)}`
+				yield html`<h3>A177 revisions</h3><p>${m.permitted ? `Only ${m.permitted.join(", ")}: a document of another revision is reported with MKT001 and not validated.` : "Every revision."}</p>`
+				for (const r of m.revisions) yield* marketRevision(r)
+				yield* marketTable(
+					"What the codes mean for this market",
+					["Code", "Meaning", "Reference"],
+					m.findings.map((f) => [html`<code>${f.code}</code>`, html`${f.description}`, html`<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.clause}</a>`])
+				)
+				if (m.revisions.length == 0) yield html`<p class="hint">The settings are those of A177.</p>`
+				yield "</section>"
+			}
+			yield PAGE_BOTTOM
+		})()
+	)
 }
 
 /**
@@ -1125,11 +1223,14 @@ export async function drawMarkets(req: express.Request, res: express.Response, m
  * @param {Record<string, string[]>} langs  the languages of each group, or { empty: [] } when there are none
  */
 export async function drawLanguages(req: express.Request, res: express.Response, langs: Record<string, string[]>): Promise<void> {
-	res.setHeader("Content-Type", "text/html");
-	await sendHTML(res, (function* () {
-		yield PAGE_TOP("Languages", req.secure);
-		if (HasProperty(langs, "empty")) yield `<p class="hint">No statistics</p>`;
-		else for (const group of Object.getOwnPropertyNames(langs)) yield* valuesSection(group, langs[group]);
-		yield PAGE_BOTTOM;
-	})());
+	res.setHeader("Content-Type", "text/html")
+	await sendHTML(
+		res,
+		(function* () {
+			yield PAGE_TOP("Languages", req.secure)
+			if (HasProperty(langs, "empty")) yield `<p class="hint">No statistics</p>`
+			else for (const group of Object.getOwnPropertyNames(langs)) yield* valuesSection(group, langs[group])
+			yield PAGE_BOTTOM
+		})()
+	)
 }

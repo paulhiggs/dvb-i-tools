@@ -25,52 +25,75 @@ import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-export { ConfigError };
+export { ConfigError }
 
 export type ValidatorConfig = Readonly<{
-	features: Readonly<{ sl: boolean; pl: boolean; cg: boolean; slr: boolean; ait: boolean; image: boolean; csr: boolean }>; // what the server offers
-	useURLs: boolean; // load reference data (classification schemes etc.) from the network rather than res/
-	csrFile: string; // the master SLEPR document for /query
-	slrMode: string; // how /query responses are produced
-	corsMode: string; // "library", "manual" or "none"
-	allowTraversal: boolean; // validations may traverse into referenced documents
-	spamBlocker?: Readonly<SpamBlockerSettings>; // the endpoints and ban of the spam blocker, when it is enabled (issue #198)
-	workers: number; // 0 for a single process, otherwise the number of cluster workers
-	port: number; // HTTP
-	sport: number; // HTTPS
-	tls: Readonly<{ key: string; certificate: string }>; // the files of the HTTPS server, which is started when both exist
-	shutdownGraceMs: number; // how long a shutdown waits for the requests in progress
-	maxDocumentBytes: number; // the largest document that can be sent to be validated
-	motd?: string; // HTML shown at the top of each page
-	archiveFolder: string; // where the documents validated are archived, when the folder exists
-	logFolder: string; // where the request log is written, when the folder exists
+	features: Readonly<{ sl: boolean; pl: boolean; cg: boolean; slr: boolean; ait: boolean; image: boolean; csr: boolean }> // what the server offers
+	useURLs: boolean // load reference data (classification schemes etc.) from the network rather than res/
+	csrFile: string // the master SLEPR document for /query
+	slrMode: string // how /query responses are produced
+	corsMode: string // "library", "manual" or "none"
+	allowTraversal: boolean // validations may traverse into referenced documents
+	spamBlocker?: Readonly<SpamBlockerSettings> // the endpoints and ban of the spam blocker, when it is enabled (issue #198)
+	workers: number // 0 for a single process, otherwise the number of cluster workers
+	port: number // HTTP
+	sport: number // HTTPS
+	tls: Readonly<{ key: string; certificate: string }> // the files of the HTTPS server, which is started when both exist
+	shutdownGraceMs: number // how long a shutdown waits for the requests in progress
+	maxDocumentBytes: number // the largest document that can be sent to be validated
+	motd?: string // HTML shown at the top of each page
+	archiveFolder: string // where the documents validated are archived, when the folder exists
+	logFolder: string // where the request log is written, when the folder exists
 	fetch: Readonly<{
-		allowPrivateAddresses: boolean;
-		fetchConcurrency?: number;
-		fetchesPerHost?: number;
-		userAgent: string; // the plain User-Agent, of the requests for reference data
-		dvbiUserAgent: UserAgentSettings; // the parts of the User-Agent of a validation (issue #208)
-		timeoutMs: number;
-		imageTimeoutMs: number; // of the retrieval of an image (issue #192)
-		maxResponseBytes: number;
-	}>;
-	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal (maxDocuments is Infinity for "unlimited", issue #194)
-	defaultMarket?: string; // the market of a validation whose request names none (issue #209), or undefined for none
-	allowedMarkets?: readonly string[]; // the ids of the markets the validator offers (issue #213), or undefined for every market
-	settings: Readonly<Record<string, unknown>>; // the value of every setting (by its option), for the running configuration of /stats
-	configFiles: readonly string[]; // the configuration files that were read
-}>;
+		allowPrivateAddresses: boolean
+		fetchConcurrency?: number
+		fetchesPerHost?: number
+		userAgent: string // the plain User-Agent, of the requests for reference data
+		dvbiUserAgent: UserAgentSettings // the parts of the User-Agent of a validation (issue #208)
+		timeoutMs: number
+		imageTimeoutMs: number // of the retrieval of an image (issue #192)
+		maxResponseBytes: number
+	}>
+	traversal: Readonly<{ maxDocuments: number; maxDepth: number }> // the limits of a validation's traversal (maxDocuments is Infinity for "unlimited", issue #194)
+	defaultMarket?: string // the market of a validation whose request names none (issue #209), or undefined for none
+	allowedMarkets?: readonly string[] // the ids of the markets the validator offers (issue #213), or undefined for every market
+	settings: Readonly<Record<string, unknown>> // the value of every setting (by its option), for the running configuration of /stats
+	configFiles: readonly string[] // the configuration files that were read
+}>
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "ua_revision", "ua_vendor_name", "ua_model_name", "ua_family_name", "ua_hardware_version", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "allowed_markets", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
+const FILE_ONLY_OPTIONS = [
+	"tls_key",
+	"tls_certificate",
+	"shutdown_grace_ms",
+	"max_document_bytes",
+	"user_agent",
+	"ua_revision",
+	"ua_vendor_name",
+	"ua_model_name",
+	"ua_family_name",
+	"ua_hardware_version",
+	"fetch_timeout_ms",
+	"image_timeout_ms",
+	"max_response_bytes",
+	"max_traversal",
+	"max_depth",
+	"allowed_markets",
+	"default_market",
+	"archive",
+	"logs",
+	"spam_endpoints",
+	"spam_additional_endpoints",
+	"spam_ban_days",
+]
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
-	if (!HasProperty(options, name)) return undefined;
-	const value = options[name];
-	if (typeof value != "number" || Number.isNaN(value)) throw new ConfigError(`${name} must be a positive whole number`);
-	return value;
-};
+	if (!HasProperty(options, name)) return undefined
+	const value = options[name]
+	if (typeof value != "number" || Number.isNaN(value)) throw new ConfigError(`${name} must be a positive whole number`)
+	return value
+}
 
 /**
  * check and normalise the command line options
@@ -81,33 +104,35 @@ const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: 
  */
 export function loadConfig(options: commandLineArgs.CommandLineOptions): ValidatorConfig {
 	// the settings that have no command line option are checked here too, for a configuration that is not from the files
-	const value = (option: string) => optionOrDefault(ALL_IN_ONE_SETTINGS, options, option);
+	const value = (option: string) => optionOrDefault(ALL_IN_ONE_SETTINGS, options, option)
 	const problems = FILE_ONLY_OPTIONS.flatMap((option) => {
-		const setting = ALL_IN_ONE_SETTINGS.find((s) => s.option == option)!;
+		const setting = ALL_IN_ONE_SETTINGS.find((s) => s.option == option)!
 		// a setting whose coded value is "not set" (markets.allowed, issue #213) is only checked when it is given
-		const given = value(option);
-		const problem = given === undefined && setting.default === undefined ? undefined : checkSetting(setting, given);
-		return problem ? [`${setting.path} ${problem}`] : [];
-	});
-	if (problems.length > 0) throw new ConfigError(problems.join("\n"));
+		const given = value(option)
+		const problem = given === undefined && setting.default === undefined ? undefined : checkSetting(setting, given)
+		return problem ? [`${setting.path} ${problem}`] : []
+	})
+	if (problems.length > 0) throw new ConfigError(problems.join("\n"))
 
-	const features = { sl: !options.nosl, pl: !options.nopl, cg: !options.nocg, slr: !options.noslr, ait: !options.noait, image: !options.noimage, csr: !options.nocsr };
-	if (!features.csr && !features.sl && !features.pl && !features.cg && !features.slr && !features.ait && !features.image) throw new ConfigError("nothing to do... exiting");
-	if (features.csr && !HasProperty(options, "CSRfile")) throw new ConfigError("SLEPR file not specified... exiting");
+	const features = { sl: !options.nosl, pl: !options.nopl, cg: !options.nocg, slr: !options.noslr, ait: !options.noait, image: !options.noimage, csr: !options.nocsr }
+	if (!features.csr && !features.sl && !features.pl && !features.cg && !features.slr && !features.ait && !features.image) throw new ConfigError("nothing to do... exiting")
+	if (features.csr && !HasProperty(options, "CSRfile")) throw new ConfigError("SLEPR file not specified... exiting")
 
-	const corsMode = HasProperty(options, "CORSmode") ? options.CORSmode : CORSlibrary;
+	const corsMode = HasProperty(options, "CORSmode") ? options.CORSmode : CORSlibrary
 	if (!CORSoptions.includes(corsMode))
-		throw new ConfigError(`CORSmode must be ${CORSnone.quote()}, ${CORSlibrary.quote()} to use the Express cors() handler, or ${CORSmanual.quote()} to have headers inserted manually`);
+		throw new ConfigError(
+			`CORSmode must be ${CORSnone.quote()}, ${CORSlibrary.quote()} to use the Express cors() handler, or ${CORSmanual.quote()} to have headers inserted manually`
+		)
 
 	const fetchConcurrency = positiveWholeNumber(options, "fetch_concurrency"),
-		fetchesPerHost = positiveWholeNumber(options, "fetch_per_host");
+		fetchesPerHost = positiveWholeNumber(options, "fetch_per_host")
 
 	// the HTML of the Message Of The Day, from the configuration files (issue #190), or none when it is empty
-	const motd = typeof options.motd == "string" && options.motd.trim().length > 0 ? options.motd : undefined;
+	const motd = typeof options.motd == "string" && options.motd.trim().length > 0 ? options.motd : undefined
 
-	const defaultMarket = (value("default_market") as string).trim();
+	const defaultMarket = (value("default_market") as string).trim()
 	// "" and [] are no market, and no value is every market (issue #213)
-	const allowed = value("allowed_markets") as string | string[] | undefined;
+	const allowed = value("allowed_markets") as string | string[] | undefined
 
 	return Object.freeze({
 		features: Object.freeze(features),
@@ -119,7 +144,10 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		allowTraversal: options.allow_traversal == true,
 		spamBlocker:
 			options.spam_blocker == true
-				? Object.freeze({ endpoints: Object.freeze(spamEndpoints(value("spam_endpoints") as string[], value("spam_additional_endpoints") as string[])) as string[], banDays: value("spam_ban_days") as number })
+				? Object.freeze({
+						endpoints: Object.freeze(spamEndpoints(value("spam_endpoints") as string[], value("spam_additional_endpoints") as string[])) as string[],
+						banDays: value("spam_ban_days") as number,
+					})
 				: undefined,
 		workers: options.workers ?? 0,
 		port: options.port,
@@ -154,7 +182,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		allowedMarkets: allowed == undefined ? undefined : Object.freeze(Array.isArray(allowed) ? allowed.map((id) => id.trim()) : []),
 		settings: Object.freeze(Object.fromEntries(ALL_IN_ONE_SETTINGS.map((s) => [s.option, value(s.option)]))),
 		configFiles: Object.freeze(Array.isArray(options[CONFIG_FILES]) ? [...(options[CONFIG_FILES] as string[])] : []),
-	});
+	})
 }
 
 /**
@@ -165,11 +193,15 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
  * @throws {ConfigError} when one is not
  */
 export function checkMarkets(config: ValidatorConfig): void {
-	const undefinedIds = (config.allowedMarkets ?? []).filter((id) => !findMarket(id));
+	const undefinedIds = (config.allowedMarkets ?? []).filter((id) => !findMarket(id))
 	if (undefinedIds.length > 0)
-		throw new ConfigError(`markets.allowed: ${undefinedIds.map((id) => id.quote()).join(", ")} ${undefinedIds.length == 1 ? "is not a market" : "are not markets"}: the markets are ${definedMarkets().map((m) => m.id.quote()).join(", ")}`);
-	const { parseErr } = chooseMarket(undefined, config);
-	if (parseErr) throw new ConfigError(`markets.default: ${parseErr.join("\n")}`);
+		throw new ConfigError(
+			`markets.allowed: ${undefinedIds.map((id) => id.quote()).join(", ")} ${undefinedIds.length == 1 ? "is not a market" : "are not markets"}: the markets are ${definedMarkets()
+				.map((m) => m.id.quote())
+				.join(", ")}`
+		)
+	const { parseErr } = chooseMarket(undefined, config)
+	if (parseErr) throw new ConfigError(`markets.default: ${parseErr.join("\n")}`)
 }
 
 /**
@@ -183,7 +215,7 @@ export function applyFetchPolicy(config: ValidatorConfig): void {
 		shutdownGraceMs: config.shutdownGraceMs,
 		archiveFolder: config.archiveFolder,
 		logFolder: config.logFolder,
-	});
+	})
 	configureFetchPolicy({
 		allowPrivateAddresses: config.fetch.allowPrivateAddresses,
 		userAgent: config.fetch.dvbiUserAgent,
@@ -192,13 +224,13 @@ export function applyFetchPolicy(config: ValidatorConfig): void {
 		maxResponseBytes: config.fetch.maxResponseBytes,
 		maxTraversalDocuments: config.traversal.maxDocuments,
 		maxTraversalDepth: config.traversal.maxDepth,
-	});
+	})
 	// every validation made through the server retrieves and checks the images it references. The library default is off,
 	// so documents validated directly (e.g. by the testsuite) do not make network requests for their images
-	configureFetchPolicy({ checkImages: true });
+	configureFetchPolicy({ checkImages: true })
 	// references with a signature policy have the certificate chain of their HTTPS connection and the signature of their
 	// response checked. These are separate settings, so either can be turned off without the other
-	configureFetchPolicy({ checkConnectionCertificates: true, checkResponseSignatures: true });
-	if (config.fetch.fetchConcurrency != undefined) configureFetchPolicy({ fetchConcurrency: config.fetch.fetchConcurrency });
-	if (config.fetch.fetchesPerHost != undefined) configureFetchPolicy({ fetchesPerHost: config.fetch.fetchesPerHost });
+	configureFetchPolicy({ checkConnectionCertificates: true, checkResponseSignatures: true })
+	if (config.fetch.fetchConcurrency != undefined) configureFetchPolicy({ fetchConcurrency: config.fetch.fetchConcurrency })
+	if (config.fetch.fetchesPerHost != undefined) configureFetchPolicy({ fetchesPerHost: config.fetch.fetchesPerHost })
 }

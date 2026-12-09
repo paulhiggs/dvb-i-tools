@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * error templates used by different validatirs
  */
 
@@ -13,7 +13,7 @@ import { dvbi } from "./DVB-I_definitions.mts"
 import { WARNING } from "./error_list.mts"
 import type { ReportedErrorType } from "./error_list.mts"
 
-export const keys = new class {
+export const keys = new (class {
 	k_InvalidHRef: string = "invalid href"
 	k_InvalidValue: string = "invalid value"
 	k_InvalidTag: string = "invalid tag"
@@ -42,7 +42,7 @@ export const keys = new class {
 	k_InvalidDigest: string = "incorrect digest"
 	k_Icecast: string = "icecast"
 	k_Traversal: string = "Traversal issue"
-};
+})()
 
 /**
  * Add an error message when the a required element is not present
@@ -52,12 +52,12 @@ export const keys = new class {
  * @param {string}      schemaLocation  The location in the schema of the element
  * @param {string}      errCode         The error number to show in the log
  */
-export const NoChildElement = (missingElement: string, parentElement: XmlElement, schemaLocation: string | undefined, errCode: string) : ReportedErrorType => ({
+export const NoChildElement = (missingElement: string, parentElement: XmlElement, schemaLocation: string | undefined, errCode: string): ReportedErrorType => ({
 	code: errCode,
 	message: `${missingElement} element not specified for ${parentElement.name.elementize()}${schemaLocation ? ` in ${schemaLocation}` : ""}`,
 	line: parentElement.line,
 	key: keys.k_MissingElement,
-});
+})
 
 /**
  * Error message when the @href contains an invalid value
@@ -68,58 +68,58 @@ export const NoChildElement = (missingElement: string, parentElement: XmlElement
  * @param {string}     errCode   The error number to show in the log
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const cg_InvalidHrefValue = (value: string, element: XmlElement, loc: string, errCode: string) : ReportedErrorType => ({
+export const cg_InvalidHrefValue = (value: string, element: XmlElement, loc: string, errCode: string): ReportedErrorType => ({
 	code: errCode,
 	message: `invalid ${tva.a_href.attribute()}=${value.quote()} specified for ${element.name.elementize()} in ${loc}`,
 	line: element.line,
 	key: keys.k_InvalidHRef,
-});
+})
 
-export const sl_InvalidHrefValue = (value: string, element: XmlElement, src: string, loc: string, errCode: string) : ReportedErrorType => ({
+export const sl_InvalidHrefValue = (value: string, element: XmlElement, src: string, loc: string, errCode: string): ReportedErrorType => ({
 	code: errCode,
 	fragment: element,
 	message: `invalid ${dvbi.a_href.attribute()}=${value.quote()} specified for ${src} in ${loc}`,
 	key: keys.k_InvalidHRef,
-});
+})
 
-export const InvalidURL = (value: string, element: XmlElement, src: string, errCode: string) : ReportedErrorType => ({
+export const InvalidURL = (value: string, element: XmlElement, src: string, errCode: string): ReportedErrorType => ({
 	code: errCode,
 	fragment: element,
 	message: `invalid URL ${value.quote()} value specified for ${src}`,
 	key: keys.k_InvalidURL,
-});
+})
 
 /**
  * standard message for deprecated element
- * 
+ *
  * @param {XmlElement} what  the element that is deprecated
  * @param {string} since     the specification revision when the element was deprecated
  * @param {string} errCode   the error code for the error
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const DeprecatedElement = (what: XmlElement, since: string, errCode: string) : ReportedErrorType => ({
+export const DeprecatedElement = (what: XmlElement, since: string, errCode: string): ReportedErrorType => ({
 	type: WARNING,
 	code: errCode,
 	fragment: what,
 	message: `Element ${what.name.elementize()} in ${what.parent?.name.elementize()} is deprecated since ${since}`,
 	key: keys.k_DeprecatedElement,
-});
+})
 
 /**
  * standard message for deprecated attributes
- * 
+ *
  * @param {XmlAttribute} what  the attribute that is deprecated
  * @param {string} since       the specification revision when the attribute was deprecated
  * @param {string} errCode     the error code for the error
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const DeprecatedAttribute = (what: XmlAttribute, since: string, errCode: string) : ReportedErrorType => ({
+export const DeprecatedAttribute = (what: XmlAttribute, since: string, errCode: string): ReportedErrorType => ({
 	type: WARNING,
 	code: errCode,
 	fragment: what.parent as XmlElement,
 	message: `Attribute ${what.name.attribute(what.parent?.name)} is deprecated since ${since}`,
 	key: keys.k_DeprecatedAttribute,
-});
+})
 
 /**
  * Error message for an incorrect country code is specified in transmission parameters
@@ -129,17 +129,16 @@ export const DeprecatedAttribute = (what: XmlAttribute, since: string, errCode: 
  * @param {string} loc      The location of the element
  * @returns {string} error message for a invalid country code
  */
-export const InvalidCountryCode = (value: string, src: string | null, loc: string) : string => 
-	`invalid country code ${value.quote()} ${src ? `for ${src} parameters ` : ""}in ${loc}`;
-
+export const InvalidCountryCode = (value: string, src: string | null, loc: string): string =>
+	`invalid country code ${value.quote()} ${src ? `for ${src} parameters ` : ""}in ${loc}`
 
 /**
  * Error message for an incorrect classification schee term
- * 
+ *
  * @param {string} value      The classification scheme term
  * @param {string} location   The scheme of location where the term is being used
  * @param {boolea} leafsOnly  Whether only terms which are leafs in the classification scheme are allowed to be used
  * @returns {string} a formatted string for reporting the misused classification scheme term
  */
-export const CStermUsage = (value: string, location: string, leafsOnly: boolean) : string =>
-	`${value.quote()} is not valid for ${location}${leafsOnly ? ". Only leaf nodes are permitted from the classification scheme" : ""}`;
+export const CStermUsage = (value: string, location: string, leafsOnly: boolean): string =>
+	`${value.quote()} is not valid for ${location}${leafsOnly ? ". Only leaf nodes are permitted from the classification scheme" : ""}`

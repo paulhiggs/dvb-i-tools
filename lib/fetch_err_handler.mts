@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  */
 
 /**
@@ -13,8 +13,7 @@
  * @param {Response} response
  * @returns {Response} the response if it is OK, otherwise throws an error
  */
-export default function handleErrors(response: Response) : Response {
-	if (response && !response.ok) 
-		throw Error(`fetch() returned (${response.status}) ${response.statusText.quote()}`);
-	return response;
+export default function handleErrors(response: Response): Response {
+	if (response && !response.ok) throw Error(`fetch() returned (${response.status}) ${response.statusText.quote()}`)
+	return response
 }

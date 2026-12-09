@@ -4,15 +4,15 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Defintions made in MPEG-7, ISO/IEC 15938-5
  */
 
-const MPEG7_CS: string = "urn:mpeg:mpeg7:cs";
-const FILE_FORMAT_CS: string = `${MPEG7_CS}:FileFormatCS:2001`;
-const AUDIO_PRESENTATION_CS: string = `${MPEG7_CS}:AudioPresentationCS:2001`;
+const MPEG7_CS: string = "urn:mpeg:mpeg7:cs"
+const FILE_FORMAT_CS: string = `${MPEG7_CS}:FileFormatCS:2001`
+const AUDIO_PRESENTATION_CS: string = `${MPEG7_CS}:AudioPresentationCS:2001`
 
-export const mpeg7 = new class {
+export const mpeg7 = new (class {
 	// A177 6.11.1 - Audio Mix Type
 	AUDIO_MIX_MONO: string = `${AUDIO_PRESENTATION_CS}:2`
 	AUDIO_MIX_STEREO: string = `${AUDIO_PRESENTATION_CS}:3`
@@ -48,6 +48,6 @@ export const mpeg7 = new class {
 	e_Jurisdiction: string = "Jurisdiction"
 	e_Kind: string = "Kind"
 	e_Name: string = "Name"
-};
+})()
 
-export const MPEG1_layer_2: string = `${MPEG7_CS}:AudioCodingFormatCS:2001:3.2`;
+export const MPEG1_layer_2: string = `${MPEG7_CS}:AudioCodingFormatCS:2001:3.2`

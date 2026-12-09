@@ -27,42 +27,42 @@
  */
 
 // the custom formatting of an object by util.inspect() (console.log), without importing node:util
-const INSPECT = Symbol.for("nodejs.util.inspect.custom");
+const INSPECT = Symbol.for("nodejs.util.inspect.custom")
 
 /**
  * a revision of a specification: its level (0 for the first, -1 when not known) and how it is named. Each specification is
  * a class derived from this one, which makes its own revisions, from r0 up to its latest: no other revision can be made
  */
 abstract class Revision {
-	readonly level: number;
-	readonly label: string;
+	readonly level: number
+	readonly label: string
 
 	protected constructor(level: number, label: string) {
-		this.level = level;
-		this.label = label;
+		this.level = level
+		this.label = label
 	}
 
 	// the revision used when it is not known
-	protected abstract notKnown(): this;
+	protected abstract notKnown(): this
 
 	/**
 	 * the operators <, <=, > and >= compare the levels. In a string (a template literal, or an error code such as CG003:3) a
 	 * revision is its level
 	 */
 	[Symbol.toPrimitive](hint: string): number | string {
-		return hint == "string" ? String(this.level) : this.level;
+		return hint == "string" ? String(this.level) : this.level
 	}
 
 	toString(): string {
-		return String(this.level);
+		return String(this.level)
 	}
 
 	toJSON(): number {
-		return this.level;
+		return this.level
 	}
 
 	[INSPECT](): string {
-		return this.label;
+		return this.label
 	}
 
 	/**
@@ -70,7 +70,7 @@ abstract class Revision {
 	 * always false, as every object is true)
 	 */
 	get known(): boolean {
-		return this != this.notKnown();
+		return this != this.notKnown()
 	}
 }
 
@@ -78,26 +78,26 @@ abstract class Revision {
  * a revision of TV-Anytime as profiled by DVB A177, used by content guide documents
  */
 export class TVARevision extends Revision {
-	#specification = "TV-Anytime";
+	#specification = "TV-Anytime"
 
 	private constructor(level: number) {
-		super(level, level < 0 ? "TV-Anytime (unknown revision)" : `TV-Anytime r${level}`);
+		super(level, level < 0 ? "TV-Anytime (unknown revision)" : `TV-Anytime r${level}`)
 	}
 
 	get specification(): string {
-		return this.#specification;
+		return this.#specification
 	}
 
-	static readonly r0 = new TVARevision(0); // TV-Anytime 2019
-	static readonly r1 = new TVARevision(1); // TV-Anytime 2023
-	static readonly r2 = new TVARevision(2); // TV-Anytime 2024 - ETSI TS 102 822-3-1 v1.13.1
-	static readonly r3 = new TVARevision(3); // TV-Anytime 2027 - ETSI TS 102 822-3-1 v1.15.1 (urn:tva:metadata:2027, which replaces the unpublished v1.14.1 urn:tva:metadata:2026)
-	static readonly unknown = new TVARevision(-1);
-	static readonly latest = TVARevision.r3; // the highest revision: there is none after it
-	static readonly all: readonly TVARevision[] = [TVARevision.r0, TVARevision.r1, TVARevision.r2, TVARevision.r3];
+	static readonly r0 = new TVARevision(0) // TV-Anytime 2019
+	static readonly r1 = new TVARevision(1) // TV-Anytime 2023
+	static readonly r2 = new TVARevision(2) // TV-Anytime 2024 - ETSI TS 102 822-3-1 v1.13.1
+	static readonly r3 = new TVARevision(3) // TV-Anytime 2027 - ETSI TS 102 822-3-1 v1.15.1 (urn:tva:metadata:2027, which replaces the unpublished v1.14.1 urn:tva:metadata:2026)
+	static readonly unknown = new TVARevision(-1)
+	static readonly latest = TVARevision.r3 // the highest revision: there is none after it
+	static readonly all: readonly TVARevision[] = [TVARevision.r0, TVARevision.r1, TVARevision.r2, TVARevision.r3]
 
 	protected notKnown(): this {
-		return TVARevision.unknown as this;
+		return TVARevision.unknown as this
 	}
 }
 
@@ -107,34 +107,44 @@ export class TVARevision extends Revision {
  * <AccessibilityAttributes>) are validated against (issue #128)
  */
 export class A177Revision extends Revision {
-	#specification = "A177"; // makes the type nominal: an A177Revision is not a TVARevision, although they have the same shape
+	#specification = "A177" // makes the type nominal: an A177Revision is not a TVARevision, although they have the same shape
 
 	// the TV-Anytime revision imported by the service list schema of this revision
-	readonly tvAnytime: TVARevision;
+	readonly tvAnytime: TVARevision
 
 	private constructor(level: number, tvAnytime: TVARevision) {
-		super(level, level < 0 ? "A177 (unknown revision)" : level == 0 ? "A177" : `A177r${level}`);
-		this.tvAnytime = tvAnytime;
+		super(level, level < 0 ? "A177 (unknown revision)" : level == 0 ? "A177" : `A177r${level}`)
+		this.tvAnytime = tvAnytime
 	}
 
 	get specification(): string {
-		return this.#specification;
+		return this.#specification
 	}
 
-	static readonly r0 = new A177Revision(0, TVARevision.r0); // A177 - TV-Anytime 2019
-	static readonly r1 = new A177Revision(1, TVARevision.r0); // A177r1 - TV-Anytime 2019
-	static readonly r2 = new A177Revision(2, TVARevision.r0); // A177r2 - TV-Anytime 2019
-	static readonly r3 = new A177Revision(3, TVARevision.r0); // A177r3 - TV-Anytime 2019
-	static readonly r4 = new A177Revision(4, TVARevision.r0); // A177r4 - ETSI TS 103 770 v1.0.1 (2022-12) - TV-Anytime 2019
-	static readonly r5 = new A177Revision(5, TVARevision.r1); // A177r5 - TV-Anytime 2023
-	static readonly r6 = new A177Revision(6, TVARevision.r2); // A177r6 - ETSI TS 103 770 v1.2.1 (2024-06) - TV-Anytime 2024
-	static readonly r7 = new A177Revision(7, TVARevision.r2); // A177r7 - TV-Anytime 2024
-	static readonly r8 = new A177Revision(8, TVARevision.r3); // A177r8 - draft ETSI TS 103 770 v1.3.1 (2026-06) (and second edition being drafted) - TV-Anytime 2027
-	static readonly unknown = new A177Revision(-1, TVARevision.unknown);
-	static readonly latest = A177Revision.r8; // the highest revision: there is none after it
-	static readonly all: readonly A177Revision[] = [A177Revision.r0, A177Revision.r1, A177Revision.r2, A177Revision.r3, A177Revision.r4, A177Revision.r5, A177Revision.r6, A177Revision.r7, A177Revision.r8];
+	static readonly r0 = new A177Revision(0, TVARevision.r0) // A177 - TV-Anytime 2019
+	static readonly r1 = new A177Revision(1, TVARevision.r0) // A177r1 - TV-Anytime 2019
+	static readonly r2 = new A177Revision(2, TVARevision.r0) // A177r2 - TV-Anytime 2019
+	static readonly r3 = new A177Revision(3, TVARevision.r0) // A177r3 - TV-Anytime 2019
+	static readonly r4 = new A177Revision(4, TVARevision.r0) // A177r4 - ETSI TS 103 770 v1.0.1 (2022-12) - TV-Anytime 2019
+	static readonly r5 = new A177Revision(5, TVARevision.r1) // A177r5 - TV-Anytime 2023
+	static readonly r6 = new A177Revision(6, TVARevision.r2) // A177r6 - ETSI TS 103 770 v1.2.1 (2024-06) - TV-Anytime 2024
+	static readonly r7 = new A177Revision(7, TVARevision.r2) // A177r7 - TV-Anytime 2024
+	static readonly r8 = new A177Revision(8, TVARevision.r3) // A177r8 - draft ETSI TS 103 770 v1.3.1 (2026-06) (and second edition being drafted) - TV-Anytime 2027
+	static readonly unknown = new A177Revision(-1, TVARevision.unknown)
+	static readonly latest = A177Revision.r8 // the highest revision: there is none after it
+	static readonly all: readonly A177Revision[] = [
+		A177Revision.r0,
+		A177Revision.r1,
+		A177Revision.r2,
+		A177Revision.r3,
+		A177Revision.r4,
+		A177Revision.r5,
+		A177Revision.r6,
+		A177Revision.r7,
+		A177Revision.r8,
+	]
 
 	protected notKnown(): this {
-		return A177Revision.unknown as this;
+		return A177Revision.unknown as this
 	}
 }

@@ -48,10 +48,10 @@ export const traversalFinished = (errs: ErrorList): void => currentObserver()?.f
 
 // the codes of a referenced document that is not retrieved because a traversal limit was reached: the depth (TRAV002) or
 // the maximum number of documents (TRAV003)
-export const TRAVERSAL_LIMITS = ["TRAV002", "TRAV003"];
+export const TRAVERSAL_LIMITS = ["TRAV002", "TRAV003"]
 
 // the type of the results of a traversed playlist (issue #174)
-export const PLAYLIST_TYPE = "PL";
+export const PLAYLIST_TYPE = "PL"
 
 /**
  * the reason a referenced document was skipped (not retrieved) because a traversal limit was reached: the depth (TRAV002)
@@ -61,7 +61,7 @@ export const PLAYLIST_TYPE = "PL";
  * @returns {string | undefined} TRAV002 or TRAV003, or undefined for a document that was traversed into
  */
 export function skippedTraversal(errs: ErrorList): string | undefined {
-	const warnings = errs.codesReported("warnings");
-	if (warnings.length != 1 || errs.numFatals() + errs.numErrors() + errs.numInformationals() > 0 || errs.nestedErrors.length > 0) return undefined;
-	return TRAVERSAL_LIMITS.includes(warnings[0][0]) ? warnings[0][0] : undefined;
+	const warnings = errs.codesReported("warnings")
+	if (warnings.length != 1 || errs.numFatals() + errs.numErrors() + errs.numInformationals() > 0 || errs.nestedErrors.length > 0) return undefined
+	return TRAVERSAL_LIMITS.includes(warnings[0][0]) ? warnings[0][0] : undefined
 }

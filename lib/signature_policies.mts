@@ -1,13 +1,12 @@
 /**
  * signature_policies.mts
  *
-*  DVB-I-tools
+ *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
-* Validate and check defined sigmature policies
+ * Validate and check defined sigmature policies
  */
-
 
 import { dvbi } from "./DVB-I_definitions.mts"
 import { keys } from "./common_errors.mts"
@@ -25,23 +24,23 @@ import type { SignaturePolicy } from "./certificate_utils.mts"
  *                                         definition is used
  */
 export function ValidateSignaturePolicies(element: XmlElement, errs: ErrorList, errCode: string): Map<string, SignaturePolicy> {
-	const policies = new Map<string, SignaturePolicy>();
+	const policies = new Map<string, SignaturePolicy>()
 
-	const SignaturePolicies = element.getAnyNs(dvbi.e_SignaturePolicies);
+	const SignaturePolicies = element.getAnyNs(dvbi.e_SignaturePolicies)
 	if (SignaturePolicies) {
 		SignaturePolicies.forEachNamedChildElement(dvbi.e_SignaturePolicy, (SignaturePolicy) => {
-			const policyID = SignaturePolicy.attrAnyNsValueOr(dvbi.a_policyId);
+			const policyID = SignaturePolicy.attrAnyNsValueOr(dvbi.a_policyId)
 			const policy: SignaturePolicy = {
 				policyId: policyID ?? "",
 				enforcement: SignaturePolicy.getAnyNs(dvbi.e_Enforcement)?.content.trim() ?? "",
 				fingerprints: [],
 				commonNames: [],
-			};
+			}
 
-			const TrustAnchor = SignaturePolicy.getAnyNs(dvbi.e_TrustAnchor);
+			const TrustAnchor = SignaturePolicy.getAnyNs(dvbi.e_TrustAnchor)
 			if (TrustAnchor)
 				TrustAnchor.forEachNamedChildElement(dvbi.e_CAFingerprint, (CAFingerprint) => {
-					const Fingerprint_algorithm = CAFingerprint.attrAnyNsValueOr(dvbi.a_algorithm);
+					const Fingerprint_algorithm = CAFingerprint.attrAnyNsValueOr(dvbi.a_algorithm)
 					if (Fingerprint_algorithm && dvbi.ALLOWED_FINGERPRINT_ALGOS.length > 0 && !dvbi.ALLOWED_FINGERPRINT_ALGOS.includes(Fingerprint_algorithm))
 						errs.addError({
 							code: `${errCode}-02`,
@@ -49,23 +48,23 @@ export function ValidateSignaturePolicies(element: XmlElement, errs: ErrorList, 
 							key: keys.k_SignaturePolicies,
 							fragment: CAFingerprint,
 						})
-					if (Fingerprint_algorithm) policy.fingerprints.push({ algorithm: Fingerprint_algorithm, value: normaliseFingerprint(CAFingerprint.content) });
-				});
+					if (Fingerprint_algorithm) policy.fingerprints.push({ algorithm: Fingerprint_algorithm, value: normaliseFingerprint(CAFingerprint.content) })
+				})
 
 			SignaturePolicy.getAnyNs(dvbi.e_SubjectConstraint)?.forEachNamedChildElement(dvbi.e_CN, (CN) => {
-				if (CN.content.trim().length > 0) policy.commonNames.push(CN.content.trim());
-			});
+				if (CN.content.trim().length > 0) policy.commonNames.push(CN.content.trim())
+			})
 
-			if (!policyID) return;
+			if (!policyID) return
 			if (policies.has(policyID))
 				errs.addError({
 					code: `${errCode}-01`,
 					message: `Duplicate policy ID found: ${policyID}`,
 					key: keys.k_SignaturePolicies,
 					fragment: SignaturePolicy,
-				});
-			else policies.set(policyID, policy);
-		});
+				})
+			else policies.set(policyID, policy)
+		})
 	}
-	return policies;
+	return policies
 }

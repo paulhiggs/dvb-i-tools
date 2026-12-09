@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * version related checks
  */
 
@@ -28,7 +28,7 @@ export type LoadedVersionInfo<V extends A177Revision | TVARevision = A177Revisio
 	namespace: string
 	version: V
 	filename: string
-	schema? : XmlDocument
+	schema?: XmlDocument
 	status: number
 	specVersion?: string
 	URN?: string
@@ -111,7 +111,7 @@ const SchemaVersions: LoadedVersionInfo[] = [
 		status: StandardStatus.OLD,
 		specVersion: "A177",
 	},
-];
+]
 
 /**
  * determine the schema version (and hence the specificaion version) in use
@@ -119,10 +119,10 @@ const SchemaVersions: LoadedVersionInfo[] = [
  * @param {string} namespace     The namespace used in defining the schema
  * @returns {number} Representation of the schema version or error code if unknown
  */
-export const SLR_SchemaVersion = (namespace: string) : A177Revision => {
-	const x = SchemaVersions.find((ver) => ver.namespace == namespace);
-	return x ? x.version : slVersions.unknown;
-};
+export const SLR_SchemaVersion = (namespace: string): A177Revision => {
+	const x = SchemaVersions.find((ver) => ver.namespace == namespace)
+	return x ? x.version : slVersions.unknown
+}
 
 /**
  * determine the DVB Bluebook version for the specified schema namespace
@@ -130,10 +130,10 @@ export const SLR_SchemaVersion = (namespace: string) : A177Revision => {
  * @param {number} version     The specification version used in defining the schema
  * @returns {string} Version of the DVB A177 specification where namespace is defined
  */
-export const SLR_SchemaSpecVersion = (version: A177Revision) : string => {
-	const x = SchemaVersions.find((ver) => ver.version == version);
-	return x ? x.specVersion || "unknown" : `r(${version})`;
-};
+export const SLR_SchemaSpecVersion = (version: A177Revision): string => {
+	const x = SchemaVersions.find((ver) => ver.version == version)
+	return x ? x.specVersion || "unknown" : `r(${version})`
+}
 
 /**
  * the schema for a service list registry namespace: the market's, when it gives one for the revision (issue #119),
@@ -143,23 +143,22 @@ export const SLR_SchemaSpecVersion = (version: A177Revision) : string => {
  * @param {MarketSettings} market     The settings of the market for the revision of the document (default none)
  * @returns {LoadedVersionInfo} the schema corresponding to the namespace
  */
-export function SLR_GetSchema(namespace: string, market: MarketSettings = MARKET_DEFAULTS) : LoadedVersionInfo | undefined {
-	const version = SchemaVersions.find((s) => s.namespace == namespace);
-	const schema = market.schemas.serviceListRegistry;
-	return version && schema ? { ...version, filename: schema.filename, schema: schema.schema } : version;
+export function SLR_GetSchema(namespace: string, market: MarketSettings = MARKET_DEFAULTS): LoadedVersionInfo | undefined {
+	const version = SchemaVersions.find((s) => s.namespace == namespace)
+	const schema = market.schemas.serviceListRegistry
+	return version && schema ? { ...version, filename: schema.filename, schema: schema.schema } : version
 }
 
-
-let SLRschemasLoaded = false;
-export function LoadSLRschemas(opts: LoadOptions) : void {
-	if (SLRschemasLoaded) return;
-	SLRschemasLoaded = true;
+let SLRschemasLoaded = false
+export function LoadSLRschemas(opts: LoadOptions): void {
+	if (SLRschemasLoaded) return
+	SLRschemasLoaded = true
 	// TODO: implement useURLs and async options to load from URL rather than local file
-	if (opts.verbose) console.log(chalk.yellow.underline("loading service list registry schemas..."));
+	if (opts.verbose) console.log(chalk.yellow.underline("loading service list registry schemas..."))
 	SchemaVersions.forEach((version) => {
-		if (opts.verbose) process.stdout.write(chalk.yellow(`..loading ${version.version} ${version.namespace} from ${version.filename} `));
-		const buf = readmyfile(version.filename, {}) as Buffer;
-		if (buf) version.schema = XmlDocument.fromBuffer(buf, { url: schemaURL(version.filename) });
-		if (opts.verbose) process.stdout.write(`${version.schema ? chalk.green("OK") : chalk.red.bold("FAIL")}\n`);
-	});
+		if (opts.verbose) process.stdout.write(chalk.yellow(`..loading ${version.version} ${version.namespace} from ${version.filename} `))
+		const buf = readmyfile(version.filename, {}) as Buffer
+		if (buf) version.schema = XmlDocument.fromBuffer(buf, { url: schemaURL(version.filename) })
+		if (opts.verbose) process.stdout.write(`${version.schema ? chalk.green("OK") : chalk.red.bold("FAIL")}\n`)
+	})
 }

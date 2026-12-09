@@ -24,12 +24,12 @@ import { checkImageVariant, checkVariantPixels } from "./image_variants.mts"
 import type { PixelMeasures } from "./image_pixels.mts"
 import type { MarketImageKind } from "./markets.mts"
 
-export const IMAGE_KEY = "image checks";
-const RESPONSE_CLAUSE = "A177r8 clause 5.2.8.3";
-export const SCALING_CLAUSE = "A177r8 clause 5.2.8.2.2";
+export const IMAGE_KEY = "image checks"
+const RESPONSE_CLAUSE = "A177r8 clause 5.2.8.3"
+export const SCALING_CLAUSE = "A177r8 clause 5.2.8.2.2"
 
-const mediaType = (mime: string): string => mime.split(";")[0].trim().toLowerCase();
-export const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", gif: "GIF", bmp: "BMP", svg: "SVG", unknown: "unrecognised" };
+const mediaType = (mime: string): string => mime.split(";")[0].trim().toLowerCase()
+export const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", gif: "GIF", bmp: "BMP", svg: "SVG", unknown: "unrecognised" }
 
 /**
  * the URL of an image scaled to a width, using the image resolution query of A177r8 clause 5.2.8.2.2
@@ -38,13 +38,13 @@ export const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", w
  */
 export const scaledURL = (url: string, width: number): string | undefined => {
 	try {
-		const u = new URL(url);
-		u.searchParams.set("w", String(width));
-		return u.href;
+		const u = new URL(url)
+		u.searchParams.set("w", String(width))
+		return u.href
 	} catch {
-		return undefined;
+		return undefined
 	}
-};
+}
 
 /**
  * the width to request when checking that the server scales an image: half its width, so the server has to scale it
@@ -52,9 +52,9 @@ export const scaledURL = (url: string, width: number): string | undefined => {
  * @returns {number | undefined} the width, or undefined if the image was not retrieved or has no width to halve
  */
 export const scalingWidth = (original: ResourceOutcome): number | undefined => {
-	const width = original.ok ? original.image?.width : undefined;
-	return width && width > 1 ? Math.round(width / 2) : undefined;
-};
+	const width = original.ok ? original.image?.width : undefined
+	return width && width > 1 ? Math.round(width / 2) : undefined
+}
 
 /**
  * report the properties of an image that A177 restricts
@@ -67,30 +67,54 @@ export const scalingWidth = (original: ResourceOutcome): number | undefined => {
  * @param {MarketImageKind} kind     the kind of image, for the sizes that a market stipulates (issue #119)
  * @returns {boolean} true if the image could be read and is in a permitted format, so its scaling can be checked
  */
-export function checkImageProperties(image: ImageInfo, contentType: string | null, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, kind?: MarketImageKind): boolean {
+export function checkImageProperties(
+	image: ImageInfo,
+	contentType: string | null,
+	where: string,
+	MediaUri: XmlElement | undefined,
+	errs: ErrorList,
+	kind?: MarketImageKind
+): boolean {
 	const report = (code: string, message: string, type?: string, description?: string, clause = RESPONSE_CLAUSE) =>
-		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), ...(description ? { description, clause } : {}) });
+		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), ...(description ? { description, clause } : {}) })
 
 	if (image.problem || image.format == "unknown") {
-		report("IMG004", `${where} is not a readable image${image.problem ? `: ${image.problem}` : ""}`, undefined, "The referenced resource shall be a JPEG, PNG or WebP image.");
-		return false;
+		report("IMG004", `${where} is not a readable image${image.problem ? `: ${image.problem}` : ""}`, undefined, "The referenced resource shall be a JPEG, PNG or WebP image.")
+		return false
 	}
-	const permitted = !["gif", "bmp", "svg"].includes(image.format);
+	const permitted = !["gif", "bmp", "svg"].includes(image.format)
 	if (!permitted)
-		report("IMG006", `${where} is a ${FORMAT_NAME[image.format]} image, which is not permitted`, undefined, "Images shall be JPEG or PNG; other formats including WebP may also be provided. GIF images are not supported.");
-	const signalled = contentType ? imageFormatOf(contentType) : undefined;
+		report(
+			"IMG006",
+			`${where} is a ${FORMAT_NAME[image.format]} image, which is not permitted`,
+			undefined,
+			"Images shall be JPEG or PNG; other formats including WebP may also be provided. GIF images are not supported."
+		)
+	const signalled = contentType ? imageFormatOf(contentType) : undefined
 	if (signalled && signalled != image.format)
-		report("IMG005", `${where} is a ${FORMAT_NAME[image.format]} image, but ${tva.a_contentType.attribute(tva.e_MediaUri)} is ${contentType!.quote()}`, undefined, "The format of the image shall be the one specified in MediaUri@contentType.");
-	if (image.width === 0 || image.height === 0) report("IMG004", `${where} has no pixels (${image.width}x${image.height})`);
+		report(
+			"IMG005",
+			`${where} is a ${FORMAT_NAME[image.format]} image, but ${tva.a_contentType.attribute(tva.e_MediaUri)} is ${contentType!.quote()}`,
+			undefined,
+			"The format of the image shall be the one specified in MediaUri@contentType."
+		)
+	if (image.width === 0 || image.height === 0) report("IMG004", `${where} has no pixels (${image.width}x${image.height})`)
 	if (image.pixelAspect && image.pixelAspect.x != image.pixelAspect.y)
-		report("IMG007", `${where} has a pixel aspect ratio of ${image.pixelAspect.x}:${image.pixelAspect.y}, not 1:1`, undefined, "All images shall have a pixel aspect ratio of 1:1.", "A177r8 clause 5.2.8.2.1");
+		report(
+			"IMG007",
+			`${where} has a pixel aspect ratio of ${image.pixelAspect.x}:${image.pixelAspect.y}, not 1:1`,
+			undefined,
+			"All images shall have a pixel aspect ratio of 1:1.",
+			"A177r8 clause 5.2.8.2.1"
+		)
 	if (image.bitsPerComponent != undefined && image.bitsPerComponent != 8)
-		report("IMG008", `${where} has ${image.bitsPerComponent} bits per colour component, not 8`, WARNING, "Images shall have a colour depth of 32 bits (8 bits per component).");
-	if (image.cmyk) report("IMG009", `${where} uses a CMYK colour space, not sRGB`, WARNING, "Images shall use the sRGB colour space (either explicitly signalled or assumed if not).");
-	checkMarketImage(image, kind, where, MediaUri, errs);
+		report("IMG008", `${where} has ${image.bitsPerComponent} bits per colour component, not 8`, WARNING, "Images shall have a colour depth of 32 bits (8 bits per component).")
+	if (image.cmyk)
+		report("IMG009", `${where} uses a CMYK colour space, not sRGB`, WARNING, "Images shall use the sRGB colour space (either explicitly signalled or assumed if not).")
+	checkMarketImage(image, kind, where, MediaUri, errs)
 	// the image variant that the document was requested with (issue #153)
-	checkImageVariant(image, where, MediaUri, errs);
-	return permitted;
+	checkImageVariant(image, where, MediaUri, errs)
+	return permitted
 }
 
 /**
@@ -101,8 +125,8 @@ export function checkImageProperties(image: ImageInfo, contentType: string | nul
  * @param {ErrorList}   errs         where findings are reported
  */
 export function checkInlineImage(MediaUri: XmlElement, contentType: string | null, errs: ErrorList, kind?: MarketImageKind): void {
-	const content = inlineImageContent(MediaUri);
-	if (content) checkImageProperties(readImageInfo(content), contentType, "the inline image", MediaUri, errs, kind);
+	const content = inlineImageContent(MediaUri)
+	if (content) checkImageProperties(readImageInfo(content), contentType, "the inline image", MediaUri, errs, kind)
 }
 
 /**
@@ -111,7 +135,7 @@ export function checkInlineImage(MediaUri: XmlElement, contentType: string | nul
  * @param {XmlElement} MediaUri  the element whose content is the data: URI
  * @returns {Buffer | undefined} the data, or undefined for a data: URI that is not valid (reported by the caller)
  */
-export const inlineImageContent = (MediaUri: XmlElement): Buffer | undefined => inlineDataOf(MediaUri.content);
+export const inlineImageContent = (MediaUri: XmlElement): Buffer | undefined => inlineDataOf(MediaUri.content)
 
 /**
  * the data of a data: URI
@@ -120,15 +144,15 @@ export const inlineImageContent = (MediaUri: XmlElement): Buffer | undefined => 
  * @returns {Buffer | undefined} the data, or undefined for a data: URI that is not valid
  */
 export function inlineDataOf(uri: string): Buffer | undefined {
-	const location = uri.trim();
-	const comma = location.indexOf(",");
-	if (comma < 0) return undefined;
+	const location = uri.trim()
+	const comma = location.indexOf(",")
+	if (comma < 0) return undefined
 	const header = location.slice(5, comma),
-		data = location.slice(comma + 1);
+		data = location.slice(comma + 1)
 	try {
-		return /;base64$/i.test(header) ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data), "latin1");
+		return /;base64$/i.test(header) ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data), "latin1")
 	} catch {
-		return undefined;
+		return undefined
 	}
 }
 
@@ -142,12 +166,24 @@ export function inlineDataOf(uri: string): Buffer | undefined {
  * @param {ErrorList}     errs      where findings are reported
  * @param {string}        variant   the image variant: by default that of the validation
  */
-export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, variant: string | undefined = currentRequest().imageVariant): void {
+export function checkImagePixels(
+	pixels: PixelMeasures,
+	where: string,
+	MediaUri: XmlElement | undefined,
+	errs: ErrorList,
+	variant: string | undefined = currentRequest().imageVariant
+): void {
 	if (!pixels.readable) {
-		errs.addError({ code: "IMG016", message: `the pixels of ${where} cannot be decoded: ${pixels.problem}`, fragment: MediaUri, key: IMAGE_KEY, description: "The image data, not only its header, shall be a readable image." });
-		return;
+		errs.addError({
+			code: "IMG016",
+			message: `the pixels of ${where} cannot be decoded: ${pixels.problem}`,
+			fragment: MediaUri,
+			key: IMAGE_KEY,
+			description: "The image data, not only its header, shall be a readable image.",
+		})
+		return
 	}
-	checkVariantPixels(pixels, where, MediaUri, errs, variant);
+	checkVariantPixels(pixels, where, MediaUri, errs, variant)
 }
 
 /**
@@ -160,8 +196,15 @@ export function checkImagePixels(pixels: PixelMeasures, where: string, MediaUri:
  * @param {ErrorList}       errs         where findings are reported
  * @returns {boolean} true if the image was retrieved, readable and in a permitted format, so its scaling can be checked
  */
-export function reportImage(original: ResourceOutcome, location: string, contentType: string | null, MediaUri: XmlElement | undefined, errs: ErrorList, kind?: MarketImageKind): boolean {
-	const where = `the image at ${location}`;
+export function reportImage(
+	original: ResourceOutcome,
+	location: string,
+	contentType: string | null,
+	MediaUri: XmlElement | undefined,
+	errs: ErrorList,
+	kind?: MarketImageKind
+): boolean {
+	const where = `the image at ${location}`
 	if (!original.ok) {
 		// an image that did not arrive within the image timeout may be one that is very slow, not one that does not exist (issue #192)
 		if (original.timedOut)
@@ -172,10 +215,10 @@ export function reportImage(original: ResourceOutcome, location: string, content
 				fragment: MediaUri,
 				key: IMAGE_KEY,
 				description: "The image may be very slow rather than missing. A client would show no image, or show it late",
-			});
-		else if (original.error) errs.addError({ code: "IMG001", message: `${where} could not be retrieved: ${original.error}`, fragment: MediaUri, key: IMAGE_KEY });
-		else errs.addError({ code: "IMG002", message: `${where} could not be retrieved: ${original.status} ${original.statusText}`, fragment: MediaUri, key: IMAGE_KEY });
-		return false;
+			})
+		else if (original.error) errs.addError({ code: "IMG001", message: `${where} could not be retrieved: ${original.error}`, fragment: MediaUri, key: IMAGE_KEY })
+		else errs.addError({ code: "IMG002", message: `${where} could not be retrieved: ${original.status} ${original.statusText}`, fragment: MediaUri, key: IMAGE_KEY })
+		return false
 	}
 	// an image that arrived, but took longer than a document may take (fetch.timeoutMs): a client would show it late (issue #192)
 	if (original.elapsedMs != undefined && original.elapsedMs > currentFetchPolicy().timeout)
@@ -186,7 +229,7 @@ export function reportImage(original: ResourceOutcome, location: string, content
 			fragment: MediaUri,
 			key: IMAGE_KEY,
 			description: "A client would show the image late",
-		});
+		})
 	if (contentType && original.contentType && mediaType(original.contentType) != mediaType(contentType))
 		errs.addError({
 			code: "IMG003",
@@ -194,10 +237,10 @@ export function reportImage(original: ResourceOutcome, location: string, content
 			message: `${where} is served with Content-Type ${original.contentType.quote()}, but ${tva.a_contentType.attribute(tva.e_MediaUri)} is ${contentType.quote()}`,
 			fragment: MediaUri,
 			key: IMAGE_KEY,
-		});
-	const readable = checkImageProperties(original.image!, contentType, where, MediaUri, errs, kind);
-	if (original.pixels) checkImagePixels(original.pixels, where, MediaUri, errs);
-	return readable;
+		})
+	const readable = checkImageProperties(original.image!, contentType, where, MediaUri, errs, kind)
+	if (original.pixels) checkImagePixels(original.pixels, where, MediaUri, errs)
+	return readable
 }
 
 /**
@@ -211,32 +254,54 @@ export function reportImage(original: ResourceOutcome, location: string, content
  * @param {ErrorList}       errs      where findings are reported
  * @param {string}          request   the URL requested for that width
  */
-export function reportImageScaling(original: ResourceOutcome, target: number, scaled: ResourceOutcome, location: string, MediaUri: XmlElement | undefined, errs: ErrorList, request = scaledURL(location, target)): void {
-	const where = `the image at ${location}`;
+export function reportImageScaling(
+	original: ResourceOutcome,
+	target: number,
+	scaled: ResourceOutcome,
+	location: string,
+	MediaUri: XmlElement | undefined,
+	errs: ErrorList,
+	request = scaledURL(location, target)
+): void {
+	const where = `the image at ${location}`
 	const scaling = (code: string, message: string, type?: string) =>
-		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), clause: SCALING_CLAUSE,
-			description: "When the client adds ?w=<width> to the image URL, the server shall return the image scaled to that width, keeping its aspect ratio. An unsupported width shall be answered with 400 (Bad Request)." });
+		errs.addError({
+			code,
+			message,
+			fragment: MediaUri,
+			key: IMAGE_KEY,
+			...(type ? { type } : {}),
+			clause: SCALING_CLAUSE,
+			description:
+				"When the client adds ?w=<width> to the image URL, the server shall return the image scaled to that width, keeping its aspect ratio. An unsupported width shall be answered with 400 (Bad Request).",
+		})
 	if (!scaled.ok) {
-		if (scaled.error) scaling("IMG011", `the scaled image ${request} could not be retrieved: ${scaled.error}`, WARNING);
-		else if (scaled.status == 400) scaling("IMG011", `the server does not support scaling ${where} to width ${target} (400 Bad Request for ${request})`, WARNING);
-		else scaling("IMG011", `the scaled image ${request} could not be retrieved: ${scaled.status} ${scaled.statusText}`, WARNING);
-		return;
+		if (scaled.error) scaling("IMG011", `the scaled image ${request} could not be retrieved: ${scaled.error}`, WARNING)
+		else if (scaled.status == 400) scaling("IMG011", `the server does not support scaling ${where} to width ${target} (400 Bad Request for ${request})`, WARNING)
+		else scaling("IMG011", `the scaled image ${request} could not be retrieved: ${scaled.status} ${scaled.statusText}`, WARNING)
+		return
 	}
 	const image = scaled.image!,
-		originalImage = original.image!;
+		originalImage = original.image!
 	if (image.problem || image.format == "unknown" || image.width == undefined || image.height == undefined) {
-		scaling("IMG013", `the response to ${request} is not a readable image${image.problem ? `: ${image.problem}` : ""}`);
-		return;
+		scaling("IMG013", `the response to ${request} is not a readable image${image.problem ? `: ${image.problem}` : ""}`)
+		return
 	}
 	if (image.format != originalImage.format)
-		scaling("IMG013", `the response to ${request} is a ${FORMAT_NAME[image.format]} image, but the original is ${FORMAT_NAME[originalImage.format]}`);
+		scaling("IMG013", `the response to ${request} is a ${FORMAT_NAME[image.format]} image, but the original is ${FORMAT_NAME[originalImage.format]}`)
 	if (image.width != target)
-		scaling("IMG010", image.width == originalImage.width
-			? `${where} is not scaled when width ${target} is requested (${request} is ${image.width}x${image.height})`
-			: `${request} is ${image.width} pixels wide, not ${target}`);
+		scaling(
+			"IMG010",
+			image.width == originalImage.width
+				? `${where} is not scaled when width ${target} is requested (${request} is ${image.width}x${image.height})`
+				: `${request} is ${image.width} pixels wide, not ${target}`
+		)
 	else {
-		const expectedHeight = Math.round((target * originalImage.height!) / originalImage.width!);
+		const expectedHeight = Math.round((target * originalImage.height!) / originalImage.width!)
 		if (Math.abs(image.height - expectedHeight) > 1)
-			scaling("IMG012", `${request} is ${image.width}x${image.height}, but keeping the aspect ratio of ${originalImage.width}x${originalImage.height} gives ${target}x${expectedHeight}`);
+			scaling(
+				"IMG012",
+				`${request} is ${image.width}x${image.height}, but keeping the aspect ratio of ${originalImage.width}x${originalImage.height} gives ${target}x${expectedHeight}`
+			)
 	}
 }

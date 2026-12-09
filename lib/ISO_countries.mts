@@ -4,11 +4,11 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Load and check country codes
  */
 
-import { readFile, readFileSync } from "fs";
+import { readFile, readFileSync } from "fs"
 
 import chalk from "chalk"
 import fetchS from "sync-fetch"
@@ -33,25 +33,23 @@ type CountryDeclaration = {
  * @param {string} countryData the text of the country JSON data
  * @returns {} processed JSON object of countries
  */
-function loadCountryData(countryData: string) : CountryDeclaration[] {
+function loadCountryData(countryData: string): CountryDeclaration[] {
 	return JSON.parse(countryData, function (key, value) {
-		if (key == "numeric") return Number(value);
+		if (key == "numeric") return Number(value)
 		else if (key == "alpha2") {
-			if (value.length != 2) return "**";
-			else return value;
-		} 
-		else if (key == "alpha3") {
-			if (value.length != 3) return "***";
-			else return value;
-		} 
-		else return value;
-	});
+			if (value.length != 2) return "**"
+			else return value
+		} else if (key == "alpha3") {
+			if (value.length != 3) return "***"
+			else return value
+		} else return value
+	})
 }
 
 export default class ISOcountries {
-	#countriesList: CountryDeclaration[];
-	#use2CharCountries: boolean;
-	#use3CharCountries: boolean;
+	#countriesList: CountryDeclaration[]
+	#use2CharCountries: boolean
+	#use3CharCountries: boolean
 
 	/**
 	 * constructor
@@ -60,10 +58,10 @@ export default class ISOcountries {
 	 * @param {boolean} use3 allow the 3 digit country codes to be searched
 	 */
 	constructor(use2: boolean = true, use3: boolean = false) {
-		loadCountryData.bind(this);
-		this.#countriesList = [];
-		this.#use2CharCountries = use2;
-		this.#use3CharCountries = use3;
+		loadCountryData.bind(this)
+		this.#countriesList = []
+		this.#use2CharCountries = use2
+		this.#use3CharCountries = use3
 	}
 
 	/**
@@ -72,21 +70,17 @@ export default class ISOcountries {
 	 * @param {string}  countriesFile   the file name to load
 	 * @param {boolean} purge           erase the existing values before loading new
 	 */
-	#loadCountriesFromFile(countriesFile: string, purge: boolean = false, async: boolean = true, verbose: boolean = true) : void {
-		if (verbose) console.log(chalk.yellow(`reading countries from ${countriesFile}`));
-		if (purge) this.reset();
+	#loadCountriesFromFile(countriesFile: string, purge: boolean = false, async: boolean = true, verbose: boolean = true): void {
+		if (verbose) console.log(chalk.yellow(`reading countries from ${countriesFile}`))
+		if (purge) this.reset()
 		if (async)
-			readFile(
-				countriesFile,
-				read_string_options,
-				(err: NodeJS.ErrnoException | null, data: string) =>{
-					if (!err) this.#countriesList = loadCountryData(data);
-					else console.log(chalk.red(err.message));
-				}
-			);
+			readFile(countriesFile, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
+				if (!err) this.#countriesList = loadCountryData(data)
+				else console.log(chalk.red(err.message))
+			})
 		else {
-			const langs = readFileSync(countriesFile, read_string_options).toString();
-			this.#countriesList = loadCountryData(langs);
+			const langs = readFileSync(countriesFile, read_string_options).toString()
+			this.#countriesList = loadCountryData(langs)
 		}
 	}
 
@@ -98,48 +92,45 @@ export default class ISOcountries {
 	 * @param {boolean} async  load asynchronously
 	 * @param {boolean} verbose  display verbose output
 	 */
-	#loadCountriesFromURL(countriesURL: string, purge: boolean = false, async: boolean = true, verbose: boolean = true) : void {
-		const isHTTPurl = isHTTPURL(countriesURL);
-		if (verbose) console.log(chalk.yellow(`${isHTTPurl ? "" : "--> NOT "}retrieving countries from ${countriesURL} using fetch()`));
-		if (!isHTTPurl) return;
+	#loadCountriesFromURL(countriesURL: string, purge: boolean = false, async: boolean = true, verbose: boolean = true): void {
+		const isHTTPurl = isHTTPURL(countriesURL)
+		if (verbose) console.log(chalk.yellow(`${isHTTPurl ? "" : "--> NOT "}retrieving countries from ${countriesURL} using fetch()`))
+		if (!isHTTPurl) return
 
-		if (purge) this.reset();
+		if (purge) this.reset()
 		if (async)
 			fetch(countriesURL, fetch_options)
 				.then(handleErrors)
 				.then((response) => response.text())
 				.then((responseText) => (this.#countriesList = loadCountryData(responseText)))
-				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${countriesURL}`)));
+				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${countriesURL}`)))
 		else {
-			let resp = null;
+			let resp = null
 			try {
-				resp = fetchS(countriesURL, fetch_options);
+				resp = fetchS(countriesURL, fetch_options)
 			} catch (error) {
-				console.log(chalk.red(error));
+				console.log(chalk.red(error))
 			}
 			if (resp) {
-				if (resp.ok) this.#countriesList = loadCountryData(resp.text());
-				else console.log(chalk.red(`error (${resp.status} ${resp.statusText}) retrieving ${countriesURL}`));
+				if (resp.ok) this.#countriesList = loadCountryData(resp.text())
+				else console.log(chalk.red(`error (${resp.status} ${resp.statusText}) retrieving ${countriesURL}`))
 			}
 		}
 	}
 
-	loadCountries(source: FileLocations, options: LoadOptions) : void {
-	
-		DefaultProperty(options, "purge", true);
+	loadCountries(source: FileLocations, options: LoadOptions): void {
+		DefaultProperty(options, "purge", true)
 
-		if (source.file) 
-			this.#loadCountriesFromFile(source.file, options.purge, options.async, options.verbose);
-		else if (source.url) 
-			this.#loadCountriesFromURL(source.url, options.purge, options.async, options.verbose);
+		if (source.file) this.#loadCountriesFromFile(source.file, options.purge, options.async, options.verbose)
+		else if (source.url) this.#loadCountriesFromURL(source.url, options.purge, options.async, options.verbose)
 	}
 
-	reset() : void {
-		this.#countriesList.length = 0;
+	reset(): void {
+		this.#countriesList.length = 0
 	}
 
-	count() : number {
-		return this.#countriesList.length;
+	count(): number {
+		return this.#countriesList.length
 	}
 
 	/**
@@ -149,21 +140,21 @@ export default class ISOcountries {
 	 * @param {boolean} caseSensitive   ignore case
 	 * @returns {boolean} true if countryCode is known else false
 	 */
-	isISO3166code(countryCode: string, caseSensitive: boolean = true) : boolean {
-		let found = false;
-		const countryCode_lc = countryCode.toLowerCase();
+	isISO3166code(countryCode: string, caseSensitive: boolean = true): boolean {
+		let found = false
+		const countryCode_lc = countryCode.toLowerCase()
 
 		if (this.#use3CharCountries && countryCode.length == 3) {
 			if (caseSensitive ? this.#countriesList.find((elem) => elem.alpha3 == countryCode) : this.#countriesList.find((elem) => elem.alpha3.toLowerCase() == countryCode_lc))
-				found = true;
+				found = true
 		} else if (this.#use2CharCountries && countryCode.length == 2) {
 			if (caseSensitive ? this.#countriesList.find((elem) => elem.alpha2 == countryCode) : this.#countriesList.find((elem) => elem.alpha2.toLowerCase() == countryCode_lc))
-				found = true;
+				found = true
 		}
-		return found;
+		return found
 	}
 
-	has(countryCode: string) : boolean {
-		return this.isISO3166code(countryCode);
+	has(countryCode: string): boolean {
+		return this.isISO3166code(countryCode)
 	}
 }

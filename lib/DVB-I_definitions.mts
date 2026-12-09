@@ -4,65 +4,64 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Defintions made in DVB A177 Bluebooks
  */
 
-import { mpeg7 } from "./MPEG7_definitions.mts";
-import { tva, tvaEA, tvaEC, TVA_CSmetadata } from "./TVA_definitions.mts";
-import { HBBTV_APP_TYPE } from "./HbbTV_definitions.mts";
-import { HbbTV_Standard_versions, HbbTV_Features } from './HbbTV_definitions.mts'
-import { CTA5000_Standard_versions} from './CTA_definitions.mts'
+import { mpeg7 } from "./MPEG7_definitions.mts"
+import { tva, tvaEA, tvaEC, TVA_CSmetadata } from "./TVA_definitions.mts"
+import { HBBTV_APP_TYPE } from "./HbbTV_definitions.mts"
+import { HbbTV_Standard_versions, HbbTV_Features } from "./HbbTV_definitions.mts"
+import { CTA5000_Standard_versions } from "./CTA_definitions.mts"
 import { A177Revision, TVARevision } from "./revisions.mts"
 
 // the revisions of A177 (service lists, registries, playlists) and of TV-Anytime as profiled by A177 (content guides): distinct
 // types, which can only be compared with revisions of the same specification (issue #125, see revisions.mts)
-export const slVersions = A177Revision;
-export const cgVersions = TVARevision;
+export const slVersions = A177Revision
+export const cgVersions = TVARevision
 
-const DVB_metadata: string = "urn:dvb:metadata";
+const DVB_metadata: string = "urn:dvb:metadata"
 const DVB_CSmetadata: string = `${DVB_metadata}:cs`,
-	FVC_CSmetadata: string = "urn:fvc:metadata:cs";
+	FVC_CSmetadata: string = "urn:fvc:metadata:cs"
 
 const PaginationPrefix: string = `${FVC_CSmetadata}:HowRelatedCS:2015-12:pagination`,
-	NowNextCRIDPrefix: string = "crid://dvb.org/metadata/schedules/now-next";
+	NowNextCRIDPrefix: string = "crid://dvb.org/metadata/schedules/now-next"
 
-const DVB_SOURCE_PREFIX: string = `${DVB_metadata}:source`;
-const LINKED_APLICATION_CS: string = `${DVB_CSmetadata}:LinkedApplicationCS:2019`;
+const DVB_SOURCE_PREFIX: string = `${DVB_metadata}:source`
+const LINKED_APLICATION_CS: string = `${DVB_CSmetadata}:LinkedApplicationCS:2019`
 
 const DVB_HowRelatedCS: string = `${DVB_CSmetadata}:HowRelatedCS`,
 	DVB_RELATED_CS_v1: string = `${DVB_HowRelatedCS}:2019`,
 	DVB_RELATED_CS_v2: string = `${DVB_HowRelatedCS}:2020`,
-	DVB_RELATED_CS_v3: string = `${DVB_HowRelatedCS}:2021`;
+	DVB_RELATED_CS_v3: string = `${DVB_HowRelatedCS}:2021`
 
 export const CONTENT_FINISHED_TERM: string = "1000.2",
-	OUTSIDE_AVAILABILITY_TERM: string = "1000.1";
+	OUTSIDE_AVAILABILITY_TERM: string = "1000.1"
 
-const FVC_HowRelatedCS: string = `${FVC_CSmetadata}:HowRelatedCS:2018`;
+const FVC_HowRelatedCS: string = `${FVC_CSmetadata}:HowRelatedCS:2018`
 
 const CaptionCodingFormatCS: string = `${TVA_CSmetadata}:CaptionCodingFormatCS:2015`,
 	AudioPurposeCS: string = `${TVA_CSmetadata}:AudioPurposeCS:2007`,
 	MediaAvailabilityCS: string = `${FVC_CSmetadata}:MediaAvailabilityCS:2014-07`,
 	ForwardEPGAvailabilityCS: string = `${FVC_CSmetadata}:FEPGAvailabilityCS:2014-10`,
-	RestartAvailabilityCS: string = `${FVC_CSmetadata}:RestartAvailabilityCS:2018`;
+	RestartAvailabilityCS: string = `${FVC_CSmetadata}:RestartAvailabilityCS:2018`
 
-export const XMLdocumentType: string = "application/xml";
+export const XMLdocumentType: string = "application/xml"
 
-const CMCDterm: string = `${DVB_metadata}:cmcd`;
-const CMCDdelivery: string = `${CMCDterm}:delivery`;
-export const CMCD_MODE_REQUEST: string = `${CMCDdelivery}:request`;
-export const CMCD_MODE_EVENT: string = `${CMCDdelivery}:event`;
+const CMCDterm: string = `${DVB_metadata}:cmcd`
+const CMCDdelivery: string = `${CMCDterm}:delivery`
+export const CMCD_MODE_REQUEST: string = `${CMCDdelivery}:request`
+export const CMCD_MODE_EVENT: string = `${CMCDdelivery}:event`
 
 export const CMCD_METHOD_HTTP_HEADER: string = `${CMCDdelivery}:customHTTPHeader`,
 	CMCD_METHOD_QUERY_ARGUMENT: string = `${CMCDdelivery}:queryArguments`,
-	CMCD_METHOD_BODY: string = `${CMCDdelivery}:body`;
+	CMCD_METHOD_BODY: string = `${CMCDdelivery}:body`
 
-export const dvbi_types = new class {
+export const dvbi_types = new (class {
 	a_verificationPolicy: string = tva.a_verificationPolicy
-}
+})()
 
-
-export const dvbi = new class {
+export const dvbi = new (class {
 	A177_Namespace: string = `${DVB_metadata}:servicediscovery:2019`
 	A177r1_Namespace: string = `${DVB_metadata}:servicediscovery:2020`
 	A177r2_Namespace: string = `${DVB_metadata}:servicediscovery:2021`
@@ -73,8 +72,8 @@ export const dvbi = new class {
 	A177r7_Namespace: string = `${DVB_metadata}:servicediscovery:2025`
 	A177r8_Namespace: string = `${DVB_metadata}:servicediscovery:2026`
 
-	ApplicationStandards: string[] = []		// populated dynamically below
-	ApplicationOptions: string[] = []   // populated dynamically below
+	ApplicationStandards: string[] = [] // populated dynamically below
+	ApplicationOptions: string[] = [] // populated dynamically below
 
 	MIN_LCN: number = 1
 	MAX_LCN: number = 9999
@@ -158,7 +157,7 @@ export const dvbi = new class {
 	RESTART_PENDING: string = `${RestartAvailabilityCS}:restart_pending`
 
 	// A177 7.3.1
-	BANNER_OUTSIDE_AVAILABILITY_v1: string =  `${DVB_RELATED_CS_v1}:${OUTSIDE_AVAILABILITY_TERM}`
+	BANNER_OUTSIDE_AVAILABILITY_v1: string = `${DVB_RELATED_CS_v1}:${OUTSIDE_AVAILABILITY_TERM}`
 	LOGO_SERVICE_LIST_v1: string = `${DVB_RELATED_CS_v1}:1001.1`
 	LOGO_SERVICE_v1: string = `${DVB_RELATED_CS_v1}:1001.2`
 	LOGO_CG_PROVIDER_v1: string = `${DVB_RELATED_CS_v1}:1002.1`
@@ -188,7 +187,7 @@ export const dvbi = new class {
 
 	// A177r7
 	APP_IN_SERIES: string = `${LINKED_APLICATION_CS}:1.3`
-	APP_LIST_INSTALLATION : string = `${LINKED_APLICATION_CS}:4.1`
+	APP_LIST_INSTALLATION: string = `${LINKED_APLICATION_CS}:4.1`
 	APP_WITHDRAW_AGREEMENT: string = `${LINKED_APLICATION_CS}:4.2`
 	APP_RENEW_AGREEMENT: string = `${LINKED_APLICATION_CS}:4.3`
 
@@ -438,11 +437,11 @@ export const dvbi = new class {
 	constructor() {
 		HbbTV_Standard_versions.forEach((v: string) => this.ApplicationStandards.push(v))
 		CTA5000_Standard_versions.forEach((v: string) => this.ApplicationStandards.push(v))
-		HbbTV_Features.forEach((f: string) => this.ApplicationOptions.push(f)) 
+		HbbTV_Features.forEach((f: string) => this.ApplicationOptions.push(f))
 	}
-};
+})()
 
-export const dvbisld = new class {
+export const dvbisld = new (class {
 	A177_Namespace: string = `${DVB_metadata}:servicelistdiscovery:2019`
 	A177r1_Namespace: string = `${DVB_metadata}:servicelistdiscovery:2020`
 	A177r2_Namespace: string = `${DVB_metadata}:servicelistdiscovery:2021`
@@ -485,39 +484,38 @@ export const dvbisld = new class {
 	e_URI: string = dvbi.e_URI
 
 	q_inlineImages: string = "inlineImages"
-};
+})()
 
-export const validApplicationTypes: string[] = [
-	dvbi.XML_AIT_CONTENT_TYPE, 
-	dvbi.HTML5_APP, 
-	dvbi.XHTML_APP, 
-	dvbi.XML_APP,
-];
+export const validApplicationTypes: string[] = [dvbi.XML_AIT_CONTENT_TYPE, dvbi.HTML5_APP, dvbi.XHTML_APP, dvbi.XML_APP]
 
 // ETSI TS 102 809 clause 5.4.4.12
-export const DvbApplicationType: string[] = ["DVB-J", "DVB-HTML"];
+export const DvbApplicationType: string[] = ["DVB-J", "DVB-HTML"]
 
 // A177 clause 5.2.4.1
-export const DvbIApplicationTypes: string[] = [
-	dvbi.HTML5_APP, 
-	dvbi.XHTML_APP, 
-	HBBTV_APP_TYPE,
-];
+export const DvbIApplicationTypes: string[] = [dvbi.HTML5_APP, dvbi.XHTML_APP, HBBTV_APP_TYPE]
 
-export const dvbiEA = new class {
+export const dvbiEA = new (class {
 	MediaLocator: string[] = [dvbi.a_contentLanguage].concat(tvaEA.MediaLocator)
-	NVOD: string[] =  [dvbi.a_mode, dvbi.a_reference, dvbi.a_offset]
-	ServiceList: string[] =  [dvbi.a_version, tva.a_lang, dvbi.a_responseStatus, dvbi.a_id]
+	NVOD: string[] = [dvbi.a_mode, dvbi.a_reference, dvbi.a_offset]
+	ServiceList: string[] = [dvbi.a_version, tva.a_lang, dvbi.a_responseStatus, dvbi.a_id]
 	ServiceListEntryPoints: string[] = [dvbi.a_version, tva.a_lang]
 	CMCD: string[] = [dvbi.a_reportingMode, dvbi.a_transmissionMode, dvbi.a_contentId, dvbi.a_enabledKeys, dvbi.a_probability]
-	CMCDv2: string[] = [dvbi.a_reportingMode, dvbi.a_eventURL, dvbi.a_transmissionMode, dvbi.a_batchSize, dvbi.a_contentId, dvbi.a_enabledKeys, dvbi.a_probability, dvbi.a_obfuscateURL]
+	CMCDv2: string[] = [
+		dvbi.a_reportingMode,
+		dvbi.a_eventURL,
+		dvbi.a_transmissionMode,
+		dvbi.a_batchSize,
+		dvbi.a_contentId,
+		dvbi.a_enabledKeys,
+		dvbi.a_probability,
+		dvbi.a_obfuscateURL,
+	]
 	ServiceType: string[] = [dvbi.a_dynamic, dvbi.a_version, dvbi.a_replayAvailable, dvbi.a_lang]
 	ServiceInstanceType: string[] = [dvbi.a_priority, dvbi.a_id, tva.a_lang]
 	AudioAttributes: string[] = tvaEA.AudioAttributes
-}
- 
+})()
 
-export const dvbiEC = new class {
+export const dvbiEC = new (class {
 	// EC = Element-Children - the child elements or each element
 	RelatedMaterial: string[] = tvaEC.RelatedMaterial
 	OrganizationType: string[] = [mpeg7.e_Name, mpeg7.e_Kind, mpeg7.e_ContactName, mpeg7.e_Jurisdiction, mpeg7.e_Address, mpeg7.e_ElectronicAddress]
@@ -562,4 +560,4 @@ export const dvbiEC = new class {
 	ContentProtectionType: string[] = [dvbi.e_CASystemId, dvbi.e_DRMSystemId]
 	VideoAttributes: string[] = tvaEC.VideoAttributes.concat([dvbi.e_Colorimetry])
 	AudioAttributes: string[] = tvaEC.AudioAttributes
-};
+})()

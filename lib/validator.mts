@@ -27,26 +27,26 @@ import { startServer, startWorkers } from "./server.mts"
  * @param {commandLineArgs.CommandLineOptions} app_options  Command Line Arguments - see OptionDefinitions in all-in-one.ts
  */
 export default function validator(app_options: commandLineArgs.CommandLineOptions): void {
-	let config: ValidatorConfig;
+	let config: ValidatorConfig
 	try {
-		config = loadConfig(app_options);
+		config = loadConfig(app_options)
 	} catch (err) {
-		if (!(err instanceof ConfigError)) throw err;
-		console.log(chalk.red(err.message));
-		process.exit(1);
+		if (!(err instanceof ConfigError)) throw err
+		console.log(chalk.red(err.message))
+		process.exit(1)
 	}
-	applyFetchPolicy(config);
+	applyFetchPolicy(config)
 	// the markets are checked before any worker is started, so that a markets file that is not valid, or a default market
 	// that is not defined (issue #209), stops the start-up instead of every worker (issue #119)
 	try {
-		LoadMarkets({ useURLs: config.useURLs, async: false, verbose: false });
-		checkMarkets(config);
+		LoadMarkets({ useURLs: config.useURLs, async: false, verbose: false })
+		checkMarkets(config)
 	} catch (err) {
-		if (!(err instanceof MarketsError || err instanceof ConfigError)) throw err;
-		console.log(chalk.red(err.message));
-		process.exit(1);
+		if (!(err instanceof MarketsError || err instanceof ConfigError)) throw err
+		console.log(chalk.red(err.message))
+		process.exit(1)
 	}
 
-	if (config.workers != 0 && cluster.isPrimary) startWorkers(config.workers);
-	else startServer(config, createApp(config, createServices(config)));
+	if (config.workers != 0 && cluster.isPrimary) startWorkers(config.workers)
+	else startServer(config, createApp(config, createServices(config)))
 }

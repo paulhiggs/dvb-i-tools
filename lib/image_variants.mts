@@ -28,9 +28,9 @@ import { currentRequest, isOutermostDocument, safeFetch } from "./safe_fetch.mts
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-export const IMAGE_VARIANT_PARAMETER = "image_variant";
-const CLAUSE = "A177r8 clause 5.2.8.2.1";
-const KEY = "image variant";
+export const IMAGE_VARIANT_PARAMETER = "image_variant"
+const CLAUSE = "A177r8 clause 5.2.8.2.1"
+const KEY = "image variant"
 
 /**
  * the image_variant of a URL
@@ -41,9 +41,9 @@ const KEY = "image variant";
  */
 export function urlImageVariant(url: string): string | undefined {
 	try {
-		return new URL(url).searchParams.get(IMAGE_VARIANT_PARAMETER) ?? undefined;
+		return new URL(url).searchParams.get(IMAGE_VARIANT_PARAMETER) ?? undefined
 	} catch {
-		return undefined;
+		return undefined
 	}
 }
 
@@ -58,11 +58,11 @@ export function urlImageVariant(url: string): string | undefined {
  *                   image_variant (a pagination link given by the server, or the URL given by the user)
  */
 export function withImageVariant(url: string, variant: string | undefined = currentRequest().imageVariant): string {
-	if (variant == undefined || urlImageVariant(url) != undefined) return url;
-	const hash = url.indexOf("#");
-	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)];
-	const separator = !base.includes("?") ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&";
-	return `${base}${separator}${IMAGE_VARIANT_PARAMETER}=${encodeURIComponent(variant)}${fragment}`;
+	if (variant == undefined || urlImageVariant(url) != undefined) return url
+	const hash = url.indexOf("#")
+	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)]
+	const separator = !base.includes("?") ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&"
+	return `${base}${separator}${IMAGE_VARIANT_PARAMETER}=${encodeURIComponent(variant)}${fragment}`
 }
 
 /**
@@ -74,9 +74,9 @@ export function withImageVariant(url: string, variant: string | undefined = curr
  * @param {ErrorList}    errs      where the finding is reported
  */
 export function checkImageVariantRevision(revision: A177Revision, root: XmlElement, errs: ErrorList): void {
-	const variant = currentRequest().imageVariant;
-	if (variant == undefined || !revision.known || !isOutermostDocument()) return;
-	const since = IMAGE_VARIANTS.find((v) => v.value == variant)?.since;
+	const variant = currentRequest().imageVariant
+	if (variant == undefined || !revision.known || !isOutermostDocument()) return
+	const since = IMAGE_VARIANTS.find((v) => v.value == variant)?.since
 	if (since && revision < since)
 		errs.addError({
 			type: INFORMATION,
@@ -85,7 +85,7 @@ export function checkImageVariantRevision(revision: A177Revision, root: XmlEleme
 			line: root.line,
 			key: KEY,
 			clause: CLAUSE,
-		});
+		})
 }
 
 /**
@@ -94,7 +94,7 @@ export function checkImageVariantRevision(revision: A177Revision, root: XmlEleme
  * @param {string} url  the URL
  * @returns {string} the URL, with the rest of its query as it is
  */
-export const withoutImageVariant = (url: string): string => withoutQueryParameter(url, IMAGE_VARIANT_PARAMETER);
+export const withoutImageVariant = (url: string): string => withoutQueryParameter(url, IMAGE_VARIANT_PARAMETER)
 
 /**
  * the URL without a query parameter
@@ -104,15 +104,15 @@ export const withoutImageVariant = (url: string): string => withoutQueryParamete
  * @returns {string} the URL, with the rest of its query as it is
  */
 export function withoutQueryParameter(url: string, name: string): string {
-	const hash = url.indexOf("#");
-	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)];
-	const query = base.indexOf("?");
-	if (query < 0) return url;
+	const hash = url.indexOf("#")
+	const [base, fragment] = hash < 0 ? [url, ""] : [url.slice(0, hash), url.slice(hash)]
+	const query = base.indexOf("?")
+	if (query < 0) return url
 	const kept = base
 		.slice(query + 1)
 		.split("&")
-		.filter((part) => part.length > 0 && part.split("=")[0] != name);
-	return `${base.slice(0, query)}${kept.length > 0 ? `?${kept.join("&")}` : ""}${fragment}`;
+		.filter((part) => part.length > 0 && part.split("=")[0] != name)
+	return `${base.slice(0, query)}${kept.length > 0 ? `?${kept.join("&")}` : ""}${fragment}`
 }
 
 /**
@@ -128,11 +128,11 @@ export function withoutQueryParameter(url: string, name: string): string {
  *                    variant
  */
 export async function refusedImageVariant(status: number, url: string, Location: XmlElement): Promise<ReportedErrorType | undefined> {
-	const variant = urlImageVariant(url);
-	if (status != 400 || variant == undefined || !isImageVariant(variant)) return undefined;
-	const plain = withoutImageVariant(url);
-	const { response } = await safeFetch(plain);
-	if (!response?.ok) return undefined;
+	const variant = urlImageVariant(url)
+	if (status != 400 || variant == undefined || !isImageVariant(variant)) return undefined
+	const plain = withoutImageVariant(url)
+	const { response } = await safeFetch(plain)
+	if (!response?.ok) return undefined
 	return {
 		code: "IMV001",
 		message: `the request ${url.quote()} with the valid image variant ${variant.quote()} was refused (400 Bad Request), but succeeds without it`,
@@ -140,7 +140,7 @@ export async function refusedImageVariant(status: number, url: string, Location:
 		key: KEY,
 		clause: CLAUSE,
 		description: "All endpoints shall accept the image_variant values of table 8. If a valid value is used, the response shall not error, but is not required to contain an image",
-	};
+	}
 }
 
 /**
@@ -156,11 +156,17 @@ export async function refusedImageVariant(status: number, url: string, Location:
  * @param {ErrorList}  errs      where findings are reported
  * @param {string}     value     the image variant: by default that of the validation
  */
-export function checkImageVariant(image: ImageInfo, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined = currentRequest().imageVariant): void {
-	const wanted = variantNamed(value);
-	if (!wanted || !image.width || !image.height) return;
+export function checkImageVariant(
+	image: ImageInfo,
+	where: string,
+	MediaUri: XmlElement | undefined,
+	errs: ErrorList,
+	value: string | undefined = currentRequest().imageVariant
+): void {
+	const wanted = variantNamed(value)
+	if (!wanted || !image.width || !image.height) return
 	const ratio = image.width / image.height,
-		expected = wanted.shape.width / wanted.shape.height;
+		expected = wanted.shape.width / wanted.shape.height
 	if (Math.abs(ratio - expected) / expected > 0.01)
 		errs.addError({
 			type: WARNING,
@@ -169,7 +175,7 @@ export function checkImageVariant(image: ImageInfo, where: string, MediaUri: Xml
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
-		});
+		})
 	if (wanted.transparent && image.transparency == false)
 		errs.addError({
 			type: WARNING,
@@ -178,7 +184,7 @@ export function checkImageVariant(image: ImageInfo, where: string, MediaUri: Xml
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
-		});
+		})
 }
 
 // the limits of the colour checks of a variant (issue #179): A177 gives no numbers, so these are the validator's
@@ -186,7 +192,7 @@ export const PIXEL_LIMITS = Object.freeze({
 	transparentShare: 0.01, // an image "on transparent" has at least 1% of its pixels transparent
 	whiteShare: 0.9, // a *_white image has at least 90% of its visible pixels near-white
 	contrast: 4.5, // a *_colour_light image has a WCAG contrast of 4.5 with black (and *_colour_dark with white)
-});
+})
 
 /**
  * check the pixels of an image against an image variant (issue #179), as warnings: A177 describes the variants (table 8)
@@ -203,18 +209,18 @@ export const PIXEL_LIMITS = Object.freeze({
  * @param {string}        value     the image variant
  */
 export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined): void {
-	const wanted = variantNamed(value);
-	if (!wanted || !pixels.readable) return;
-	const report = (code: string, message: string) => errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE });
-	const percent = (share: number) => `${Math.round(share * 100)}%`;
-	if (wanted.transparent && pixels.transparentShare < PIXEL_LIMITS.transparentShare)
-		report("IMV006", `${where} has ${percent(pixels.transparentShare)} of its pixels transparent`);
-	if (wanted.value.endsWith("_white") && pixels.whiteShare < PIXEL_LIMITS.whiteShare) report("IMV007", `${where} is ${percent(pixels.whiteShare)} white`);
-	const contrasts = `its contrast with black is ${pixels.contrastWithBlack.toFixed(1)}, and with white ${pixels.contrastWithWhite.toFixed(1)}`;
+	const wanted = variantNamed(value)
+	if (!wanted || !pixels.readable) return
+	const report = (code: string, message: string) =>
+		errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE })
+	const percent = (share: number) => `${Math.round(share * 100)}%`
+	if (wanted.transparent && pixels.transparentShare < PIXEL_LIMITS.transparentShare) report("IMV006", `${where} has ${percent(pixels.transparentShare)} of its pixels transparent`)
+	if (wanted.value.endsWith("_white") && pixels.whiteShare < PIXEL_LIMITS.whiteShare) report("IMV007", `${where} is ${percent(pixels.whiteShare)} white`)
+	const contrasts = `its contrast with black is ${pixels.contrastWithBlack.toFixed(1)}, and with white ${pixels.contrastWithWhite.toFixed(1)}`
 	if (wanted.value.endsWith("_colour_light") && (pixels.contrastWithBlack < PIXEL_LIMITS.contrast || pixels.contrastWithBlack <= pixels.contrastWithWhite))
-		report("IMV008", `${where} is not light enough for a dark background: ${contrasts}`);
+		report("IMV008", `${where} is not light enough for a dark background: ${contrasts}`)
 	if (wanted.value.endsWith("_colour_dark") && (pixels.contrastWithWhite < PIXEL_LIMITS.contrast || pixels.contrastWithWhite <= pixels.contrastWithBlack))
-		report("IMV009", `${where} is not dark enough for a light background: ${contrasts}`);
+		report("IMV009", `${where} is not dark enough for a light background: ${contrasts}`)
 }
 
 /**
@@ -226,9 +232,9 @@ export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUr
  * @returns {string} the URL to request
  */
 export function paginationWithImageVariant(url: string, link: XmlElement, errs: ErrorList): string {
-	const variant = currentRequest().imageVariant;
-	if (variant == undefined) return url;
-	const given = urlImageVariant(url);
+	const variant = currentRequest().imageVariant
+	if (variant == undefined) return url
+	const given = urlImageVariant(url)
 	if (given != variant)
 		errs.addError({
 			type: INFORMATION,
@@ -240,6 +246,6 @@ export function paginationWithImageVariant(url: string, link: XmlElement, errs: 
 			fragment: link,
 			key: KEY,
 			clause: CLAUSE,
-		});
-	return withImageVariant(url, variant);
+		})
+	return withImageVariant(url, variant)
 }

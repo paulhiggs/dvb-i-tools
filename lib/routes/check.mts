@@ -36,7 +36,17 @@ import { marketSummary } from "../market_checks.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
-import { hasMarket, imageChecking, imageVariantOf, parseDepthLimit, recordOutcome, recordUserAgent, requestFromCheckForm, signatureChecks, userAgentRevision } from "./request_handling.mts"
+import {
+	hasMarket,
+	imageChecking,
+	imageVariantOf,
+	parseDepthLimit,
+	recordOutcome,
+	recordUserAgent,
+	requestFromCheckForm,
+	signatureChecks,
+	userAgentRevision,
+} from "./request_handling.mts"
 import { imageOptions } from "./image.mts"
 import { xmlBody } from "./validate.mts"
 
@@ -44,23 +54,34 @@ import { xmlBody } from "./validate.mts"
 import {} from "../string-extensions.mts"
 
 async function DVB_I_check(
-		req: express.Request, res: express.Response, 
-		slcheck: ServiceListCheck | undefined, plcheck: PlaylistCheck | undefined, cgcheck: ContentGuideCheck | undefined, slrcheck: ServiceListRegistryCheck | undefined,
-		aitcheck: XmlAitCheck | undefined, imagecheck: ImageValidator | undefined,
-		hasSL: boolean, hasPL: boolean, hasCG: boolean, hasSLR: boolean, hasAIT: boolean, hasImage: boolean,
-		allow_traversal: boolean,
-		markets: MarketChoice,
-		motd: string | undefined, 
-		mode: string = MODE_UNSPECIFIED, linktype: string = MODE_UNSPECIFIED) : Promise<void> {
-			
+	req: express.Request,
+	res: express.Response,
+	slcheck: ServiceListCheck | undefined,
+	plcheck: PlaylistCheck | undefined,
+	cgcheck: ContentGuideCheck | undefined,
+	slrcheck: ServiceListRegistryCheck | undefined,
+	aitcheck: XmlAitCheck | undefined,
+	imagecheck: ImageValidator | undefined,
+	hasSL: boolean,
+	hasPL: boolean,
+	hasCG: boolean,
+	hasSLR: boolean,
+	hasAIT: boolean,
+	hasImage: boolean,
+	allow_traversal: boolean,
+	markets: MarketChoice,
+	motd: string | undefined,
+	mode: string = MODE_UNSPECIFIED,
+	linktype: string = MODE_UNSPECIFIED
+): Promise<void> {
 	// the form's choices are not kept between requests: a new form has the defaults, and the form with the results shows
 	// the values just submitted
-	const defaultMode = mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode;
-	const deploymentMarket = chooseMarket(undefined, markets).market;
+	const defaultMode = mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode
+	const deploymentMarket = chooseMarket(undefined, markets).market
 	// the revision in the User-Agent (issue #208): the one asked for, which the market must permit, or the default. A document that
 	// the form's market does not apply to has the User-Agent of the default market of the deployment, as its server may refuse
 	// another
-	const revisionFor = (testtype: string, market: string | undefined, value?: string) => userAgentRevision(value, hasMarket(testtype) ? market : deploymentMarket);
+	const revisionFor = (testtype: string, market: string | undefined, value?: string) => userAgentRevision(value, hasMarket(testtype) ? market : deploymentMarket)
 	const defaults: FormState = {
 		mode: defaultMode,
 		entry: linktype == MODE_UNSPECIFIED ? MODE_URL : linktype,
@@ -80,21 +101,38 @@ async function DVB_I_check(
 		imageVariant: "",
 		contentType: "",
 		signatureChecks: "both",
-	};
+	}
 
-	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal, defaultMarket: deploymentMarket, markets: allowedMarkets(markets) };
-	if (!req.body?.testtype) 
-		await drawForm(req, res, FormArguments, defaults, (cgcheck && cgcheck.supportedRequests) ? cgcheck.supportedRequests : null, motd, undefined, undefined);
+	const FormArguments: FormModes = {
+		cg: MODE_CG,
+		sl: MODE_SL,
+		pl: MODE_PL,
+		slr: MODE_SLR,
+		ait: MODE_AIT,
+		image: MODE_IMAGE,
+		file: MODE_FILE,
+		url: MODE_URL,
+		hasSL: hasSL,
+		hasPL: hasPL,
+		hasCG: hasCG,
+		hasSLR: hasSLR,
+		hasAIT: hasAIT,
+		hasImage: hasImage,
+		allowTraversal: allow_traversal,
+		defaultMarket: deploymentMarket,
+		markets: allowedMarkets(markets),
+	}
+	if (!req.body?.testtype) await drawForm(req, res, FormArguments, defaults, cgcheck && cgcheck.supportedRequests ? cgcheck.supportedRequests : null, motd, undefined, undefined)
 	else {
-		let VVxml: string | null = null;
+		let VVxml: string | null = null
 		// the response the document came in, when it is retrieved by URL (issue #172)
-		let documentResponse: DocumentResponse | undefined;
+		let documentResponse: DocumentResponse | undefined
 		// why the document could not be obtained or validated, or why the form is not valid
-		let parseErr: string[] | undefined;
+		let parseErr: string[] | undefined
 
 		// a form field is only used when it is a single string - a missing field is treated as empty, and express.urlencoded()
 		// can also produce arrays or objects (e.g. XMLurl[]=a&XMLurl[]=b), which are not valid values for any field
-		const field = (name: string): string => (typeof req.body[name] == "string" ? req.body[name] : "");
+		const field = (name: string): string => (typeof req.body[name] == "string" ? req.body[name] : "")
 		const testtype = field("testtype"),
 			doclocation = field("doclocation"),
 			requestType = field("requestType"),
@@ -108,20 +146,21 @@ async function DVB_I_check(
 			imageVariant = field("imageVariant").trim(),
 			contentType = field("contentType").trim(),
 			// for an uploaded file, the URL it was requested from: context only, never retrieved (issue #163)
-			requestedFrom = field("requestedFrom").trim();
+			requestedFrom = field("requestedFrom").trim()
 		// the URL of the document, which gives the request that its rules depend on: the URL to retrieve, or the URL an uploaded
 		// file was requested from
-		const contextUrl = doclocation == MODE_URL ? XMLurl : requestedFrom.length > 0 ? requestedFrom : undefined;
+		const contextUrl = doclocation == MODE_URL ? XMLurl : requestedFrom.length > 0 ? requestedFrom : undefined
 		// traversal is only offered (and only done) when the server is started with --allow_traversal. Then the most
 		// documents to traverse: a positive whole number or "unlimited", given when traversal is selected
 		const traverseSelected = allow_traversal && req.body.traverse == "on",
 			traverse = traverseSelected && (testtype == MODE_SL || testtype == MODE_SLR),
 			maxTraversal = maxTraversalField.length == 0 ? currentFetchPolicy().maxTraversalDocuments : parseTraversalLimit(maxTraversalField),
 			// the deepest level to traverse into: a positive whole number, lowered to the server's limit if above it
-			maxDepth = maxDepthField.length == 0 ? undefined : parseDepthLimit(maxDepthField);
-		const available: Record<string, boolean> = { [MODE_SL]: hasSL, [MODE_PL]: hasPL, [MODE_CG]: hasCG, [MODE_SLR]: hasSLR, [MODE_AIT]: hasAIT, [MODE_IMAGE]: hasImage };
+			maxDepth = maxDepthField.length == 0 ? undefined : parseDepthLimit(maxDepthField)
+		const available: Record<string, boolean> = { [MODE_SL]: hasSL, [MODE_PL]: hasPL, [MODE_CG]: hasCG, [MODE_SLR]: hasSLR, [MODE_AIT]: hasAIT, [MODE_IMAGE]: hasImage }
 		// what the form says about an image that is validated on its own (issue #203)
-		const image = testtype == MODE_IMAGE && (doclocation == MODE_FILE || XMLurl.trim().length > 0) ? imageOptions(contextUrl?.trim(), contentType, imageVariant, imageKind) : undefined;
+		const image =
+			testtype == MODE_IMAGE && (doclocation == MODE_FILE || XMLurl.trim().length > 0) ? imageOptions(contextUrl?.trim(), contentType, imageVariant, imageKind) : undefined
 
 		if (testtype.length == 0) parseErr = ["validation type not specified"]
 		else if (!HasProperty(available, testtype)) parseErr = [`unknown validation type ${testtype.quote()}`]
@@ -146,7 +185,7 @@ async function DVB_I_check(
 		// the format of a Box Set Contents request must be paginated or grouped (A177 clause 6.8.4.2, issue #162)
 		else if (contextUrl && testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS && boxSetRequest(contextUrl).parseErr) parseErr = boxSetRequest(contextUrl).parseErr
 		// the URL the document is requested with: for a Box Set Contents request, with the default format when it has none
-		const requestUrl = !contextUrl ? undefined : testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS ? (boxSetRequest(contextUrl).url ?? contextUrl) : contextUrl;
+		const requestUrl = !contextUrl ? undefined : testtype == MODE_CG && requestType == CG_REQUEST_BS_CONTENTS ? (boxSetRequest(contextUrl).url ?? contextUrl) : contextUrl
 
 		const form: FormState = {
 			mode: available[testtype] ? testtype : defaults.mode,
@@ -167,119 +206,120 @@ async function DVB_I_check(
 			imageVariant,
 			contentType,
 			signatureChecks: signatureChecks(req.body.signatureChecks),
-		};
-		const log_prefix = createPrefix(req, testtype);
+		}
+		const log_prefix = createPrefix(req, testtype)
 		// the choices for the validation, and every document it traverses into
-		const request = requestFromCheckForm(form, testtype, log_prefix, maxTraversal, maxDepth, deploymentMarket);
-		const errs = ErrorList.withMarkup();
+		const request = requestFromCheckForm(form, testtype, log_prefix, maxTraversal, maxDepth, deploymentMarket)
+		const errs = ErrorList.withMarkup()
 
 		// the live view (issue #104) asks for the progress of the validation as events, one JSON object on each line, followed by
 		// {"event":"results"} and the HTML of the results. Otherwise the results come with the page, when the validation has
 		// finished
-		const live = (req.get("Accept") ?? "").includes("application/x-ndjson");
-		let observer: ValidationObserver & { cancel(): void; stop?(): void };
+		const live = (req.get("Accept") ?? "").includes("application/x-ndjson")
+		let observer: ValidationObserver & { cancel(): void; stop?(): void }
 		if (live) {
-			res.status(200).set({ "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" });
-			res.flushHeaders();
+			res.status(200).set({ "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" })
+			res.flushHeaders()
 			const send = (event: object) => {
-				if (!res.destroyed) res.write(`${JSON.stringify(event)}\n`);
-			};
-			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain, market: marketSummary(request.market) });
+				if (!res.destroyed) res.write(`${JSON.stringify(event)}\n`)
+			}
+			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain, market: marketSummary(request.market) })
 		} else {
-			let cancelled = false;
-			observer = { get cancelled() { return cancelled }, cancel: () => { cancelled = true } };
+			let cancelled = false
+			observer = {
+				get cancelled() {
+					return cancelled
+				},
+				cancel: () => {
+					cancelled = true
+				},
+			}
 		}
 		// when the client goes away before the results are sent, the validation stops, as nobody will see the results
 		res.on("close", () => {
-			if (!res.writableEnded) observer.cancel();
-		});
+			if (!res.writableEnded) observer.cancel()
+		})
 		if (!parseErr)
 			switch (doclocation) {
 				case MODE_URL:
 					{
 						errs.setLocation(XMLurl)
-						if (image) break; // retrieved by its validation
-						const { response: resp, error } = await safeFetch(requestUrl!, undefined, undefined, request);
-						if (resp) recordUserAgent(errs, request, true);
-						if (error)
-							parseErr = [error];
+						if (image) break // retrieved by its validation
+						const { response: resp, error } = await safeFetch(requestUrl!, undefined, undefined, request)
+						if (resp) recordUserAgent(errs, request, true)
+						if (error) parseErr = [error]
 						if (resp) {
 							if (resp.ok) {
-								VVxml = resp.text();
-								documentResponse = documentResponseOf(resp);
-							}
-							else parseErr = [`error (${resp.status}:${resp.statusText}) handling ${XMLurl}`];
+								VVxml = resp.text()
+								documentResponse = documentResponseOf(resp)
+							} else parseErr = [`error (${resp.status}:${resp.statusText}) handling ${XMLurl}`]
 						}
 					}
-					break;
+					break
 				case MODE_FILE:
 					try {
 						errs.setLocation((req.files!.XMLfile as fileupload.UploadedFile).name)
-						if (image) break; // not text
-						VVxml = (req.files!.XMLfile as fileupload.UploadedFile).data.toString();
+						if (image) break // not text
+						VVxml = (req.files!.XMLfile as fileupload.UploadedFile).data.toString()
 					} catch (err) {
-						parseErr = [`retrieval of FILE ${(req.files!.XMLfile as fileupload.UploadedFile).name} failed (${err})`];
+						parseErr = [`retrieval of FILE ${(req.files!.XMLfile as fileupload.UploadedFile).name} failed (${err})`]
 					}
-					break;
+					break
 				default:
-					parseErr = [`method is not ${MODE_URL.quote()} or ${MODE_FILE.quote()}`];
+					parseErr = [`method is not ${MODE_URL.quote()} or ${MODE_FILE.quote()}`]
 			}
 
-		if (!parseErr && VVxml) await observeValidation(observer, async () => {
-			switch (testtype) {
-				case MODE_CG:
-					errs.setType(`Content Guide-${requestType}`)
-					if (cgcheck) 
-						await cgcheck.doValidateContentGuide(VVxml!, requestType, errs, { ...request, documentUrl: requestUrl });
-					break;
-				case MODE_SL:
-					errs.setType("Service List")
-					if (slcheck) 
-						// with its URL, for the image variants that a market requires (issue #153)
-						await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
-					break;
-				case MODE_PL:
-					errs.setType("Playlist")
-					if (plcheck) 
-						await plcheck.doValidatePlaylist(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
-					break;
-				case MODE_SLR:
-					errs.setType("Service List Registry")
-					if (slrcheck) 
-						await slrcheck.doValidateServiceListRegistry(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse });
-					break;
-				case MODE_AIT:
-					errs.setType(AIT_TYPE_PREFIX + form.aitrole)
-					if (aitcheck)
-						await aitcheck.doValidateXmlAit(VVxml!, form.aitrole, errs, { ...request, documentUrl: requestUrl, documentResponse });
-					break;
-			}
-		});
-		if (!parseErr && image?.options) await observeValidation(observer, async () => {
-			const options = { ...request, ...image.options };
-			if (doclocation == MODE_URL) return imagecheck?.doValidateImage(XMLurl.trim(), errs, options);
-			const file = req.files!.XMLfile as fileupload.UploadedFile;
-			return imagecheck?.doValidateImageFile(file.data, file.name, errs, options, contextUrl);
-		});
-		if (!parseErr) recordUserAgent(errs, request, false);
-		observer.stop?.();
+		if (!parseErr && VVxml)
+			await observeValidation(observer, async () => {
+				switch (testtype) {
+					case MODE_CG:
+						errs.setType(`Content Guide-${requestType}`)
+						if (cgcheck) await cgcheck.doValidateContentGuide(VVxml!, requestType, errs, { ...request, documentUrl: requestUrl })
+						break
+					case MODE_SL:
+						errs.setType("Service List")
+						if (slcheck)
+							// with its URL, for the image variants that a market requires (issue #153)
+							await slcheck.doValidateServiceList(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse })
+						break
+					case MODE_PL:
+						errs.setType("Playlist")
+						if (plcheck) await plcheck.doValidatePlaylist(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse })
+						break
+					case MODE_SLR:
+						errs.setType("Service List Registry")
+						if (slrcheck) await slrcheck.doValidateServiceListRegistry(VVxml!, errs, { ...request, documentUrl: requestUrl, documentResponse })
+						break
+					case MODE_AIT:
+						errs.setType(AIT_TYPE_PREFIX + form.aitrole)
+						if (aitcheck) await aitcheck.doValidateXmlAit(VVxml!, form.aitrole, errs, { ...request, documentUrl: requestUrl, documentResponse })
+						break
+				}
+			})
+		if (!parseErr && image?.options)
+			await observeValidation(observer, async () => {
+				const options = { ...request, ...image.options }
+				if (doclocation == MODE_URL) return imagecheck?.doValidateImage(XMLurl.trim(), errs, options)
+				const file = req.files!.XMLfile as fileupload.UploadedFile
+				return imagecheck?.doValidateImageFile(file.data, file.name, errs, options, contextUrl)
+			})
+		if (!parseErr) recordUserAgent(errs, request, false)
+		observer.stop?.()
 
 		if (live) {
-			if (!res.destroyed) res.write(`${JSON.stringify({ event: "results" })}\n`);
-			await sendCheckResults(req, res, parseErr, errs);
-		}
-		else await drawForm(req, res, FormArguments, form, cgcheck ? cgcheck.supportedRequests : null, motd, parseErr, errs);
+			if (!res.destroyed) res.write(`${JSON.stringify({ event: "results" })}\n`)
+			await sendCheckResults(req, res, parseErr, errs)
+		} else await drawForm(req, res, FormArguments, form, cgcheck ? cgcheck.supportedRequests : null, motd, parseErr, errs)
 
-		recordOutcome(res, errs, parseErr);
+		recordOutcome(res, errs, parseErr)
 
-		document_logger(errs, log_prefix, true, req);
+		document_logger(errs, log_prefix, true, req)
 	}
-	res.end();
+	res.end()
 }
 
-
 // the form's fields, which come with an uploaded document or alone
-const FORM_FIELDS = express.urlencoded({ extended: true });
+const FORM_FIELDS = express.urlencoded({ extended: true })
 
 /**
  * the /check form, when the server offers any document type
@@ -289,14 +329,32 @@ const FORM_FIELDS = express.urlencoded({ extended: true });
  * @returns {express.Router} the router
  */
 export function checkRouter(config: ValidatorConfig, services: ValidatorServices): express.Router {
-	const router = express.Router();
-	const { sl, pl, cg, slr, ait, image } = config.features;
+	const router = express.Router()
+	const { sl, pl, cg, slr, ait, image } = config.features
 	// an uploaded document has the same size limit as a document sent to the /validate_* endpoints (a larger one is
 	// answered with 413)
-	const formFile = fileupload({ limits: { fileSize: config.maxDocumentBytes }, abortOnLimit: true });
+	const formFile = fileupload({ limits: { fileSize: config.maxDocumentBytes }, abortOnLimit: true })
 	if (sl || pl || cg || slr || ait || image)
 		router.all("/check", xmlBody(config.maxDocumentBytes), formFile, FORM_FIELDS, async (req: express.Request, res: express.Response) => {
-			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config, config.motd);
-		});
-	return router;
+			await DVB_I_check(
+				req,
+				res,
+				services.slcheck,
+				services.plcheck,
+				services.cgcheck,
+				services.slrcheck,
+				services.aitcheck,
+				services.imagecheck,
+				sl,
+				pl,
+				cg,
+				slr,
+				ait,
+				image,
+				config.allowTraversal,
+				config,
+				config.motd
+			)
+		})
+	return router
 }

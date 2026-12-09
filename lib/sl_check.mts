@@ -4,12 +4,11 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Check a service list
  */
 
 import chalk from "chalk"
-
 
 import { tva, tvaEA } from "./TVA_definitions.mts"
 import { sats } from "./DVB_definitions.mts"
@@ -53,7 +52,7 @@ import {
 	LoadDeviceTypes,
 } from "./classification_scheme_loaders.mts"
 import CheckAccessibilityAttributes from "./accessibility_attributes_checks.mts"
-import { DASH_IF_Content_Protection_List, UUID_type, CA_SYSTEM_ID_REGISTRY, KnownDRMScheme, KnownCASystemID} from "./identifiers.mts"
+import { DASH_IF_Content_Protection_List, UUID_type, CA_SYSTEM_ID_REGISTRY, KnownDRMScheme, KnownCASystemID } from "./identifiers.mts"
 import { CheckDelivery } from "./slr_check.mts"
 import { LoadMarkets } from "./markets.mts"
 import {
@@ -96,7 +95,21 @@ import { ValidateSignaturePolicies } from "./signature_policies.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 
 import ContentGuideCheck, { CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_BS_CATEGORIES, type CG_Validator_Options } from "./cg_check.mts"
-import { allowTraversal, currentFetchPolicy, currentMarket, currentRequest, currentValidation, setDocumentRevision, deferRetrieval, deferTask, imageColours, retrieveTraversal, safeFetch, setSignaturePolicies, ValidationScope } from "./safe_fetch.mts"
+import {
+	allowTraversal,
+	currentFetchPolicy,
+	currentMarket,
+	currentRequest,
+	currentValidation,
+	setDocumentRevision,
+	deferRetrieval,
+	deferTask,
+	imageColours,
+	retrieveTraversal,
+	safeFetch,
+	setSignaturePolicies,
+	ValidationScope,
+} from "./safe_fetch.mts"
 import { COVERAGE_TOLERANCE_MS, DAY_STATES, scheduleCoverage } from "./schedule_coverage.mts"
 import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlImageVariant, withImageVariant, withoutImageVariant } from "./image_variants.mts"
 import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
@@ -111,8 +124,8 @@ import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage
  * @param {string} identifier    The service identifier
  * @returns {boolean} true if the service identifier complies with the specification otherwise false
  */
-const validServiceIdentifier = (identifier: string) => isTAGURI(identifier);
-const validServiceListIdentifier = (identifier: string) => isTAGURI(identifier);
+const validServiceIdentifier = (identifier: string) => isTAGURI(identifier)
+const validServiceListIdentifier = (identifier: string) => isTAGURI(identifier)
 
 /**
  * Create a label for the optional language and value provided
@@ -120,7 +133,7 @@ const validServiceListIdentifier = (identifier: string) => isTAGURI(identifier);
  * @param {string}     lang
  * @returns {string}
  */
-const localizedSubscriptionPackage = (pkg: XmlElement, lang?: string): string => `${pkg.content}/lang=${lang ? lang : mlLanguage(pkg)}`;
+const localizedSubscriptionPackage = (pkg: XmlElement, lang?: string): string => `${pkg.content}/lang=${lang ? lang : mlLanguage(pkg)}`
 
 /**
  * Construct	 an error message an unspecifed target region is used
@@ -135,7 +148,7 @@ const UnspecifiedTargetRegion = (region: string, loc: string, errCode: string, e
 	message: `${loc} has an unspecified ${dvbi.e_TargetRegion.elementize()} ${region.quote()}`,
 	key: "target region",
 	fragment: element,
-});
+})
 
 /**
  * Construct an error message for missing <xxxDeliveryParameters>
@@ -150,33 +163,33 @@ const NoDeliveryParams = (source: string, serviceId: string, element: XmlElement
 	message: `${source} delivery parameters not specified for service instance in service ${serviceId.quote()}`,
 	fragment: element,
 	key: "no delivery params",
-});
+})
 
-const isValidApplicationType = (type: string): boolean => validApplicationTypes.includes(type);
+const isValidApplicationType = (type: string): boolean => validApplicationTypes.includes(type)
 
 const RMErrorDescription = (code: string, elem: string, table: string | number): ErrorDescriptionType => ({
 	code: code,
 	description: `The application type indicated by the specified ${dvbi.a_href.attribute()} value is not permitted in a ${elem.elementize()}. Refer to the semantic defintiion of ${dvbi.e_RelatedMaterial.elementize()} in table ${table} of A177.`,
-});
+})
 
 const synopsisLengthError = (ElementName: string, label: string, length: number): string =>
-	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} exceeds ${length} characters`;
+	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} exceeds ${length} characters`
 
 const synopsisToShortError = (ElementName: string, label: string, length: number): string =>
-	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} is less than ${length} characters`;
+	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} is less than ${length} characters`
 
 const singleLengthLangError = (ElementName: string, length: string, lang: string): string =>
-	`only a single ${ElementName.elementize()} is permitted per length (${length}) and language (${lang})`;
+	`only a single ${ElementName.elementize()} is permitted per length (${length}) and language (${lang})`
 
 const requiredSynopsisError = (ElementName: string, length: string): string =>
-	`a ${ElementName.elementize()} element with ${tva.a_length.attribute()}=${length.quote()} is required`;
+	`a ${ElementName.elementize()} element with ${tva.a_length.attribute()}=${length.quote()} is required`
 
 // HDR DMI terms are in the 2.3 series
-const isHDRDMISystem = (CSterm: string): boolean => CSterm.substring(CSterm.lastIndexOf(":") + 1).startsWith("2.3.");
+const isHDRDMISystem = (CSterm: string): boolean => CSterm.substring(CSterm.lastIndexOf(":") + 1).startsWith("2.3.")
 
-const ZuluIfNeeded = (dt: string): string => (dt.endsWith("Z") || dt.lastIndexOf("+") > 12 || dt.lastIndexOf("-") > 12 ? dt : `${dt}Z`);
+const ZuluIfNeeded = (dt: string): string => (dt.endsWith("Z") || dt.lastIndexOf("+") > 12 || dt.lastIndexOf("-") > 12 ? dt : `${dt}Z`)
 
-const unzone = (time: string): string => (time.includes("Z") ? time.substring(0, time.indexOf("Z")) : time);
+const unzone = (time: string): string => (time.includes("Z") ? time.substring(0, time.indexOf("Z")) : time)
 
 const checkElement = (element: XmlElement | null, elementName: string, allowed: string[], modulation: string, key: string, errs: ErrorList, errCode: string): void => {
 	if (element && !allowed.includes(element.content))
@@ -185,8 +198,8 @@ const checkElement = (element: XmlElement | null, elementName: string, allowed: 
 			key: key,
 			message: `${elementName}=${element.content.quote()} is not permitted for ${modulation} modulation system`,
 			fragment: element,
-		});
-};
+		})
+}
 
 const DisallowedElement = (element: XmlElement, childElementName: string, modulation: string, key: string, errs: ErrorList, suffix: string = "-0"): void => {
 	if (element.hasChild(childElementName))
@@ -195,8 +208,8 @@ const DisallowedElement = (element: XmlElement, childElementName: string, modula
 			key: key,
 			message: `${childElementName.elementize()} is not permitted for ${dvbi.e_ModulationSystem}=${modulation.quote()}`,
 			fragment: element.getAnyNs(childElementName) as XmlElement,
-		});
-};
+		})
+}
 
 /**
  * Check is any media specific delivery parameters are specified on the service instance
@@ -211,7 +224,7 @@ const deliveryParameters = (instance: XmlElement): XmlElement | null =>
 	instance.getAnyNs(dvbi.e_DASHDeliveryParameters) ||
 	instance.getAnyNs(dvbi.e_SATIPDeliveryParameters) ||
 	instance.getAnyNs(dvbi.e_MulticastTSDeliveryParameters) ||
-	instance.getAnyNs(dvbi.e_RTSPDeliveryParameters);
+	instance.getAnyNs(dvbi.e_RTSPDeliveryParameters)
 
 /**
  * Verify the MulticastTSDeliveryParameters
@@ -221,18 +234,18 @@ const deliveryParameters = (instance: XmlElement): XmlElement | null =>
  * @param {string} errCode  error code prefix to be used in reports
  */
 const checkMulticastDeliveryParams = (params: XmlElement, errs: ErrorList, errCode: string): void => {
-	const IPMulticastAddress = params.getAnyNs(dvbi.e_IPMulticastAddress);
+	const IPMulticastAddress = params.getAnyNs(dvbi.e_IPMulticastAddress)
 	if (IPMulticastAddress) {
-		const CNAME = IPMulticastAddress.getAnyNs(dvbi.e_CNAME);
+		const CNAME = IPMulticastAddress.getAnyNs(dvbi.e_CNAME)
 		if (CNAME && !isDomainName(CNAME.content))
 			errs.addError({
 				code: `${errCode}-1`,
 				message: `${dvbi.e_IPMulticastAddress.elementize()}${dvbi.e_CNAME.elementize()} is not a valid domain name for use as a CNAME`,
 				fragment: CNAME,
 				key: "invalid CNAME",
-			});
+			})
 	}
-};
+}
 
 /**
  * Verify the IdentifierBasedDeliveryParameters
@@ -243,7 +256,7 @@ const checkMulticastDeliveryParams = (params: XmlElement, errs: ErrorList, errCo
  */
 const checkIdDelivery = (params: XmlElement, errs: ErrorList, errCode: string): void => {
 	if (params.content.startsWith(dvbi.ICECAST_V1_IDENTIFIER)) {
-		const IcecastURL = params.content.substring(dvbi.ICECAST_V1_IDENTIFIER.length + 1);
+		const IcecastURL = params.content.substring(dvbi.ICECAST_V1_IDENTIFIER.length + 1)
 
 		if (!isHTTPURL(IcecastURL))
 			errs.addError({
@@ -253,31 +266,30 @@ const checkIdDelivery = (params: XmlElement, errs: ErrorList, errCode: string): 
 				key: keys.k_Icecast,
 				clause: "A177 annex K.2.1",
 				description: "service_url contains the percent-encoded URL of the service endpoint",
-			});
+			})
 	}
-};
-
+}
 
 const LCN_TABLE_NO_TARGETREGION: string = "unspecifiedRegion",
-	LCN_TABLE_NO_SUBSCRIPTION: string = "unspecifiedPackage";
+	LCN_TABLE_NO_SUBSCRIPTION: string = "unspecifiedPackage"
 
-const SERVICE_LIST_RM: string = "service list";
-const SERVICE_RM: string = "service";
-const SERVICE_INSTANCE_RM: string = "service instance";
-const CONTENT_GUIDE_RM: string = "content guide";
+const SERVICE_LIST_RM: string = "service list"
+const SERVICE_RM: string = "service"
+const SERVICE_INSTANCE_RM: string = "service instance"
+const CONTENT_GUIDE_RM: string = "content guide"
 
 type FoundRegion = {
-	countries: string[],
-	region: string,
-	selectable: boolean,
-	used: boolean,
-	line: number,
+	countries: string[]
+	region: string
+	selectable: boolean
+	used: boolean
+	line: number
 }
 
 export class FoundDocumentItems {
 	knownRegionIDs: FoundRegion[]
 	signaturePolicies: Map<string, SignaturePolicy> // the signature policies defined in the document, by @policyId
-	declaredAudioLanguages: { language: string, used: boolean, fragment: XmlElement }[]
+	declaredAudioLanguages: { language: string; used: boolean; fragment: XmlElement }[]
 	declaredSubscriptionPackages: Set<string>
 	knownServices: Set<string>
 	ContentGuideSourceIDs: Set<string>
@@ -296,7 +308,7 @@ export class FoundDocumentItems {
 		this.knownServices = new Set<string>()
 		this.ContentGuideSourceIDs = new Set<string>()
 		this.thisServiceListId = null
-		this.directSatScan = {provisionedInstances: [], unprovisionedInstances: []}
+		this.directSatScan = { provisionedInstances: [], unprovisionedInstances: [] }
 
 		this.definesPolicies = document_defines_policies
 	}
@@ -308,15 +320,15 @@ import ClassificationScheme from "./classification_scheme.mts"
 
 import type { LoadOptions, StatsType } from "./globals.mts"
 export type ValidatorOptions = LoadOptions & {
-	accessibilities? : ClassificationScheme
+	accessibilities?: ClassificationScheme
 	appfmts?: ClassificationScheme
 	audiofmts?: ClassificationScheme
 	audiopres?: ClassificationScheme
 	audiopurps?: ClassificationScheme
 	credits?: ClassificationScheme
-	countries? : ISOCountries
+	countries?: ISOCountries
 	genres?: ClassificationScheme
-	languages? : IANAlanguages
+	languages?: IANAlanguages
 	ratings?: ClassificationScheme
 	stcarriage?: ClassificationScheme
 	stcodings?: ClassificationScheme
@@ -360,40 +372,38 @@ export default class ServiceListCheck {
 	#playlistCheck?: PlaylistCheck
 
 	constructor(opts: ValidatorOptions, cg_checker?: ContentGuideCheck) {
+		DefaultProperty(opts, "useURLs", false)
+		DefaultProperty(opts, "async", true)
+		DefaultProperty(opts, "verbose", true)
 
-		DefaultProperty(opts, "useURLs", false);
-		DefaultProperty(opts, "async", true);
-		DefaultProperty(opts, "verbose", true);
+		LoadSLschemas(opts)
+		LoadMarkets(opts)
 
-		LoadSLschemas(opts);
-		LoadMarkets(opts);
+		this.#numRequests = 0
 
-		this.#numRequests = 0;
+		this.#knownCountries = opts?.countries || LoadCountries(opts)
+		this.#knownLanguages = opts?.languages || LoadLanguages(opts)
 
-		this.#knownCountries = opts?.countries || LoadCountries(opts);
-		this.#knownLanguages = opts?.languages || LoadLanguages(opts);
-
-		if (opts.verbose) console.log(chalk.yellow.underline("SL: loading classification schemes..."));
-		this.#accessibilityPurposes = opts?.accessibilities || LoadAccessibilityPurpose(opts);
-		this.#allowedAudioSchemes = opts?.audiofmts || LoadAudioCodecCS(opts);
-		this.#audioPresentations = opts?.audiopres || LoadAudioPresentationCS(opts);
-		this.#audioPurposes = opts?.audiopurps || LoadAudioPurpose(opts);
-		this.#allowedGenres = opts?.genres || LoadGenres(opts);
-		this.#subtitleCarriages = opts?.stcarriage || LoadSubtitleCarriages(opts);
-		this.#subtitleCodings = opts?.stcodings || LoadSubtitleCodings(opts);
-		this.#subtitlePurposes = opts?.stpurposes || LoadSubtitlePurposes(opts);
-		this.#allowedVideoSchemes = opts?.videofmts || LoadVideoCodecCS(opts);
-		this.#allowedApplicationTypes = opts?.appfmts || LoadLinkedApplicationCS(opts);
+		if (opts.verbose) console.log(chalk.yellow.underline("SL: loading classification schemes..."))
+		this.#accessibilityPurposes = opts?.accessibilities || LoadAccessibilityPurpose(opts)
+		this.#allowedAudioSchemes = opts?.audiofmts || LoadAudioCodecCS(opts)
+		this.#audioPresentations = opts?.audiopres || LoadAudioPresentationCS(opts)
+		this.#audioPurposes = opts?.audiopurps || LoadAudioPurpose(opts)
+		this.#allowedGenres = opts?.genres || LoadGenres(opts)
+		this.#subtitleCarriages = opts?.stcarriage || LoadSubtitleCarriages(opts)
+		this.#subtitleCodings = opts?.stcodings || LoadSubtitleCodings(opts)
+		this.#subtitlePurposes = opts?.stpurposes || LoadSubtitlePurposes(opts)
+		this.#allowedVideoSchemes = opts?.videofmts || LoadVideoCodecCS(opts)
+		this.#allowedApplicationTypes = opts?.appfmts || LoadLinkedApplicationCS(opts)
 		this.#allowedDeviceTypes = opts?.devicetypes || LoadDeviceTypes(opts)
 
-		this.#allowedPictureFormats = LoadPictureFormatCS(opts);
-		this.#allowedColorimetry = LoadColorimetryCS(opts);
-		this.#allowedServiceTypes = LoadServiceTypeCS(opts);
+		this.#allowedPictureFormats = LoadPictureFormatCS(opts)
+		this.#allowedColorimetry = LoadColorimetryCS(opts)
+		this.#allowedServiceTypes = LoadServiceTypeCS(opts)
 
-		this.#allowedAudioConformancePoints = LoadAudioConformanceCS(opts);
-		this.#allowedVideoConformancePoints = LoadVideoConformanceCS(opts);
-		this.#RecordingInfoCSvalues = LoadRecordingInfoCS(opts);
-
+		this.#allowedAudioConformancePoints = LoadAudioConformanceCS(opts)
+		this.#allowedVideoConformancePoints = LoadVideoConformanceCS(opts)
+		this.#RecordingInfoCSvalues = LoadRecordingInfoCS(opts)
 
 		LoadKnownCustomKeysRegistry(opts)
 
@@ -402,39 +412,38 @@ export default class ServiceListCheck {
 		this.#playlistCheck = opts?.plcheck
 	}
 
-	stats() : StatsType {
-		const res: StatsType = {};
-		res.numRequests = this.#numRequests;
-		res.numKnownCountries = this.#knownCountries?.count();
-		this.#knownLanguages?.stats(res);
+	stats(): StatsType {
+		const res: StatsType = {}
+		res.numRequests = this.#numRequests
+		res.numKnownCountries = this.#knownCountries?.count()
+		this.#knownLanguages?.stats(res)
 
-		res.numAccessibilityPurposes = this.#accessibilityPurposes?.count();
-		res.numAllowedAudioSchemes = this.#allowedAudioSchemes?.count();
-		res.numAudioPresentations = this.#audioPresentations?.count();
-		res.numAudioPurporses = this.#audioPurposes?.count();
-		res.numAllowedGenres = this.#allowedGenres?.count();
-		res.numSubtitleCariages = this.#subtitleCarriages?.count();
-		res.numSubtitleCodings = this.#subtitleCodings?.count();
-		res.numSubtitlePurposes = this.#subtitlePurposes?.count();
-		res.numAllowedVideoSchemes = this.#allowedVideoSchemes?.count();
-		res.numAllowedApplicationTypes = this.#allowedApplicationTypes?.count();
+		res.numAccessibilityPurposes = this.#accessibilityPurposes?.count()
+		res.numAllowedAudioSchemes = this.#allowedAudioSchemes?.count()
+		res.numAudioPresentations = this.#audioPresentations?.count()
+		res.numAudioPurporses = this.#audioPurposes?.count()
+		res.numAllowedGenres = this.#allowedGenres?.count()
+		res.numSubtitleCariages = this.#subtitleCarriages?.count()
+		res.numSubtitleCodings = this.#subtitleCodings?.count()
+		res.numSubtitlePurposes = this.#subtitlePurposes?.count()
+		res.numAllowedVideoSchemes = this.#allowedVideoSchemes?.count()
+		res.numAllowedApplicationTypes = this.#allowedApplicationTypes?.count()
 
-		res.numAllowedPictureFormats = this.#allowedPictureFormats?.count();
-		res.numAllowedColorimetry = this.#allowedColorimetry?.count();
-		res.numAllowedServiceTypes = this.#allowedServiceTypes?.count();
+		res.numAllowedPictureFormats = this.#allowedPictureFormats?.count()
+		res.numAllowedColorimetry = this.#allowedColorimetry?.count()
+		res.numAllowedServiceTypes = this.#allowedServiceTypes?.count()
 
-		res.numAllowedVideoConformancePoints = this.#allowedVideoConformancePoints?.count();
-		res.numAllowedAudioConformancePoints = this.#allowedAudioConformancePoints?.count();
-		res.numRecordingInfoValues = this.#RecordingInfoCSvalues?.count();
-		
-		CMCD_custom_stats(res);
-		return res;
+		res.numAllowedVideoConformancePoints = this.#allowedVideoConformancePoints?.count()
+		res.numAllowedAudioConformancePoints = this.#allowedAudioConformancePoints?.count()
+		res.numRecordingInfoValues = this.#RecordingInfoCSvalues?.count()
+
+		CMCD_custom_stats(res)
+		return res
 	}
 
-	langs(sort: boolean) : Record<string, string[]> {
-		return this.#knownLanguages.loadedLanguages(sort);
+	langs(sort: boolean): Record<string, string[]> {
+		return this.#knownLanguages.loadedLanguages(sort)
 	}
-
 
 	/**
 	 * parses the region element, checks the values and adds it and its children (through recursion) to the linear list of region ids
@@ -446,14 +455,14 @@ export default class ServiceListCheck {
 	 * @param {string[] | null} countries
 	 * @param {ErrorList}  errs             The class where errors and warnings relating to the service list processing are stored
 	 */
-	/*private*/ #addRegion(Region: XmlElement, depth: number, documentInfo: FoundDocumentItems, countries : string[] | null, errs: ErrorList) {
-		if (!parameterCheck("addRegion", Region, dvbi.e_Region, errs, "AR000")) return;
+	/*private*/ #addRegion(Region: XmlElement, depth: number, documentInfo: FoundDocumentItems, countries: string[] | null, errs: ErrorList) {
+		if (!parameterCheck("addRegion", Region, dvbi.e_Region, errs, "AR000")) return
 
-		const schemaVersion = SL_SchemaVersion(Region.documentNamespace());
-		const regionID = Region.attrAnyNsValueOr(dvbi.a_regionID);
-		const displayRegionID = regionID ? regionID.quote() : '"noID"';
-		let countriesSpecified: string[] = [];
-		const countryCodesSpecified = Region.attrAnyNs(dvbi.a_countryCodes);
+		const schemaVersion = SL_SchemaVersion(Region.documentNamespace())
+		const regionID = Region.attrAnyNsValueOr(dvbi.a_regionID)
+		const displayRegionID = regionID ? regionID.quote() : '"noID"'
+		let countriesSpecified: string[] = []
+		const countryCodesSpecified = Region.attrAnyNs(dvbi.a_countryCodes)
 
 		if (depth != 0 && countryCodesSpecified && schemaVersion < slVersions.r5)
 			errs.addError({
@@ -461,12 +470,12 @@ export default class ServiceListCheck {
 				message: `${dvbi.a_countryCodes.attribute(Region.name)} not permitted for sub-region ${displayRegionID}`,
 				key: "ccode in subRegion",
 				line: Region.line,
-			});
+			})
 
 		if (countryCodesSpecified) {
-			countriesSpecified = countryCodesSpecified.value.split(",");
+			countriesSpecified = countryCodesSpecified.value.split(",")
 			if (countriesSpecified) {
-				const countriesList = new Set<string>();
+				const countriesList = new Set<string>()
 				countriesSpecified.forEach((country) => {
 					if (DuplicatedValue(countriesList, country))
 						errs.addError({
@@ -481,15 +490,14 @@ export default class ServiceListCheck {
 							message: `invalid country code (${country}) for region ${displayRegionID}`,
 							key: keys.k_InvalidCountryCode,
 							line: Region.line,
-						});
-				});
+						})
+				})
 			}
-		} 
-		else countriesSpecified = countries as string[];
+		} else countriesSpecified = countries as string[]
 
 		if (schemaVersion >= slVersions.r4) {
 			const Region_selectable = Region.attrAnyNs(dvbi.a_selectable)
-			const selectable = Region_selectable ? Region_selectable.value == "true" : true;
+			const selectable = Region_selectable ? Region_selectable.value == "true" : true
 
 			if (!selectable && !Region.hasChild(dvbi.e_Region))
 				errs.addError({
@@ -497,7 +505,7 @@ export default class ServiceListCheck {
 					message: "leaf subregion must be selectable",
 					key: "not selectable",
 					line: Region.line,
-				});
+				})
 
 			if (regionID) {
 				if (documentInfo.knownRegionIDs?.find((r) => r.region == regionID) != undefined)
@@ -506,7 +514,7 @@ export default class ServiceListCheck {
 						message: `Duplicate ${dvbi.a_regionID.attribute()} ${displayRegionID}`,
 						key: `duplicate ${dvbi.a_regionID.attribute()}`,
 						line: Region.line,
-					});
+					})
 				else
 					documentInfo.knownRegionIDs.push({
 						countries: countriesSpecified,
@@ -514,17 +522,15 @@ export default class ServiceListCheck {
 						selectable: selectable,
 						used: false,
 						line: Region.line,
-					});
-			} 
-			else
+					})
+			} else
 				errs.addError({
 					code: "AR013",
 					message: `${dvbi.a_regionID.attribute()} is required`,
 					key: `no ${dvbi.a_regionID.attribute()}`,
 					line: Region.line,
-				});
-		} 
-		else {
+				})
+		} else {
 			if (regionID) {
 				if (documentInfo.knownRegionIDs.find((r) => r.region == regionID) != undefined)
 					errs.addError({
@@ -532,23 +538,22 @@ export default class ServiceListCheck {
 						message: `Duplicate ${dvbi.a_regionID.attribute()} ${displayRegionID}`,
 						key: `duplicate ${dvbi.a_regionID.attribute()}`,
 						line: Region.line,
-					});
+					})
 				else
 					documentInfo.knownRegionIDs.push({
 						countries: countriesSpecified,
 						region: regionID,
-						selectable: true,		// in A177r3 and earlier, all regions are selectable
+						selectable: true, // in A177r3 and earlier, all regions are selectable
 						used: false,
 						line: Region.line,
-					});
-			} 
-			else
+					})
+			} else
 				errs.addError({
 					code: "AR020",
 					message: `${dvbi.a_regionID.attribute()} is required`,
 					key: `no ${dvbi.a_regionID.attribute()}`,
 					line: Region.line,
-				});
+				})
 		}
 
 		if (depth > dvbi.MAX_SUBREGION_LEVELS)
@@ -557,9 +562,9 @@ export default class ServiceListCheck {
 				message: `${dvbi.e_Region.elementize()} depth exceeded (>${dvbi.MAX_SUBREGION_LEVELS}) for sub-region ${displayRegionID}`,
 				key: "region depth exceeded",
 				line: Region.line,
-			});
+			})
 
-		checkXMLLangs(dvbi.e_RegionName, `${dvbi.a_regionID.attribute(dvbi.e_Region)}=${displayRegionID}`, Region, errs, "AR041");
+		checkXMLLangs(dvbi.e_RegionName, `${dvbi.a_regionID.attribute(dvbi.e_Region)}=${displayRegionID}`, Region, errs, "AR041")
 
 		// <Region><Postcode>
 		Region.forEachNamedChildElement(dvbi.e_Postcode, (Postcode) => {
@@ -570,11 +575,11 @@ export default class ServiceListCheck {
 					message: `${Postcode.content.quote()} is not a valid postcode`,
 					key: "invalid postcode",
 					fragment: Postcode,
-				});
-		});
+				})
+		})
 		// a market can give the format of its postcodes (#139)
-		checkMarketPostcodes(Region, errs);
-		Region.forEachNamedChildElement(dvbi.e_Region, (RegionChild) => this.#addRegion(RegionChild, depth + 1, documentInfo, countriesSpecified, errs));
+		checkMarketPostcodes(Region, errs)
+		Region.forEachNamedChildElement(dvbi.e_Region, (RegionChild) => this.#addRegion(RegionChild, depth + 1, documentInfo, countriesSpecified, errs))
 	}
 
 	/**
@@ -588,50 +593,49 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs          The class where errors and warnings relating to the service list processing are stored
 	 */
 	/*private*/ #checkSignalledApplication(MediaLocator: XmlElement, Location: string, AppType: string, documentInfo: FoundDocumentItems, errs: ErrorList) {
-		
-		let hasMediaURI = false;
+		let hasMediaURI = false
 		MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
-			hasMediaURI = true;
-			const MediaUri_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType);
+			hasMediaURI = true
+			const MediaUri_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 			if (MediaUri_contentType && !isValidApplicationType(MediaUri_contentType))
 				errs.addError({
 					code: "SA003",
 					message: `${tva.a_contentType.attribute()} ${MediaUri_contentType.quote()} is not supported application type for ${tva.e_RelatedMaterial.elementize()}${tva.e_MediaLocator.elementize()} in ${Location}`,
 					fragment: MediaUri,
 					key: `invalid ${tva.a_contentType.attribute(tva.e_MediaUri)}`,
-				});
+				})
 			if (!isASCII(MediaUri.content))
 				errs.addError({
 					code: "SA014",
 					message: `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
-				});
+				})
 			if (!isHTTPURL(MediaUri.content))
 				errs.addError({
 					code: "SA004",
 					message: `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
-				});
+				})
 			if (AppType == dvbi.APP_SERVICE_PROVIDER && MediaUri_contentType && MediaUri_contentType != dvbi.XML_AIT_CONTENT_TYPE)
 				errs.addError({
 					code: "SA006",
 					message: `invalid application type ${MediaUri_contentType.quote()} for Serivce Provider Application (only XMLAIT allowed)`,
 					fragment: MediaUri,
 					key: "invalid app type",
-				});
-			checkReferencedResource(MediaUri, documentInfo, errs, { digest: "SA015", policy: "SA021" });
-			checkInControlReference(MediaUri, AppType, errs);
-			if (MediaUri_contentType == dvbi.XML_AIT_CONTENT_TYPE) this.#validateReferencedAit(MediaUri, AIT_ROLE_LINKED, errs, { linkedApplicationType: AppType });
-		});
+				})
+			checkReferencedResource(MediaUri, documentInfo, errs, { digest: "SA015", policy: "SA021" })
+			checkInControlReference(MediaUri, AppType, errs)
+			if (MediaUri_contentType == dvbi.XML_AIT_CONTENT_TYPE) this.#validateReferencedAit(MediaUri, AIT_ROLE_LINKED, errs, { linkedApplicationType: AppType })
+		})
 		if (!hasMediaURI)
 			errs.addError({
 				code: "SA005",
 				message: `${tva.e_MediaUri.elementize()} not specified for application ${tva.e_MediaLocator.elementize()} in ${Location}`,
 				fragment: MediaLocator,
 				key: `no ${tva.e_MediaUri}`,
-			});
+			})
 	}
 
 	/**
@@ -644,8 +648,8 @@ export default class ServiceListCheck {
 	 * @param {AIT_Reference} reference  what this document says about the AIT
 	 */
 	/*private*/ #validateReferencedAit(element: XmlElement, role: string, errs: ErrorList, reference: AIT_Reference = {}): void {
-		const url = element.content.trim();
-		if (this.#aitCheck && currentRequest().aits && isHTTPURL(url)) this.#aitCheck.validateReferencedAit(element, url, role, errs, reference);
+		const url = element.content.trim()
+		if (this.#aitCheck && currentRequest().aits && isHTTPURL(url)) this.#aitCheck.validateReferencedAit(element, url, role, errs, reference)
 	}
 
 	/**
@@ -655,12 +659,12 @@ export default class ServiceListCheck {
 	 * @param {number}    schemaVersion  The schema version of the XML document
 	 * @returns {boolean} true if this is a valid application launching method else false
 	 */
-	/*private*/ #validServiceApplication(HowRelated: XmlElement, schemaVersion: A177Revision) : boolean {
+	/*private*/ #validServiceApplication(HowRelated: XmlElement, schemaVersion: A177Revision): boolean {
 		// return true if the HowRelated element has a valid CS value for Service Related Applications (A177 5.2.3)
 		// urn:dvb:metadata:cs:LinkedApplicationCS:2019
-		if (!HowRelated) return false;
-		const val = HowRelated.attrAnyNsValueOr(dvbi.a_href);
-		return val ? validServiceControlApplication(val, schemaVersion) || validServiceUnavailableApplication(val) : false;
+		if (!HowRelated) return false
+		const val = HowRelated.attrAnyNsValueOr(dvbi.a_href)
+		return val ? validServiceControlApplication(val, schemaVersion) || validServiceUnavailableApplication(val) : false
 	}
 
 	/**
@@ -670,12 +674,12 @@ export default class ServiceListCheck {
 	 * @param {number}    schemaVersion  The schema version of the XML document
 	 * @returns {boolean} true if this is a valid application launching method else false
 	 */
-	/*private*/ #validServiceInstanceApplication(HowRelated: XmlElement, schemaVersion: A177Revision) : boolean {
+	/*private*/ #validServiceInstanceApplication(HowRelated: XmlElement, schemaVersion: A177Revision): boolean {
 		// return true if the HowRelated element has a valid CS value for Service Related Applications (A177 5.2.3)
 		// urn:dvb:metadata:cs:LinkedApplicationCS:2019
-		if (!HowRelated) return false;
-		const val = HowRelated.attrAnyNsValueOr(dvbi.a_href);
-		return val ? validServiceControlApplication(val, schemaVersion) : false;
+		if (!HowRelated) return false
+		const val = HowRelated.attrAnyNsValueOr(dvbi.a_href)
+		return val ? validServiceControlApplication(val, schemaVersion) : false
 	}
 
 	/**
@@ -690,11 +694,18 @@ export default class ServiceListCheck {
 	 * @param {string}     errCode           The prefix to use for any errors found
 	 * @returns {string} an href value if valid, else ""
 	 */
-	/*private*/ #validateRelatedMaterial(RelatedMaterial: XmlElement, Location: string, LocationType: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string) : string {
-		if (!parameterCheck("validateRelatedMaterial", RelatedMaterial, dvbi.e_RelatedMaterial, errs, `${errCode}-a`)) return "";
+	/*private*/ #validateRelatedMaterial(
+		RelatedMaterial: XmlElement,
+		Location: string,
+		LocationType: string,
+		documentInfo: FoundDocumentItems,
+		errs: ErrorList,
+		errCode: string
+	): string {
+		if (!parameterCheck("validateRelatedMaterial", RelatedMaterial, dvbi.e_RelatedMaterial, errs, `${errCode}-a`)) return ""
 
-		let rc = "";
-		const documentNamespace = RelatedMaterial.documentNamespace();
+		let rc = ""
+		const documentNamespace = RelatedMaterial.documentNamespace()
 		checkTopElementsAndCardinality(
 			RelatedMaterial,
 			[
@@ -708,34 +719,34 @@ export default class ServiceListCheck {
 			false,
 			errs,
 			`${errCode}-1`
-		);
+		)
 
-		let HowRelated: XmlElement | null = null;
+		let HowRelated: XmlElement | null = null
 		const MediaLocators: XmlElement[] = [],
 			AccessibilityAttributes: XmlElement[] = [],
-			DeviceTypes: XmlElement[] = [];
+			DeviceTypes: XmlElement[] = []
 		RelatedMaterial.forEachChildElement((child) => {
 			switch (child.name) {
 				case tva.e_HowRelated:
-					HowRelated = child;
-					break;
+					HowRelated = child
+					break
 				case tva.e_MediaLocator:
-					MediaLocators.push(child);
-					break;
+					MediaLocators.push(child)
+					break
 				case tva.e_AccessibilityAttributes:
-					AccessibilityAttributes.push(child);
-					break;
+					AccessibilityAttributes.push(child)
+					break
 				case tva.e_DeviceType:
 					DeviceTypes.push(child)
-					break;
+					break
 			}
-		});
+		})
 
 		const found_types = new Set<string>()
 		DeviceTypes.forEach((dt) => {
 			const device_type = dt.attrAnyNsValueOr(tva.a_href)
 			if (device_type) {
-				if (!this.#allowedDeviceTypes.has(device_type)) 
+				if (!this.#allowedDeviceTypes.has(device_type))
 					errs.addError({
 						type: INFORMATION,
 						code: `${errCode}-6a`,
@@ -743,7 +754,7 @@ export default class ServiceListCheck {
 						fragment: dt,
 						key: "device type",
 					})
-				if (DuplicatedValue(found_types, device_type)) 
+				if (DuplicatedValue(found_types, device_type))
 					errs.addError({
 						code: `${errCode}-6b`,
 						message: `duplicate value for ${tva.e_DeviceType.elementize()}`,
@@ -759,28 +770,27 @@ export default class ServiceListCheck {
 				message: `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()} in ${Location}`,
 				line: RelatedMaterial.line,
 				key: `no ${tva.e_HowRelated}`,
-			});
-			return rc;
+			})
+			return rc
 		}
 
-		checkAttributes(HowRelated, [dvbi.a_href], [], tvaEA.HowRelated, errs, `${errCode}-5`);
+		checkAttributes(HowRelated, [dvbi.a_href], [], tvaEA.HowRelated, errs, `${errCode}-5`)
 
-		const HowRelated_href = (HowRelated as XmlElement).attrAnyNsValueOr(dvbi.a_href);
+		const HowRelated_href = (HowRelated as XmlElement).attrAnyNsValueOr(dvbi.a_href)
 		if (HowRelated_href) {
-
 			switch (LocationType) {
 				case SERVICE_LIST_RM:
 					if (validServiceListLogo(HowRelated)) {
-						rc = HowRelated_href;
-						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-10`, "serviceListLogo");
+						rc = HowRelated_href
+						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-10`, "serviceListLogo")
 					} else if (validServiceListAgreementApp(HowRelated)) {
-						rc = HowRelated_href;
-						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs));
+						rc = HowRelated_href
+						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-11`));
-						errs.errorDescription(RMErrorDescription(`${errCode}-11`, dvbi.e_ServiceList, 14));
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-11`))
+						errs.errorDescription(RMErrorDescription(`${errCode}-11`, dvbi.e_ServiceList, 14))
 					}
-					break;
+					break
 
 				case SERVICE_RM:
 					if (isContentFinishedBanner(HowRelated) && SL_SchemaVersion(documentNamespace) == slVersions.r0)
@@ -789,18 +799,18 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
-						});
+						})
 					if (validOutScheduleHours(HowRelated) || validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated) || validServiceBanner(HowRelated)) {
-						rc = HowRelated_href;
-						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-22`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined);
+						rc = HowRelated_href
+						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-22`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined)
 					} else if (this.#validServiceApplication(HowRelated, SL_SchemaVersion(documentNamespace))) {
-						rc = HowRelated_href;
-						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo,errs));
+						rc = HowRelated_href
+						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-24`));
-						errs.errorDescription(RMErrorDescription(`${errCode}-24`, dvbi.e_Service, 15));
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-24`))
+						errs.errorDescription(RMErrorDescription(`${errCode}-24`, dvbi.e_Service, 15))
 					}
-					break;
+					break
 
 				case SERVICE_INSTANCE_RM:
 					if (isContentFinishedBanner(HowRelated) && SL_SchemaVersion(documentNamespace) == slVersions.r0)
@@ -809,10 +819,10 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
-						});
+						})
 					else if (validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated)) {
-						rc = HowRelated_href;
-						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-32`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined);
+						rc = HowRelated_href
+						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-32`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined)
 					} else if (isOutScheduleHours(HowRelated) && SL_SchemaVersion(documentNamespace) >= slVersions.r6)
 						errs.addError({
 							code: `${errCode}-35`,
@@ -821,7 +831,7 @@ export default class ServiceListCheck {
 							fragment: HowRelated,
 							clause: "A177 table 16",
 							description: `Out of Service banner is not permitted in the ${tva.e_RelatedMaterial.elementize()} element of a ${dvbi.e_ServiceInstance.elementize()}`,
-						});
+						})
 					else if (validServiceBanner(HowRelated))
 						errs.addError({
 							code: `${errCode}-33`,
@@ -830,25 +840,25 @@ export default class ServiceListCheck {
 							fragment: HowRelated,
 							clause: "A177 table 16",
 							description: `Service banner is not permitted in the ${tva.e_RelatedMaterial.elementize()} element of a ${dvbi.e_ServiceInstance.elementize()}`,
-						});
+						})
 					else if (this.#validServiceInstanceApplication(HowRelated, SL_SchemaVersion(documentNamespace))) {
-						rc = HowRelated_href;
-						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs));
+						rc = HowRelated_href
+						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-34`));
-						errs.errorDescription(RMErrorDescription(`${errCode}-34`, dvbi.e_ServiceInstance, 16));
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-34`))
+						errs.errorDescription(RMErrorDescription(`${errCode}-34`, dvbi.e_ServiceInstance, 16))
 					}
-					break;
+					break
 
 				case CONTENT_GUIDE_RM:
 					if (validContentGuideSourceLogo(HowRelated)) {
-						rc = HowRelated_href;
-						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-41`, "contentGuideSourceLogo");
+						rc = HowRelated_href
+						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-41`, "contentGuideSourceLogo")
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-42`));
-						errs.errorDescription(RMErrorDescription(`${errCode}-42`, dvbi.e_ContentGuideSource, 20));
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-42`))
+						errs.errorDescription(RMErrorDescription(`${errCode}-42`, dvbi.e_ContentGuideSource, 20))
 					}
-					break;
+					break
 			}
 		}
 
@@ -867,9 +877,9 @@ export default class ServiceListCheck {
 				},
 				errs,
 				`${errCode}-51`
-			);
-		});
-		return rc;
+			)
+		})
+		return rc
 	}
 
 	/**
@@ -878,15 +888,15 @@ export default class ServiceListCheck {
 	 * @param {XmlElement} node      The XML tree node (either a <Service>, <TestService> or a <ServiceInstance>) to be checked
 	 * @returns {boolean} true if the node contains a <RelatedMaterial> element which signals an application else false
 	 */
-	/*private*/ #hasSignalledApplication(node: XmlElement) : boolean {
-		if (!node) return false;
-		const schemaVersion = SL_SchemaVersion(node.documentNamespace());
-		let found = false;
+	/*private*/ #hasSignalledApplication(node: XmlElement): boolean {
+		if (!node) return false
+		const schemaVersion = SL_SchemaVersion(node.documentNamespace())
+		let found = false
 		node.forEachNamedChildElement(tva.e_RelatedMaterial, (elem) => {
-			const hr = elem.getAnyNs(tva.e_HowRelated);
-			if (!found && hr && this.#validServiceApplication(hr, schemaVersion)) found = true;
-		});
-		return found;
+			const hr = elem.getAnyNs(tva.e_HowRelated)
+			if (!found && hr && this.#validServiceApplication(hr, schemaVersion)) found = true
+		})
+		return found
 	}
 
 	/**
@@ -900,17 +910,17 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}       errs       the results of the service list
 	 */
 	/*private*/ #reportScheduleCoverage(coverage: ServiceCoverage, errs: ErrorList): void {
-		errs.scheduleCoverage = [...(errs.scheduleCoverage ?? []), coverage];
-		const of = `the schedule ${coverage.service.quote()} of ${coverage.services.length == 1 ? "service" : "services"} ${coverage.services.map((s) => s.quote()).join(", ")}`;
-		const tolerance = `A day is fully covered when its programme events leave no gap longer than ${COVERAGE_TOLERANCE_MS / 60000} minutes`;
+		errs.scheduleCoverage = [...(errs.scheduleCoverage ?? []), coverage]
+		const of = `the schedule ${coverage.service.quote()} of ${coverage.services.length == 1 ? "service" : "services"} ${coverage.services.map((s) => s.quote()).join(", ")}`
+		const tolerance = `A day is fully covered when its programme events leave no gap longer than ${COVERAGE_TOLERANCE_MS / 60000} minutes`
 		const report = (code: string, days: DayCoverage[], which: string, range: string, description: string) => {
-			const count = (state: DayState) => days.filter((d) => d.state == state).length;
-			const [full, partial, none, indeterminate] = DAY_STATES.map(count);
-			if (partial + none == 0) return;
+			const count = (state: DayState) => days.filter((d) => d.state == state).length
+			const [full, partial, none, indeterminate] = DAY_STATES.map(count)
+			if (partial + none == 0) return
 			const listed = (state: DayState, label: string) => {
-				const found = days.filter((d) => d.state == state).map((d) => d.date);
-				return found.length == 0 ? [] : [`${label} ${found.slice(0, 10).join(", ")}${found.length > 10 ? ` and ${found.length - 10} more` : ""}`];
-			};
+				const found = days.filter((d) => d.state == state).map((d) => d.date)
+				return found.length == 0 ? [] : [`${label} ${found.slice(0, 10).join(", ")}${found.length > 10 ? ` and ${found.length - 10} more` : ""}`]
+			}
 			errs.addError({
 				type: WARNING,
 				code,
@@ -918,23 +928,23 @@ export default class ServiceListCheck {
 				key: "schedule coverage",
 				clause: "A177r8 clause 6.1",
 				description: `${description}. ${tolerance}`,
-			});
-		};
-		const { daysBefore, daysAfter } = coverage;
+			})
+		}
+		const { daysBefore, daysAfter } = coverage
 		report(
 			"SL201",
 			coverage.days.filter((d) => d.offset < 0),
 			"before today",
 			`from ${daysBefore} ${daysBefore == 1 ? "day" : "days"} before today to yesterday`,
 			`The content guide should hold the schedule of each service for the ${daysBefore} days before today`
-		);
+		)
 		report(
 			"SL202",
 			coverage.days.filter((d) => d.offset >= 0),
 			"from today",
 			`from today to ${daysAfter} ${daysAfter == 1 ? "day" : "days"} after today`,
 			`The content guide should hold the schedule of each service for today and the ${daysAfter} days after`
-		);
+		)
 	}
 
 	/**
@@ -947,17 +957,15 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs          Errors found in validaton
 	 * @param {string}     errCode       Error code prefix to be used in reports
 	 */
-	/*private*/ #validateAContentGuideSource(source: XmlElement, loc: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string) : void {
-		if (!parameterCheck("validateAContentGuideSource", source, dvbi.e_ContentGuideSource, errs, `${errCode}-a`)) return;
+	/*private*/ #validateAContentGuideSource(source: XmlElement, loc: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string): void {
+		if (!parameterCheck("validateAContentGuideSource", source, dvbi.e_ContentGuideSource, errs, `${errCode}-a`)) return
 
-		const CheckEndpoint = (elementName: string, suffix: number, MustEndWithSlash: boolean = false) : void => {
-			const ep = source.getAnyNs(elementName);
-			if (!ep) 
-				return
-			const epURL = ep.getAnyNs(dvbi.e_URI);
+		const CheckEndpoint = (elementName: string, suffix: number, MustEndWithSlash: boolean = false): void => {
+			const ep = source.getAnyNs(elementName)
+			if (!ep) return
+			const epURL = ep.getAnyNs(dvbi.e_URI)
 			if (epURL) {
-				if (!MustEndWithSlash && !isHTTPURL(epURL.content)) 
-					errs.addError(InvalidURL(epURL.content, ep, elementName.elementize(), `${errCode}-${suffix}a`));
+				if (!MustEndWithSlash && !isHTTPURL(epURL.content)) errs.addError(InvalidURL(epURL.content, ep, elementName.elementize(), `${errCode}-${suffix}a`))
 
 				if (MustEndWithSlash && !isHTTPPathURL(epURL.content))
 					errs.addError({
@@ -966,12 +974,12 @@ export default class ServiceListCheck {
 						message: `${epURL.content.quote()} should end with a slash '/' for ${elementName.elementize()}`,
 						fragment: ep,
 						key: "not URL path",
-					});
-				const policy = ValidateAnySignaturePolicy(epURL, documentInfo, errs, `${errCode}-${suffix}c`);
+					})
+				const policy = ValidateAnySignaturePolicy(epURL, documentInfo, errs, `${errCode}-${suffix}c`)
 				// the endpoint's server is checked against the policy even when the endpoint is not traversed into
-				if (policy) checkConnection(epURL, epURL.content.trim(), policy, errs);
+				if (policy) checkConnection(epURL, epURL.content.trim(), policy, errs)
 			}
-			const ep_contentType = ep.attrAnyNsValueOr(dvbi.a_contentType);
+			const ep_contentType = ep.attrAnyNsValueOr(dvbi.a_contentType)
 			if (ep_contentType && ep_contentType != XMLdocumentType)
 				errs.addError({
 					type: WARNING,
@@ -979,28 +987,28 @@ export default class ServiceListCheck {
 					message: `${dvbi.a_contentType.attribute(elementName).elementize()} should contain ${XMLdocumentType}`,
 					fragment: ep,
 					key: `invalid @${dvbi.a_contentType}`,
-				});
-		};
-		loc = loc ? loc :(source.parent ? source.parent.name.elementize() : "unknown");
+				})
+		}
+		loc = loc ? loc : source.parent ? source.parent.name.elementize() : "unknown"
 
-		checkXMLLangs(dvbi.e_Name, loc, source, errs, `${errCode}-1`);
-		checkXMLLangs(dvbi.e_ProviderName, loc, source, errs, `${errCode}-2`);
+		checkXMLLangs(dvbi.e_Name, loc, source, errs, `${errCode}-1`)
+		checkXMLLangs(dvbi.e_ProviderName, loc, source, errs, `${errCode}-2`)
 
-		source.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => 
+		source.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) =>
 			this.#validateRelatedMaterial(RelatedMaterial, loc, CONTENT_GUIDE_RM, documentInfo, errs, `${errCode}-3`)
-		);
+		)
 
 		// ContentGuideSourceType::ScheduleInfoEndpoint - should be a URL
-		CheckEndpoint(dvbi.e_ScheduleInfoEndpoint, 14);
+		CheckEndpoint(dvbi.e_ScheduleInfoEndpoint, 14)
 
 		// ContentGuideSourceType::ProgramInfoEndpoint - should be a URL
-		CheckEndpoint(dvbi.e_ProgramInfoEndpoint, 16);
+		CheckEndpoint(dvbi.e_ProgramInfoEndpoint, 16)
 
 		// ContentGuideSourceType::GroupInfoEndpoint - should be a URL and should end with a /
-		CheckEndpoint(dvbi.e_GroupInfoEndpoint, 18, SL_SchemaVersion(source.documentNamespace()) >= slVersions.r5);
+		CheckEndpoint(dvbi.e_GroupInfoEndpoint, 18, SL_SchemaVersion(source.documentNamespace()) >= slVersions.r5)
 
 		// ContentGuideSourceType::MoreEpisodesEndpoint - should be a URL
-		CheckEndpoint(dvbi.e_MoreEpisodesEndpoint, 20);
+		CheckEndpoint(dvbi.e_MoreEpisodesEndpoint, 20)
 	}
 
 	/**
@@ -1013,23 +1021,23 @@ export default class ServiceListCheck {
 	 * @param {string}     errCode    error number to use instead of local values
 	 * @returns {string | null} the @lang attribute of the node element of the parentLang if it does not exist of is not specified
 	 */
-	/* private */ #GetLanguage(node: XmlElement | null, parentLang: string, isRequired: boolean, errs: ErrorList, errCode: string) : string | null {
-		if (!node) return parentLang;
+	/* private */ #GetLanguage(node: XmlElement | null, parentLang: string, isRequired: boolean, errs: ErrorList, errCode: string): string | null {
+		if (!node) return parentLang
 		if (!node.attrAnyNs(tva.a_lang) && isRequired) {
 			errs.addError({
 				code: errCode,
 				message: `${tva.a_lang.attribute()} is required for ${node.name.quote()}`,
 				key: keys.k_UnspecifiedLanguage,
 				line: node.line,
-			});
-			return parentLang;
+			})
+			return parentLang
 		}
 
-		if (!node.attrAnyNs(tva.a_lang)) return parentLang;
+		if (!node.attrAnyNs(tva.a_lang)) return parentLang
 
-		const localLang = node.attrAnyNsValueOr(tva.a_lang);
-		if (localLang) checkLanguage(localLang, node, errs, errCode);
-		return localLang;
+		const localLang = node.attrAnyNsValueOr(tva.a_lang)
+		if (localLang) checkLanguage(localLang, node, errs, errCode)
+		return localLang
 	}
 
 	/**
@@ -1043,26 +1051,34 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs               errors found in validaton
 	 * @param {string}     errCode            error code prefix to be used in reports
 	 */
-	/*private*/ #ValidateSynopsisType(Element: XmlElement, ElementName: string, requiredLengths: string[], optionalLengths: string[], parentLanguage: string, errs: ErrorList, errCode: string) {
-		if (!parameterCheck("ValidateSynopsisType", Element, dvbi.e_Service, errs, `${errCode}-a`)) return;
+	/*private*/ #ValidateSynopsisType(
+		Element: XmlElement,
+		ElementName: string,
+		requiredLengths: string[],
+		optionalLengths: string[],
+		parentLanguage: string,
+		errs: ErrorList,
+		errCode: string
+	) {
+		if (!parameterCheck("ValidateSynopsisType", Element, dvbi.e_Service, errs, `${errCode}-a`)) return
 
 		let hasBrief = false,
 			hasShort = false,
 			hasMedium = false,
 			hasLong = false,
-			hasExtended = false;
+			hasExtended = false
 		const briefLangs = new Set<string>(),
 			shortLangs = new Set<string>(),
 			mediumLangs = new Set<string>(),
 			longLangs = new Set<string>(),
-			extendedLangs = new Set<string>();
-		const ERROR_KEY = "synopsis";
+			extendedLangs = new Set<string>()
+		const ERROR_KEY = "synopsis"
 		Element.forEachNamedChildElement(ElementName, (ste) => {
-			const synopsisLang = this.#GetLanguage(ste, parentLanguage, false, errs, `${errCode}-2`);
-			const synopsisLength = ste.attrAnyNsValueOr(tva.a_length);
+			const synopsisLang = this.#GetLanguage(ste, parentLanguage, false, errs, `${errCode}-2`)
+			const synopsisLength = ste.attrAnyNsValueOr(tva.a_length)
 
 			if (synopsisLength) {
-				const cleanSynopsisLength = unEntity(ste.content).length; // replace ENTITY strings with a generic character
+				const cleanSynopsisLength = unEntity(ste.content).length // replace ENTITY strings with a generic character
 				if (requiredLengths.includes(synopsisLength) || optionalLengths.includes(synopsisLength)) {
 					switch (synopsisLength) {
 						case tva.SYNOPSIS_BRIEF_LABEL:
@@ -1072,9 +1088,9 @@ export default class ServiceListCheck {
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_BRIEF_LABEL, tva.SYNOPSIS_BRIEF_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
-								});
-							hasBrief = true;
-							break;
+								})
+							hasBrief = true
+							break
 						case tva.SYNOPSIS_SHORT_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_SHORT_LENGTH)
 								errs.addError({
@@ -1082,19 +1098,19 @@ export default class ServiceListCheck {
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
-								});
-							hasShort = true;
-							break;
+								})
+							hasShort = true
+							break
 						case tva.SYNOPSIS_MEDIUM_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_MEDIUM_LENGTH)
 								errs.addError({
 									code: `${errCode}-12`,
-									message: synopsisLengthError(ElementName,tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH),
+									message: synopsisLengthError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
-								});
-							hasMedium = true;
-							break;
+								})
+							hasMedium = true
+							break
 						case tva.SYNOPSIS_LONG_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_LONG_LENGTH)
 								errs.addError({
@@ -1102,9 +1118,9 @@ export default class ServiceListCheck {
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
-								});
-							hasLong = true;
-							break;
+								})
+							hasLong = true
+							break
 						case tva.SYNOPSIS_EXTENDED_LABEL:
 							if (cleanSynopsisLength < tva.SYNOPSIS_EXTENDED_MIN_LENGTH)
 								errs.addError({
@@ -1112,9 +1128,9 @@ export default class ServiceListCheck {
 									message: synopsisToShortError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL, tva.SYNOPSIS_EXTENDED_MIN_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
-								});
-							hasExtended = true;
-							break;
+								})
+							hasExtended = true
+							break
 					}
 				} else
 					errs.addError({
@@ -1122,7 +1138,7 @@ export default class ServiceListCheck {
 						message: `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted in ${ElementName.elementize()}`,
 						fragment: ste,
 						key: ERROR_KEY,
-					});
+					})
 			}
 
 			if (synopsisLang && synopsisLength)
@@ -1134,8 +1150,8 @@ export default class ServiceListCheck {
 								message: singleLengthLangError(ElementName, synopsisLength, synopsisLang),
 								fragment: ste,
 								key: ERROR_KEY,
-							});
-						break;
+							})
+						break
 					case tva.SYNOPSIS_SHORT_LABEL:
 						if (DuplicatedValue(shortLangs, synopsisLang))
 							errs.addError({
@@ -1143,8 +1159,8 @@ export default class ServiceListCheck {
 								message: singleLengthLangError(ElementName, synopsisLength, synopsisLang),
 								fragment: ste,
 								key: ERROR_KEY,
-							});
-						break;
+							})
+						break
 					case tva.SYNOPSIS_MEDIUM_LABEL:
 						if (DuplicatedValue(mediumLangs, synopsisLang))
 							errs.addError({
@@ -1152,8 +1168,8 @@ export default class ServiceListCheck {
 								message: singleLengthLangError(ElementName, synopsisLength, synopsisLang),
 								fragment: ste,
 								key: ERROR_KEY,
-							});
-						break;
+							})
+						break
 					case tva.SYNOPSIS_LONG_LABEL:
 						if (DuplicatedValue(longLangs, synopsisLang))
 							errs.addError({
@@ -1161,8 +1177,8 @@ export default class ServiceListCheck {
 								message: singleLengthLangError(ElementName, synopsisLength, synopsisLang),
 								fragment: ste,
 								key: ERROR_KEY,
-							});
-						break;
+							})
+						break
 					case tva.SYNOPSIS_EXTENDED_LABEL:
 						if (DuplicatedValue(extendedLangs, synopsisLang))
 							errs.addError({
@@ -1170,10 +1186,10 @@ export default class ServiceListCheck {
 								message: singleLengthLangError(ElementName, synopsisLength, synopsisLang),
 								fragment: ste,
 								key: ERROR_KEY,
-							});
-						break;
+							})
+						break
 				}
-		});
+		})
 
 		if (requiredLengths.includes(tva.SYNOPSIS_BRIEF_LABEL) && !hasBrief)
 			errs.addError({
@@ -1181,35 +1197,35 @@ export default class ServiceListCheck {
 				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL),
 				fragment: Element,
 				key: ERROR_KEY,
-			});
+			})
 		if (requiredLengths.includes(tva.SYNOPSIS_SHORT_LABEL) && !hasShort)
 			errs.addError({
 				code: `${errCode}-32`,
 				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL),
 				fragment: Element,
 				key: ERROR_KEY,
-			});
+			})
 		if (requiredLengths.includes(tva.SYNOPSIS_MEDIUM_LABEL) && !hasMedium)
 			errs.addError({
 				code: `${errCode}-33`,
 				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL),
 				fragment: Element,
 				key: ERROR_KEY,
-			});
+			})
 		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
 			errs.addError({
 				code: `${errCode}-34`,
 				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL),
 				fragment: Element,
 				key: ERROR_KEY,
-			});
+			})
 		if (requiredLengths.includes(tva.SYNOPSIS_EXTENDED_LABEL) && !hasExtended)
 			errs.addError({
 				code: `${errCode}-35`,
 				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL),
 				fragment: Element,
 				key: ERROR_KEY,
-			});
+			})
 	}
 
 	/**
@@ -1219,22 +1235,22 @@ export default class ServiceListCheck {
 	 * @param {string}     contentType  The format of the application to look for
 	 * @returns {boolean} true if the node contains an application with the indicated type, otherwise false
 	 */
-	/*private*/ #hasServiceApplication(node: XmlElement, href: string, contentType: string) : boolean {
-		let rc = false;
+	/*private*/ #hasServiceApplication(node: XmlElement, href: string, contentType: string): boolean {
+		let rc = false
 		let rm = 0,
-			RelatedMaterial;
+			RelatedMaterial
 		while (!rc && (RelatedMaterial = node.getAnyNs(tva.e_RelatedMaterial, ++rm)) != null) {
-			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated);
+			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
 			if (HowRelated && HowRelated.attrAnyNsValueOr(tva.a_href) == href) {
 				let ml = 0,
-					MediaLocator;
+					MediaLocator
 				while (!rc && (MediaLocator = RelatedMaterial.getAnyNs(tva.e_MediaLocator, ++ml)) != null) {
-					const MediaUri = MediaLocator.getAnyNs(tva.e_MediaUri);
-					if (MediaUri && MediaUri.attrAnyNsValueOr(tva.a_contentType) == contentType) rc = true;
+					const MediaUri = MediaLocator.getAnyNs(tva.e_MediaUri)
+					if (MediaUri && MediaUri.attrAnyNsValueOr(tva.a_contentType) == contentType) rc = true
 				}
 			}
 		}
-		return rc;
+		return rc
 	}
 
 	/**
@@ -1248,13 +1264,13 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs                          errors found in validaton
 	 */
 	/*private*/ #validateServiceInstance(ServiceInstance: XmlElement, thisServiceId: string, documentInfo: FoundDocumentItems, errs: ErrorList) {
-		if (!parameterCheck("validateServiceInstance", ServiceInstance, dvbi.e_ServiceInstance, errs, "SI000a")) return;
+		if (!parameterCheck("validateServiceInstance", ServiceInstance, dvbi.e_ServiceInstance, errs, "SI000a")) return
 
-		const documentNamespace = ServiceInstance.documentNamespace();
+		const documentNamespace = ServiceInstance.documentNamespace()
 
-		checkAttributes(ServiceInstance, [], [dvbi.a_priority, dvbi.a_id, tva.a_lang], dvbiEA.ServiceInstanceType, errs, "SI005");
+		checkAttributes(ServiceInstance, [], [dvbi.a_priority, dvbi.a_id, tva.a_lang], dvbiEA.ServiceInstanceType, errs, "SI005")
 		// a market can require a <DisplayName> (#139)
-		checkDisplayNameRequired(ServiceInstance, thisServiceId, errs);
+		checkDisplayNameRequired(ServiceInstance, thisServiceId, errs)
 		checkTopElementsAndCardinality(
 			ServiceInstance,
 			[
@@ -1281,46 +1297,45 @@ export default class ServiceListCheck {
 			false,
 			errs,
 			"SI006"
-		);
+		)
 
 		//<ServiceInstance@priority>
 		if (SL_SchemaVersion(documentNamespace) <= slVersions.r4) {
-			const ServiceInstance_prior = ServiceInstance.attrAnyNs(dvbi.a_priority);
+			const ServiceInstance_prior = ServiceInstance.attrAnyNs(dvbi.a_priority)
 			if (ServiceInstance_prior && parseInt(ServiceInstance_prior.value) < 0)
 				errs.addError({
 					code: "SI011",
 					message: `${dvbi.a_priority.attribute(dvbi.e_ServiceInstance)} should not be negative`,
 					line: ServiceInstance_prior.line,
 					key: `negative ${dvbi.a_priority.attribute()}`,
-				});
+				})
 		}
 
 		//<ServiceInstance@id>
-		const ServiceInstance_id = ServiceInstance.attrAnyNsValueOr(dvbi.a_id);
+		const ServiceInstance_id = ServiceInstance.attrAnyNsValueOr(dvbi.a_id)
 		if (ServiceInstance_id && ServiceInstance_id.length == 0)
 			errs.addError({
 				code: "SI012",
 				message: `${dvbi.a_id.attribute()} should not be empty if specified`,
 				line: ServiceInstance.line,
 				key: "empty ID",
-			});
-
+			})
 
 		//<ServiceInstance@xml:lang>
-		const ServiceInstance_lang = ServiceInstance.attrAnyNsValueOr(tva.a_lang);
-		if (ServiceInstance_lang) checkLanguage(ServiceInstance_lang, ServiceInstance, errs, "SI013");
+		const ServiceInstance_lang = ServiceInstance.attrAnyNsValueOr(tva.a_lang)
+		if (ServiceInstance_lang) checkLanguage(ServiceInstance_lang, ServiceInstance, errs, "SI013")
 
 		//<ServiceInstance><DisplayName>
-		checkXMLLangs(dvbi.e_DisplayName, `service instance in service=${thisServiceId.quote()}`, ServiceInstance, errs, "SI010");
+		checkXMLLangs(dvbi.e_DisplayName, `service instance in service=${thisServiceId.quote()}`, ServiceInstance, errs, "SI010")
 
 		// check @href of <ServiceInstance><RelatedMaterial>
-		const controlApps: XmlElement[] = [];
+		const controlApps: XmlElement[] = []
 		ServiceInstance.forEachNamedChildElement(dvbi.e_RelatedMaterial, (RelatedMaterial) => {
-			const foundHref = this.#validateRelatedMaterial(RelatedMaterial, `service instance of ${thisServiceId.quote()}`, SERVICE_INSTANCE_RM, documentInfo, errs, "SI020");
-			if (foundHref != "" && validServiceInstanceControlApplication(foundHref, SL_SchemaVersion(documentNamespace))) controlApps.push(RelatedMaterial);
+			const foundHref = this.#validateRelatedMaterial(RelatedMaterial, `service instance of ${thisServiceId.quote()}`, SERVICE_INSTANCE_RM, documentInfo, errs, "SI020")
+			if (foundHref != "" && validServiceInstanceControlApplication(foundHref, SL_SchemaVersion(documentNamespace))) controlApps.push(RelatedMaterial)
 			if (foundHref == dvbi.APP_IN_CONTROL) {
 				// Application controlling playback SHOULD NOT have any service delivery parameters
-				const foundDeliveryParams = deliveryParameters(ServiceInstance);
+				const foundDeliveryParams = deliveryParameters(ServiceInstance)
 				if (SL_SchemaVersion(documentNamespace) >= slVersions.r5 && foundDeliveryParams != null)
 					errs.addError({
 						type: WARNING,
@@ -1328,23 +1343,23 @@ export default class ServiceListCheck {
 						message: "Delivery parameters are ignored when application controls media playback",
 						fragments: [RelatedMaterial, foundDeliveryParams],
 						key: "unnecessary delivery",
-					});
+					})
 			} else if (foundHref == dvbi.APP_SERVICE_PROVIDER)
 				errs.addError({
 					code: "SI023",
 					message: "Service Provider app not permitted for Service Instance",
 					fragment: RelatedMaterial,
 					key: "disallowed app",
-				});
+				})
 			if ([dvbi.APP_IN_PARALLEL, dvbi.APP_IN_CONTROL, dvbi.APP_IN_SERIES].includes(foundHref)) {
 				// since:r8 these apps can only be signalled in a service instance if it is not signalled at the service level or
 				// if signalled at the service level with a different @contentType
 				// see Table 7a and note 3
 				// TODO:: find MediaLocator.MediaUri@contentType and check that parent <Service> does not have the same
 				RelatedMaterial.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) => {
-					const MediaUri = MediaLocator.getAnyNs(tva.e_MediaUri);
+					const MediaUri = MediaLocator.getAnyNs(tva.e_MediaUri)
 					if (MediaUri) {
-						const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType);
+						const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 						if (contentType && this.#hasServiceApplication(ServiceInstance.parent as XmlElement, foundHref, contentType))
 							errs.addError({
 								code: "SI024",
@@ -1353,12 +1368,12 @@ export default class ServiceListCheck {
 								key: "app signalling",
 								clause: "A177 table 7a note 3",
 								description: `Applications that are allowed to be signalled at either the service or service instance level shall be signalled at either one or the other but not both unless ${tva.a_contentType.attribute(tva.e_MediaUri)} is different`,
-							});
-						checkReferencedResource(MediaUri, documentInfo, errs, { digest: "SI025", policy: "SI026" });
+							})
+						checkReferencedResource(MediaUri, documentInfo, errs, { digest: "SI025", policy: "SI026" })
 					}
-				});
+				})
 			}
-		});
+		})
 		if (controlApps.length > 1)
 			controlApps.forEach((app) => {
 				errs.addError({
@@ -1366,8 +1381,8 @@ export default class ServiceListCheck {
 					message: "only a single service control application can be signalled in a service instance",
 					fragment: app,
 					key: "multi apps",
-				});
-			});
+				})
+			})
 
 		// <ServiceInstance><ContentProtection>
 		ServiceInstance.forEachNamedChildElement(dvbi.e_ContentProtection, (ContentProtection) => {
@@ -1381,19 +1396,19 @@ export default class ServiceListCheck {
 				false,
 				errs,
 				"SI031"
-			);
+			)
 			ContentProtection.forEachNamedChildElement(dvbi.e_CASystemId, (CASystemID) => {
-				checkAttributes(CASystemID, [], [dvbi.a_cpsIndex], [dvbi.a_cpsIndex], errs, "SI031");
-				let CASystemID_value = null;
+				checkAttributes(CASystemID, [], [dvbi.a_cpsIndex], [dvbi.a_cpsIndex], errs, "SI031")
+				let CASystemID_value = null
 				if (SL_SchemaVersion(documentNamespace) <= slVersions.r1) {
 					// first two versions of the schema were 'incorrect' - has nested <CASystemId> elements.
-					const nestedCAsystemid = CASystemID.getAnyNs(dvbi.e_CASystemId);
+					const nestedCAsystemid = CASystemID.getAnyNs(dvbi.e_CASystemId)
 					if (nestedCAsystemid) {
-						CASystemID_value = nestedCAsystemid.content;
+						CASystemID_value = nestedCAsystemid.content
 					}
-				} else CASystemID_value = CASystemID.content;
+				} else CASystemID_value = CASystemID.content
 				if (CASystemID_value) {
-					const CASid_value = HexOrDecValue(CASystemID_value);
+					const CASid_value = HexOrDecValue(CASystemID_value)
 
 					if (isNaN(CASid_value)) {
 						errs.addError({
@@ -1401,7 +1416,7 @@ export default class ServiceListCheck {
 							message: `${dvbi.e_CASystemId.elementize()} value (${CASystemID_value}) must me expressed in decimal or hexadecimal`,
 							fragment: CASystemID,
 							key: keys.k_InvalidIdentifier,
-						});
+						})
 					} else {
 						if (!KnownCASystemID(CASid_value)) {
 							errs.addError({
@@ -1411,10 +1426,10 @@ export default class ServiceListCheck {
 								key: keys.k_InvalidIdentifier,
 								description: "The value shall consist of CA System ID as defined in clause 5.2 of ETSI TS 101 162",
 								clause: "A177 Table 35",
-							});
+							})
 						}
 					}
-					const CASid_Regexp = /^0x[0-9a-fA-F]{4}$/;
+					const CASid_Regexp = /^0x[0-9a-fA-F]{4}$/
 					if (!CASid_Regexp.test(CASystemID_value.trim()))
 						errs.addError({
 							code: "SI034",
@@ -1423,30 +1438,28 @@ export default class ServiceListCheck {
 							fragment: CASystemID,
 						})
 				}
-			});
+			})
 			ContentProtection.forEachNamedChildElement(dvbi.e_DRMSystemId, (DRMSystemID) => {
-				const DRM_attributes = [dvbi.a_encryptionScheme, dvbi.a_cpsIndex]
-								.concat(SL_SchemaVersion(documentNamespace) >= slVersions.r8 ? [dvbi.a_LAURL, dvbi.a_certificateURL] : []);
-				checkAttributes(DRMSystemID, [], DRM_attributes, DRM_attributes, errs, "SI041");
-				let DRMSystemID_value = null;
+				const DRM_attributes = [dvbi.a_encryptionScheme, dvbi.a_cpsIndex].concat(SL_SchemaVersion(documentNamespace) >= slVersions.r8 ? [dvbi.a_LAURL, dvbi.a_certificateURL] : [])
+				checkAttributes(DRMSystemID, [], DRM_attributes, DRM_attributes, errs, "SI041")
+				let DRMSystemID_value = null
 				if (SL_SchemaVersion(documentNamespace) <= slVersions.r1) {
 					// first two versions of the schema were 'incorrect' - has nested <DRMSystemId> elements.
-					const nestedDRMsystemid = DRMSystemID.getAnyNs(dvbi.e_DRMSystemId);
+					const nestedDRMsystemid = DRMSystemID.getAnyNs(dvbi.e_DRMSystemId)
 					if (nestedDRMsystemid) {
-						DRMSystemID_value = nestedDRMsystemid.content.toLowerCase();
+						DRMSystemID_value = nestedDRMsystemid.content.toLowerCase()
 					}
-				} 
-				else DRMSystemID_value = DRMSystemID.content.toLowerCase();	
+				} else DRMSystemID_value = DRMSystemID.content.toLowerCase()
 				if (DRMSystemID_value && DRMSystemID_value.length != 0) {
-					const systemID = (DRMSystemID_value.startsWith(UUID_type) ? DRMSystemID_value.substring(UUID_type.length) : DRMSystemID_value);
+					const systemID = DRMSystemID_value.startsWith(UUID_type) ? DRMSystemID_value.substring(UUID_type.length) : DRMSystemID_value
 					if (!isUUIDformat(systemID))
 						errs.addError({
 							code: "SI043",
 							message: "specified UUID is not in the correct format",
 							fragment: DRMSystemID,
 							key: keys.k_InvalidIdentifier,
-						});
-					if (!KnownDRMScheme(DRMSystemID_value)) 
+						})
+					if (!KnownDRMScheme(DRMSystemID_value))
 						errs.addError({
 							code: "SI042",
 							message: `${dvbi.e_DRMSystemId.elementize()} value (${DRMSystemID_value}) is not found in ${DASH_IF_Content_Protection_List}`,
@@ -1454,23 +1467,23 @@ export default class ServiceListCheck {
 							key: keys.k_InvalidIdentifier,
 							description: "The value shall consist of DRM System ID values as described in clause 8.2 of ETSI TS 103 285",
 							clause: "A177 Table 35",
-						});
+						})
 					const DRMSystemID_LAurl = DRMSystemID.attrAnyNsValueOr(dvbi.a_LAURL),
-						DRMSystemID_Certificateurl = DRMSystemID.attrAnyNsValueOr(dvbi.a_certificateURL);
+						DRMSystemID_Certificateurl = DRMSystemID.attrAnyNsValueOr(dvbi.a_certificateURL)
 					if (DRMSystemID_LAurl && !isHTTPURL(DRMSystemID_LAurl))
 						errs.addError({
 							code: "SI044",
 							message: `${dvbi.a_LAURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_LAurl}) is not a valid URL`,
 							fragment: DRMSystemID,
 							key: "invalid license acquisition URL",
-						});
+						})
 					if (DRMSystemID_Certificateurl && !isHTTPURL(DRMSystemID_Certificateurl))
 						errs.addError({
 							code: "SI045",
 							message: `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_Certificateurl}) is not a valid URL`,
 							fragment: DRMSystemID,
 							key: "invalid certificate URL",
-						});
+						})
 					if (DRMSystemID_Certificateurl && !DRMSystemID_LAurl)
 						errs.addError({
 							type: WARNING,
@@ -1478,42 +1491,45 @@ export default class ServiceListCheck {
 							message: `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} is specified without a corresponding ${dvbi.a_LAURL.attribute(dvbi.e_DRMSystemId)} value`,
 							fragment: DRMSystemID,
 							key: "unnecessary certificate URL",
-						});
+						})
 				}
-			});
-
-		});
+			})
+		})
 
 		// <ServiceInstance><ContentAttributes>
-		const ContentAttributes = ServiceInstance.getAnyNs(dvbi.e_ContentAttributes);
+		const ContentAttributes = ServiceInstance.getAnyNs(dvbi.e_ContentAttributes)
 		if (ContentAttributes) {
 			// Check ContentAttributes/AudioAttributes - other subelements are checked with schema based validation
 			ContentAttributes.forEachNamedChildElement(tva.e_AudioAttributes, (audio_attrs) => {
-				checkTopElementsAndCardinality(audio_attrs, 
+				checkTopElementsAndCardinality(
+					audio_attrs,
 					[
-						{name: tva.e_Coding, minOccurs:0},
-						{name: tva.e_MixType, minOccurs:0},
-						{name: tva.e_AudioLanguage, minOccurs:0},
+						{ name: tva.e_Coding, minOccurs: 0 },
+						{ name: tva.e_MixType, minOccurs: 0 },
+						{ name: tva.e_AudioLanguage, minOccurs: 0 },
 					],
 					dvbiEC.AudioAttributes,
-					false, errs, "SI051");
+					false,
+					errs,
+					"SI051"
+				)
 				audio_attrs.forEachChildElement((child) => {
-					const child_href = child.attrAnyNsValueOr(dvbi.a_href);
+					const child_href = child.attrAnyNsValueOr(dvbi.a_href)
 					switch (child.name) {
 						case tva.e_Coding:
 							if (child_href) {
 								const found = this.#allowedAudioSchemes.has(child_href)
 								if (!found)
-								errs.addError({
-									code: "SI052",
-									message: `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) -only leaf nodes are used from the CS`,
-									fragment: child,
-									key: "audio codec",
-									description: `The value specified for ${dvbi.a_href.attribute(child.name)} is constrained in DVB-I.`,
-									clause: "A177 Table 56",
-								});
+									errs.addError({
+										code: "SI052",
+										message: `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) -only leaf nodes are used from the CS`,
+										fragment: child,
+										key: "audio codec",
+										description: `The value specified for ${dvbi.a_href.attribute(child.name)} is constrained in DVB-I.`,
+										clause: "A177 Table 56",
+									})
 							}
-							break;
+							break
 						case tva.e_MixType:
 							// taken from MPEG-7 AudioPresentationCS
 							if (child_href && !this.#audioPresentations.has(child_href))
@@ -1522,13 +1538,13 @@ export default class ServiceListCheck {
 									message: `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) all nodes in the CS are used`,
 									fragment: child,
 									key: "audio codec",
-								});
-							break;
+								})
+							break
 						case tva.e_AudioLanguage:
 							// check if the specificed audio language is included in the LanguageList for the Service List
 							if (documentInfo.declaredAudioLanguages.length != 0) {
-								const audioLanguage = child.content.toLowerCase();
-								const found = documentInfo.declaredAudioLanguages.find((el) => (el.language == audioLanguage));
+								const audioLanguage = child.content.toLowerCase()
+								const found = documentInfo.declaredAudioLanguages.find((el) => el.language == audioLanguage)
 								if (found == undefined) {
 									errs.addError({
 										type: WARNING,
@@ -1536,17 +1552,17 @@ export default class ServiceListCheck {
 										message: `audio language ${child.content.quote()} is not defined in ${dvbi.e_LanguageList.elementize()}`,
 										fragment: child,
 										key: "audio language",
-									});
-								} else found.used = true;
+									})
+								} else found.used = true
 							}
 							// eslint-disable-next-line no-case-declarations
-							const AudioLanguage_purpose = child.attrAnyNsValueOr(tva.a_purpose);
+							const AudioLanguage_purpose = child.attrAnyNsValueOr(tva.a_purpose)
 							if (AudioLanguage_purpose) {
 								// Since A177r6, only AudioLanguage@purpose=main is premitted in the Content Guide metadata. Language os accessibility services is signned
 								// in explicitly in each service definition
-								const profiledAudioPurposeCS = [dvbi.AUDIO_PURPOSE_MAIN];
+								const profiledAudioPurposeCS = [dvbi.AUDIO_PURPOSE_MAIN]
 								if (SL_SchemaVersion(child.documentNamespace()) < slVersions.r6)
-									profiledAudioPurposeCS.push(dvbi.AUDIO_PURPOSE_VISUAL_IMPAIRED, dvbi.AUDIO_PURPOSE_HEARING_IMPAIRED, dvbi.AUDIO_PURPOSE_DIALOGUE_ENHANCEMENT);
+									profiledAudioPurposeCS.push(dvbi.AUDIO_PURPOSE_VISUAL_IMPAIRED, dvbi.AUDIO_PURPOSE_HEARING_IMPAIRED, dvbi.AUDIO_PURPOSE_DIALOGUE_ENHANCEMENT)
 								if (!profiledAudioPurposeCS.includes(AudioLanguage_purpose)) {
 									errs.addError({
 										code: "SI054",
@@ -1555,40 +1571,44 @@ export default class ServiceListCheck {
 										key: "audio purpose",
 										clause: "A177 Table 67 (clause 6.11.3)",
 										description: `The allowed set of values for ${tva.a_purpose.attribute(tva.e_AudioLanguage)} was reduced wih the introduction of ${tva.e_AccessibilityAttributes.elementize()} in A177r${slVersions.r6}`,
-									});
+									})
 								}
 							}
-							break;
+							break
 					}
-				});
-			});
+				})
+			})
 			// Check @href of ContentAttributes/AudioConformancePoints
 			ContentAttributes.forEachNamedChildElement(dvbi.e_AudioConformancePoint, (conf) => {
-				if (SL_SchemaVersion(documentNamespace) > slVersions.r4) 
-					errs.addError(DeprecatedElement(conf, SL_SchemaSpecVersion(slVersions.r4), "SI062"));
-				const conf_href = conf.attrAnyNsValueOr(dvbi.a_href);
+				if (SL_SchemaVersion(documentNamespace) > slVersions.r4) errs.addError(DeprecatedElement(conf, SL_SchemaSpecVersion(slVersions.r4), "SI062"))
+				const conf_href = conf.attrAnyNsValueOr(dvbi.a_href)
 				if (conf_href && !this.#allowedAudioConformancePoints.isLeaf(conf_href))
 					errs.addError({
 						code: "SI061",
 						message: CStermUsage(conf_href, dvbi.a_href.attribute(dvbi.e_AudioConformancePoint), true),
 						fragment: conf,
 						key: "audio conf point",
-					});
-			});
+					})
+			})
 
 			// Check ContentAttributes/VideoAttributes - other subelements are checked with schema based validation
 			ContentAttributes.forEachNamedChildElement(tva.e_VideoAttributes, (video_attrs) => {
-				checkTopElementsAndCardinality(video_attrs, 
+				checkTopElementsAndCardinality(
+					video_attrs,
 					[
 						{ name: tva.e_Coding, minOccurs: 0, maxOccurs: 1 },
 						{ name: tva.e_HorizontalSize, minOccurs: 0, maxOccurs: 1 },
 						{ name: tva.e_VerticalSize, minOccurs: 0, maxOccurs: 1 },
 						{ name: tva.e_AspectRatio, minOccurs: 0, maxOccurs: 1 },
 						{ name: dvbi.e_Colorimetry, minOccurs: 0, maxOccurs: 1 },
-					], 
-					dvbiEC.VideoAttributes, false, errs, "SI071")
+					],
+					dvbiEC.VideoAttributes,
+					false,
+					errs,
+					"SI071"
+				)
 				video_attrs.forEachChildElement((child) => {
-					const child_href = child.attrAnyNsValueOr(dvbi.a_href);
+					const child_href = child.attrAnyNsValueOr(dvbi.a_href)
 					switch (child.name) {
 						case tva.e_Coding:
 							if (child_href && !this.#allowedVideoSchemes.has(child_href))
@@ -1597,8 +1617,8 @@ export default class ServiceListCheck {
 									message: `invalid ${dvbi.a_href.attribute(tva.e_Coding)} (${child_href}). All nodes in the CS are used`,
 									fragment: child,
 									key: "video codec",
-								});
-							break;
+								})
+							break
 						case tva.e_PictureFormat:
 							if (child_href && !this.#allowedPictureFormats.has(child_href))
 								errs.addError({
@@ -1606,8 +1626,8 @@ export default class ServiceListCheck {
 									message: `invalid ${dvbi.a_href.attribute(tva.e_PictureFormat)} value (${child_href}). All nodes in the CS are used`,
 									fragment: child,
 									key: tva.e_PictureFormat,
-								});
-							break;
+								})
+							break
 						case dvbi.e_Colorimetry:
 							if (child_href && !this.#allowedColorimetry.isLeaf(child_href))
 								errs.addError({
@@ -1615,20 +1635,20 @@ export default class ServiceListCheck {
 									message: CStermUsage(child_href, dvbi.a_href.attribute(dvbi.e_Colorimetry), true),
 									fragment: child,
 									key: dvbi.e_Colorimetry,
-								});
-							break;
+								})
+							break
 						case tva.e_AspectRatio:
 							// value space checked by schema
 							break
 					}
-				});
-			});
+				})
+			})
 
 			// Check @href of ContentAttributes/VideoConformancePoints
-			let codec_count = 0;
-			const conf_points = new Set<string>();
+			let codec_count = 0
+			const conf_points = new Set<string>()
 			ContentAttributes.forEachNamedChildElement(dvbi.e_VideoConformancePoint, (conf) => {
-				const conformanceVal = conf.attrAnyNsValueOr(dvbi.a_href);
+				const conformanceVal = conf.attrAnyNsValueOr(dvbi.a_href)
 				if (conformanceVal) {
 					if (!this.#allowedVideoConformancePoints.isLeaf(conformanceVal))
 						errs.addError({
@@ -1636,16 +1656,16 @@ export default class ServiceListCheck {
 							message: CStermUsage(conformanceVal, dvbi.a_href.attribute(dvbi.e_VideoConformancePoint), true),
 							fragment: conf,
 							key: "video conf point",
-						});
+						})
 					else if (!isHDRDMISystem(conformanceVal)) {
-						codec_count++;
+						codec_count++
 						if (codec_count > 1)
 							errs.addError({
 								code: "SI092",
 								message: "only a single conformance point for the codec can be specified",
 								fragment: conf,
 								key: "video conf point",
-							});
+							})
 					}
 					if (DuplicatedValue(conf_points, conformanceVal))
 						errs.addError({
@@ -1653,21 +1673,21 @@ export default class ServiceListCheck {
 							message: `duplicated value for ${dvbi.e_VideoConformancePoint.elementize()}`,
 							fragment: conf,
 							key: "duplicate conformance point",
-						});
+						})
 				}
-			});
+			})
 
 			// Check ContentAttributes/CaptionLanguage
 			ContentAttributes.forEachNamedChildElement(tva.e_CaptionLanguage, (conf) => {
-				checkLanguage(conf.content, conf, errs, "SI101");
-			});
+				checkLanguage(conf.content, conf, errs, "SI101")
+			})
 			// Check ContentAttributes/SignLanguage
 			ContentAttributes.forEachNamedChildElement(tva.e_SignLanguage, (conf) => {
-				checkLanguage(conf.content, conf, errs, "SI111");
-			});
+				checkLanguage(conf.content, conf, errs, "SI111")
+			})
 
 			// Check ContentAttributes/AccessibilityAttributes
-			const aa = ContentAttributes.getAnyNs(tva.e_AccessibilityAttributes);
+			const aa = ContentAttributes.getAnyNs(tva.e_AccessibilityAttributes)
 			if (aa) {
 				CheckAccessibilityAttributes(
 					aa,
@@ -1683,30 +1703,30 @@ export default class ServiceListCheck {
 					},
 					errs,
 					"SI112"
-				);
+				)
 			}
 		}
 
 		// <ServiceInstance><Availability>
-		const Availability = ServiceInstance.getAnyNs(dvbi.e_Availability);
+		const Availability = ServiceInstance.getAnyNs(dvbi.e_Availability)
 		if (Availability) {
 			Availability.forEachNamedChildElement(dvbi.e_Period, (Period) => {
-				const Period_from = Period.attrAnyNsValueOr(dvbi.a_validFrom), Period_to = Period.attrAnyNsValueOr(dvbi.a_validTo);
+				const Period_from = Period.attrAnyNsValueOr(dvbi.a_validFrom),
+					Period_to = Period.attrAnyNsValueOr(dvbi.a_validTo)
 				if (Period_from && Period_to) {
 					// validTo should be >= validFrom
 					try {
 						const fr = Temporal.Instant.from(ZuluIfNeeded(Period_from)),
-							to = Temporal.Instant.from(ZuluIfNeeded(Period_to));
+							to = Temporal.Instant.from(ZuluIfNeeded(Period_to))
 						if (Temporal.Instant.compare(fr, to) == 1)
 							errs.addError({
 								code: "SI124",
 								message: `invalid availability period for service ${thisServiceId.quote()}. ${fr} > ${to}`,
 								fragment: Period,
 								key: "period start>end",
-							});
-					}
-					catch (err) {
-						const err_message = (err instanceof TypeError || err instanceof RangeError) ? err.message : "no message"
+							})
+					} catch (err) {
+						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
 						errs.addError({
 							type: APPLICATION,
 							code: "SI124bis",
@@ -1717,34 +1737,33 @@ export default class ServiceListCheck {
 				}
 				Period.forEachNamedChildElement(dvbi.e_Interval, (Interval) => {
 					const startTime = unzone(Interval.attrAnyNsValueOr(dvbi.a_startTime, "00:00:00Z")!),
-						endTime = unzone(Interval.attrAnyNsValueOr(dvbi.a_endTime, "23:59:59.999Z")!);
+						endTime = unzone(Interval.attrAnyNsValueOr(dvbi.a_endTime, "23:59:59.999Z")!)
 					try {
-						if (Temporal.PlainTime.compare(Temporal.PlainTime.from(startTime), Temporal.PlainTime.from(endTime)) == 1) 
+						if (Temporal.PlainTime.compare(Temporal.PlainTime.from(startTime), Temporal.PlainTime.from(endTime)) == 1)
 							errs.addError({
 								code: "SI125",
 								message: `invalid availability interval for service ${thisServiceId.quote()}. ${startTime} > ${endTime}`,
 								fragment: Interval,
 								key: "interval start>end",
-							});
-					}
-					catch (err) {
-						const err_message = (err instanceof TypeError || err instanceof RangeError) ? err.message : "no message"
+							})
+					} catch (err) {
+						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
 						errs.addError({
 							type: APPLICATION,
 							code: "SI125bis",
 							message: `exception parsing ${dvbi.a_startTime.attribute()} and/or ${dvbi.a_endTime.attribute()}, message="${err_message}"`,
 							fragment: Interval,
-						});
+						})
 					}
-				});
-			});
+				})
+			})
 		}
 
 		// <ServiceInstance><SubscriptionPackage>
-		const packages_found = new Set<string>();
+		const packages_found = new Set<string>()
 		ServiceInstance.forEachNamedChildElement(dvbi.e_SubscriptionPackage, (SubscriptionPackage) => {
-			const pkg_lang = mlLanguage(SubscriptionPackage);
-			const pkg = localizedSubscriptionPackage(SubscriptionPackage, pkg_lang);
+			const pkg_lang = mlLanguage(SubscriptionPackage)
+			const pkg = localizedSubscriptionPackage(SubscriptionPackage, pkg_lang)
 			if (SL_SchemaVersion(documentNamespace) >= slVersions.r3) {
 				if (!documentInfo.declaredSubscriptionPackages.has(pkg))
 					errs.addError({
@@ -1752,7 +1771,7 @@ export default class ServiceListCheck {
 						message: `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()} with language ${pkg_lang.quote()} is not declared in ${dvbi.e_SubscriptionPackageList.elementize()}`,
 						fragment: SubscriptionPackage,
 						key: `undeclared ${dvbi.e_SubscriptionPackage}`,
-					});
+					})
 			}
 			if (DuplicatedValue(packages_found, pkg))
 				errs.addError({
@@ -1761,74 +1780,70 @@ export default class ServiceListCheck {
 					message: `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()}" with language ${pkg_lang.quote()} is already defined in this service instance`,
 					fragment: SubscriptionPackage,
 					key: `duplicate ${dvbi.e_SubscriptionPackage}`,
-				});
-		});
+				})
+		})
 
 		// <ServiceInstance><FTAContentManagement>
 
 		// note that the <SourceType> element becomes optional and in A177r1, but if specified then the relevant
 		// delivery parameters also need to be specified
-		const SourceType = ServiceInstance.getAnyNs(dvbi.e_SourceType);
+		const SourceType = ServiceInstance.getAnyNs(dvbi.e_SourceType)
 		if (SourceType) {
-			let v1Params = false;
+			let v1Params = false
 			switch (SourceType.content) {
 				case dvbi.DVBT_SOURCE_TYPE:
-					if (!ServiceInstance.hasChild(dvbi.e_DVBTDeliveryParameters)) 
-						errs.addError(NoDeliveryParams("DVB-T", thisServiceId, SourceType, "SI151"));
-					v1Params = true;
-					break;
+					if (!ServiceInstance.hasChild(dvbi.e_DVBTDeliveryParameters)) errs.addError(NoDeliveryParams("DVB-T", thisServiceId, SourceType, "SI151"))
+					v1Params = true
+					break
 				case dvbi.DVBS_SOURCE_TYPE:
-					if (!ServiceInstance.hasChild(dvbi.e_DVBSDeliveryParameters)) 
-						errs.addError(NoDeliveryParams("DVB-S", thisServiceId, SourceType, "SI152"));
-					v1Params = true;
-					break;
+					if (!ServiceInstance.hasChild(dvbi.e_DVBSDeliveryParameters)) errs.addError(NoDeliveryParams("DVB-S", thisServiceId, SourceType, "SI152"))
+					v1Params = true
+					break
 				case dvbi.DVBC_SOURCE_TYPE:
-					if (!ServiceInstance.hasChild(dvbi.e_DVBCDeliveryParameters)) 
-						errs.addError(NoDeliveryParams("DVB-C", thisServiceId, SourceType, "SI153"));
-					v1Params = true;
-					break;
+					if (!ServiceInstance.hasChild(dvbi.e_DVBCDeliveryParameters)) errs.addError(NoDeliveryParams("DVB-C", thisServiceId, SourceType, "SI153"))
+					v1Params = true
+					break
 				case dvbi.DVBDASH_SOURCE_TYPE:
-					if (!ServiceInstance.hasChild(dvbi.e_DASHDeliveryParameters)) 
-						errs.addError(NoDeliveryParams("DVB-DASH", thisServiceId, SourceType, "SI154"));
-					v1Params = true;
-					break;
+					if (!ServiceInstance.hasChild(dvbi.e_DASHDeliveryParameters)) errs.addError(NoDeliveryParams("DVB-DASH", thisServiceId, SourceType, "SI154"))
+					v1Params = true
+					break
 				case dvbi.DVBIPTV_SOURCE_TYPE:
 					if (!ServiceInstance.hasChild(dvbi.e_MulticastTSDeliveryParameters) && !ServiceInstance.hasChild(dvbi.e_RTSPDeliveryParameters))
-						errs.addError(NoDeliveryParams("Multicast or RTSP", thisServiceId, SourceType, "SI155"));
-					v1Params = true;
-					break;
+						errs.addError(NoDeliveryParams("Multicast or RTSP", thisServiceId, SourceType, "SI155"))
+					v1Params = true
+					break
 				case dvbi.DVBAPPLICATION_SOURCE_TYPE:
 					// there should not be any <xxxxDeliveryParameters> elements and there should be either a Service.RelatedMaterial or Service.ServiceInstance.RelatedMaterial signalling a service related application
 					// eslint-disable-next-line no-case-declarations
-					const foundDeliveryParameters = deliveryParameters(ServiceInstance);
+					const foundDeliveryParameters = deliveryParameters(ServiceInstance)
 					if (foundDeliveryParameters) {
 						errs.addError({
 							code: "SI156",
 							message: `Delivery parameters are not permitted for Application service instance in Service ${thisServiceId.quote()}`,
 							fragments: [SourceType, foundDeliveryParameters],
 							key: "invalid application",
-						});
-						v1Params = true;
+						})
+						v1Params = true
 					} else {
 						// no xxxxDeliveryParameters is signalled
 						// check for appropriate Service.RelatedMaterial or Service.ServiceInstance.RelatedMaterial
-						const service = ServiceInstance.parent;
+						const service = ServiceInstance.parent
 						if (service && !this.#hasSignalledApplication(service as XmlElement) && !this.#hasSignalledApplication(ServiceInstance)) {
 							errs.addError({
 								code: "SI157a",
 								message: `No Application is signalled for ${dvbi.e_SourceType}=${dvbi.DVBAPPLICATION_SOURCE_TYPE.quote()} in Service ${thisServiceId.quote()}`,
 								line: service.line,
 								key: "no application",
-							});
+							})
 							errs.addError({
 								code: "SI157b",
 								message: `No Application is signalled for ${dvbi.e_SourceType}=${dvbi.DVBAPPLICATION_SOURCE_TYPE.quote()} in ServiceInstance ${thisServiceId.quote()}`,
 								line: ServiceInstance.line,
 								key: "no application",
-							});
+							})
 						}
 					}
-					break;
+					break
 				default:
 					switch (SL_SchemaVersion(documentNamespace)) {
 						case slVersions.r0:
@@ -1837,8 +1852,8 @@ export default class ServiceListCheck {
 								message: `${dvbi.e_SourceType.elementize()} ${SourceType.content.quote()} is not valid in Service ${thisServiceId.quote()}`,
 								fragment: SourceType,
 								key: `invalid ${dvbi.e_SourceType}`,
-							});
-							break;
+							})
+							break
 						case slVersions.r1:
 						case slVersions.r2:
 						case slVersions.r3:
@@ -1850,23 +1865,22 @@ export default class ServiceListCheck {
 									message: `${dvbi.e_OtherDeliveryParameters.elementize()} must be specified with user-defined ${dvbi.e_SourceType} ${SourceType.content.quote()}`,
 									line: ServiceInstance.line,
 									key: `no ${dvbi.e_OtherDeliveryParameters}`,
-								});
-							break;
+								})
+							break
 					}
 			}
-			if (v1Params && SL_SchemaVersion(documentNamespace) >= slVersions.r1) 
-				errs.addError(DeprecatedElement(SourceType, SL_SchemaSpecVersion(slVersions.r1), "SI160"));
+			if (v1Params && SL_SchemaVersion(documentNamespace) >= slVersions.r1) errs.addError(DeprecatedElement(SourceType, SL_SchemaSpecVersion(slVersions.r1), "SI160"))
 		} else {
 			if (SL_SchemaVersion(documentNamespace) == slVersions.r0)
 				errs.addError({
 					code: "SI161",
 					message: `${dvbi.e_SourceType.elementize()} not specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()}`,
 					key: `no ${dvbi.e_SourceType}`,
-				});
+				})
 		}
 
 		// <ServiceInstance><AltServiceName>
-		const alternateNames = new Set<string>();
+		const alternateNames = new Set<string>()
 		ServiceInstance.forEachNamedChildElement(dvbi.e_AltServiceName, (altSN) => {
 			if (DuplicatedValue(alternateNames, altSN.content))
 				errs.addError({
@@ -1875,15 +1889,15 @@ export default class ServiceListCheck {
 					fragment: altSN,
 					message: `${dvbi.e_AltServiceName}=${altSN.content.quote()} already specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()}`,
 					key: "duplicate name",
-				});
-		});
+				})
+		})
 
 		// <ServiceInstance><DASHDeliveryParameters>
-		const DASHDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DASHDeliveryParameters);
+		const DASHDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DASHDeliveryParameters)
 		if (DASHDeliveryParameters) {
-			const URIBasedLocation = DASHDeliveryParameters.getAnyNs(dvbi.e_UriBasedLocation);
+			const URIBasedLocation = DASHDeliveryParameters.getAnyNs(dvbi.e_UriBasedLocation)
 			if (URIBasedLocation) {
-				const uriContentType = URIBasedLocation.attrAnyNsValueOr(dvbi.a_contentType);
+				const uriContentType = URIBasedLocation.attrAnyNsValueOr(dvbi.a_contentType)
 				if (uriContentType && !validDASHcontentType(uriContentType, SL_SchemaVersion(documentNamespace)))
 					errs.addError({
 						code: "SI173",
@@ -1892,9 +1906,9 @@ export default class ServiceListCheck {
 						key: `not ${dvbi.a_contentType.attribute()} for DASH`,
 						clause: "A177 clause 5.2.7.2",
 						description: `${dvbi.a_contentType.attribute()} indicates if the URL is for a DASH MPD or a Playlist`,
-					});
+					})
 
-				const uri = URIBasedLocation.getAnyNs(dvbi.e_URI);
+				const uri = URIBasedLocation.getAnyNs(dvbi.e_URI)
 				if (uri) {
 					if (!isHTTPURL(uri.content))
 						errs.addError({
@@ -1902,33 +1916,33 @@ export default class ServiceListCheck {
 							message: `invalid URL ${uri.content.quote()} specified for ${dvbi.e_URI.elementize()} of service ${thisServiceId.quote()}`,
 							fragment: uri,
 							key: "invalid resource URL",
-						});
-					checkReferencedResource(uri, documentInfo, errs, { digest: "SI176", policy: "SI177" });
+						})
+					checkReferencedResource(uri, documentInfo, errs, { digest: "SI176", policy: "SI177" })
 					// a playlist (A177r8bis clause 5.2.7.2) is validated as a traversed document (issue #174)
-					const playlistType = SL_SchemaVersion(documentNamespace) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST;
+					const playlistType = SL_SchemaVersion(documentNamespace) >= slVersions.r8 ? dvbi.CONTENT_TYPE_DVB_PLAYLIST : dvbi.old_CONTENT_TYPE_DVB_PLAYLIST
 					if (uriContentType == playlistType && currentRequest().traverse && this.#playlistCheck && isHTTPURL(uri.content)) {
-						const playlistURL = uri.content.trim();
-						const plErrs = nestedTraversal(errs, playlistURL, PLAYLIST_TYPE, `Playlist of service ${thisServiceId}`);
-						if (plErrs) this.#playlistCheck.validatePlaylist(uri, playlistURL, uriContentType, plErrs);
+						const playlistURL = uri.content.trim()
+						const plErrs = nestedTraversal(errs, playlistURL, PLAYLIST_TYPE, `Playlist of service ${thisServiceId}`)
+						if (plErrs) this.#playlistCheck.validatePlaylist(uri, playlistURL, uriContentType, plErrs)
 					}
 				}
 			}
 
 			// <DASHDeliveryParameters><CMCD>
-			ValidateCMCDinDASH(DASHDeliveryParameters, errs);
+			ValidateCMCDinDASH(DASHDeliveryParameters, errs)
 
 			// <DASHDeliveryParameters><Extension>
 			DASHDeliveryParameters.forEachNamedChildElement(dvbi.e_Extension, (Extension) => {
-				CheckExtension(Extension, EXTENSION_LOCATION_DASH_INSTANCE, errs, "SI179");
-			});
+				CheckExtension(Extension, EXTENSION_LOCATION_DASH_INSTANCE, errs, "SI179")
+			})
 		}
 
-		checkTerrestrialBroadcastOnly(ServiceInstance, thisServiceId, errs);
+		checkTerrestrialBroadcastOnly(ServiceInstance, thisServiceId, errs)
 
 		// <ServiceInstance><DVBTDeliveryParameters>
-		const DVBTDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBTDeliveryParameters);
+		const DVBTDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBTDeliveryParameters)
 		if (DVBTDeliveryParameters) {
-			const DVBTtargetCountry = DVBTDeliveryParameters.getAnyNs(dvbi.e_TargetCountry);
+			const DVBTtargetCountry = DVBTDeliveryParameters.getAnyNs(dvbi.e_TargetCountry)
 			if (DVBTtargetCountry) {
 				if (!this.#knownCountries.isISO3166code(DVBTtargetCountry.content))
 					errs.addError({
@@ -1936,17 +1950,16 @@ export default class ServiceListCheck {
 						message: InvalidCountryCode(DVBTtargetCountry.content, "DVB-T", `service ${thisServiceId.quote()}`),
 						fragment: DVBTtargetCountry,
 						key: keys.k_InvalidCountryCode,
-					});
-				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) 
-					errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183"));
+					})
+				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183"))
 			}
-			checkOriginalNetworkId(DVBTDeliveryParameters, errs);
+			checkOriginalNetworkId(DVBTDeliveryParameters, errs)
 		}
 
 		// <ServiceInstance><DVBCDeliveryParameters>
-		const DVBCDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBCDeliveryParameters);
+		const DVBCDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBCDeliveryParameters)
 		if (DVBCDeliveryParameters) {
-			const DVBCtargetCountry = DVBCDeliveryParameters.getAnyNs(dvbi.e_TargetCountry);
+			const DVBCtargetCountry = DVBCDeliveryParameters.getAnyNs(dvbi.e_TargetCountry)
 			if (DVBCtargetCountry) {
 				if (!this.#knownCountries.isISO3166code(DVBCtargetCountry.content))
 					errs.addError({
@@ -1954,15 +1967,14 @@ export default class ServiceListCheck {
 						message: InvalidCountryCode(DVBCtargetCountry.content, "DVB-C", `service ${thisServiceId.quote()}`),
 						fragment: DVBCtargetCountry,
 						key: keys.k_InvalidCountryCode,
-					});
-				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) 
-					errs.addError(DeprecatedElement(DVBCtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI192"));
+					})
+				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBCtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI192"))
 			}
 			if (SL_SchemaVersion(documentNamespace) >= slVersions.r7) {
 				// prior to A177r7 only a single value for <DVBCDeliveryParameters><NetworkID> was specified
-				const knownIDs = new Set<number>();
+				const knownIDs = new Set<number>()
 				DVBCDeliveryParameters.forEachNamedChildElement(dvbi.e_NetworkID, (NetworkID) => {
-					const nid = HexOrDecValue(NetworkID.content);
+					const nid = HexOrDecValue(NetworkID.content)
 					if (!Number.isNaN(nid) && DuplicatedValue(knownIDs, nid))
 						errs.addError({
 							code: "SI193",
@@ -1970,49 +1982,49 @@ export default class ServiceListCheck {
 							key: keys.k_DuplicateValue,
 							fragment: NetworkID,
 							message: `duplicated Network ID value "${NetworkID.content}"`,
-						});
-				});
+						})
+				})
 			}
 		}
 
 		// <ServiceInstance><DVBSDeliveryParameters>
-		const DVBSDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBSDeliveryParameters);
+		const DVBSDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBSDeliveryParameters)
 		if (DVBSDeliveryParameters) {
-			const ERROR_KEY = "satellite tuning";
-			const ModulationSystem = DVBSDeliveryParameters.getAnyNs(dvbi.e_ModulationSystem);
-			const RollOff = DVBSDeliveryParameters.getAnyNs(dvbi.e_RollOff);
-			const ModulationType = DVBSDeliveryParameters.getAnyNs(dvbi.e_ModulationType);
-			const FEC = DVBSDeliveryParameters.getAnyNs(dvbi.e_FEC);
+			const ERROR_KEY = "satellite tuning"
+			const ModulationSystem = DVBSDeliveryParameters.getAnyNs(dvbi.e_ModulationSystem)
+			const RollOff = DVBSDeliveryParameters.getAnyNs(dvbi.e_RollOff)
+			const ModulationType = DVBSDeliveryParameters.getAnyNs(dvbi.e_ModulationType)
+			const FEC = DVBSDeliveryParameters.getAnyNs(dvbi.e_FEC)
 
 			if (ModulationSystem) {
 				switch (ModulationSystem.content) {
 					case sats.MODULATION_S:
-						checkElement(RollOff, dvbi.e_RollOff, sats.S_RollOff, sats.MODULATION_S, ERROR_KEY, errs, "SI201a");
-						checkElement(ModulationType, dvbi.e_ModulationType, sats.S_Modulation, sats.MODULATION_S, ERROR_KEY, errs, "SI202a");
-						checkElement(FEC, dvbi.e_FEC, sats.S_FEC, sats.MODULATION_S, ERROR_KEY, errs, "SI203a");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ModcodMode, sats.MODULATION_S, ERROR_KEY, errs, "a");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_InputStreamIdentifier, sats.MODULATION_S, ERROR_KEY, errs, "b");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ChannelBonding, sats.MODULATION_S, ERROR_KEY, errs, "c");
-						break;
+						checkElement(RollOff, dvbi.e_RollOff, sats.S_RollOff, sats.MODULATION_S, ERROR_KEY, errs, "SI201a")
+						checkElement(ModulationType, dvbi.e_ModulationType, sats.S_Modulation, sats.MODULATION_S, ERROR_KEY, errs, "SI202a")
+						checkElement(FEC, dvbi.e_FEC, sats.S_FEC, sats.MODULATION_S, ERROR_KEY, errs, "SI203a")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ModcodMode, sats.MODULATION_S, ERROR_KEY, errs, "a")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_InputStreamIdentifier, sats.MODULATION_S, ERROR_KEY, errs, "b")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ChannelBonding, sats.MODULATION_S, ERROR_KEY, errs, "c")
+						break
 					case sats.MODULATION_S2:
-						checkElement(RollOff, dvbi.e_RollOff, sats.S2_RollOff, sats.MODULATION_S2, ERROR_KEY, errs, "SI201b");
-						checkElement(ModulationType, dvbi.e_ModulationType, sats.S2_Modulation, sats.MODULATION_S2, ERROR_KEY, errs, "SI202b");
-						checkElement(FEC, dvbi.e_FEC, sats.S2_FEC, sats.MODULATION_S2, ERROR_KEY, errs, "SI203b");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ModcodMode, sats.MODULATION_S2, ERROR_KEY, errs, "k");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_InputStreamIdentifier, sats.MODULATION_S2, ERROR_KEY, errs, "l");
-						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ChannelBonding, sats.MODULATION_S2, ERROR_KEY, errs, "m");
-						break;
+						checkElement(RollOff, dvbi.e_RollOff, sats.S2_RollOff, sats.MODULATION_S2, ERROR_KEY, errs, "SI201b")
+						checkElement(ModulationType, dvbi.e_ModulationType, sats.S2_Modulation, sats.MODULATION_S2, ERROR_KEY, errs, "SI202b")
+						checkElement(FEC, dvbi.e_FEC, sats.S2_FEC, sats.MODULATION_S2, ERROR_KEY, errs, "SI203b")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ModcodMode, sats.MODULATION_S2, ERROR_KEY, errs, "k")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_InputStreamIdentifier, sats.MODULATION_S2, ERROR_KEY, errs, "l")
+						DisallowedElement(DVBSDeliveryParameters, dvbi.e_ChannelBonding, sats.MODULATION_S2, ERROR_KEY, errs, "m")
+						break
 					case sats.MODULATION_S2X:
-						checkElement(RollOff, dvbi.e_RollOff, sats.S2X_RollOff, sats.MODULATION_S2X, ERROR_KEY, errs, "SI201c");
-						checkElement(ModulationType, dvbi.e_ModulationType, sats.S2X_Modulation, sats.MODULATION_S2X, ERROR_KEY, errs, "SI202c");
-						checkElement(FEC, dvbi.e_FEC, sats.S2X_FEC, sats.MODULATION_S2X, ERROR_KEY, errs, "SI203c");
+						checkElement(RollOff, dvbi.e_RollOff, sats.S2X_RollOff, sats.MODULATION_S2X, ERROR_KEY, errs, "SI201c")
+						checkElement(ModulationType, dvbi.e_ModulationType, sats.S2X_Modulation, sats.MODULATION_S2X, ERROR_KEY, errs, "SI202c")
+						checkElement(FEC, dvbi.e_FEC, sats.S2X_FEC, sats.MODULATION_S2X, ERROR_KEY, errs, "SI203c")
 						// <ModcodMode> is value checked in schema verification
 						// <InputStreamIdentifier> is ranfe checked in schema verification
 						// eslint-disable-next-line no-case-declarations
-						const ChannelBonding = DVBSDeliveryParameters.getAnyNs(dvbi.e_ChannelBonding);
+						const ChannelBonding = DVBSDeliveryParameters.getAnyNs(dvbi.e_ChannelBonding)
 						if (ChannelBonding) {
-							const freqs = new Set<string>();
-							let primarySpecified = false;
+							const freqs = new Set<string>()
+							let primarySpecified = false
 							ChannelBonding.forEachNamedChildElement(dvbi.e_Frequency, (Frequency) => {
 								if (DuplicatedValue(freqs, Frequency.content))
 									errs.addError({
@@ -2020,8 +2032,8 @@ export default class ServiceListCheck {
 										key: ERROR_KEY,
 										message: `${dvbi.e_Frequency.elementize()} value ${Frequency.content.quote()} already specified`,
 										fragment: Frequency,
-									});
-								const Frequency_primary = Frequency.attrAnyNsValueOr(dvbi.a_primary);
+									})
+								const Frequency_primary = Frequency.attrAnyNsValueOr(dvbi.a_primary)
 								if (Frequency_primary && Frequency_primary.toLowerCase() == "true") {
 									if (primarySpecified)
 										errs.addError({
@@ -2029,19 +2041,24 @@ export default class ServiceListCheck {
 											key: ERROR_KEY,
 											message: `${dvbi.e_Frequency.elementize()} already specified with ${dvbi.a_primary.attribute()}=true`,
 											fragment: Frequency,
-										});
-									else primarySpecified = true;
+										})
+									else primarySpecified = true
 								}
-							});
+							})
 						}
-						break;
+						break
 				}
 			}
 
 			// a market can require the parameters for direct tuning (#139)
-			checkDirectTuning(DVBSDeliveryParameters, errs);
-			if (DVBSDeliveryParameters.hasChild(dvbi.e_DVBTriplet) && DVBSDeliveryParameters.hasChild(dvbi.e_OrbitalPosition) && 
-		      DVBSDeliveryParameters.hasChild(dvbi.e_Frequency) && DVBSDeliveryParameters.hasChild(dvbi.e_Polarization) && DVBSDeliveryParameters.hasChild(dvbi.e_SymbolRate))
+			checkDirectTuning(DVBSDeliveryParameters, errs)
+			if (
+				DVBSDeliveryParameters.hasChild(dvbi.e_DVBTriplet) &&
+				DVBSDeliveryParameters.hasChild(dvbi.e_OrbitalPosition) &&
+				DVBSDeliveryParameters.hasChild(dvbi.e_Frequency) &&
+				DVBSDeliveryParameters.hasChild(dvbi.e_Polarization) &&
+				DVBSDeliveryParameters.hasChild(dvbi.e_SymbolRate)
+			)
 				documentInfo.directSatScan.provisionedInstances.push(DVBSDeliveryParameters)
 			else documentInfo.directSatScan.unprovisionedInstances.push(DVBSDeliveryParameters)
 		}
@@ -2051,45 +2068,43 @@ export default class ServiceListCheck {
 		// checked by schema validation
 
 		// <ServiceInstance><RTSPDeliveryParameters>
-		const RTSPDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_RTSPDeliveryParameters);
+		const RTSPDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_RTSPDeliveryParameters)
 		if (RTSPDeliveryParameters) {
-			const RTSPURL = RTSPDeliveryParameters.getAnyNs(dvbi.e_RTSPURL);
-			if (RTSPURL && !isRTSPURL(RTSPURL.content)) errs.addError(InvalidURL(RTSPURL.content, RTSPURL, dvbi.e_RTSPURL.elementize(), "SI223"));
+			const RTSPURL = RTSPDeliveryParameters.getAnyNs(dvbi.e_RTSPURL)
+			if (RTSPURL && !isRTSPURL(RTSPURL.content)) errs.addError(InvalidURL(RTSPURL.content, RTSPURL, dvbi.e_RTSPURL.elementize(), "SI223"))
 		}
 
 		// <ServiceInstance><MulticastTSDeliveryParameters>
-		const MulticastTSDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_MulticastTSDeliveryParameters);
-		if (MulticastTSDeliveryParameters) checkMulticastDeliveryParams(MulticastTSDeliveryParameters, errs, "SI235");
+		const MulticastTSDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_MulticastTSDeliveryParameters)
+		if (MulticastTSDeliveryParameters) checkMulticastDeliveryParams(MulticastTSDeliveryParameters, errs, "SI235")
 
 		// <ServiceInstance><OtherDeliveryParameters>
-		const OtherDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_OtherDeliveryParameters);
-		if (OtherDeliveryParameters) CheckExtension(OtherDeliveryParameters, EXTENSION_LOCATION_OTHER_DELIVERY, errs, "SI237");
+		const OtherDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_OtherDeliveryParameters)
+		if (OtherDeliveryParameters) CheckExtension(OtherDeliveryParameters, EXTENSION_LOCATION_OTHER_DELIVERY, errs, "SI237")
 
 		// <ServiceInstance><IdentifierDeliveryParameters>
-		const IdentifierBasedDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_IdentifierBasedDeliveryParameters);
+		const IdentifierBasedDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_IdentifierBasedDeliveryParameters)
 		if (IdentifierBasedDeliveryParameters) {
-			checkIdDelivery(IdentifierBasedDeliveryParameters, errs, "SI239");
-			checkIcecastContentType(IdentifierBasedDeliveryParameters, errs);
+			checkIdDelivery(IdentifierBasedDeliveryParameters, errs, "SI239")
+			checkIcecastContentType(IdentifierBasedDeliveryParameters, errs)
 		}
 	}
 
-	#getContentGuideById(ServiceList: XmlElement | null, CGid : string | undefined) : XmlElement | null {
+	#getContentGuideById(ServiceList: XmlElement | null, CGid: string | undefined): XmlElement | null {
 		if (ServiceList == null || CGid == null) return null
 		const CGsources = ServiceList.getAnyNs(dvbi.e_ContentGuideSourceList)
 		let ret = null
 		if (CGsources) {
 			CGsources.forEachNamedChildElement(dvbi.e_ContentGuideSource, (cgs) => {
-				if (cgs.attrAnyNsValueOr(dvbi.a_CGSID) == CGid)
-					ret = cgs
+				if (cgs.attrAnyNsValueOr(dvbi.a_CGSID) == CGid) ret = cgs
 			})
 		}
 		return ret
-	} 
-	
-	#getDefaultContentGuide(ServiceList: XmlElement) : XmlElement | null {
-		return ServiceList == null ? null : ServiceList.getAnyNs(dvbi.e_ContentGuideSource)
 	}
 
+	#getDefaultContentGuide(ServiceList: XmlElement): XmlElement | null {
+		return ServiceList == null ? null : ServiceList.getAnyNs(dvbi.e_ContentGuideSource)
+	}
 
 	/**
 	 * validate a Service or TestService element
@@ -2106,8 +2121,8 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs                          errors found in validaton
 	 */
 	/*private*/ #validateService(service: XmlElement, thisServiceId: string, documentInfo: FoundDocumentItems, errs: ErrorList) {
-		if (!parameterCheck("validateService", service, [dvbi.e_Service, dvbi.e_TestService], errs, "SL100")) return;
-		checkAttributes(service, [], [dvbi.a_dynamic, dvbi.a_version, dvbi.a_replayAvailable, tva.a_lang], dvbiEA.ServiceType, errs, "SL104");
+		if (!parameterCheck("validateService", service, [dvbi.e_Service, dvbi.e_TestService], errs, "SL100")) return
+		checkAttributes(service, [], [dvbi.a_dynamic, dvbi.a_version, dvbi.a_replayAvailable, tva.a_lang], dvbiEA.ServiceType, errs, "SL104")
 		checkTopElementsAndCardinality(
 			service,
 			[
@@ -2133,15 +2148,15 @@ export default class ServiceListCheck {
 			false,
 			errs,
 			"SL105"
-		);
+		)
 
-		const Service_lang = service.attrAnyNsValueOr(tva.a_lang);
-		if (Service_lang) checkLanguage(Service_lang, service, errs, "SL108");
+		const Service_lang = service.attrAnyNsValueOr(tva.a_lang)
+		if (Service_lang) checkLanguage(Service_lang, service, errs, "SL108")
 
 		// check <UniqueIdentifier>
-		const uID = service.getAnyNs(dvbi.e_UniqueIdentifier);
+		const uID = service.getAnyNs(dvbi.e_UniqueIdentifier)
 		if (uID) {
-			thisServiceId = uID.content;
+			thisServiceId = uID.content
 			if (!validServiceIdentifier(thisServiceId))
 				errs.addError({
 					code: "SL110",
@@ -2149,27 +2164,24 @@ export default class ServiceListCheck {
 					fragment: uID,
 					key: keys.k_InvalidTag,
 					description: "service identifier should be a tag: URI according to IETF RFC 4151",
-				});
+				})
 			if (DuplicatedValue(documentInfo.knownServices, thisServiceId))
 				errs.addError({
 					code: "SL111",
 					message: `${thisServiceId.quote()} is not unique`,
 					key: "non unique id",
 					fragment: uID,
-				});
+				})
 		}
 
 		//check <ServiceInstance>
-		service.forEachNamedChildElement(dvbi.e_ServiceInstance, (ServiceInstance) => 
-			this.#validateServiceInstance(ServiceInstance, thisServiceId, documentInfo, errs)
-		);
+		service.forEachNamedChildElement(dvbi.e_ServiceInstance, (ServiceInstance) => this.#validateServiceInstance(ServiceInstance, thisServiceId, documentInfo, errs))
 
 		//check <TargetRegion>
-		const rBuf = new Set<string>();
+		const rBuf = new Set<string>()
 		service.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {
-			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content);
-			if (found == undefined) 
-				errs.addError(UnspecifiedTargetRegion(TargetRegion.content, `service ${thisServiceId.quote()}`, "SL130", TargetRegion));
+			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content)
+			if (found == undefined) errs.addError(UnspecifiedTargetRegion(TargetRegion.content, `service ${thisServiceId.quote()}`, "SL130", TargetRegion))
 			else {
 				if (!found.selectable)
 					errs.addError({
@@ -2177,8 +2189,8 @@ export default class ServiceListCheck {
 						message: `target region ${TargetRegion.content.quote()} for service ${thisServiceId.quote()} is not selectable`,
 						fragment: TargetRegion,
 						key: "unselectable target region",
-					});
-				found.used = true;
+					})
+				found.used = true
 			}
 			if (DuplicatedValue(rBuf, TargetRegion.content)) {
 				errs.addError({
@@ -2187,37 +2199,37 @@ export default class ServiceListCheck {
 					key: "duplicate value",
 					message: `duplicate value ${TargetRegion.content.quote()} specified for ${dvbi.e_TargetRegion.elementize()}`,
 					fragment: TargetRegion,
-				});
+				})
 			}
-		});
+		})
 
 		//check <ServiceName>
-		checkXMLLangs(dvbi.e_ServiceName, `service ${thisServiceId.quote()}`, service, errs, "SL140");
+		checkXMLLangs(dvbi.e_ServiceName, `service ${thisServiceId.quote()}`, service, errs, "SL140")
 
 		//check <ProviderName>
-		checkXMLLangs(dvbi.e_ProviderName, `service ${thisServiceId.quote()}`, service, errs, "SL141");
+		checkXMLLangs(dvbi.e_ProviderName, `service ${thisServiceId.quote()}`, service, errs, "SL141")
 
 		//check <RelatedMaterial>
 		// a market can require a service logo in the <Service> itself (issue #119)
-		checkServiceLogoRequired(service, thisServiceId, errs);
+		checkServiceLogoRequired(service, thisServiceId, errs)
 		// and an out-of-service banner, a <ServiceType>, a content guide source and a <ServiceInstance> (#139)
-		checkServiceRequirements(service, thisServiceId, errs);
-		service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => 
+		checkServiceRequirements(service, thisServiceId, errs)
+		service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) =>
 			this.#validateRelatedMaterial(RelatedMaterial, `service ${thisServiceId.quote()}`, SERVICE_RM, documentInfo, errs, "SL150")
-		);
+		)
 		//check <ServiceGenre>
 		service.forEachNamedChildElement(dvbi.e_ServiceGenre, (ServiceGenre) => {
-			checkAttributes(ServiceGenre, [tva.a_href], [tva.a_type], tvaEA.Genre, errs, "SL160");
-			const Genre_type = ServiceGenre.attrAnyNsValueOr(tva.a_type);
+			checkAttributes(ServiceGenre, [tva.a_href], [tva.a_type], tvaEA.Genre, errs, "SL160")
+			const Genre_type = ServiceGenre.attrAnyNsValueOr(tva.a_type)
 			if (Genre_type && !tva.ALL_GENRE_TYPES.includes(Genre_type))
 				errs.addError({
 					code: "SL161",
 					message: `service ${thisServiceId.quote()} has an invalid ${tva.a_type.attribute(dvbi.e_ServiceGenre)} type ${Genre_type.quote()}`,
 					fragment: ServiceGenre,
 					key: `invalid ${tva.a_type.attribute(dvbi.e_ServiceGenre)}`,
-				});
+				})
 
-			const Genre_value = ServiceGenre.attrAnyNsValueOr(dvbi.a_href);
+			const Genre_value = ServiceGenre.attrAnyNsValueOr(dvbi.a_href)
 			if (Genre_value && !this.#allowedGenres.has(Genre_value))
 				errs.addError({
 					code: "SL162",
@@ -2226,20 +2238,20 @@ export default class ServiceListCheck {
 					key: `invalid ${dvbi.a_href.attribute(dvbi.e_ServiceGenre)}`,
 					clause: "A177 Table 15",
 					description: "A genre that characterizes the programming on the service.",
-				});
-		});
+				})
+		})
 
 		//check <ServiceType>
-		const ServiceType = service.getAnyNs(dvbi.e_ServiceType);
+		const ServiceType = service.getAnyNs(dvbi.e_ServiceType)
 		if (ServiceType) {
-			const ServiceType_href = ServiceType.attrAnyNsValueOr(dvbi.a_href);
+			const ServiceType_href = ServiceType.attrAnyNsValueOr(dvbi.a_href)
 			if (ServiceType_href && !this.#allowedServiceTypes.has(ServiceType_href))
 				errs.addError({
 					code: "SL164",
 					message: `service ${thisServiceId.quote()} has an invalid ${dvbi.e_ServiceType.elementize()} (${ServiceType_href})`,
 					fragment: ServiceType,
 					key: `invalid ${dvbi.a_href.attribute(dvbi.e_ServiceType)}`,
-				});
+				})
 		}
 
 		// check <ServiceDescription>
@@ -2251,38 +2263,34 @@ export default class ServiceListCheck {
 			"***",
 			errs,
 			"SL170"
-		);
+		)
 
 		// check <RecordingInfo>
-		const RecordingInfo = service.getAnyNs(dvbi.e_RecordingInfo);
+		const RecordingInfo = service.getAnyNs(dvbi.e_RecordingInfo)
 		if (RecordingInfo) {
-			const RI_href = RecordingInfo.attrAnyNsValueOr(dvbi.a_href);
+			const RI_href = RecordingInfo.attrAnyNsValueOr(dvbi.a_href)
 			if (RI_href && !this.#RecordingInfoCSvalues.has(RI_href))
-			errs.addError({
-				code: "SL180",
-				message: `invalid ${dvbi.e_RecordingInfo.elementize()} value ${RI_href.quote()} for service ${thisServiceId} all nodes in the CS are used`,
-				fragment: RecordingInfo,
-				key: `invalid ${dvbi.a_href.attribute(dvbi.e_RecordingInfo)}`,
-			});
+				errs.addError({
+					code: "SL180",
+					message: `invalid ${dvbi.e_RecordingInfo.elementize()} value ${RI_href.quote()} for service ${thisServiceId} all nodes in the CS are used`,
+					fragment: RecordingInfo,
+					key: `invalid ${dvbi.a_href.attribute(dvbi.e_RecordingInfo)}`,
+				})
 		}
 
 		// check <ContentGuideSource>
-		const sCG = service.getAnyNs(dvbi.e_ContentGuideSource);
-		if (sCG) 
-			this.#validateAContentGuideSource(
-				sCG, 
-				`${dvbi.e_ContentGuideSource.elementize()} in service ${thisServiceId}`, 
-				documentInfo, errs, "SL190");
+		const sCG = service.getAnyNs(dvbi.e_ContentGuideSource)
+		if (sCG) this.#validateAContentGuideSource(sCG, `${dvbi.e_ContentGuideSource.elementize()} in service ${thisServiceId}`, documentInfo, errs, "SL190")
 
 		//check <ContentGuideSourceRef>
-		const sCGref = service.getAnyNs(dvbi.e_ContentGuideSourceRef);
+		const sCGref = service.getAnyNs(dvbi.e_ContentGuideSourceRef)
 		if (sCGref && !documentInfo.ContentGuideSourceIDs.has(sCGref.content))
 			errs.addError({
 				code: "SL200",
 				message: `content guide reference ${sCGref.content.quote()} for service ${thisServiceId.quote()} not specified`,
 				fragment: sCGref,
 				key: "unspecified content guide source",
-			});
+			})
 
 		if (this.#content_guide_validator != undefined && currentRequest().traverse) {
 			const myContentGuide = sCG ?? this.#getContentGuideById(service.parent as XmlElement, sCGref?.content) ?? this.#getDefaultContentGuide(service.parent as XmlElement)
@@ -2306,25 +2314,27 @@ export default class ServiceListCheck {
 					mEpisodes_type: myContentGuide.getAnyNs(dvbi.e_MoreEpisodesEndpoint)?.attrAnyNsValueOr(dvbi.a_contentType) ?? undefined,
 				}
 
-				const useRef = uID && uID.parent ? (uID.parent as XmlElement).getAnyNs(dvbi.e_ContentGuideServiceRef)?.content: null
+				const useRef = uID && uID.parent ? (uID.parent as XmlElement).getAnyNs(dvbi.e_ContentGuideServiceRef)?.content : null
 				const serviceID = useRef || (uID ? uID.content : null)
 
 				// check now/next via ScheduleInfoEndpoint
 				if (siEpURL && serviceID) {
 					const NowNextURL = withImageVariant(`${siEpURL}?sid=${serviceID}&now_next=true`)
 					const cg_errors = nestedTraversal(errs, NowNextURL, CG_REQUEST_SCHEDULE_NOWNEXT, "Now/Next")
-					if (cg_errors) this.#content_guide_validator.validateContentGuide(
-						myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
-						NowNextURL, 
-						CG_REQUEST_SCHEDULE_NOWNEXT, 
-						cg_errors, 
-						{ ...cgOptions })
+					if (cg_errors)
+						this.#content_guide_validator.validateContentGuide(
+							myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!,
+							NowNextURL,
+							CG_REQUEST_SCHEDULE_NOWNEXT,
+							cg_errors,
+							{ ...cgOptions }
+						)
 				}
 
 				// check timestamp filtered schedule via ScheduleInfoEndpoint
 				if (siEpURL) {
 					const today = Temporal.Now.plainDateISO()
-					const start_of_today = Temporal.ZonedDateTime.from({day: today.day, month: today.month, year: today.year, timeZone: "UTC"})
+					const start_of_today = Temporal.ZonedDateTime.from({ day: today.day, month: today.month, year: today.year, timeZone: "UTC" })
 
 					// A177r8 - the programme guide should be available for 28 days before and 28 days after today.
 					// a market can need fewer (or more): German service lists only need 7 days before and 7 days after today (issue #119, #139 DE-1)
@@ -2334,24 +2344,25 @@ export default class ServiceListCheck {
 					// only requested once
 					const { coverage, first } = scheduleCoverage(currentValidation() ?? {}, siEpURL, serviceID ?? "", start_of_today.epochMilliseconds, daysBefore, daysAfter)
 					coverage.usedBy(thisServiceId)
-					for (let test_day=-daysBefore; test_day<=daysAfter; test_day++) {
-						const start_of_day = start_of_today.add({days: test_day})
-						for (let start_hour=0; start_hour<24; start_hour+=6) {
-							
-							const start=start_of_day.add({hours: start_hour})
-							const end=start_of_day.add({hours: start_hour+6})
+					for (let test_day = -daysBefore; test_day <= daysAfter; test_day++) {
+						const start_of_day = start_of_today.add({ days: test_day })
+						for (let start_hour = 0; start_hour < 24; start_hour += 6) {
+							const start = start_of_day.add({ hours: start_hour })
+							const end = start_of_day.add({ hours: start_hour + 6 })
 							const start_sec = start.epochMilliseconds / 1000
 							const end_sec = end.epochMilliseconds / 1000
 
 							// inclusive=true also asks for the events that started before the window (A177r8 clause 6.5.2.2)
 							const TimestampInterval = withImageVariant(`${siEpURL}?sid=${serviceID}&start=${start_sec}&end=${end_sec}&inclusive=true`)
 							const cg_errors = nestedTraversal(errs, TimestampInterval, CG_REQUEST_SCHEDULE_TIME, `Timestamp filtered schedule: ${start}-${end}`)
-							if (cg_errors) this.#content_guide_validator.validateContentGuide(
-								myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
-								TimestampInterval, 
-								CG_REQUEST_SCHEDULE_TIME, 
-								cg_errors, 
-								{ ...cgOptions, scheduleWindow: first ? coverage.window(start.epochMilliseconds, end.epochMilliseconds) : undefined })
+							if (cg_errors)
+								this.#content_guide_validator.validateContentGuide(
+									myContentGuide.getAnyNs(dvbi.e_ScheduleInfoEndpoint)!.getAnyNs(dvbi.e_URI)!,
+									TimestampInterval,
+									CG_REQUEST_SCHEDULE_TIME,
+									cg_errors,
+									{ ...cgOptions, scheduleWindow: first ? coverage.window(start.epochMilliseconds, end.epochMilliseconds) : undefined }
+								)
 						}
 					}
 					// once the windows have been validated (deferred work completes in the order it is registered). A schedule
@@ -2361,39 +2372,41 @@ export default class ServiceListCheck {
 				// valudate boxset categories via GroupInfoEndpoint, either global or with service id specified
 				if (giEpURL) {
 					if (serviceID) {
-//						const BSCategoriesSvcURL = `${giEpURL}categories?sid=${serviceID}&page_size=all`
+						//						const BSCategoriesSvcURL = `${giEpURL}categories?sid=${serviceID}&page_size=all`
 						const BSCategoriesSvcURL = withImageVariant(`${giEpURL}categories?sid=${serviceID}`)
 						const cg_errors = nestedTraversal(errs, BSCategoriesSvcURL, CG_REQUEST_BS_CATEGORIES, `Boxset Categories for ${serviceID}`)
-						if (cg_errors) this.#content_guide_validator.validateContentGuide(
-							myContentGuide.getAnyNs(dvbi.e_GroupInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
-							BSCategoriesSvcURL, 
-							CG_REQUEST_BS_CATEGORIES, 
-							cg_errors, 
-							{ ...cgOptions })
+						if (cg_errors)
+							this.#content_guide_validator.validateContentGuide(
+								myContentGuide.getAnyNs(dvbi.e_GroupInfoEndpoint)!.getAnyNs(dvbi.e_URI)!,
+								BSCategoriesSvcURL,
+								CG_REQUEST_BS_CATEGORIES,
+								cg_errors,
+								{ ...cgOptions }
+							)
 					}
 
-//					const BSCategoriesAllURL = `${giEpURL}categories&page_size=all`
+					//					const BSCategoriesAllURL = `${giEpURL}categories&page_size=all`
 					const BSCategoriesAllURL = withImageVariant(`${giEpURL}categories`)
 					const cg_errors = nestedTraversal(errs, BSCategoriesAllURL, CG_REQUEST_BS_CATEGORIES, "Boxset Categories for all services")
-					if (cg_errors) this.#content_guide_validator.validateContentGuide(
-						myContentGuide.getAnyNs(dvbi.e_GroupInfoEndpoint)!.getAnyNs(dvbi.e_URI)!, 
-						BSCategoriesAllURL, 
-						CG_REQUEST_BS_CATEGORIES, 
-						cg_errors, 
-						{ ...cgOptions })
+					if (cg_errors)
+						this.#content_guide_validator.validateContentGuide(
+							myContentGuide.getAnyNs(dvbi.e_GroupInfoEndpoint)!.getAnyNs(dvbi.e_URI)!,
+							BSCategoriesAllURL,
+							CG_REQUEST_BS_CATEGORIES,
+							cg_errors,
+							{ ...cgOptions }
+						)
 				}
 			}
 		}
 
 		// check <AdditionalServiceParameters>
-		service.forEachNamedChildElement(dvbi.e_AdditionalServiceParameters, (AdditionalParams) =>
-			CheckExtension(AdditionalParams, EXTENSION_LOCATION_SERVICE_ELEMENT, errs, "SL211")
-		);
+		service.forEachNamedChildElement(dvbi.e_AdditionalServiceParameters, (AdditionalParams) => CheckExtension(AdditionalParams, EXTENSION_LOCATION_SERVICE_ELEMENT, errs, "SL211"))
 
 		// check <NVOD>
-		const NVOD = service.getAnyNs(dvbi.e_NVOD);
+		const NVOD = service.getAnyNs(dvbi.e_NVOD)
 		if (NVOD) {
-			const NVOD_mode = NVOD.attrAnyNsValueOr(dvbi.a_mode);
+			const NVOD_mode = NVOD.attrAnyNsValueOr(dvbi.a_mode)
 			if (NVOD_mode && NVOD_mode == dvbi.NVOD_MODE_REFERENCE) {
 				if (NVOD.attrAnyNs(dvbi.a_reference))
 					errs.addError({
@@ -2401,21 +2414,21 @@ export default class ServiceListCheck {
 						message: `${dvbi.a_reference.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_REFERENCE.quote()}`,
 						fragment: NVOD,
 						key: "unallowed attribute",
-					});
+					})
 				if (NVOD.attrAnyNs(dvbi.a_offset))
 					errs.addError({
 						code: "SL222",
 						message: `${dvbi.a_offset.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_REFERENCE.quote()}`,
 						fragment: NVOD,
 						key: "unallowed attribute",
-					});
+					})
 			}
 			if (NVOD_mode && NVOD_mode == dvbi.NVOD_MODE_TIMESHIFTED) {
-				checkAttributes(NVOD, [dvbi.a_mode, dvbi.a_reference], [dvbi.a_offset], dvbiEA.NVOD, errs, "SL223");
+				checkAttributes(NVOD, [dvbi.a_mode, dvbi.a_reference], [dvbi.a_offset], dvbiEA.NVOD, errs, "SL223")
 
-				const ServiceList = (service as XmlElement).parent;
+				const ServiceList = (service as XmlElement).parent
 
-				const NVOD_reference = NVOD.attrAnyNsValueOr(dvbi.a_reference);
+				const NVOD_reference = NVOD.attrAnyNsValueOr(dvbi.a_reference)
 				if (NVOD_reference) {
 					if (!isTAGURI(NVOD_reference)) {
 						errs.addError({
@@ -2423,7 +2436,7 @@ export default class ServiceListCheck {
 							message: `${NVOD_reference.quote()} is not a TAG URI`,
 							fragment: NVOD,
 							key: "NVOD timeshift",
-						});
+						})
 					}
 					if (!isASCII(NVOD_reference)) {
 						errs.addError({
@@ -2431,18 +2444,18 @@ export default class ServiceListCheck {
 							message: `${dvbi.a_reference.attribute(NVOD.name)} contains non-ASCII characters`,
 							fragment: NVOD,
 							key: "NVOD timeshift",
-						});
+						})
 					}
 
 					// check to see if there is a service whose <UniqueIdentifier> equals NVOD@reference and has a NVOD@mode==reference
 					let s2 = 0,
 						service2,
-						referredService = null;
-					
+						referredService = null
+
 					while (ServiceList && (service2 = (ServiceList as XmlElement).getAnyNs(dvbi.e_Service, ++s2)) != null && !referredService) {
-						const ui = service2.getAnyNs(dvbi.e_UniqueIdentifier);
+						const ui = service2.getAnyNs(dvbi.e_UniqueIdentifier)
 						if (ui?.content == NVOD_reference) {
-							referredService = service2;
+							referredService = service2
 						}
 					}
 					if (!referredService)
@@ -2451,66 +2464,64 @@ export default class ServiceListCheck {
 							message: `no service found with ${dvbi.e_UniqueIdentifier.elementize()}=${NVOD_reference.quote()}`,
 							fragment: NVOD,
 							key: "NVOD timeshift",
-						});
+						})
 					else {
-						const refNVOD = referredService.getAnyNs(dvbi.e_NVOD);
+						const refNVOD = referredService.getAnyNs(dvbi.e_NVOD)
 						if (!refNVOD)
 							errs.addError({
 								code: "SL225b",
 								message: `service ${NVOD_reference} has no ${dvbi.e_NVOD.elementize()} information`,
 								fragment: NVOD,
 								key: "not NVOD",
-							});
+							})
 						else {
-							const refNVOD_mode = refNVOD.attrAnyNsValueOr(dvbi.a_mode);
+							const refNVOD_mode = refNVOD.attrAnyNsValueOr(dvbi.a_mode)
 							if (refNVOD_mode && refNVOD_mode != dvbi.NVOD_MODE_REFERENCE)
 								errs.addError({
 									code: "SL225c",
 									message: `service ${NVOD_reference} is not defined as an NVOD reference`,
 									fragment: NVOD,
 									key: "not NVOD",
-								});
+								})
 						}
 					}
 				}
 			}
-			const svcType = service.getAnyNs(dvbi.e_ServiceType);
+			const svcType = service.getAnyNs(dvbi.e_ServiceType)
 			const svcType_href = svcType?.attrAnyNsValueOr(dvbi.a_href)
-			if (svcType && svcType_href 
-					&& !svcType_href.endsWith("linear")
-					&& !svcType_href.endsWith("linear-radio"))
+			if (svcType && svcType_href && !svcType_href.endsWith("linear") && !svcType_href.endsWith("linear-radio"))
 				// this is a but of a hack, but sufficient to determine linear service type
 				errs.addError({
 					code: "SL227",
 					message: `${dvbi.a_href.attribute(dvbi.e_ServiceType)} must be linear for NVOD reference or timeshifted services`,
 					fragments: [NVOD, svcType],
 					key: `invalid ${dvbi.e_ServiceType}`,
-				});
+				})
 		}
 
 		// check <Prominence>
-		const ProminenceList = service.getAnyNs(dvbi.e_ProminenceList);
+		const ProminenceList = service.getAnyNs(dvbi.e_ProminenceList)
 		if (ProminenceList) {
-			const	known: string[] = [];
+			const known: string[] = []
 			ProminenceList.forEachNamedChildElement(dvbi.e_Prominence, (PE) => {
 				// if @region is used, it must be in the RegionList
-				const PE_region = PE.attrAnyNsValueOr(dvbi.a_region);
+				const PE_region = PE.attrAnyNsValueOr(dvbi.a_region)
 				if (PE_region) {
-					const found = documentInfo.knownRegionIDs.find((r) => r.region == PE_region);
+					const found = documentInfo.knownRegionIDs.find((r) => r.region == PE_region)
 					if (found === undefined)
 						errs.addError({
 							code: "SL230",
 							message: `regionID ${PE_region.quote()} not specified in ${dvbi.e_RegionList.elementize()}`,
 							fragment: PE,
 							key: keys.k_InvalidRegion,
-						});
-					else found.used = true;
+						})
+					else found.used = true
 				}
 				// if @country and @region are used, they must be per the region list
 
-				const PE_country = PE.attrAnyNsValueOr(dvbi.a_country);
+				const PE_country = PE.attrAnyNsValueOr(dvbi.a_country)
 				if (PE_country && PE_region) {
-					const found = documentInfo.knownRegionIDs.find((r) => r.region == PE_region);
+					const found = documentInfo.knownRegionIDs.find((r) => r.region == PE_region)
 					if (found !== undefined && HasProperty(found, "countries")) {
 						if (found.countries.length) {
 							if (found.countries.find((c) => c == PE_country) === undefined)
@@ -2519,8 +2530,8 @@ export default class ServiceListCheck {
 									message: `regionID ${PE_region.quote()} not specified for country ${PE_country.quote()} in ${dvbi.e_RegionList.elementize()}`,
 									fragment: PE,
 									key: keys.k_InvalidRegion,
-								});
-							else found.used = true;
+								})
+							else found.used = true
 						}
 					}
 				}
@@ -2531,50 +2542,51 @@ export default class ServiceListCheck {
 						message: InvalidCountryCode(PE_country, null, `service ${thisServiceId.quote()}`),
 						fragment: PE,
 						key: keys.k_InvalidCountryCode,
-					});
+					})
 				}
 				// for exact match
-				const PE_ranking = PE.attrAnyNsValueOr(dvbi.a_ranking);
-				const hash1 = `c:${PE_country || "**"} re:${PE_region|| "**"}  ra:${PE_ranking|| "**"}`;
-				if (!known.includes(hash1)) known.push(hash1);
+				const PE_ranking = PE.attrAnyNsValueOr(dvbi.a_ranking)
+				const hash1 = `c:${PE_country || "**"} re:${PE_region || "**"}  ra:${PE_ranking || "**"}`
+				if (!known.includes(hash1)) known.push(hash1)
 				else {
 					const country = `${PE_country ? `country:${PE_country}` : ""}`,
 						region = `${PE_region ? `region:${PE_region}` : ""}`,
-						ranking = `${PE_ranking ? `ranking:${PE_ranking}` : ""}`;
+						ranking = `${PE_ranking ? `ranking:${PE_ranking}` : ""}`
 					errs.addError({
 						code: "SL233",
 						message: `duplicate ${dvbi.e_Prominence.elementize()} ${country.length || region.length || ranking.length ? "for" : ""} ${country} ${region} ${ranking}`,
 						fragment: PE,
 						key: `duplicate ${dvbi.e_Prominence}`,
-					});
+					})
 				}
 				// for multiple @ranking in same country/region pair
 				if (PE_ranking) {
-					const hash2 = `c:${PE_country || "**"} re:${PE_region || "**"}`;
-					if (!known.includes(hash2)) known.push(hash2);
+					const hash2 = `c:${PE_country || "**"} re:${PE_region || "**"}`
+					if (!known.includes(hash2)) known.push(hash2)
 					else {
 						const country = `${PE_country ? `country:${PE_country}` : ""}`,
-							region = `${PE_region ? `region:${PE_region}` : ""}`;
+							region = `${PE_region ? `region:${PE_region}` : ""}`
 						errs.addError({
 							code: "SL234",
 							message: `multiple ${dvbi.a_ranking.attribute()} ${country.length || region.length ? "for" : ""} ${country} ${region}`,
 							fragment: PE,
 							key: `duplicate ${dvbi.e_Prominence}`,
-						});
+						})
 					}
 				}
-			});
+			})
 		}
 
 		// check <ParentalRating>
-		const ParentalRating = service.getAnyNs(dvbi.e_ParentalRating);
+		const ParentalRating = service.getAnyNs(dvbi.e_ParentalRating)
 		if (ParentalRating) {
-			const foundCountries = new Set<string>();
-			let noCountrySpecified = false;
+			const foundCountries = new Set<string>()
+			let noCountrySpecified = false
 			ParentalRating.forEachNamedChildElement(dvbi.e_MinimumAge, (MinimumAge) => {
-				const MinimumAge_countryCodes = MinimumAge.attrAnyNsValueOr(dvbi.a_countryCodes);
+				const MinimumAge_countryCodes = MinimumAge.attrAnyNsValueOr(dvbi.a_countryCodes)
 				if (MinimumAge_countryCodes) {
-					MinimumAge_countryCodes.toUpperCase().split(",")
+					MinimumAge_countryCodes.toUpperCase()
+						.split(",")
 						.forEach((country) => {
 							if (!this.#knownCountries.isISO3166code(country))
 								errs.addError({
@@ -2582,7 +2594,7 @@ export default class ServiceListCheck {
 									message: `invalid country code (${country}) specified`,
 									key: keys.k_InvalidCountryCode,
 									fragment: MinimumAge,
-								});
+								})
 							if (DuplicatedValue(foundCountries, country))
 								errs.addError({
 									code: "SL252",
@@ -2591,8 +2603,8 @@ export default class ServiceListCheck {
 									fragment: MinimumAge,
 									clause: "A177 Table 37f",
 									description: `A maximum of one ${dvbi.e_MinimumAge} shall be defined per country`,
-								});
-						});
+								})
+						})
 				} else {
 					if (noCountrySpecified)
 						errs.addError({
@@ -2600,21 +2612,20 @@ export default class ServiceListCheck {
 							key: "duplicated country",
 							fragment: MinimumAge,
 							message: "a default minimum age is already specified for this service",
-						});
-					else noCountrySpecified = true;
+						})
+					else noCountrySpecified = true
 				}
-			});
+			})
 		}
 	}
 
 	/*private*/ #ValidateRequirements(Requires: XmlElement, errs: ErrorList, errCode: string) {
-		if (!parameterCheck("ValidateRequirements", Requires, dvbi.e_Requires, errs, `${errCode}-a`)) return;
+		if (!parameterCheck("ValidateRequirements", Requires, dvbi.e_Requires, errs, `${errCode}-a`)) return
 
-		const Delivery = Requires.getAnyNs(dvbisld.e_Delivery);
-		if (Delivery)
-			CheckDelivery(Delivery, SL_SchemaVersion(Requires.documentNamespace()), this.#allowedApplicationTypes, errs, `${errCode}-10`);
+		const Delivery = Requires.getAnyNs(dvbisld.e_Delivery)
+		if (Delivery) CheckDelivery(Delivery, SL_SchemaVersion(Requires.documentNamespace()), this.#allowedApplicationTypes, errs, `${errCode}-10`)
 
-		const extraCaps = Requires.attrAnyNsValueOr(dvbi.a_extraCapabilities);
+		const extraCaps = Requires.attrAnyNsValueOr(dvbi.a_extraCapabilities)
 		if (extraCaps)
 			extraCaps.split(" ").forEach((capability) => {
 				if (!this.#allowedAudioSchemes.has(capability) && !this.#allowedVideoSchemes.has(capability) && !KnownDRMScheme(capability)) {
@@ -2624,21 +2635,20 @@ export default class ServiceListCheck {
 						line: Requires.line,
 						message: `the value ${capability.quote()} is not a term from the audio codecs scheme or the video codecs scheme or a known DRM System identifier`,
 						key: "unknown capability",
-					});
+					})
 				}
-			});
+			})
 	}
 
-
-	/*private*/ #doSchemaVerification(ServiceList: XmlDocument, errs: ErrorList, errCode: string, report_schema_version: boolean = true) : boolean {
+	/*private*/ #doSchemaVerification(ServiceList: XmlDocument, errs: ErrorList, errCode: string, report_schema_version: boolean = true): boolean {
 		// a market can have its own schema for the revision (issue #119)
-		const x = SL_GetSchema(ServiceList.root.namespaceUri, currentMarket(SL_SchemaVersion(ServiceList.root.namespaceUri)));
+		const x = SL_GetSchema(ServiceList.root.namespaceUri, currentMarket(SL_SchemaVersion(ServiceList.root.namespaceUri)))
 		if (x && x.schema) {
-			SchemaCheck(ServiceList, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(ServiceList.root.namespaceUri)}`);
-			if (report_schema_version) SchemaVersionCheck(ServiceList, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(ServiceList.root.namespaceUri)));
-			return true;
+			SchemaCheck(ServiceList, x.schema, x.filename, errs, `${errCode}:${SL_SchemaVersion(ServiceList.root.namespaceUri)}`)
+			if (report_schema_version) SchemaVersionCheck(ServiceList, x.status, errs, `${errCode}:`, newestPermitted(SL_SchemaVersion(ServiceList.root.namespaceUri)))
+			return true
 		}
-		return false;
+		return false
 	}
 
 	/**
@@ -2665,52 +2675,52 @@ export default class ServiceListCheck {
 	 * @param {ErrorList}  errs         the results of the service list
 	 */
 	/*private*/ #checkRequiredImageVariants(ServiceList: XmlElement, documentUrl: string | undefined, errs: ErrorList): void {
-		const required = currentMarket(SL_SchemaVersion(ServiceList.documentNamespace())).parameters.imageVariants.required ?? [];
-		if (required.length == 0) return;
-		const market = currentRequest().market;
-		const MARKET = "market";
+		const required = currentMarket(SL_SchemaVersion(ServiceList.documentNamespace())).parameters.imageVariants.required ?? []
+		if (required.length == 0) return
+		const market = currentRequest().market
+		const MARKET = "market"
 		// the services of a service list, and the service logos of each in its <Service> (as for serviceLogoRequired)
 		const servicesOf = (list: XmlElement) => {
-			const services = new Map<string, { service: XmlElement; logos: string[] }>();
+			const services = new Map<string, { service: XmlElement; logos: string[] }>()
 			for (const name of [dvbi.e_Service, dvbi.e_TestService])
 				list.forEachNamedChildElement(name, (service) => {
-					const id = service.getAnyNs(dvbi.e_UniqueIdentifier)?.content.trim();
-					if (!id) return;
-					const logos: string[] = [];
+					const id = service.getAnyNs(dvbi.e_UniqueIdentifier)?.content.trim()
+					if (!id) return
+					const logos: string[] = []
 					service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
-						const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated);
-						if (!HowRelated || !validServiceLogo(HowRelated)) return;
+						const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
+						if (!HowRelated || !validServiceLogo(HowRelated)) return
 						RelatedMaterial.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) =>
 							MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
-								if (MediaUri.content.trim().length > 0) logos.push(MediaUri.content.trim());
+								if (MediaUri.content.trim().length > 0) logos.push(MediaUri.content.trim())
 							})
-						);
-					});
-					services.set(id, { service, logos });
-				});
-			return services;
-		};
-		const services = servicesOf(ServiceList);
-		const withLogos = [...services.entries()].filter(([, s]) => s.logos.length > 0);
+						)
+					})
+					services.set(id, { service, logos })
+				})
+			return services
+		}
+		const services = servicesOf(ServiceList)
+		const withLogos = [...services.entries()].filter(([, s]) => s.logos.length > 0)
 		// there is nothing to compare when no service has a service logo (serviceLogoRequired reports that)
-		if (withLogos.length == 0) return;
+		if (withLogos.length == 0) return
 		if (!documentUrl || !isHTTPURL(documentUrl)) {
 			// without the URL of the service list, it cannot be requested in the variants (REQ001, issue #163)
-			reportNoRequest([`the service list in the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires (MKT014-MKT016)`], ServiceList, errs);
-			return;
+			reportNoRequest([`the service list in the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires (MKT014-MKT016)`], ServiceList, errs)
+			return
 		}
-		const imagesChecked = currentFetchPolicy().checkImages && currentRequest().images != "no";
+		const imagesChecked = currentFetchPolicy().checkImages && currentRequest().images != "no"
 		// the colour checks of the service logos of each variant (issue #179)
-		const colours = imagesChecked && imageColours(currentRequest().images);
-		const validation = currentValidation();
+		const colours = imagesChecked && imageColours(currentRequest().images)
+		const validation = currentValidation()
 		const own = urlImageVariant(documentUrl),
-			base = withoutImageVariant(documentUrl);
+			base = withoutImageVariant(documentUrl)
 		// the service logos of each service in each variant, to compare the light and dark ones (IMV010)
-		const logosByVariant = new Map<string, Map<string, string[]>>();
-		if (own) logosByVariant.set(own, new Map(withLogos.map(([id, s]) => [id, s.logos])));
+		const logosByVariant = new Map<string, Map<string, string[]>>()
+		if (own) logosByVariant.set(own, new Map(withLogos.map(([id, s]) => [id, s.logos])))
 
 		for (const variant of required.filter((v) => v != own)) {
-			const url = withImageVariant(base, variant);
+			const url = withImageVariant(base, variant)
 			deferRetrieval(
 				() => safeFetch(url),
 				async ({ response, error }) => {
@@ -2720,79 +2730,79 @@ export default class ServiceListCheck {
 							message: `the service list requested with the image variant ${variant.quote()} (${url}) ${reason}, but the market ${market} requires the service logos in it`,
 							line: ServiceList.line,
 							key: MARKET,
-						});
-					if (!response || !response.ok) return refused(response ? `was answered with ${response.status} ${response.statusText}` : `could not be retrieved: ${error}`);
-					using SL = SchemaLoad(response.text(), new ErrorList(), "MKT015");
-					if (!SL || SL.root.name != dvbi.e_ServiceList) return refused("is not a service list");
-					const inVariant = servicesOf(SL.root as XmlElement);
-					logosByVariant.set(variant, new Map([...inVariant].map(([id, s]) => [id, s.logos])));
-					const checked = new Set<string>();
+						})
+					if (!response || !response.ok) return refused(response ? `was answered with ${response.status} ${response.statusText}` : `could not be retrieved: ${error}`)
+					using SL = SchemaLoad(response.text(), new ErrorList(), "MKT015")
+					if (!SL || SL.root.name != dvbi.e_ServiceList) return refused("is not a service list")
+					const inVariant = servicesOf(SL.root as XmlElement)
+					logosByVariant.set(variant, new Map([...inVariant].map(([id, s]) => [id, s.logos])))
+					const checked = new Set<string>()
 					for (const [id, { service }] of withLogos) {
-						const logos = inVariant.get(id)?.logos ?? [];
+						const logos = inVariant.get(id)?.logos ?? []
 						if (logos.length == 0)
 							errs.addError({
 								code: "MKT014",
 								message: `service ${id.quote()} has a service logo, but none in the image variant ${variant.quote()}${inVariant.has(id) ? "" : " (the service is not in the service list of that variant)"}, which the market ${market} requires`,
 								line: service.line,
 								key: MARKET,
-							});
-						if (!imagesChecked) continue;
+							})
+						if (!imagesChecked) continue
 						// the service logos of the variant, each retrieved once in the validation
 						// an inline (data:) logo of the variant needs no retrieval: its header, and with the colour checks its pixels,
 						// are checked against the variant (issue #179)
 						for (const logo of logos.filter((l) => isDataURI(l) && !checked.has(l))) {
-							checked.add(logo);
-							const content = inlineDataOf(logo);
-							if (!content) continue;
-							const where = `the inline service logo of service ${id.quote()}`;
+							checked.add(logo)
+							const content = inlineDataOf(logo)
+							if (!content) continue
+							const where = `the inline service logo of service ${id.quote()}`
 							const info = readImageInfo(content),
-								pixels = colours ? await measurePixels(content) : undefined;
-							checkImageVariant(info, where, service, errs, variant);
-							if (pixels) checkImagePixels(pixels, where, service, errs, variant);
-							recordInlineImage(info, pixels, { document: url });
+								pixels = colours ? await measurePixels(content) : undefined
+							checkImageVariant(info, where, service, errs, variant)
+							if (pixels) checkImagePixels(pixels, where, service, errs, variant)
+							recordInlineImage(info, pixels, { document: url })
 						}
 						for (const logo of logos.filter((l) => isHTTPURL(l) && !checked.has(l))) {
-							checked.add(logo);
-							const outcome = await retrieveResource(logo, validation, false, true, colours);
-							recordImage(logo, outcome, { document: url });
+							checked.add(logo)
+							const outcome = await retrieveResource(logo, validation, false, true, colours)
+							recordImage(logo, outcome, { document: url })
 							if (!outcome.ok || !outcome.image)
 								errs.addError({
 									code: "MKT016",
 									message: `the service logo ${logo} of service ${id.quote()} in the image variant ${variant.quote()} could not be retrieved: ${outcome.error ?? `${outcome.status} ${outcome.statusText}`}`,
 									line: service.line,
 									key: MARKET,
-								});
+								})
 							else {
-								checkImageVariant(outcome.image, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant);
-								if (outcome.pixels) checkImagePixels(outcome.pixels, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant);
+								checkImageVariant(outcome.image, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant)
+								if (outcome.pixels) checkImagePixels(outcome.pixels, `the service logo ${logo} of service ${id.quote()}`, service, errs, variant)
 							}
 						}
 					}
 				}
-			);
+			)
 		}
 		// a service's light and dark logos of the same shape are not the same image (IMV010, issue #179): compared once every
 		// variant has been retrieved, by URL, and by the content digest of the retrieved logos
 		if (colours)
 			deferTask(async () => {
 				for (const [light, lights] of logosByVariant) {
-					if (!light.endsWith("_colour_light")) continue;
+					if (!light.endsWith("_colour_light")) continue
 					const dark = light.replace(/_colour_light$/, "_colour_dark"),
-						darks = logosByVariant.get(dark);
-					if (!darks) continue;
+						darks = logosByVariant.get(dark)
+					if (!darks) continue
 					for (const [id, { service }] of withLogos) {
 						const l = lights.get(id) ?? [],
-							d = darks.get(id) ?? [];
-						if (l.length == 0 || d.length == 0) continue;
+							d = darks.get(id) ?? []
+						if (l.length == 0 || d.length == 0) continue
 						// the digest of a logo: retrieved, or of the data of an inline logo
 						const digest = async (logo: string) => {
-							if (isHTTPURL(logo)) return (await retrieveResource(logo, validation, false, true, true)).digests?.sha256;
-							const content = isDataURI(logo) ? inlineDataOf(logo) : undefined;
-							return content ? digestsOf(content).sha256 : undefined;
-						};
-						const lightDigests = new Set((await Promise.all(l.map(digest))).filter((x): x is string => x != undefined));
-						let same = l.some((logo) => d.includes(logo));
-						for (const logo of d) if (!same && lightDigests.has((await digest(logo)) ?? "")) same = true;
+							if (isHTTPURL(logo)) return (await retrieveResource(logo, validation, false, true, true)).digests?.sha256
+							const content = isDataURI(logo) ? inlineDataOf(logo) : undefined
+							return content ? digestsOf(content).sha256 : undefined
+						}
+						const lightDigests = new Set((await Promise.all(l.map(digest))).filter((x): x is string => x != undefined))
+						let same = l.some((logo) => d.includes(logo))
+						for (const logo of d) if (!same && lightDigests.has((await digest(logo)) ?? "")) same = true
 						if (same)
 							errs.addError({
 								type: WARNING,
@@ -2801,31 +2811,31 @@ export default class ServiceListCheck {
 								line: service.line,
 								key: MARKET,
 								clause: "A177r8 clause 5.2.8.2.1",
-							});
+							})
 					}
 				}
-			});
+			})
 	}
 
-	/*public*/ async doValidateServiceList(SLtext: string, errs: ErrorList, options: SL_Validator_Options = {}) : Promise<void> {
-		this.#numRequests++;
+	/*public*/ async doValidateServiceList(SLtext: string, errs: ErrorList, options: SL_Validator_Options = {}): Promise<void> {
+		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
-		using scope = ValidationScope.open(options);
+		using scope = ValidationScope.open(options)
 		// the choices of the whole validation: for a traversed service list, those of the validation that traversed into it
-		const request = currentRequest();
+		const request = currentRequest()
 		if (!SLtext) {
 			errs.addError({
 				type: APPLICATION,
 				code: "SL000",
 				message: "doValidateServiceList() called with SLtext==null",
-			});
-			return;
+			})
+			return
 		}
 
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
-		using SL = SchemaLoad(SLtext, errs, "SL001");
-		if (!SL) return;
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false);
+		using SL = SchemaLoad(SLtext, errs, "SL001")
+		if (!SL) return
+		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (SL.root.name !== dvbi.e_ServiceList) {
 			errs.addError({
@@ -2835,8 +2845,8 @@ export default class ServiceListCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.5.1",
 				description: `the root element of the service list XML instance document must be ${dvbi.e_ServiceList.elementize()}`,
-			});
-			return;
+			})
+			return
 		}
 
 		if (!SL.root.namespaceUri) {
@@ -2847,20 +2857,20 @@ export default class ServiceListCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.4.1",
 				description: `the namespace for ${dvbi.e_ServiceList.elementize()} is required to ensure appropriate syntax and semantic checking`,
-			});
-			return;
+			})
+			return
 		}
 
-		const ns = SL.root.namespaceUri;
+		const ns = SL.root.namespaceUri
 		// the market settings of its revision apply to the findings of the service list (issue #119)
-		setDocumentRevision(SL_SchemaVersion(ns));
+		setDocumentRevision(SL_SchemaVersion(ns))
 		// a revision that the market does not permit is reported, and the service list is not validated (decision 29)
-		if (refusedRevision(SL_SchemaVersion(ns), SL.root, errs)) return;
+		if (refusedRevision(SL_SchemaVersion(ns), SL.root, errs)) return
 		// an image variant that the revision does not define (issue #153)
-		checkImageVariantRevision(SL_SchemaVersion(ns), SL.root, errs);
+		checkImageVariantRevision(SL_SchemaVersion(ns), SL.root, errs)
 		// the Content-Type of the response it came in, when it has one (issue #172)
-		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs);
-		const documentInfo = new FoundDocumentItems(true); // collection of things we learn when parsing the service list
+		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs)
+		const documentInfo = new FoundDocumentItems(true) // collection of things we learn when parsing the service list
 
 		if (!this.#doSchemaVerification(SL as XmlDocument, errs, "SL005", request.report_schema_version)) {
 			errs.addError({
@@ -2868,29 +2878,27 @@ export default class ServiceListCheck {
 				message: `Unsupported namespace ${ns.quote()}.`,
 				key: keys.k_XSDValidation,
 				line: SL.root.line,
-			});
-			return;
+			})
+			return
 		}
-		const ServiceList = SL.root as XmlElement;
-		const slRequiredAttributes = [dvbi.a_version];
-		if (SL_SchemaVersion(ns) >= slVersions.r3) slRequiredAttributes.push(tva.a_lang);
-		if (SL_SchemaVersion(ns) >= slVersions.r6) slRequiredAttributes.push(dvbi.a_id);
-		checkAttributes(ServiceList, slRequiredAttributes, [dvbi.a_responseStatus, "schemaLocation"], dvbiEA.ServiceList, errs, "SL011");
+		const ServiceList = SL.root as XmlElement
+		const slRequiredAttributes = [dvbi.a_version]
+		if (SL_SchemaVersion(ns) >= slVersions.r3) slRequiredAttributes.push(tva.a_lang)
+		if (SL_SchemaVersion(ns) >= slVersions.r6) slRequiredAttributes.push(dvbi.a_id)
+		checkAttributes(ServiceList, slRequiredAttributes, [dvbi.a_responseStatus, "schemaLocation"], dvbiEA.ServiceList, errs, "SL011")
 
 		// check ServiceList@version
 		// validated by schema
 
 		// check ServiceList@lang
-		const ServiceList_lang = ServiceList.attrAnyNsValueOr(tva.a_lang);
-		if (ServiceList_lang)
-			ValidateLanguage(ServiceList_lang, errs, "SL012", ServiceList.line);
-
+		const ServiceList_lang = ServiceList.attrAnyNsValueOr(tva.a_lang)
+		if (ServiceList_lang) ValidateLanguage(ServiceList_lang, errs, "SL012", ServiceList.line)
 
 		// check ServiceList@responseStatus
 		// validated by schema
 
 		// check ServiceList@id
-		documentInfo.thisServiceListId = ServiceList.attrAnyNsValueOr(dvbi.a_id);
+		documentInfo.thisServiceListId = ServiceList.attrAnyNsValueOr(dvbi.a_id)
 		if (documentInfo.thisServiceListId && !validServiceListIdentifier(documentInfo.thisServiceListId))
 			errs.addError({
 				code: "SL016",
@@ -2899,8 +2907,7 @@ export default class ServiceListCheck {
 				clause: "A177 clause 5.2.2",
 				description: "Service identifiers should use a registered URI scheme, such as the 'tag' URI scheme defined in IETF RFC 4151",
 				line: ServiceList.line,
-			});
-
+			})
 
 		//check <ServiceList><StandardVersion>
 		ServiceList.forEachNamedChildElement(dvbi.e_StandardVersion, (StandardVersion) => {
@@ -2912,73 +2919,72 @@ export default class ServiceListCheck {
 					fragment: StandardVersion,
 					clause: "A177 clause 4.6.1.1",
 					description: "Specification URN that is used to indicate a compatable specification version for this service list",
-				});
-		});
+				})
+		})
 
 		//check <ServiceList><Name>
-		checkXMLLangs(dvbi.e_Name, dvbi.e_ServiceList, ServiceList, errs, "SL020");
+		checkXMLLangs(dvbi.e_Name, dvbi.e_ServiceList, ServiceList, errs, "SL020")
 
 		//check <ServiceList><ProviderName>
-		checkXMLLangs(dvbi.e_ProviderName, dvbi.e_ServiceList, ServiceList, errs, "SL021");
+		checkXMLLangs(dvbi.e_ProviderName, dvbi.e_ServiceList, ServiceList, errs, "SL021")
 
 		//check <ServiceList><Requires>
 		ServiceList.forEachNamedChildElement(dvbi.e_Requires, (Requires) => {
-			this.#ValidateRequirements(Requires, errs, "SL025");
-		});
+			this.#ValidateRequirements(Requires, errs, "SL025")
+		})
 
 		//chck <ServiceList><SignaturePolicies>
-		documentInfo.signaturePolicies = ValidateSignaturePolicies(ServiceList, errs, "SL060");
+		documentInfo.signaturePolicies = ValidateSignaturePolicies(ServiceList, errs, "SL060")
 		// references in this document, and in the documents it traverses into, are resolved against these policies
-		setSignaturePolicies(documentInfo.signaturePolicies);
+		setSignaturePolicies(documentInfo.signaturePolicies)
 
 		//check <ServiceList><LanguageList>
-		const LanguageList = ServiceList.getAnyNs(dvbi.e_LanguageList);
+		const LanguageList = ServiceList.getAnyNs(dvbi.e_LanguageList)
 		if (LanguageList) {
 			LanguageList.forEachNamedChildElement(tva.e_Language, (Language) => {
-				checkLanguage(Language.content, Language, errs, "SL030");
-				checkAttributes(Language, [], [], tvaEA.AudioLanguage, errs, "SL031");
-				const lang_lower = Language.content.toLowerCase();
-				const found = documentInfo.declaredAudioLanguages.find((el) => (el.language == lang_lower));
+				checkLanguage(Language.content, Language, errs, "SL030")
+				checkAttributes(Language, [], [], tvaEA.AudioLanguage, errs, "SL031")
+				const lang_lower = Language.content.toLowerCase()
+				const found = documentInfo.declaredAudioLanguages.find((el) => el.language == lang_lower)
 				if (found != undefined)
 					errs.addError({
 						code: "SL032",
 						message: `language ${Language.content} is already included in ${dvbi.e_LanguageList.elementize()}`,
 						fragment: Language,
 						key: "duplicate language",
-					});
-				else documentInfo.declaredAudioLanguages.push({ language: lang_lower, used: false, fragment: Language });
-			});
+					})
+				else documentInfo.declaredAudioLanguages.push({ language: lang_lower, used: false, fragment: Language })
+			})
 		}
 
 		//check <ServiceList><RelatedMaterial>
 		ServiceList.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
-			this.#validateRelatedMaterial(RelatedMaterial, "service list", SERVICE_LIST_RM, documentInfo, errs, "SL040");
-		});
+			this.#validateRelatedMaterial(RelatedMaterial, "service list", SERVICE_LIST_RM, documentInfo, errs, "SL040")
+		})
 
 		// check <ServiceList><RegionList> and remember regionID values
-		const RegionList = ServiceList.getAnyNs(dvbi.e_RegionList);
+		const RegionList = ServiceList.getAnyNs(dvbi.e_RegionList)
 		if (RegionList) {
 			// recurse the regionlist - Regions can be nested in Regions
-			RegionList.forEachNamedChildElement(dvbi.e_Region, (Region) => this.#addRegion(Region, 0, documentInfo, null, errs));
+			RegionList.forEachNamedChildElement(dvbi.e_Region, (Region) => this.#addRegion(Region, 0, documentInfo, null, errs))
 
-			const RegionList_lang = RegionList.attrAnyNsValueOr(tva.a_lang);
-			if (RegionList_lang) checkLanguage(RegionList_lang, RegionList, errs, "SL045");
+			const RegionList_lang = RegionList.attrAnyNsValueOr(tva.a_lang)
+			if (RegionList_lang) checkLanguage(RegionList_lang, RegionList, errs, "SL045")
 		}
 
 		//check <ServiceList><TargetRegion>
-		const	rBuf = new Set<string>();
+		const rBuf = new Set<string>()
 		ServiceList.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {
-			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content);
-			if (found == undefined) 
-				errs.addError(UnspecifiedTargetRegion(TargetRegion.content, "service list", "SL051", TargetRegion));
+			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content)
+			if (found == undefined) errs.addError(UnspecifiedTargetRegion(TargetRegion.content, "service list", "SL051", TargetRegion))
 			else if (!found.selectable)
 				errs.addError({
 					code: "SL052",
 					message: `${dvbi.e_TargetRegion.elementize()} ${TargetRegion.content.quote()} in ${dvbi.e_ServiceList.elementize()} is not selectable`,
 					fragment: TargetRegion,
 					key: "unselectable region",
-				});
-			else found.used = true;
+				})
+			else found.used = true
 			if (DuplicatedValue(rBuf, TargetRegion.content)) {
 				errs.addError({
 					type: WARNING,
@@ -2986,15 +2992,15 @@ export default class ServiceListCheck {
 					key: "duplicate value",
 					message: `duplicate value (${TargetRegion.content}) specified for ${dvbi.e_TargetRegion.elementize()}`,
 					fragment: TargetRegion,
-				});
+				})
 			}
-		});
+		})
 
 		// check <ServiceList><SubscriptionPackageList>
-		const SubscriptionPackageList = ServiceList.getAnyNs(dvbi.e_SubscriptionPackageList);
+		const SubscriptionPackageList = ServiceList.getAnyNs(dvbi.e_SubscriptionPackageList)
 		if (SubscriptionPackageList) {
 			SubscriptionPackageList.forEachNamedChildElement(dvbi.e_SubscriptionPackage, (SubscriptionPackage) => {
-				const pkg = localizedSubscriptionPackage(SubscriptionPackage);
+				const pkg = localizedSubscriptionPackage(SubscriptionPackage)
 
 				if (DuplicatedValue(documentInfo.declaredSubscriptionPackages, pkg))
 					errs.addError({
@@ -3002,25 +3008,23 @@ export default class ServiceListCheck {
 						message: `duplicate subscription package definition for ${pkg.quote()}`,
 						key: "duplicate subscription package",
 						fragment: SubscriptionPackage,
-					});
+					})
 
-				const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang);
-				if (SubscriptionPackage_lang) checkLanguage(SubscriptionPackage_lang, SubscriptionPackage, errs, "SL064");
-			});
+				const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang)
+				if (SubscriptionPackage_lang) checkLanguage(SubscriptionPackage_lang, SubscriptionPackage, errs, "SL064")
+			})
 		}
 
 		// <ServiceList><LCNTableList> is checked below, after the services are enumerated
 
 		//check service list <ContentGuideSourceList>
-		const CGSourceList = ServiceList.getAnyNs(dvbi.e_ContentGuideSourceList);
+		const CGSourceList = ServiceList.getAnyNs(dvbi.e_ContentGuideSourceList)
 		if (CGSourceList) {
-			let cgs = 0;
+			let cgs = 0
 			CGSourceList.forEachNamedChildElement(dvbi.e_ContentGuideSource, (CGSource) => {
-				this.#validateAContentGuideSource(CGSource, 
-					`${dvbi.e_ServiceList}.${dvbi.e_ContentGuideSourceList}.${dvbi.e_ContentGuideSource}[${++cgs}]`, 
-					documentInfo, errs, "SL070");
+				this.#validateAContentGuideSource(CGSource, `${dvbi.e_ServiceList}.${dvbi.e_ContentGuideSourceList}.${dvbi.e_ContentGuideSource}[${++cgs}]`, documentInfo, errs, "SL070")
 
-				const CGSource_CGSID = CGSource.attrAnyNsValueOr(dvbi.a_CGSID);
+				const CGSource_CGSID = CGSource.attrAnyNsValueOr(dvbi.a_CGSID)
 				if (CGSource_CGSID) {
 					if (DuplicatedValue(documentInfo.ContentGuideSourceIDs, CGSource_CGSID))
 						errs.addError({
@@ -3028,59 +3032,56 @@ export default class ServiceListCheck {
 							message: `duplicate ${dvbi.a_CGSID.attribute(dvbi.e_ContentGuideSource)} (${CGSource_CGSID}) in service list`,
 							key: `duplicate ${dvbi.a_CGSID.attribute()}`,
 							fragment: CGSource,
-						});
+						})
 				}
-			});
+			})
 
-			const CGSourceList_lang = CGSourceList.attrAnyNsValueOr(tva.a_lang);
-			if (CGSourceList_lang) checkLanguage(CGSourceList_lang, CGSourceList, errs, "SL073");
+			const CGSourceList_lang = CGSourceList.attrAnyNsValueOr(tva.a_lang)
+			if (CGSourceList_lang) checkLanguage(CGSourceList_lang, CGSourceList, errs, "SL073")
 		}
 
 		// check  elements in <ServiceList><ContentGuideSource>
-		const slGCS = ServiceList.getAnyNs(dvbi.e_ContentGuideSource);
-		if (slGCS) 
-			this.#validateAContentGuideSource(slGCS, 
-				`${dvbi.e_ServiceList}.${dvbi.e_ContentGuideSource}`, 
-				documentInfo, errs, "SL080");
+		const slGCS = ServiceList.getAnyNs(dvbi.e_ContentGuideSource)
+		if (slGCS) this.#validateAContentGuideSource(slGCS, `${dvbi.e_ServiceList}.${dvbi.e_ContentGuideSource}`, documentInfo, errs, "SL080")
 
-		errs.setW("num services", 0);
+		errs.setW("num services", 0)
 
 		// check <Service>
-		let s = 0;
+		let s = 0
 		ServiceList.forEachNamedChildElement(dvbi.e_Service, (service) => {
-			s++;
-			errs.setW("num services", s);
+			s++
+			errs.setW("num services", s)
 			this.#validateService(
 				service,
 				`service-${s}`, // use a default value in case <UniqueIdentifier> is not specified
 				documentInfo,
 				errs
-			);
-		});
+			)
+		})
 
 		if (SL_SchemaVersion(ns) >= slVersions.r5) {
-			errs.setW("num test services", 0);
+			errs.setW("num test services", 0)
 
 			// check <TestService>
-			let ts = 0;
+			let ts = 0
 			ServiceList.forEachNamedChildElement(dvbi.e_TestService, (testService) => {
-				ts++;
-				errs.setW("num test services", ts);
+				ts++
+				errs.setW("num test services", ts)
 				this.#validateService(
 					testService,
 					`testservice-${ts}`, // use a default value in case <UniqueIdentifier> is not specified
 					documentInfo,
 					errs
-				);
-			});
+				)
+			})
 		}
 
 		// check <Service><ContentGuideServiceRef>
 		// issues a warning if this is a reference to self
 		ServiceList.forEachNamedChildElement(dvbi.e_Service, (service) => {
-			const CGSR = service.getAnyNs(dvbi.e_ContentGuideServiceRef);
+			const CGSR = service.getAnyNs(dvbi.e_ContentGuideServiceRef)
 			if (CGSR) {
-				const uniqueID = service.getAnyNs(dvbi.e_UniqueIdentifier);
+				const uniqueID = service.getAnyNs(dvbi.e_UniqueIdentifier)
 				if (uniqueID && CGSR.content == uniqueID.content)
 					errs.addError({
 						type: WARNING,
@@ -3088,17 +3089,17 @@ export default class ServiceListCheck {
 						message: `${dvbi.e_ContentGuideServiceRef.elementize()} is self`,
 						fragments: [uniqueID, CGSR],
 						key: `self ${dvbi.e_ContentGuideServiceRef.elementize()}`,
-					});
+					})
 			}
-		});
+		})
 
 		if (SL_SchemaVersion(ns) >= slVersions.r5) {
 			// check <TestService><ContentGuideServiceRef>
 			// issues a warning if this is a reference to self
 			ServiceList.forEachNamedChildElement(dvbi.e_TestService, (testService) => {
-				const CGSR = testService.getAnyNs(dvbi.e_ContentGuideServiceRef);
+				const CGSR = testService.getAnyNs(dvbi.e_ContentGuideServiceRef)
 				if (CGSR) {
-					const uniqueID = testService.getAnyNs(dvbi.e_UniqueIdentifier);
+					const uniqueID = testService.getAnyNs(dvbi.e_UniqueIdentifier)
 					if (uniqueID && CGSR.content == uniqueID.content)
 						errs.addError({
 							type: WARNING,
@@ -3106,29 +3107,29 @@ export default class ServiceListCheck {
 							message: `${dvbi.e_ContentGuideServiceRef.elementize()} is self`,
 							fragments: [uniqueID, CGSR],
 							key: `self ${dvbi.e_ContentGuideServiceRef.elementize()}`,
-						});
+						})
 				}
-			});
+			})
 		}
 		// check <ServiceList><LCNTableList>
-		const LCNtableList = ServiceList.getAnyNs(dvbi.e_LCNTableList);
+		const LCNtableList = ServiceList.getAnyNs(dvbi.e_LCNTableList)
 		if (LCNtableList) {
-			const tableQualifiers = new Set<string>();
+			const tableQualifiers = new Set<string>()
 			LCNtableList.forEachNamedChildElement(dvbi.e_LCNTable, (LCNTable) => {
 				// a market can require an LCN range for broadcast services (#139)
-				checkLCNRangeRequired(LCNTable, errs);
+				checkLCNRangeRequired(LCNTable, errs)
 				// <LCNTable><TargetRegion>
-				const TargetRegions = new Set<string>();
+				const TargetRegions = new Set<string>()
 				LCNTable.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {
-					const targetRegionID = TargetRegion.content;
-					const foundRegion = documentInfo.knownRegionIDs.find((r) => r.region == targetRegionID);
+					const targetRegionID = TargetRegion.content
+					const foundRegion = documentInfo.knownRegionIDs.find((r) => r.region == targetRegionID)
 					if (foundRegion == undefined)
 						errs.addError({
 							code: "SL241",
 							message: `${dvbi.e_TargetRegion.elementize()} ${TargetRegion.content.quote()} in ${dvbi.e_LCNTable.elementize()} is not defined`,
 							fragment: TargetRegion,
 							key: "undefined region",
-						});
+						})
 					else {
 						if (foundRegion.selectable == false)
 							errs.addError({
@@ -3137,8 +3138,8 @@ export default class ServiceListCheck {
 								fragment: TargetRegion,
 								key: "unselectable region",
 								description: `the region ID specified in the ${dvbi.e_TargetRegion.elementize()} is defined with ${dvbi.a_selectable.attribute()}=false in the ${dvbi.e_RegionList.elementize()} `,
-							});
-						foundRegion.used = true;
+							})
+						foundRegion.used = true
 					}
 
 					if (DuplicatedValue(TargetRegions, targetRegionID))
@@ -3147,32 +3148,32 @@ export default class ServiceListCheck {
 							message: `respecification of ${dvbi.e_TargetRegion.elementize()}=${TargetRegion.content}`,
 							fragment: TargetRegion,
 							key: "duplicate region",
-						});
-				});
+						})
+				})
 
 				// <LCNTable><SubscriptionPackage>
-				const SubscriptionPackages = new Set<string>();
+				const SubscriptionPackages = new Set<string>()
 				LCNTable.forEachNamedChildElement(dvbi.e_SubscriptionPackage, (SubscriptionPackage) => {
-					let packageLanguage = undefined;
+					let packageLanguage = undefined
 					if (SL_SchemaVersion(ns) >= slVersions.r5) {
-						errs.addError(DeprecatedElement(SubscriptionPackage, SL_SchemaSpecVersion(slVersions.r5), "SL244"));
+						errs.addError(DeprecatedElement(SubscriptionPackage, SL_SchemaSpecVersion(slVersions.r5), "SL244"))
 					}
-					const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang);
+					const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang)
 					if (SubscriptionPackage_lang) {
-						packageLanguage = SubscriptionPackage_lang;
-						checkLanguage(packageLanguage, SubscriptionPackage, errs, "SL245");
+						packageLanguage = SubscriptionPackage_lang
+						checkLanguage(packageLanguage, SubscriptionPackage, errs, "SL245")
 					} else if (SL_SchemaVersion(ns) >= slVersions.r3) {
-						packageLanguage = GetNodeLanguage(SubscriptionPackage, false, errs, "SL246");
+						packageLanguage = GetNodeLanguage(SubscriptionPackage, false, errs, "SL246")
 					}
 
-					const localSubscriptionPackage = localizedSubscriptionPackage(SubscriptionPackage, packageLanguage);
+					const localSubscriptionPackage = localizedSubscriptionPackage(SubscriptionPackage, packageLanguage)
 					if (DuplicatedValue(SubscriptionPackages, localSubscriptionPackage))
 						errs.addError({
 							code: "SL247",
 							message: `duplicated ${dvbi.e_SubscriptionPackage.elementize()}`,
 							fragment: SubscriptionPackage,
 							key: "duplicate package name",
-						});
+						})
 
 					if (SL_SchemaVersion(ns) >= slVersions.r3)
 						if (!documentInfo.declaredSubscriptionPackages.has(localSubscriptionPackage))
@@ -3181,41 +3182,41 @@ export default class ServiceListCheck {
 								message: `${dvbi.e_SubscriptionPackage.elementize()}=${localSubscriptionPackage.quote()} is not declared in ${dvbi.e_SubscriptionPackageList.elementize()}`,
 								fragment: SubscriptionPackage,
 								key: `undeclared ${dvbi.e_SubscriptionPackage}`,
-							});
-				});
+							})
+				})
 
-				if (TargetRegions.size == 0) TargetRegions.add(LCN_TABLE_NO_TARGETREGION);
-				if (SubscriptionPackages.size == 0) SubscriptionPackages.add(LCN_TABLE_NO_SUBSCRIPTION);
+				if (TargetRegions.size == 0) TargetRegions.add(LCN_TABLE_NO_TARGETREGION)
+				if (SubscriptionPackages.size == 0) SubscriptionPackages.add(LCN_TABLE_NO_SUBSCRIPTION)
 
 				TargetRegions.forEach((region) => {
-					const displayRegion = region == LCN_TABLE_NO_TARGETREGION ? `unspecified ${dvbi.e_TargetRegion.elementize()}` : `${dvbi.e_TargetRegion.elementize()}=${region.quote()}`;
+					const displayRegion = region == LCN_TABLE_NO_TARGETREGION ? `unspecified ${dvbi.e_TargetRegion.elementize()}` : `${dvbi.e_TargetRegion.elementize()}=${region.quote()}`
 					SubscriptionPackages.forEach((sPackage) => {
 						const key = `${region}::${sPackage}`,
 							displayPackage =
-								sPackage == LCN_TABLE_NO_SUBSCRIPTION ? `unspecified ${dvbi.e_SubscriptionPackage.elementize()}` : `${dvbi.e_SubscriptionPackage.elementize()}=${sPackage.quote()}`;
+								sPackage == LCN_TABLE_NO_SUBSCRIPTION ? `unspecified ${dvbi.e_SubscriptionPackage.elementize()}` : `${dvbi.e_SubscriptionPackage.elementize()}=${sPackage.quote()}`
 						if (DuplicatedValue(tableQualifiers, key))
 							errs.addError({
 								code: "SL251",
 								message: `combination of ${displayRegion} and ${displayPackage} already used`,
 								key: "reused region/package",
 								line: LCNTable.line,
-							});
-					});
-				});
+							})
+					})
+				})
 
 				// the range of channel numbers: A177's (1..9999), or the market's (issue #119)
-				const { min: MIN_LCN, max: MAX_LCN } = currentMarket(SL_SchemaVersion(LCNTable.documentNamespace())).parameters.lcn;
-				const OutOfRangeChannelNumber = (code: string, frag: XmlElement, chanNum: number) : ReportedErrorType => ({
+				const { min: MIN_LCN, max: MAX_LCN } = currentMarket(SL_SchemaVersion(LCNTable.documentNamespace())).parameters.lcn
+				const OutOfRangeChannelNumber = (code: string, frag: XmlElement, chanNum: number): ReportedErrorType => ({
 					code: code,
 					message: `Channel number must be in the range ${MIN_LCN}..${MAX_LCN}, found ${chanNum}`,
 					key: "invalid value",
 					fragment: frag,
 					clause: "A177 table 23",
 					description: `${dvbi.a_channelNumber.attribute()} has the same semantics as logical_channel_number in ciplus_service_descriptor`,
-				});
+				})
 
 				// <LCNTable><LCN>
-				const LCNNumbers = new Set<string>();
+				const LCNNumbers = new Set<string>()
 				LCNTable.forEachNamedChildElement(dvbi.e_LCN, (LCN) => {
 					// LCN@channelNumber
 					const LCN_channelNumber = LCN.attrAnyNsValueOr(dvbi.a_channelNumber)
@@ -3226,16 +3227,16 @@ export default class ServiceListCheck {
 								message: `duplicated channel number ${LCN_channelNumber} for ${dvbi.e_LCNTable.elementize()}`,
 								key: "duplicate channel number",
 								fragment: LCN,
-							});
-						else LCNNumbers.add(LCN_channelNumber);
-						const chanNumV = parseInt(LCN_channelNumber, 10);
+							})
+						else LCNNumbers.add(LCN_channelNumber)
+						const chanNumV = parseInt(LCN_channelNumber, 10)
 						if (chanNumV < MIN_LCN || chanNumV > MAX_LCN) {
-							errs.addError(OutOfRangeChannelNumber("SL264", LCN, chanNumV));
+							errs.addError(OutOfRangeChannelNumber("SL264", LCN, chanNumV))
 						}
 					}
 
 					// LCN@serviceRef
-					const LCN_serviceRef = LCN.attrAnyNsValueOr(dvbi.a_serviceRef);
+					const LCN_serviceRef = LCN.attrAnyNsValueOr(dvbi.a_serviceRef)
 					if (LCN_serviceRef && !documentInfo.knownServices.has(LCN_serviceRef)) {
 						errs.addError({
 							code: "SL263",
@@ -3244,9 +3245,9 @@ export default class ServiceListCheck {
 							fragment: LCN,
 							clause: "A177 table 23",
 							description: `The value of ${dvbi.a_serviceRef.attribute(dvbi.e_LCN)} needs to refer to the ${dvbi.e_UniqueIdentifier.elementize()} of a ${dvbi.e_Service.elementize()}`,
-						});
+						})
 					}
-				});
+				})
 
 				// <LCNTable><LCNRange>
 				LCNTable.forEachNamedChildElement(dvbi.e_LCNRange, (LCNRange) => {
@@ -3255,41 +3256,39 @@ export default class ServiceListCheck {
 					//<LCNRange@serviceType>
 					//<LCNRange@serviceGenre>
 
-					const Range_start = LCNRange.attrAnyNsValueOr(dvbi.a_start);
-					const Range_end = LCNRange.attrAnyNsValueOr(dvbi.a_end);
+					const Range_start = LCNRange.attrAnyNsValueOr(dvbi.a_start)
+					const Range_end = LCNRange.attrAnyNsValueOr(dvbi.a_end)
 					if (Range_start) {
-						const startNum = parseInt(Range_start, 10);
-						if (startNum < MIN_LCN || startNum > MAX_LCN)
-							errs.addError(OutOfRangeChannelNumber("SL266", LCNRange, startNum));
+						const startNum = parseInt(Range_start, 10)
+						if (startNum < MIN_LCN || startNum > MAX_LCN) errs.addError(OutOfRangeChannelNumber("SL266", LCNRange, startNum))
 					}
 					if (Range_end) {
-						const endNum = parseInt(Range_end, 10);
-						if (endNum < MIN_LCN || endNum > MAX_LCN)
-							errs.addError(OutOfRangeChannelNumber("SL267", LCNRange, endNum));
+						const endNum = parseInt(Range_end, 10)
+						if (endNum < MIN_LCN || endNum > MAX_LCN) errs.addError(OutOfRangeChannelNumber("SL267", LCNRange, endNum))
 					}
 
-					const serviceType = LCNRange.attrAnyNsValueOr(dvbi.a_serviceType);
+					const serviceType = LCNRange.attrAnyNsValueOr(dvbi.a_serviceType)
 					if (serviceType) {
-						if (!this.#allowedServiceTypes.has(serviceType)) 
+						if (!this.#allowedServiceTypes.has(serviceType))
 							errs.addError({
 								code: "SL265",
 								message: `Invalid value for ${dvbi.a_serviceType.attribute(dvbi.e_LCNRange)} (${serviceType})`,
 								fragment: LCNRange,
 								key: keys.k_InvalidValue,
-							});
+							})
 					}
 
 					//<LCNRange@serviceGenre>
-					const serviceGenre = LCNRange.attrAnyNsValueOr(dvbi.a_serviceGenre);
+					const serviceGenre = LCNRange.attrAnyNsValueOr(dvbi.a_serviceGenre)
 					if (serviceGenre && !this.#allowedGenres.has(serviceGenre))
-							errs.addError({
-								code: "SL268",
-								message: `Invalid value for ${dvbi.a_serviceGenre.attribute(dvbi.e_LCNRange)} (${serviceGenre})`,
-								fragment: LCNRange,
-								key: keys.k_InvalidValue,
-							});
-				});
-			});
+						errs.addError({
+							code: "SL268",
+							message: `Invalid value for ${dvbi.a_serviceGenre.attribute(dvbi.e_LCNRange)} (${serviceGenre})`,
+							fragment: LCNRange,
+							key: keys.k_InvalidValue,
+						})
+				})
+			})
 		}
 
 		// report any regionIDs that are defined but not used
@@ -3302,8 +3301,8 @@ export default class ServiceListCheck {
 						message: `${dvbi.a_regionID.attribute(dvbi.e_Region)}=${region.region.quote()} is defined but not used`,
 						key: `unused ${dvbi.a_regionID.attribute()}`,
 						line: region.line,
-					});
-			});
+					})
+			})
 		}
 
 		// report any languages in the <LanguageList> that are not used
@@ -3317,10 +3316,9 @@ export default class ServiceListCheck {
 					fragment: language.fragment,
 					clause: "see A177 table 14",
 					description: `only lanugages used in ${tva.e_AudioAttributes.elementize()}${tva.e_AudioLanguage.elementize()} should be announced in ${dvbi.e_LanguageList.elementize()}`,
-				});
-		});
+				})
+		})
 
-		
 		// report if onlu some of the DVBSDeliveryParameters have direct tuning
 		if (documentInfo.directSatScan.provisionedInstances.length != 0 && documentInfo.directSatScan.unprovisionedInstances.length != 0) {
 			errs.addError({
@@ -3335,28 +3333,28 @@ export default class ServiceListCheck {
 					type: INFORMATION,
 					message: "service instances with direct satelite tuning provided",
 					key: "inconsistant sat direct",
-					multiElementError: documentInfo.directSatScan.provisionedInstances
+					multiElementError: documentInfo.directSatScan.provisionedInstances,
 				})
-			
-			if (documentInfo.directSatScan.unprovisionedInstances.length != 0) 
+
+			if (documentInfo.directSatScan.unprovisionedInstances.length != 0)
 				errs.addError({
 					code: "SL283-3",
 					type: INFORMATION,
 					message: "service instances with direct satelite tuning not provided",
 					key: "inconsistant sat direct",
-					multiElementError: documentInfo.directSatScan.unprovisionedInstances
+					multiElementError: documentInfo.directSatScan.unprovisionedInstances,
 				})
 		}
 		// the image variants that a market requires (issue #153)
-		this.#checkRequiredImageVariants(ServiceList, options.documentUrl, errs);
+		this.#checkRequiredImageVariants(ServiceList, options.documentUrl, errs)
 		// perform the deferred network work before the document is disposed (at the end of this method)
-		await scope.finish();
+		await scope.finish()
 		// the outermost validation reports how long it took, including the documents it traversed
 		if (scope.depth == 0) {
-			errs.timing = scope.timing();
-			errs.images = scope.imageDetails();
-			errs.market = marketSummary(scope.budget.request.market);
-			errs.imageVariant = scope.budget.request.imageVariant;
+			errs.timing = scope.timing()
+			errs.images = scope.imageDetails()
+			errs.market = marketSummary(scope.budget.request.market)
+			errs.imageVariant = scope.budget.request.imageVariant
 		}
 	}
 
@@ -3372,10 +3370,9 @@ export default class ServiceListCheck {
 	 *                      market                the id of the market to validate for (issue #119)
 	 *                      traverse              validate referenced DVB-I documents
 	 */
-	/*public*/ 
-	validateServiceList(Location: XmlElement, requestUrl: string, errs: ErrorList) : void {
-
-		const limited = allowTraversal(requestUrl);
+	/*public*/
+	validateServiceList(Location: XmlElement, requestUrl: string, errs: ErrorList): void {
+		const limited = allowTraversal(requestUrl)
 		if (limited) {
 			errs.addError({
 				code: limited.code,
@@ -3384,48 +3381,52 @@ export default class ServiceListCheck {
 				fragment: Location,
 				key: keys.k_Traversal,
 			})
-			traversalSkipped(errs);
-			return;
+			traversalSkipped(errs)
+			return
 		}
 		// the referenced service list is retrieved and validated after the current document's rules have been checked
 		// (it may be retrieved concurrently with other referenced documents, but is validated in the order of reference).
 		// When the reference refers to a signature policy, the response's signature and connection are checked against it
 		const policy = signaturePolicyOf(Location),
-			validation = currentValidation();
-		deferRetrieval(() => retrieveTraversal(requestUrl), async ({ refused, response: resp, error }) => {
-			if (refused) {
-				errs.addError({
-					code: refused.code,
-					type: WARNING,
-					message: refused.message,
-					fragment: Location,
-					key: keys.k_Traversal,
-				})
-				traversalSkipped(errs);
-				return;
+			validation = currentValidation()
+		deferRetrieval(
+			() => retrieveTraversal(requestUrl),
+			async ({ refused, response: resp, error }) => {
+				if (refused) {
+					errs.addError({
+						code: refused.code,
+						type: WARNING,
+						message: refused.message,
+						fragment: Location,
+						key: keys.k_Traversal,
+					})
+					traversalSkipped(errs)
+					return
+				}
+				traversalStarted(errs)
+				if (error)
+					errs.addError({
+						code: `VSL001`,
+						message: `cannot traverse into ${Location.content}, error=${error}`,
+						fragment: Location,
+						key: keys.k_Traversal,
+					})
+				if (resp) {
+					if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation)
+					if (resp.ok) await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp) })
+					// a 400 for a valid image variant is a finding of its own (issue #153)
+					else
+						errs.addError(
+							(await refusedImageVariant(resp.status, requestUrl, Location)) ?? {
+								code: `VSL002`,
+								message: `error with "${Location.content}" - ${resp.status} ${resp.statusText}`,
+								fragment: Location,
+								key: keys.k_Traversal,
+							}
+						)
+				}
+				traversalFinished(errs)
 			}
-			traversalStarted(errs);
-			if (error)
-				errs.addError({
-					code: `VSL001`,
-					message: `cannot traverse into ${Location.content}, error=${error}`,
-					fragment: Location,
-					key: keys.k_Traversal,
-				})
-			if (resp) {
-				if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation);
-				if (resp.ok)
-					await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp) });
-				// a 400 for a valid image variant is a finding of its own (issue #153)
-				else errs.addError((await refusedImageVariant(resp.status, requestUrl, Location)) ?? {
-					code: `VSL002`,
-					message: `error with "${Location.content}" - ${resp.status} ${resp.statusText}`,
-					fragment: Location,
-					key: keys.k_Traversal,
-				})
-			}
-			traversalFinished(errs);
-		});
+		)
 	}
-
 }
