@@ -3361,11 +3361,11 @@ export default class ContentGuideCheck {
 	}
 
 	/**
-	 * validate any <InstanceDescription> elements in the <ScheduleEvent> and <OnDemandProgram> elements
+	 * validate any <InstanceDescription> elements in the <ScheduleEvent>, <BroadcastEvent> and <OnDemandProgram> elements
 	 *
 	 * @param {string}     VerifyType            the type of verification to perform (OnDemandProgram | ScheduleEvent | BroadcastEvent). A
-	 *                                           BroadcastEvent has the same children as a ScheduleEvent (A177r8 table 65a; table 62 marks
-	 *                                           its rows only for ScheduleEvent and OnDemandProgram, issue #123)
+	 *                                           BroadcastEvent has the same children as a ScheduleEvent (A177r8 table 62, issues #123
+	 *                                           and #186), and may signal restart whether or not it is the current program (#224)
 	 * @param {XmlElement} InstanceDescription   the <InstanceDescription> node to be checked
 	 * @param {boolean}    isCurrentProgram      indicates if this <InstanceDescription> element is for the currently airing program
 	 * @param {ErrorList}  errs                  errors found in validaton
@@ -3579,14 +3579,16 @@ export default class ContentGuideCheck {
 			if (this.#ValidateRestartRelatedMaterial(RelatedMaterial, errs)) restartRelatedMaterial = RelatedMaterial //THIS
 		}
 
-		// Genre and RelatedMaterial for restart capability should only be specified for the "current" (ie. 'now') program
-		if (!isCurrentProgram && restartGenre)
+		// Genre and RelatedMaterial for restart capability should only be specified for the "current" (ie. 'now') program of a
+		// schedule. Table 62 of A177r8 permits them in a BroadcastEvent, which is never the current program (issue #224)
+		const restartPermitted = isCurrentProgram || VerifyType == tva.e_BroadcastEvent
+		if (!restartPermitted && restartGenre)
 			errs.addError({
 				code: "ID061",
 				message: `restart ${tva.e_Genre.elementize()} is only permitted for the current ("now") program`,
 				fragment: restartGenre,
 			})
-		if (!isCurrentProgram && restartRelatedMaterial)
+		if (!restartPermitted && restartRelatedMaterial)
 			errs.addError({
 				code: "ID062",
 				message: `restart ${tva.e_RelatedMaterial.elementize()} is only permitted for the current ("now") program`,
