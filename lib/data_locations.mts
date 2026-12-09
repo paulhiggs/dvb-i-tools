@@ -201,6 +201,12 @@ export const XMLAIT_Schema: { [key: string]: DataLocation } = {
 	v2026: { file: `${schemasPath}/ts102809/2026/mis_xmlait_2026.xsd` },
 }
 
+// the registry of the CMCD custom keys of the SVTA (Streaming Video Technology Alliance), and its JSON schema, which the type of
+// CustomKeysRegistry in CMCD_custom_keys.mts follows (issue #218)
+const CMCD_REPO: string = "https://raw.githubusercontent.com/streaming-video-technology-alliance/common-media-client-data-custom-keys/refs/heads/main/"
+const CMCD_registryFilename: string = "registry.json"
+export const CMCD_CustomKeys: DataLocation = { file: join(__dirname, resouces_subDir, "CMCD", CMCD_registryFilename), url: `${CMCD_REPO}keys/${CMCD_registryFilename}` }
+
 // the markets: the settings of each market deployment that a validation can be made for (issue #119). They are configuration of
 // this application, not reference data, so the file is in the program's folder beside all-in-one.json, not in res/ (issue #213)
 const marketsFilename: string = "markets.json"

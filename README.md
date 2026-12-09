@@ -109,7 +109,7 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 
 ### Command Line Arguments
 
-- `--urls [-u]` forces the classification scheme, country and language values to be read from the internet. Default is to load values from local files.
+- `--urls [-u]` forces the classification scheme, country and language values, and the CMCD custom keys registered by the SVTA, to be read from the internet. Default is to load values from local files.
 - `--port [-p] <port>` set the HTTP listening port (default: 3030)
 - `--sport [-s] <port>` set the HTTPS listening port (default: 3031)
 - `--nocsr` flag to disable SLR operation (default: false)

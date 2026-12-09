@@ -49,7 +49,7 @@ import { HasProperty, parameterCheck } from "./utils.mts"
 import { isObjectEmpty } from "./utils.mts"
 import { isHTTPURL } from "./pattern_checks.mts"
 import { InvalidURL, keys } from "./common_errors.mts"
-import { isKnownCMCDCustomKey } from "./CMCD_custom_keys.js"
+import { isKnownCMCDCustomKey } from "./CMCD_custom_keys.mts"
 
 import ErrorList from "./error_list.mts"
 
