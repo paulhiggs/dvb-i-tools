@@ -35,7 +35,8 @@ const _S_Modulation: string[] = ["QPSK"];
 // ETSI EN 300 468 table 39
 const _S2_RollOff: string[] = ["0.25", "0.20"].concat(_S_RollOff);
 
-const _S2_FEC = _S_FEC;
+// DVB-S2 rates that the satellite delivery system descriptor can signal, ETSI EN 300 468 table 36 (see #31)
+const _S2_FEC: string[] = ["1/2", "3/5", "2/3", "3/4", "4/5", "5/6", "8/9", "9/10"];
 
 const _S2_Modulation: string[] = ["8PSK"].concat(_S_Modulation);
 
