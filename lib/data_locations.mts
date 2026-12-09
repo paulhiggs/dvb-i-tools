@@ -202,9 +202,10 @@ export const XMLAIT_Schema: { [key: string]: DataLocation } = {
 	v2026: { file: `${schemasPath}/ts102809/2026/mis_xmlait_2026.xsd` },
 };
 
-// the markets: the settings of each market deployment that a validation can be made for (issue #119)
+// the markets: the settings of each market deployment that a validation can be made for (issue #119). They are configuration of
+// this application, not reference data, so the file is in the program's folder beside all-in-one.json, not in res/ (issue #213)
 const marketsFilename: string = "markets.json";
-export const Markets: DataLocation = { file: join(__dirname, resouces_subDir, marketsFilename), url: `${REPO_RAW}${resouces_subDir}/${marketsFilename}` };
+export const Markets: DataLocation = { file: join(__dirname, marketsFilename), url: `${REPO_RAW}${marketsFilename}` };
 
 const languagesFilename: string = "language-subtag-registry";
 export const IANA_Subtag_Registry: DataLocation = { file: join(pathIANA, languagesFilename), url: `https://www.iana.org/assignments/language-subtag-registry/${languagesFilename}` };

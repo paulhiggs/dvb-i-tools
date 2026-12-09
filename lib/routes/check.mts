@@ -30,7 +30,8 @@ import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import ImageValidator from "../image_validator.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
-import { NO_MARKET, chooseMarket } from "../markets.mts"
+import { NO_MARKET, allowedMarkets, chooseMarket } from "../markets.mts"
+import type { MarketChoice } from "../markets.mts"
 import { marketSummary } from "../market_checks.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
@@ -48,14 +49,14 @@ async function DVB_I_check(
 		aitcheck: XmlAitCheck | undefined, imagecheck: ImageValidator | undefined,
 		hasSL: boolean, hasPL: boolean, hasCG: boolean, hasSLR: boolean, hasAIT: boolean, hasImage: boolean,
 		allow_traversal: boolean,
-		defaultMarket: string | undefined,
+		markets: MarketChoice,
 		motd: string | undefined, 
 		mode: string = MODE_UNSPECIFIED, linktype: string = MODE_UNSPECIFIED) : Promise<void> {
 			
 	// the form's choices are not kept between requests: a new form has the defaults, and the form with the results shows
 	// the values just submitted
 	const defaultMode = mode == MODE_UNSPECIFIED ? (hasSL ? MODE_SL : hasCG ? MODE_CG : hasAIT ? MODE_AIT : hasImage ? MODE_IMAGE : MODE_CG) : mode;
-	const deploymentMarket = chooseMarket(undefined, defaultMarket).market;
+	const deploymentMarket = chooseMarket(undefined, markets).market;
 	// the revision in the User-Agent (issue #208): the one asked for, which the market must permit, or the default. A document that
 	// the form's market does not apply to has the User-Agent of the default market of the deployment, as its server may refuse
 	// another
@@ -81,7 +82,7 @@ async function DVB_I_check(
 		signatureChecks: "both",
 	};
 
-	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal, defaultMarket: deploymentMarket };
+	const FormArguments: FormModes = { cg: MODE_CG, sl: MODE_SL, pl: MODE_PL, slr: MODE_SLR, ait: MODE_AIT, image: MODE_IMAGE, file: MODE_FILE, url: MODE_URL, hasSL: hasSL, hasPL: hasPL, hasCG: hasCG, hasSLR: hasSLR, hasAIT: hasAIT, hasImage: hasImage, allowTraversal: allow_traversal, defaultMarket: deploymentMarket, markets: allowedMarkets(markets) };
 	if (!req.body?.testtype) 
 		await drawForm(req, res, FormArguments, defaults, (cgcheck && cgcheck.supportedRequests) ? cgcheck.supportedRequests : null, motd, undefined, undefined);
 	else {
@@ -101,7 +102,7 @@ async function DVB_I_check(
 			XMLurl = field("XMLurl"),
 			maxTraversalField = field("maxTraversal").trim(),
 			maxDepthField = field("maxDepth").trim(),
-			market = chooseMarket(field("market"), defaultMarket),
+			market = chooseMarket(field("market"), markets),
 			ua = revisionFor(testtype, market.market, field("uaRevision")),
 			imageKind = field("imageKind").trim(),
 			imageVariant = field("imageVariant").trim(),
@@ -295,7 +296,7 @@ export function checkRouter(config: ValidatorConfig, services: ValidatorServices
 	const formFile = fileupload({ limits: { fileSize: config.maxDocumentBytes }, abortOnLimit: true });
 	if (sl || pl || cg || slr || ait || image)
 		router.all("/check", xmlBody(config.maxDocumentBytes), formFile, FORM_FIELDS, async (req: express.Request, res: express.Response) => {
-			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config.defaultMarket, config.motd);
+			await DVB_I_check(req, res, services.slcheck, services.plcheck, services.cgcheck, services.slrcheck, services.aitcheck, services.imagecheck, sl, pl, cg, slr, ait, image, config.allowTraversal, config, config.motd);
 		});
 	return router;
 }

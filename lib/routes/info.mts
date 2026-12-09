@@ -17,7 +17,7 @@ import { join } from "path"
 import express from "express"
 
 import { drawLanguages, drawMarkets, drawStats } from "../ui.mts"
-import { chooseMarket, definedMarkets } from "../markets.mts"
+import { allowedMarkets, chooseMarket } from "../markets.mts"
 import { describeMarket } from "../market_description.mts"
 import { read_string_options } from "../globals.mts"
 import type { StatsType } from "../globals.mts"
@@ -74,8 +74,9 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices,
 	// the markets (issue #119), with the default market of the deployment marked (issue #209): HTML, or JSON with format=json
 	// or Accept: application/json
 	router.get("/markets", async (req: express.Request, res: express.Response) => {
-		const defaultMarket = chooseMarket(undefined, config.defaultMarket).market;
-		const markets = definedMarkets().map((m) => describeMarket(m, m.id == defaultMarket));
+		const defaultMarket = chooseMarket(undefined, config).market;
+		// only the markets this validator offers (issue #213)
+		const markets = allowedMarkets(config).map((m) => describeMarket(m, m.id == defaultMarket));
 		const json = req.query.format == "json" || (req.query.format == undefined && req.accepts(["text/html", "application/json"]) == "application/json");
 		res.vary("Accept");
 		if (json) res.status(200).json(markets);

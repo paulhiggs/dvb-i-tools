@@ -34,7 +34,7 @@ import ServiceListRegistryCheck from "./slr_check.mts"
 import XmlAitCheck from "./ait_check.mts"
 import ImageValidator from "./image_validator.mts"
 import SLEPR from "./slepr.mts"
-import { checkDefaultMarket } from "./config.mts"
+import { checkMarkets } from "./config.mts"
 import type { ValidatorConfig } from "./config.mts"
 
 export type ValidatorServices = Readonly<{
@@ -58,9 +58,9 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 	const { sl, pl, cg, slr, ait, image, csr: offerCSR } = config.features;
 
 	// the markets that a validation can be made for (issue #119). A markets file that is not valid stops the start-up,
-	// and so does a default market that is not defined (issue #209)
+	// and so does a default market that is not defined or allowed (issue #209), or an allowed market that is not defined (issue #213)
 	LoadMarkets(load);
-	checkDefaultMarket(config);
+	checkMarkets(config);
 	const knownLanguages = LoadLanguages(load);
 	const isoCountries = LoadCountries(load);
 	const knownGenres = LoadGenres(load);

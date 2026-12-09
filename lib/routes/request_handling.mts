@@ -19,6 +19,7 @@ import { keys } from "../common_errors.mts"
 import { safeFetch, IMAGE_CHECKING, currentFetchPolicy, parseTraversalLimit, requestUserAgent } from "../safe_fetch.mts"
 import type { ImageChecking, ValidationOptions } from "../safe_fetch.mts"
 import { NO_MARKET, chooseMarket, findMarket } from "../markets.mts"
+import type { MarketChoice } from "../markets.mts"
 import { chooseUserAgentRevision } from "../user_agent.mts"
 import type { ChosenRevision } from "../user_agent.mts"
 import { IMAGE_VARIANTS, isImageVariant, urlImageVariant } from "../image_variants.mts"
@@ -134,11 +135,12 @@ export function signatureChecks(value: unknown): SignatureChecks {
  * deployment (issue #209)
  *
  * @param {express.Request} req            the request
- * @param {string}          defaultMarket  the default market of the deployment, undefined for none
- * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined
+ * @param {MarketChoice}    markets  the default market of the deployment, and the markets it allows (issue #213)
+ * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined,
+ *                   or not allowed
  */
-export const getMarket = (req: express.Request, defaultMarket: string | undefined): { market?: string; parseErr?: string[] } =>
-	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), defaultMarket);
+export const getMarket = (req: express.Request, markets: MarketChoice): { market?: string; parseErr?: string[] } =>
+	chooseMarket(requestParameter(req, "market") ?? requestParameter(req, "variants"), markets);
 
 /**
  * the A177 revision in the User-Agent of a validation (issue #208), from the ua_revision of a /validate_* request or the
@@ -196,14 +198,14 @@ export type RequestResult = { options: ValidationOptions; parseErr?: undefined }
  *   limits (max_traversal / X-max-traversal, max_depth / X-max-depth)
  *
  * @param {express.Request} req         the request
- * @param {string}          defaultMarket  the market when the request names none (issue #209), undefined for none
+ * @param {MarketChoice}    markets     the market when the request names none (issue #209), and the markets allowed (issue #213)
  * @param {string}          log_prefix  where the document is archived, if it is
  * @param {ErrorList}       errs        where a note is added when traversal is requested but not allowed
  * @param {object}          traversal   for a document that can traverse: whether the server allows traversal
  * @returns {RequestResult} the choices for the validation, or why a parameter is not valid
  */
-export function requestFromQuery(req: express.Request, defaultMarket: string | undefined, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
-	const { market, parseErr } = getMarket(req, defaultMarket);
+export function requestFromQuery(req: express.Request, markets: MarketChoice, log_prefix: string | undefined, errs?: ErrorList, traversal?: { allowed: boolean }): RequestResult {
+	const { market, parseErr } = getMarket(req, markets);
 	if (parseErr) return { parseErr, status: 400 };
 	const ua = getUserAgentRevision(req, market);
 	if (ua.parseErr) return { parseErr: ua.parseErr, status: 400 };

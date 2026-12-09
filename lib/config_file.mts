@@ -25,7 +25,7 @@ import { __dirname, Default_SLEPR } from "./data_locations.mts"
 import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.mts"
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.mts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.mts"
-import { NO_MARKET, chooseMarket } from "./markets.mts"
+import { NO_MARKET, chooseMarket, isNoMarket } from "./markets.mts"
 import { DEFAULT_USER_AGENT_SETTINGS, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.mts"
 import { HasProperty } from "./utils.mts"
 import { DEFAULT_SPAM_ENDPOINTS, endpointProblem } from "./spam_disruptions.mts"
@@ -46,11 +46,13 @@ export class ConfigError extends Error {}
  * - html: markup the validator shows as it is (the Message Of The Day), or "" for none
  * - limit: a whole number, 1 or more, or "unlimited" (issue #194)
  * - market: the id of a market, or "" or "none" for no market (issue #209). That the market is defined is checked once the
- *   markets are loaded (checkDefaultMarket() in config.mts)
+ *   markets are loaded (checkMarkets() in config.mts)
+ * - markets: "" for no market, or a list of the ids of markets, in any case (issue #213). That they are defined is checked
+ *   once the markets are loaded (checkMarkets() in config.mts). An empty list is the same as ""
  * - uaName: a name in the User-Agent of a validation (issue #208)
  * - uaRevision: the A177 revision in it, "none", or "" for the latest
  */
-export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit" | "market" | "uaName" | "uaRevision";
+export type SettingType = "boolean" | "string" | "port" | "count" | "positive" | "path" | "endpoints" | "html" | "limit" | "market" | "markets" | "uaName" | "uaRevision";
 
 // the value of a "limit" setting with no limit
 export const UNLIMITED = "unlimited";
@@ -114,6 +116,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 	{ path: "traversal.allowed", option: "allow_traversal", type: "boolean", default: false, description: "allow validations to traverse into referenced documents" },
 	{ path: "traversal.maxDocuments", option: "max_traversal", type: "limit", default: DEFAULT_MAX_TRAVERSAL, description: "the most documents a validation traverses, unless it sets its own limit" },
 	{ path: "traversal.maxDepth", option: "max_depth", type: "positive", default: 10, description: "the deepest level a validation traverses into" },
+	{ path: "markets.allowed", option: "allowed_markets", type: "markets", default: undefined, description: "the markets this validator offers: a list of their ids, or \"\" (or []) for none, only A177 itself. Every market when it is not set" },
 	{ path: "markets.default", option: "default_market", type: "market", default: "", description: "the market of a validation whose request names none: the id of a market, or \"\" or \"none\" for no market (A177 itself)" },
 	{ path: "files.archive", option: "archive", type: "path", default: resolve(__dirname, "arch"), description: "the folder the documents validated are archived in, used when it exists" },
 ]);
@@ -170,6 +173,10 @@ export function checkSetting(setting: SettingDefinition, value: unknown): string
 			return value === "" ? undefined : userAgentRevisionProblem(value);
 		case "market":
 			return typeof value == "string" ? undefined : `must be the id of a market, or ${JSON.stringify(NO_MARKET)}`;
+		case "markets":
+			return value === "" || (Array.isArray(value) && value.every((id) => typeof id == "string" && id.trim().length > 0 && !isNoMarket(id)))
+				? undefined
+				: `must be "", or a list of the ids of markets (not ${JSON.stringify(NO_MARKET)})`;
 	}
 }
 
@@ -297,7 +304,8 @@ export function runningConfiguration(settings: readonly SettingDefinition[], opt
 		const option = optionOrDefault(settings, options, setting.option);
 		const value = setting.invert ? !option : option;
 		if (notShown(setting)) rows[setting.path] = JSON.stringify(value) == JSON.stringify(setting.default) ? "(default)" : "(set)";
-		else if (setting.type == "market") rows[setting.path] = chooseMarket(value as string, undefined).market ?? NO_MARKET;
+		else if (setting.type == "market") rows[setting.path] = chooseMarket(value as string).market ?? NO_MARKET;
+		else if (setting.type == "markets") rows[setting.path] = value == undefined ? "(all)" : Array.isArray(value) && value.length > 0 ? value.join(", ") : NO_MARKET;
 		else rows[setting.path] = typeof value == "string" || typeof value == "number" ? value : JSON.stringify(value);
 	}
 	return rows;
