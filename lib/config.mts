@@ -15,7 +15,7 @@ import commandLineArgs from "command-line-args"
 import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.mts"
 import { Default_SLEPR } from "./data_locations.mts"
 import { configureFetchPolicy } from "./safe_fetch.mts"
-import { chooseMarket, isNoMarket } from "./markets.mts"
+import { chooseMarket, definedMarkets, findMarket, isNoMarket } from "./markets.mts"
 import { HasProperty } from "./utils.mts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.mts"
 import { spamEndpoints } from "./spam_disruptions.mts"
@@ -56,13 +56,14 @@ export type ValidatorConfig = Readonly<{
 	}>;
 	traversal: Readonly<{ maxDocuments: number; maxDepth: number }>; // the limits of a validation's traversal (maxDocuments is Infinity for "unlimited", issue #194)
 	defaultMarket?: string; // the market of a validation whose request names none (issue #209), or undefined for none
+	allowedMarkets?: readonly string[]; // the ids of the markets the validator offers (issue #213), or undefined for every market
 	settings: Readonly<Record<string, unknown>>; // the value of every setting (by its option), for the running configuration of /stats
 	configFiles: readonly string[]; // the configuration files that were read
 }>;
 
 // the settings that are only in the configuration file (they have no command line option). A configuration made without
 // them (e.g. by a test) has their coded values
-const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "ua_revision", "ua_vendor_name", "ua_model_name", "ua_family_name", "ua_hardware_version", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
+const FILE_ONLY_OPTIONS = ["tls_key", "tls_certificate", "shutdown_grace_ms", "max_document_bytes", "user_agent", "ua_revision", "ua_vendor_name", "ua_model_name", "ua_family_name", "ua_hardware_version", "fetch_timeout_ms", "image_timeout_ms", "max_response_bytes", "max_traversal", "max_depth", "allowed_markets", "default_market", "archive", "logs", "spam_endpoints", "spam_additional_endpoints", "spam_ban_days"];
 
 const positiveWholeNumber = (options: commandLineArgs.CommandLineOptions, name: string): number | undefined => {
 	if (!HasProperty(options, name)) return undefined;
@@ -83,7 +84,9 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 	const value = (option: string) => optionOrDefault(ALL_IN_ONE_SETTINGS, options, option);
 	const problems = FILE_ONLY_OPTIONS.flatMap((option) => {
 		const setting = ALL_IN_ONE_SETTINGS.find((s) => s.option == option)!;
-		const problem = checkSetting(setting, value(option));
+		// a setting whose coded value is "not set" (markets.allowed, issue #213) is only checked when it is given
+		const given = value(option);
+		const problem = given === undefined && setting.default === undefined ? undefined : checkSetting(setting, given);
 		return problem ? [`${setting.path} ${problem}`] : [];
 	});
 	if (problems.length > 0) throw new ConfigError(problems.join("\n"));
@@ -103,6 +106,8 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 	const motd = typeof options.motd == "string" && options.motd.trim().length > 0 ? options.motd : undefined;
 
 	const defaultMarket = (value("default_market") as string).trim();
+	// "" and [] are no market, and no value is every market (issue #213)
+	const allowed = value("allowed_markets") as string | string[] | undefined;
 
 	return Object.freeze({
 		features: Object.freeze(features),
@@ -145,19 +150,25 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		traversal: Object.freeze({ maxDocuments: value("max_traversal") === UNLIMITED ? Infinity : (value("max_traversal") as number), maxDepth: value("max_depth") as number }),
 		// whether it is defined is checked by checkDefaultMarket(), as the markets are not loaded yet
 		defaultMarket: defaultMarket.length == 0 || isNoMarket(defaultMarket) ? undefined : defaultMarket,
+		// whether they are defined is checked by checkMarkets(), as the markets are not loaded yet
+		allowedMarkets: allowed == undefined ? undefined : Object.freeze(Array.isArray(allowed) ? allowed.map((id) => id.trim()) : []),
 		settings: Object.freeze(Object.fromEntries(ALL_IN_ONE_SETTINGS.map((s) => [s.option, value(s.option)]))),
 		configFiles: Object.freeze(Array.isArray(options[CONFIG_FILES]) ? [...(options[CONFIG_FILES] as string[])] : []),
 	});
 }
 
 /**
- * check that the default market of the configuration is defined (issue #209), once the markets are loaded (LoadMarkets())
+ * check the markets of the configuration once the markets are loaded (LoadMarkets()): that each market it allows is defined
+ * (issue #213), and that its default market is defined (issue #209) and allowed
  *
  * @param {ValidatorConfig} config  the configuration
- * @throws {ConfigError} when it is not
+ * @throws {ConfigError} when one is not
  */
-export function checkDefaultMarket(config: ValidatorConfig): void {
-	const { parseErr } = chooseMarket(undefined, config.defaultMarket);
+export function checkMarkets(config: ValidatorConfig): void {
+	const undefinedIds = (config.allowedMarkets ?? []).filter((id) => !findMarket(id));
+	if (undefinedIds.length > 0)
+		throw new ConfigError(`markets.allowed: ${undefinedIds.map((id) => id.quote()).join(", ")} ${undefinedIds.length == 1 ? "is not a market" : "are not markets"}: the markets are ${definedMarkets().map((m) => m.id.quote()).join(", ")}`);
+	const { parseErr } = chooseMarket(undefined, config);
 	if (parseErr) throw new ConfigError(`markets.default: ${parseErr.join("\n")}`);
 }
 

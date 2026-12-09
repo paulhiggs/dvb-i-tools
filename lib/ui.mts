@@ -32,7 +32,7 @@ import { isHTTPURL } from "./pattern_checks.mts"
 import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
-import { IMAGE_KINDS, NO_MARKET, definedMarkets } from "./markets.mts"
+import { IMAGE_KINDS, NO_MARKET } from "./markets.mts"
 import type { Market } from "./markets.mts"
 import { NO_REVISION, USER_AGENT_REVISIONS, defaultUserAgentRevision, permittedUserAgentRevisions } from "./user_agent.mts"
 import { IMAGE_KIND_NAMES } from "./market_checks.mts"
@@ -789,6 +789,7 @@ export type FormModes = {
 	hasImage: boolean
 	allowTraversal: boolean
 	defaultMarket?: string // the id of the default market of the deployment, if any (issue #208)
+	markets: readonly Market[] // the markets the validator offers (issue #213)
 }
 
 // the choices shown on the /check form: the defaults, or the values just submitted (there are no sessions, so nothing is
@@ -971,7 +972,7 @@ export async function drawForm(
 	const checks = form.signatureChecks;
 	const signatureChecks = html`<div class="choice document-options" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`;
 	// the markets a service list, registry or image can be validated for (issue #119), or none: A177 itself
-	const markets = definedMarkets();
+	const markets = modes.markets;
 	const marketChoice =
 		markets.length > 0 &&
 		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", "None (A177 baseline)", form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`), raw(", "))}.</span></div>`;
@@ -1099,7 +1100,7 @@ export async function drawMarkets(req: express.Request, res: express.Response, m
 	res.setHeader("Content-Type", "text/html");
 	await sendHTML(res, (function* () {
 		yield PAGE_TOP("Markets", req.secure);
-		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>res/markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
+		yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`;
 		for (const m of markets) {
 			yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`;
 			if (m.default) yield html`<p>This is the default market of this validator: a request that names no market is validated for it.</p>`;

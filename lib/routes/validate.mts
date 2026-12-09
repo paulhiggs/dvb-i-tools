@@ -52,7 +52,7 @@ async function validateDocument(
 	const errs = ErrorList.withMarkup();
 	const log_prefix = createPrefix(req, mode);
 	// the request is checked first, so a document is not retrieved for a request that is not valid
-	let request = requestFromQuery(req, config.defaultMarket, log_prefix, errs, traversal);
+	let request = requestFromQuery(req, config, log_prefix, errs, traversal);
 	// the image variant of the URL applies to the requests for service lists, registry responses and content guides, and
 	// must be one of table 8 of A177 (issue #153)
 	// the URL of the document: for a GET, the URL to retrieve; for a POST, the URL the document was requested with, which is

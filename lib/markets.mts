@@ -6,7 +6,7 @@
  *  BSD-2-Clause license, see LICENSE.txt file
  *
  * The markets: the settings of a market deployment (such as Germany) that a validation can be made for, instead of the A177
- * baseline (issue #119). They are defined in res/markets.json, which is loaded once, checked and frozen. A validation is
+ * baseline (issue #119). They are defined in markets.json, which is loaded once, checked and frozen. A validation is
  * made for one market or none (ValidationRequest.market), and the settings that apply to a document are those of its A177
  * revision (currentMarket() in safe_fetch.mts)
  */
@@ -498,7 +498,7 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 let loadedMarkets: readonly Market[] | undefined = undefined;
 
 /**
- * load the markets, from res/markets.json, or from the repository with --urls. They are loaded once: later calls do nothing
+ * load the markets, from markets.json, or from the repository with --urls. They are loaded once: later calls do nothing
  *
  * @param {LoadOptions} opts  where to load from
  * @throws {MarketsError} when the markets cannot be loaded or are not valid
@@ -530,7 +530,7 @@ export function LoadMarkets(opts: LoadOptions): void {
 export const definedMarkets = (): readonly Market[] => loadedMarkets ?? [];
 
 /**
- * define markets as well as those of the markets file: for the testsuite, whose test markets are not in res/markets.json.
+ * define markets as well as those of the markets file: for the testsuite, whose test markets are not in markets.json.
  * The file's markets are loaded first, if they are not yet
  *
  * @param {Market[]} markets  the markets, from parseMarkets()
@@ -551,25 +551,43 @@ export function addMarkets(markets: readonly Market[]): void {
  */
 export const findMarket = (id: string): Market | undefined => definedMarkets().find((m) => m.id.toLowerCase() == id.trim().toLowerCase());
 
+// the markets of a deployment (ValidatorConfig): its default market (issue #209), and the markets it allows (issue #213)
+export type MarketChoice = Readonly<{
+	defaultMarket?: string; // the market of a request that names none, undefined for none
+	allowedMarkets?: readonly string[]; // the ids of the markets it allows, in any case, or undefined for every market
+}>;
+
+/**
+ * the markets that a deployment allows (issue #213): those of markets.allowed, or every market when it is not set
+ *
+ * @param {MarketChoice} choice  the markets of the deployment
+ * @returns {Market[]} the markets, in the order of the markets file
+ */
+export const allowedMarkets = (choice: MarketChoice = {}): readonly Market[] =>
+	definedMarkets().filter((m) => choice.allowedMarkets == undefined || choice.allowedMarkets.some((id) => id.trim().toLowerCase() == m.id.toLowerCase()));
+
 /**
  * the market that a request is for (issue #209): the one it names, none when it asks for none (NO_MARKET), or the default
- * market of the deployment when it does not say (no value, or an empty one)
+ * market of the deployment when it does not say (no value, or an empty one). The market must be one the deployment allows
+ * (issue #213)
  *
- * @param {string} value          the value of the request, if it has one
- * @param {string} defaultMarket  the default market of the deployment (ValidatorConfig.defaultMarket), undefined for none
- * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined
+ * @param {string}       value   the value of the request, if it has one
+ * @param {MarketChoice} choice  the default market of the deployment, and the markets it allows
+ * @returns {object} the id of the market (undefined for none), or why the value cannot be used: a market that is not defined,
+ *                   or not allowed
  */
-export function chooseMarket(value: string | undefined, defaultMarket: string | undefined): { market?: string; parseErr?: string[] } {
-	const id = value == undefined || value.trim().length == 0 ? defaultMarket : value;
+export function chooseMarket(value: string | undefined, choice: MarketChoice = {}): { market?: string; parseErr?: string[] } {
+	const id = value == undefined || value.trim().length == 0 ? choice.defaultMarket : value;
 	if (id == undefined || isNoMarket(id)) return {};
 	const market = findMarket(id);
-	if (market) return { market: market.id };
-	return { parseErr: [`the market ${id.quote()} is not defined: ${marketChoices()}`] };
+	if (!market) return { parseErr: [`the market ${id.quote()} is not defined: ${marketChoices(choice)}`] };
+	if (!allowedMarkets(choice).includes(market)) return { parseErr: [`the market ${id.quote()} is not offered by this validator: ${marketChoices(choice)}`] };
+	return { market: market.id };
 }
 
-// the values that name a market, or none, for the message about one that is not defined
-function marketChoices(): string {
-	const ids = definedMarkets().map((m) => m.id.quote());
+// the values that name a market the deployment allows, or none, for the message about one that cannot be used
+function marketChoices(choice: MarketChoice): string {
+	const ids = allowedMarkets(choice).map((m) => m.id.quote());
 	return `${ids.length > 0 ? `the markets are ${ids.join(", ")}` : "there are no markets"}, or ${NO_MARKET.quote()} for no market`;
 }
 

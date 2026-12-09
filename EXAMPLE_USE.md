@@ -145,7 +145,7 @@ curl -G "<server>/validate_sl_json" \
 
 - The German market validates against its `-(DE)` schema for A177r6, so the `SL005:6` errors are gone. It adds the rules of the DTVP profile (`MKT…`): for example a service logo, an out-of-service banner, a `DisplayName` and an `LCNRange` ([Markets](README.md#markets)).
 - The 2 requests to the list's own server are the requests for the list in the image variants `DE` requires, `16x9_colour_light` and `16x9_colour_dark` (`MKT014`).
-- An undefined market is answered with `400` (see [Errors](#errors-a-client-will-meet)).
+- An undefined market, or one that the deployment does not offer, is answered with `400` (see [Errors](#errors-a-client-will-meet)).
 
 ### For no market: `market=none`
 
@@ -517,6 +517,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | Status | When | Body (JSON endpoints) |
 |---|---|---|
 | `200` with `parseErr` | the document could not be retrieved: a timeout, a network failure, or an error status from its server | `"parseErr": ["timeout after 3000ms retrieving …"]`, `["fetch failed"]`, `["error (404:Not Found) handling …"]` |
+| `400` | a market that the deployment does not offer (`markets.allowed`) | `"parseErr": ["the market \"DE\" is not offered by this validator: the markets are \"IT\", or \"none\" for no market"]` |
 | `400` | an undefined market | `"parseErr": ["the market \"XX\" is not defined: the markets are \"DE\", \"IT\", or \"none\" for no market"]` |
 | `400` | a `ua_revision` that the market does not permit, or that is not a revision of A177 | `"parseErr": ["the revision r4 is not permitted by the market DE: the permitted revisions are r6, r7, r8"]` |
 | `400` | an `image_variant` in `url=` that is not one of table 8 | `"parseErr": ["the image_variant \"grey\" of the URL is not one of the image variants of A177 (clause 5.2.8.2.1, table 8): …"]` |

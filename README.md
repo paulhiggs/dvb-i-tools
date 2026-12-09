@@ -167,6 +167,8 @@ For example, a deployment's `all-in-one.local.json`:
 
 **The default market** is `markets.default`, for a deployment for one market, e.g. `"markets": { "default": "DE" }` in its `all-in-one.local.json` (issue #209). It is set in the configuration files only; there is no command line option. The id can be in any case, and `""` (the default) and `"none"` are no market. A market that is not defined stops the start-up. See [Markets](#markets) for how a request uses it.
 
+**The markets offered** are `markets.allowed` (issue #213): a list of the ids of the markets this validator offers, in any case, e.g. `"markets": { "allowed": ["IT"] }`, or `""` (or `[]`) for none, so that only A177 itself is validated. Without it, every market of `markets.json` is offered. `all-in-one.json` lists every market of `markets.json` (`["DE", "IT"]`), and a new market is added to it: a deployment hides a market by setting `markets.allowed` in its `all-in-one.local.json`. It is set in the configuration files only; there is no command line option. A market that is not defined, or a `markets.default` that is not offered, stops the start-up. A market that is not offered is not on the /check form or the `/markets` page, and a request for it is answered with `400`. `"none"` is always offered.
+
 **The Message Of The Day** is `server.motd`: the HTML shown at the top of each page, or none when it is empty (the default). It is set in the configuration files only; there is no command line option, and the validator no longer reads `motd.html`. The content security policy of the pages refuses inline scripts, `<style>` elements and `style` attributes, so the message can only use plain markup and the validator's own classes.
 
 The settings (the default of a file or folder is in the program's folder):
@@ -212,6 +214,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
 | `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit: a positive whole number, or `"unlimited"` (issue #194) |
 | `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into: a positive whole number, never `"unlimited"`, as a traversal goes at most about 6 levels deep (a registry response, a service list, a Box Set Categories, Lists and Contents, a programme and its XML AIT) |
+| `markets.allowed` |  | not set (every market) | yes (`["DE", "IT"]`) |  | the [markets](#markets) this validator offers: a list of their ids, or `""` (or `[]`) for none, A177 itself (issue #213) |
 | `markets.default` |  | `""` | yes |  | the [market](#markets) of a validation whose request names none: the id of a market, or `""` or `"none"` for no market, A177 itself (issue #209) |
 | `files.archive` |  | `"arch"` | yes |  | the folder the documents validated are archived in, used when it exists |
 
@@ -437,7 +440,7 @@ Response signature (`JWS`):
 
 ### Markets
 
-A validation can be made for a **market**: the settings of a market deployment of DVB-I, which differ from A177 itself (issue #119). The markets are defined in [res/markets.json](res/markets.json), which is loaded at start-up (from the repository with `--urls`, like the other reference data). A file that is not valid stops the start-up, with a message for each problem. Two markets are defined:
+A validation can be made for a **market**: the settings of a market deployment of DVB-I, which differ from A177 itself (issue #119). The markets are defined in [markets.json](markets.json), which is loaded at start-up (from the repository with `--urls`, like the other reference data). A file that is not valid stops the start-up, with a message for each problem. Two markets are defined:
 
 | Id | Name | Settings |
 |---|---|---|
@@ -446,9 +449,9 @@ A validation can be made for a **market**: the settings of a market deployment o
 
 #### The /markets page
 
-`<server>/markets` describes each market: its description, references and notes, the A177 revisions it permits, what its codes mean (with a link to the clause each comes from), and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references, notes and meanings of the codes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON. The default market of the deployment is marked (`"default": true` in the JSON).
+`<server>/markets` describes each market that the deployment offers (`markets.allowed`): its description, references and notes, the A177 revisions it permits, what its codes mean (with a link to the clause each comes from), and for each range of revisions what it changes from A177: the values of its parameters beside A177's, its schemas, image sizes, rules (with their codes) and severities. Everything but the description, references, notes and meanings of the codes is made from the settings, so the page says what the validator does for the market. `/markets?format=json` (or `Accept: application/json`) gives the same as JSON. The default market of the deployment is marked (`"default": true` in the JSON).
 
-The Market choice of the /check form links to each market's section (`/markets#DE`), and so does the market named in the results of a validation. A market changes its settings, description, references or notes in `res/markets.json`, in a pull request: the file cannot be replaced when the server is started (decision 30 of issue #119).
+The Market choice of the /check form links to each market's section (`/markets#DE`), and so does the market named in the results of a validation. A market changes its settings, description, references or notes in `markets.json`, in a pull request: the file cannot be replaced when the server is started (decision 30 of issue #119).
 
 A validation is made for one market, or none (A177 itself). It applies to every document the validation traverses into. The market is chosen with:
 - **Market** on the /check form (for service lists, service list registries and images), where the deployment's default market is selected first, and **None (A177 baseline)** is no market
@@ -458,11 +461,11 @@ A validation is made for one market, or none (A177 itself). It applies to every 
 
 A request to a `/validate_*` endpoint with no `market`, or an empty one, is for the **default market** of the deployment (`markets.default`, see [Configuration files](#configuration-files)), which is no market unless the deployment sets one (issue #209). A client that needs the same results from every deployment always gives `market`, as the links to each traversed document in the HTML results do (`&market=none` included).
 
-A market that is not defined is answered with `400` and a `parseErr` naming the markets that are, and `none`, since the validation cannot be made for it. (Before markets, an unknown `variants=` value was ignored.)
+A market that is not defined, or that the deployment does not offer (`markets.allowed`, issue #213), is answered with `400` and a `parseErr` naming the markets that are offered, and `none`, since the validation cannot be made for it. (Before markets, an unknown `variants=` value was ignored.)
 
 #### The markets file
 
-`res/markets.json` is a JSON array of markets. Each market has:
+`markets.json` is a JSON array of markets. Each market has:
 - `id`: letters, digits, `-` or `_`, unique in any case
 - `name`, and an optional `description`: what the market is, in a sentence or two
 - `references` (optional): the documents its settings come from, each `{ "title", "url" }` with an http(s) URL, and an optional `id` for `findings` to refer to it
