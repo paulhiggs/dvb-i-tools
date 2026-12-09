@@ -82,7 +82,7 @@ import {
 	validContentGuideSourceLogo,
 } from "./sl_data_versions.mts"
 import { ValidateCMCDinDASH } from "./CMCDv2.mts"
-import { CMCD_custom_stats, LoadKnownCustomKeysRegistry } from "./CMCD_custom_keys.js"
+import { CMCD_custom_stats, LoadKnownCustomKeysRegistry } from "./CMCD_custom_keys.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_ELEMENT, EXTENSION_LOCATION_DASH_INSTANCE, EXTENSION_LOCATION_OTHER_DELIVERY } from "./extension_check.mts"
 import { ValidateAnySignaturePolicy } from "./related_material_checks.mts"
 import { checkReferencedResource, checkSignedResponse, digestsOf, retrieveResource, signaturePolicyOf } from "./resource_checks.mts"
