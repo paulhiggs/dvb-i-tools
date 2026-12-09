@@ -4,8 +4,8 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
- * Definitions and check related to CMCD custom keys defined by other organisations, such as 
+ *
+ * Definitions and check related to CMCD custom keys defined by other organisations, such as
  * the SVTA (Streaming Video Technology Alliance)
  */
 

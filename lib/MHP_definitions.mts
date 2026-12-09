@@ -9,7 +9,7 @@
  * that A177 gives for the applications it signals (issue #134)
  */
 
-export const mhp = new class {
+export const mhp = new (class {
 	// namespaces of the XML AIT
 	MHP_2009_Namespace: string = "urn:dvb:mhp:2009" // ETSI TS 102 809 v1.2.1 and v1.3.1 (old)
 	MHP_2026_Namespace: string = "urn:dvb:mhp:2026" // the ETSI version, also in the A177r8 second edition electronic attachments
@@ -60,10 +60,10 @@ export const mhp = new class {
 
 	// the query parameters that a DVB-I client appends to an XML AIT URL (A177r8 clause 5.2.4.4.6)
 	CONTEXT_PARAMETERS: string[] = ["regionID[]", "lloc"]
-};
+})()
 
 // the application types that a DVB-I client is expected to run
-export const DVBI_APPLICATION_TYPES: string[] = [mhp.HBBTV_APP, mhp.HTML5_APP, mhp.XHTML_APP];
+export const DVBI_APPLICATION_TYPES: string[] = [mhp.HBBTV_APP, mhp.HTML5_APP, mhp.XHTML_APP]
 
 /**
  * how an XML AIT is used, as the rules of A177 differ for each (issue #134):
@@ -73,11 +73,11 @@ export const DVBI_APPLICATION_TYPES: string[] = [mhp.HBBTV_APP, mhp.HTML5_APP, m
  */
 export const AIT_ROLE_LINKED = "linked",
 	AIT_ROLE_DEEPLINK = "deeplink",
-	AIT_ROLE_TEMPLATE = "template";
+	AIT_ROLE_TEMPLATE = "template"
 // the type of the results of an XML AIT (ErrorList.type), followed by its role, e.g. "XML AIT-linked"
-export const AIT_TYPE_PREFIX = "XML AIT-";
+export const AIT_TYPE_PREFIX = "XML AIT-"
 export const AIT_ROLES: { value: string; label: string }[] = [
 	{ value: AIT_ROLE_LINKED, label: "Linked application" },
 	{ value: AIT_ROLE_DEEPLINK, label: "Content deep link" },
 	{ value: AIT_ROLE_TEMPLATE, label: "Template" },
-];
+]

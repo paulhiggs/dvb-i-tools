@@ -32,12 +32,13 @@ Node ≥ 26.9 runs the `.ts`/`.mts` sources directly through type stripping. The
 ```sh
 npm start                 # node all-in-one.ts (HTTP :3030, HTTPS :3031 if selfsigned.crt/.key exist)
 npm run lint              # eslint
+npm run format            # prettier --write (format:check is the CI check)
 npm run typecheck         # tsc --noEmit
 npm test                  # testsuite/test-runner.ts runs all six test files
 npm run test-documents    # only the XML document tests (also: test-expressions, test-lookups, test-languages, test-app, test-revisions)
 ```
 
-CI ([.github/workflows](.github/workflows)) runs lint, typecheck and test on every push, so all three must pass.
+CI ([.github/workflows](.github/workflows)) runs lint, the formatting check, typecheck and test on every push, so all four must pass.
 
 Running a subset of tests (they use `node:test`):
 
@@ -169,7 +170,7 @@ Build new markup with `html`, not with plain template strings.
 
 ## Conventions
 
-- Format with tabs (width 2), LF line endings, double quotes and a print width of 180 (see `.prettierrc.cjs` and `.editorconfig`).
+- Prettier formats the code and JSON files of the validator and the testsuite (#217): tabs (width 2), LF line endings, double quotes, no semicolons, spaces inside braces and a print width of 180 (`.prettierrc.cjs`, the same in the testsuite, and `.editorconfig`). Run `npm run format` before committing: CI checks it with `npm run format:check`. The `html` templates are not formatted (`embeddedLanguageFormatting: "off"`), as they are the markup the pages send, and `res/` and `package-lock.json` are left as they are (`.prettierignore`). A comment that ESLint reads (`eslint-disable-next-line`) goes where Prettier keeps it on the line before: inside a parameter list for a parameter, and an ignored error is `catch {` with a comment saying why. The commit that reformatted everything is in `.git-blame-ignore-revs`.
 - Imports include the `.mts`/`.ts` extension (`allowImportingTsExtensions`, `module: nodenext`).
 - Source files start with the standard header comment: file name, copyright Paul Higgs, BSD-2-Clause.
 - Commit messages are short and imperative. PRs are merged with `Merge pull request #N: <summary>`. Each PR bumps the patch version (`npm version patch --no-git-tag-version`), and the bump in `package.json` and `package-lock.json` is part of the change's own commit.

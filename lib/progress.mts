@@ -43,9 +43,7 @@ export type ProgressCounts = {
 	timeouts: number
 }
 
-export type ProgressEvent =
-	| { event: "root"; html: string; market?: { id: string; name: string } }
-	| { event: "progress"; counts: ProgressCounts; documents: DocumentProgress[] }
+export type ProgressEvent = { event: "root"; html: string; market?: { id: string; name: string } } | { event: "progress"; counts: ProgressCounts; documents: DocumentProgress[] }
 
 type Tracked = { id: number; parent: number; depth: number; state: "requested" | "validating" | "done" | "skipped" }
 
@@ -145,7 +143,15 @@ export class ProgressReport implements ValidationObserver {
 	counts(): ProgressCounts {
 		const timing = this.#validation ? validationTiming(this.#validation) : undefined
 		const { requested, validated, skipped } = this.#counts
-		return { requested, validated, skipped, waiting: requested - validated - skipped, durationMs: timing?.durationMs ?? 0, requests: timing?.requests ?? 0, timeouts: timing?.timeouts ?? 0 }
+		return {
+			requested,
+			validated,
+			skipped,
+			waiting: requested - validated - skipped,
+			durationMs: timing?.durationMs ?? 0,
+			requests: timing?.requests ?? 0,
+			timeouts: timing?.timeouts ?? 0,
+		}
 	}
 
 	/**
@@ -163,7 +169,14 @@ export class ProgressReport implements ValidationObserver {
 		const documents: DocumentProgress[] = []
 		for (const [id, document] of this.#changed) {
 			const tracked = this.#tracked.get(document)!
-			const progress: DocumentProgress = { id, parent: tracked.parent, depth: tracked.depth, description: document.description ?? "", url: document.source ?? "", state: tracked.state == "done" ? "done" : "validating" }
+			const progress: DocumentProgress = {
+				id,
+				parent: tracked.parent,
+				depth: tracked.depth,
+				description: document.description ?? "",
+				url: document.source ?? "",
+				state: tracked.state == "done" ? "done" : "validating",
+			}
 			if (progress.state == "done") {
 				progress.severity = document.severity()
 				const codes: DocumentProgress["codes"] = {}

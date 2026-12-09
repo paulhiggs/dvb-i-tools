@@ -24,25 +24,25 @@ import {} from "./string-extensions.mts"
  * a fragment of HTML. It is an object rather than a string, so html`` can tell it from text that is to be escaped
  */
 export class HTML {
-	readonly markup: string;
+	readonly markup: string
 	constructor(markup: string) {
-		this.markup = markup;
+		this.markup = markup
 	}
 	toString(): string {
-		return this.markup;
+		return this.markup
 	}
 	get length(): number {
-		return this.markup.length;
+		return this.markup.length
 	}
 }
 
 // what a value interpolated into html`` contributes to the markup
 const fragment = (value: unknown): string => {
-	if (value instanceof HTML) return value.markup;
-	if (Array.isArray(value)) return value.map(fragment).join("");
-	if (value === undefined || value === null || value === false) return "";
-	return escapeHTML(value);
-};
+	if (value instanceof HTML) return value.markup
+	if (Array.isArray(value)) return value.map(fragment).join("")
+	if (value === undefined || value === null || value === false) return ""
+	return escapeHTML(value)
+}
 
 /**
  * the tag of an HTML template: the interpolated values are escaped, unless they are HTML
@@ -52,9 +52,9 @@ const fragment = (value: unknown): string => {
  * @returns {HTML} the markup
  */
 export function html(strings: TemplateStringsArray, ...values: unknown[]): HTML {
-	let markup = strings[0];
-	for (let i = 0; i < values.length; i++) markup += fragment(values[i]) + strings[i + 1];
-	return new HTML(markup);
+	let markup = strings[0]
+	for (let i = 0; i < values.length; i++) markup += fragment(values[i]) + strings[i + 1]
+	return new HTML(markup)
 }
 
 /**
@@ -63,7 +63,7 @@ export function html(strings: TemplateStringsArray, ...values: unknown[]): HTML 
  * @param {string} markup  the markup
  * @returns {HTML} the markup
  */
-export const raw = (markup: string): HTML => new HTML(markup);
+export const raw = (markup: string): HTML => new HTML(markup)
 
 /**
  * a value shown as text with HTMLize(): escaped, and with non-breaking hyphens
@@ -71,7 +71,7 @@ export const raw = (markup: string): HTML => new HTML(markup);
  * @param {string} value  the text
  * @returns {HTML} the markup
  */
-export const text = (value: string | undefined | null): HTML => new HTML(value ? value.HTMLize() : "");
+export const text = (value: string | undefined | null): HTML => new HTML(value ? value.HTMLize() : "")
 
 /**
  * join fragments with a separator
@@ -80,4 +80,4 @@ export const text = (value: string | undefined | null): HTML => new HTML(value ?
  * @param {HTML}      separator  the markup between them
  * @returns {HTML} the markup
  */
-export const join = (values: unknown[], separator: HTML): HTML => new HTML(values.map(fragment).join(separator.markup));
+export const join = (values: unknown[], separator: HTML): HTML => new HTML(values.map(fragment).join(separator.markup))

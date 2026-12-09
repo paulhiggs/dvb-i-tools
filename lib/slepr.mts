@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * SLEPR - Service List End Point Resolver
  */
 
@@ -27,15 +27,15 @@ import ClassificationScheme from "./classification_scheme.mts"
 import { isInlineImage, offeringMismatch, parseRegistryQuery, providerMatches, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
 import type { RegistryQueryValues } from "./slr_query.mts"
 
-let masterSLEPR = "";
+let masterSLEPR = ""
 const EMPTY_SLEPR = (err?: string) =>
-	`<ServiceListEntryPoints xmlns="urn:dvb:metadata:servicelistdiscovery:2024">${err ? `\n<!--${err} -->\n` : ""}<ServiceListRegistryEntity><Name>EMPTY</Name></ServiceListRegistryEntity></ServiceListEntryPoints>`;
+	`<ServiceListEntryPoints xmlns="urn:dvb:metadata:servicelistdiscovery:2024">${err ? `\n<!--${err} -->\n` : ""}<ServiceListRegistryEntity><Name>EMPTY</Name></ServiceListRegistryEntity></ServiceListEntryPoints>`
 // the registry document itself is not returned to the client, the problem is logged on the server
-const REGISTRY_ERROR = (message: string) => `<Error><Message>${message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Message></Error>`;
+const REGISTRY_ERROR = (message: string) => `<Error><Message>${message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Message></Error>`
 
-export const DEFAULT_PROCESSING = "default";
-const ITALY_PROCESSING = "italy";
-export const SLR_Processing_Modes = [DEFAULT_PROCESSING, ITALY_PROCESSING];
+export const DEFAULT_PROCESSING = "default"
+const ITALY_PROCESSING = "italy"
+export const SLR_Processing_Modes = [DEFAULT_PROCESSING, ITALY_PROCESSING]
 
 //function parse_UAS_strict(uas) {
 //    const DVBi_UAS_Regexp = /(DVB\-I\/A177r)(\d+)( \(([^;]*);([^;]+);([^;]+);([^;]+);([^;]+);([^;]+);([^;]+)\))?/;
@@ -54,18 +54,27 @@ type parsedUAS = {
 	family?: string
 	reserved?: string
 }
-const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d+)( \(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;)]*)\))?/;
+const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d+)( \(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;)]*)\))?/
 /**
  * read the User-Agent of a DVB-I client (A177r8 clause 4.6.2). There may be spaces around the fields, and other products after
  * it (issue #208)
  */
 export function parse_UAS_loose(uas?: string): parsedUAS {
-    const found=uas?.match(DVBi_UAS_Regexp);
-    return found 
-		? {ok: true, version: parseInt(found[2]), capabilities: found[4]?.trim(), vendorName: found[5]?.trim(), modelName: found[6]?.trim(), softwareVersion: found[7]?.trim(), hardwareVersion: found[8]?.trim(), family: found[9]?.trim(), reserved: found[10]?.trim()} 
-		: {ok: false};
+	const found = uas?.match(DVBi_UAS_Regexp)
+	return found
+		? {
+				ok: true,
+				version: parseInt(found[2]),
+				capabilities: found[4]?.trim(),
+				vendorName: found[5]?.trim(),
+				modelName: found[6]?.trim(),
+				softwareVersion: found[7]?.trim(),
+				hardwareVersion: found[8]?.trim(),
+				family: found[9]?.trim(),
+				reserved: found[10]?.trim(),
+			}
+		: { ok: false }
 }
-
 
 // the query parameters of a request to the registry, as Express parses them
 export type RegistryQuery = Record<string, unknown>
@@ -88,17 +97,14 @@ export default class SLEPR {
 	#registryFilename: string | undefined
 	#readError: string | undefined
 
-	constructor(useURLs: boolean, SLRmode: string,
-			preloadedLanguageValidator?: IANAlanguages, 
-			preloadedCountries?: ISOcountries, 
-			preloadedGenres?: ClassificationScheme) {
-		this.#numRequests = 0;
-		this.#processingMode = SLRmode;
-		this.#registryFilename = undefined;
-		this.loadDataFiles(useURLs, preloadedLanguageValidator, preloadedCountries, preloadedGenres);
+	constructor(useURLs: boolean, SLRmode: string, preloadedLanguageValidator?: IANAlanguages, preloadedCountries?: ISOcountries, preloadedGenres?: ClassificationScheme) {
+		this.#numRequests = 0
+		this.#processingMode = SLRmode
+		this.#registryFilename = undefined
+		this.loadDataFiles(useURLs, preloadedLanguageValidator, preloadedCountries, preloadedGenres)
 	}
 
-	stats() : StatsType {
+	stats(): StatsType {
 		const res = {
 			numRequests: this.#numRequests,
 			SLRfile: this.#registryFilename ? this.#registryFilename : "not set",
@@ -106,19 +112,15 @@ export default class SLEPR {
 			mumGenres: this.#knownGenres.count(),
 			numCountries: this.#knownCountries.count(),
 			processing: this.#processingMode,
-		};
-		this.#knownLanguages.stats(res);
-		return res;
+		}
+		this.#knownLanguages.stats(res)
+		return res
 	}
 
-	
-	/* public */ loadDataFiles(useURLs: boolean, 
-			preloadedLanguageValidator?: IANAlanguages, 
-			preloadedCountries?: ISOcountries, 
-			preloadedGenres?: ClassificationScheme) {
-		this.#knownLanguages = preloadedLanguageValidator || LoadLanguages({useURLs: useURLs, async: true, verbose: true});
-		this.#knownCountries = preloadedCountries || LoadCountries({useURLs: useURLs, async: true, verbose: true});
-		this.#knownGenres = preloadedGenres || LoadGenres({useURLs: useURLs, async: true, verbose: true});
+	/* public */ loadDataFiles(useURLs: boolean, preloadedLanguageValidator?: IANAlanguages, preloadedCountries?: ISOcountries, preloadedGenres?: ClassificationScheme) {
+		this.#knownLanguages = preloadedLanguageValidator || LoadLanguages({ useURLs: useURLs, async: true, verbose: true })
+		this.#knownCountries = preloadedCountries || LoadCountries({ useURLs: useURLs, async: true, verbose: true })
+		this.#knownGenres = preloadedGenres || LoadGenres({ useURLs: useURLs, async: true, verbose: true })
 	}
 
 	/**
@@ -127,8 +129,8 @@ export default class SLEPR {
 	 * @param {string} filename   filename or URL of the master XML document
 	 */
 	/* public */ loadServiceListRegistry(filename: string) {
-		console.log(chalk.yellow(`loading SLR from ${filename}`));
-		this.#readError = undefined;
+		console.log(chalk.yellow(`loading SLR from ${filename}`))
+		this.#readError = undefined
 
 		if (isHTTPURL(filename)) {
 			fetch(filename, fetch_options)
@@ -136,33 +138,33 @@ export default class SLEPR {
 				.then((response) => response.text())
 				.then((responseText) => (masterSLEPR = responseText.replace(/(\r\n|\n|\r|\t)/gm, "")))
 				.catch((error) => {
-					this.#readError = `error (${error}) retrieving ${filename}`;
-					console.log(chalk.red(this.#readError));
-					masterSLEPR = EMPTY_SLEPR(this.#readError);
-				});
+					this.#readError = `error (${error}) retrieving ${filename}`
+					console.log(chalk.red(this.#readError))
+					masterSLEPR = EMPTY_SLEPR(this.#readError)
+				})
 		} else
 			readFile(filename, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
-				if (!err) masterSLEPR = data;
+				if (!err) masterSLEPR = data
 				else {
 					this.#readError = `readfile error: errno=${err.errno}, code=${err.code}`
-					console.log(chalk.red(this.#readError));
-					masterSLEPR = EMPTY_SLEPR(this.#readError);
+					console.log(chalk.red(this.#readError))
+					masterSLEPR = EMPTY_SLEPR(this.#readError)
 				}
-			});
-		this.#registryFilename = filename;
+			})
+		this.#registryFilename = filename
 	}
 
 	/* private */ #parseQuery(query: RegistryQuery): { values: RegistryQueryValues; parseErr: string[] } {
-		const parsed = parseRegistryQuery(Object.entries(query ?? {}));
-		const parseErr = registryQueryProblems(parsed, { isCountry: (country) => this.#knownCountries.isISO3166code(country, false), isGenre: (genre) => this.#knownGenres.has(genre) });
-		return { values: parsed.values, parseErr };
+		const parsed = parseRegistryQuery(Object.entries(query ?? {}))
+		const parseErr = registryQueryProblems(parsed, { isCountry: (country) => this.#knownCountries.isISO3166code(country, false), isGenre: (genre) => this.#knownGenres.has(genre) })
+		return { values: parsed.values, parseErr }
 	}
 
 	/**
 	 * whether the master registry document has been read (it is read asynchronously, see loadServiceListRegistry())
 	 */
 	get loaded(): boolean {
-		return masterSLEPR.length > 0;
+		return masterSLEPR.length > 0
 	}
 
 	/**
@@ -174,38 +176,37 @@ export default class SLEPR {
 	 * @returns {RegistryResponse} the response
 	 */
 	/* public */ processServiceListRequest(query: RegistryQuery, userAgent: string | undefined): RegistryResponse {
-		this.#numRequests++;
+		this.#numRequests++
 		if (HasProperty(query, "queryCapabilities"))
-			return { status: 200, contentType: "text/plain", body: "urn:paulhiggs,2024-06:BabelFish#ja,zh,mi\nurn:ibm.com,1981:CTrlAtlDel\n", vary: [] };
+			return { status: 200, contentType: "text/plain", body: "urn:paulhiggs,2024-06:BabelFish#ja,zh,mi\nurn:ibm.com,1981:CTrlAtlDel\n", vary: [] }
 
-		const UASinfo = parse_UAS_loose(userAgent); // we only care about the A177 version
-		const requestedVersion = (UASinfo.ok && UASinfo.version! >= 6) ? UASinfo.version! : -1;
+		const UASinfo = parse_UAS_loose(userAgent) // we only care about the A177 version
+		const requestedVersion = UASinfo.ok && UASinfo.version! >= 6 ? UASinfo.version! : -1
 		// set when the response depends on the A177 version in the User-Agent
-		let byUserAgent = false;
-		const { values: queryParams, parseErr } = this.#parseQuery(query);
+		let byUserAgent = false
+		const { values: queryParams, parseErr } = this.#parseQuery(query)
 		if (parseErr.length > 0)
 			// the errors echo the query values supplied by the client, so they must not be interpreted as HTML (the response
 			// is sent with X-Content-Type-Options: nosniff)
-			return { status: 400, contentType: "text/plain", body: `[${parseErr.join(",\n\t")}]`, vary: [], parseErr };
+			return { status: 400, contentType: "text/plain", body: `[${parseErr.join(",\n\t")}]`, vary: [], parseErr }
 
-		let parsed: XmlDocument;
+		let parsed: XmlDocument
 		try {
-			parsed = XmlDocument.fromString(masterSLEPR);
+			parsed = XmlDocument.fromString(masterSLEPR)
 		} catch (err) {
-			const message = (err instanceof XmlError) ? err.message : "something bad happened";
-			console.log(chalk.red(`unable to parse the service list registry (${this.#registryFilename}): ${message}`));
-			return { status: 500, contentType: "application/xml", body: REGISTRY_ERROR(`the service list registry could not be parsed: ${message}`), vary: [] };
+			const message = err instanceof XmlError ? err.message : "something bad happened"
+			console.log(chalk.red(`unable to parse the service list registry (${this.#registryFilename}): ${message}`))
+			return { status: 500, contentType: "application/xml", body: REGISTRY_ERROR(`the service list registry could not be parsed: ${message}`), vary: [] }
 		}
 		// 'using' disposes the document (WASM memory) however this method exits, including exceptions while filtering
-		using slepr = parsed;
+		using slepr = parsed
 		if (queryParams.ProviderName) {
 			// if ProviderName is specified, remove any ProviderOffering entries that do not match the name
 			let prov,
 				p = 0
 			const providerCleanup: XmlElement[] = []
-			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null)
-				if (!providerMatches(prov, queryParams)) providerCleanup.push(prov);
-			providerCleanup.forEach((provider) => provider.remove());
+			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) if (!providerMatches(prov, queryParams)) providerCleanup.push(prov)
+			providerCleanup.forEach((provider) => provider.remove())
 		}
 
 		if (this.#processingMode == ITALY_PROCESSING) {
@@ -214,54 +215,54 @@ export default class SLEPR {
 			// with UAS --> remove with mismatching @standardVersion
 
 			const hasURIfor = (offering: XmlElement, version: number): boolean => {
-				let rc = false;
+				let rc = false
 				offering?.forEachNamedChildElement(dvbisld.e_ServiceListURI, (uri) => {
-					const vers = uri.attrAnyNsValueOr(dvbisld.a_standardVersion);
+					const vers = uri.attrAnyNsValueOr(dvbisld.a_standardVersion)
 					if (vers && vers.lastIndexOf(":") != -1) {
-						const uri_version = Number.parseInt(vers.substring(1 + vers.lastIndexOf(":")));
-						if (uri_version == version) rc = true;
+						const uri_version = Number.parseInt(vers.substring(1 + vers.lastIndexOf(":")))
+						if (uri_version == version) rc = true
 					}
-				});
-				return rc;
-			};
-			
+				})
+				return rc
+			}
+
 			let prov,
-				p = 0;
+				p = 0
 			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) {
 				let serv,
-					s = 0;
+					s = 0
 				while ((serv = prov.getAnyNs(dvbisld.e_ServiceListOffering, ++s)) != null) {
 					let uri,
-						u = 0;
-					const explicitUri = hasURIfor(serv, requestedVersion);
+						u = 0
+					const explicitUri = hasURIfor(serv, requestedVersion)
 					while ((uri = serv.getAnyNs(dvbisld.e_ServiceListURI, ++u)) != null) {
-						let remove_uri = false;
+						let remove_uri = false
 						// UAS is unspecified, remove version specific URI
-						if (requestedVersion == -1 && uri.attrAnyNs(dvbisld.a_standardVersion)) remove_uri = true;
+						if (requestedVersion == -1 && uri.attrAnyNs(dvbisld.a_standardVersion)) remove_uri = true
 
 						// UAS is specified
 						if (requestedVersion != -1) {
-							const vers = uri.attrAnyNsValueOr(dvbisld.a_standardVersion);
-							if (explicitUri && !vers) remove_uri = true;
+							const vers = uri.attrAnyNsValueOr(dvbisld.a_standardVersion)
+							if (explicitUri && !vers) remove_uri = true
 							if (vers && vers.lastIndexOf(":") != -1) {
-								const uri_version = Number.parseInt(vers.substring(1 + vers.lastIndexOf(":")));
-								if (uri_version != requestedVersion) remove_uri = true;
+								const uri_version = Number.parseInt(vers.substring(1 + vers.lastIndexOf(":")))
+								if (uri_version != requestedVersion) remove_uri = true
 							}
 						}
 						if (remove_uri) {
-							uri.remove();
-							u--;
-							byUserAgent = true;
+							uri.remove()
+							u--
+							byUserAgent = true
 						}
 					}
 					if (!serv.hasChild(dvbisld.e_ServiceListURI)) {
-						serv.remove();
-						s--;
+						serv.remove()
+						s--
 					}
 				}
 				if (!prov.hasChild(dvbisld.e_ServiceListOffering)) {
-					prov.remove();
-					p--;
+					prov.remove()
+					p--
 				}
 			}
 		}
@@ -269,38 +270,38 @@ export default class SLEPR {
 		if (queryParams.regulatorListFlag || queryParams.Language || queryParams.TargetCountry || queryParams.Genre || queryParams.Delivery || requestedVersion != -1) {
 			let prov,
 				p = 0
-			const servicesToRemove = [];
+			const servicesToRemove = []
 			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) {
 				let serv,
-					s = 0;
+					s = 0
 				while ((serv = prov.getAnyNs(dvbisld.e_ServiceListOffering, ++s)) != null) {
-					let removeService = false;
+					let removeService = false
 
 					// remove services that do not match the query (slr_query.mts)
-					if (offeringMismatch(serv, queryParams)) removeService = true;
+					if (offeringMismatch(serv, queryParams)) removeService = true
 
 					if (!removeService && this.#processingMode == DEFAULT_PROCESSING && requestedVersion != -1) {
-						const versionURI = `urn:dvb:metadata:dvbi:standardversion:${requestedVersion}`;
+						const versionURI = `urn:dvb:metadata:dvbi:standardversion:${requestedVersion}`
 						let ServiceListURI,
 							u = 0,
-							keepService = false;
+							keepService = false
 						while (!keepService && (ServiceListURI = serv.getAnyNs(dvbisld.e_ServiceListURI, ++u)) != null) {
-							const specifiedVersion = ServiceListURI.attrAnyNs(dvbisld.a_standardVersion);
-							if (!specifiedVersion) keepService = true;
+							const specifiedVersion = ServiceListURI.attrAnyNs(dvbisld.a_standardVersion)
+							if (!specifiedVersion) keepService = true
 							else {
-								if (specifiedVersion.value == versionURI) keepService = true;
+								if (specifiedVersion.value == versionURI) keepService = true
 							}
 						}
 						if (!keepService) {
-							removeService = true;
-							byUserAgent = true;
+							removeService = true
+							byUserAgent = true
 						}
 					}
 
-					if (removeService) servicesToRemove.push(serv);
+					if (removeService) servicesToRemove.push(serv)
 				}
 			}
-			servicesToRemove.forEach((service) => service.remove());
+			servicesToRemove.forEach((service) => service.remove())
 		}
 
 		// remove any <ProviderOffering> elements that no longer have any <ServiceListOffering>
@@ -308,45 +309,44 @@ export default class SLEPR {
 			p = 0
 		const providersToRemove = []
 		while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) {
-			if (!prov.getAnyNs(dvbisld.e_ServiceListOffering)) providersToRemove.push(prov);
+			if (!prov.getAnyNs(dvbisld.e_ServiceListOffering)) providersToRemove.push(prov)
 		}
-		providersToRemove.forEach((provider) => provider.remove());
+		providersToRemove.forEach((provider) => provider.remove())
 
-		const keepInlineImages = wantsInlineImages(queryParams);
+		const keepInlineImages = wantsInlineImages(queryParams)
 		if (!keepInlineImages) {
 			// remove any 'data:' URLs from RelatedMaterial elements. if there are no remaining MediaLocator elements, then remove the RelatedMaterial
 			let prov,
-				p = 0;
+				p = 0
 			while ((prov = (slepr.root as XmlElement).getAnyNs(dvbisld.e_ProviderOffering, ++p)) != null) {
 				let serv,
-					s = 0;
+					s = 0
 				while ((serv = prov.getAnyNs(dvbisld.e_ServiceListOffering, ++s)) != null) {
 					let relatedMaterial,
-						rm = 0;
-					const discardRelatedMaterial = [];
+						rm = 0
+					const discardRelatedMaterial = []
 					while ((relatedMaterial = serv.getAnyNs(dvbi.e_RelatedMaterial, ++rm)) != null) {
 						let mediaLocator,
-							ml = 0;
-						const discardLocators = [];
+							ml = 0
+						const discardLocators = []
 						while ((mediaLocator = relatedMaterial.getAnyNs(tva.e_MediaLocator, ++ml)) != null) {
 							let mediaUri,
-								mu = 0;
-							const discardURIs = [];
-							while ((mediaUri = mediaLocator.getAnyNs(tva.e_MediaUri, ++mu)) != null)
-								if (isInlineImage(mediaUri.content)) discardURIs.push(mediaUri);
+								mu = 0
+							const discardURIs = []
+							while ((mediaUri = mediaLocator.getAnyNs(tva.e_MediaUri, ++mu)) != null) if (isInlineImage(mediaUri.content)) discardURIs.push(mediaUri)
 
-							discardURIs.forEach((uri) => uri.remove());
+							discardURIs.forEach((uri) => uri.remove())
 
-							if (!mediaLocator.hasChild(tva.e_MediaUri)) discardLocators.push(mediaLocator);
+							if (!mediaLocator.hasChild(tva.e_MediaUri)) discardLocators.push(mediaLocator)
 						}
-						discardLocators.forEach((locator) => locator.remove());
-						if (!relatedMaterial.hasChild(tva.e_MediaLocator)) discardRelatedMaterial.push(relatedMaterial);
+						discardLocators.forEach((locator) => locator.remove())
+						if (!relatedMaterial.hasChild(tva.e_MediaLocator)) discardRelatedMaterial.push(relatedMaterial)
 					}
-					discardRelatedMaterial.forEach((rm) => rm.remove());
+					discardRelatedMaterial.forEach((rm) => rm.remove())
 				}
 			}
 		}
 
-		return { status: 200, contentType: "application/xml", body: slepr.toString(), vary: byUserAgent ? ["User-Agent"] : [] };
+		return { status: 200, contentType: "application/xml", body: slepr.toString(), vary: byUserAgent ? ["User-Agent"] : [] }
 	}
 }

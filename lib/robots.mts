@@ -11,12 +11,12 @@
 
 import express from "express"
 
-export const ROBOTS_ROUTE = "/robots.txt";
+export const ROBOTS_ROUTE = "/robots.txt"
 
 // each is a prefix: /validate_ is every /validate_* endpoint
-const DISALLOWED = ["/check", "/validate_", "/query", "/reload", "/stats", "/langs"];
-const ROBOTS_TXT = `User-agent: *\n${DISALLOWED.map((path) => `Disallow: ${path}\n`).join("")}`;
+const DISALLOWED = ["/check", "/validate_", "/query", "/reload", "/stats", "/langs"]
+const ROBOTS_TXT = `User-agent: *\n${DISALLOWED.map((path) => `Disallow: ${path}\n`).join("")}`
 
 export const sendRobots = (_req: express.Request, res: express.Response): void => {
-	res.set("Cache-Control", "public, max-age=86400").type("text/plain").send(ROBOTS_TXT);
-};
+	res.set("Cache-Control", "public, max-age=86400").type("text/plain").send(ROBOTS_TXT)
+}

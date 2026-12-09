@@ -31,7 +31,7 @@ import { infoRouter } from "./routes/info.mts"
 import { PAGE_ASSETS } from "./ui.mts"
 import { ROBOTS_ROUTE, sendRobots } from "./robots.mts"
 
-export const HEALTH_ROUTE = "/healthz";
+export const HEALTH_ROUTE = "/healthz"
 
 // the content security policy of every response (issue #89). The pages load their stylesheet and script from the validator
 // (PAGE_ASSETS in ui.mts) and have no inline scripts, styles or event handlers. The live view of /check posts the form with
@@ -45,7 +45,7 @@ export const CONTENT_SECURITY_POLICY = {
 	"form-action": ["'self'"],
 	"frame-ancestors": ["'self'"],
 	"base-uri": ["'none'"],
-};
+}
 
 /**
  * create the validator's Express application
@@ -55,19 +55,19 @@ export const CONTENT_SECURITY_POLICY = {
  * @returns {express.Application} the application
  */
 export function createApp(config: ValidatorConfig, services: ValidatorServices): express.Application {
-	const app = express();
+	const app = express()
 
 	// the client is the one the first proxy reports (X-Forwarded-For), for req.ip
-	app.set("trust proxy", 1);
+	app.set("trust proxy", 1)
 
 	// the spam blocker (issue #198), before everything else, so that a banned host costs as little as possible: its
 	// connection is closed without a response, and it is not in the request log
-	const spamBlocker = config.spamBlocker ? new SpamBlocker(config.spamBlocker, config.logFolder) : undefined;
-	if (spamBlocker) app.use(spamBlocker.middleware());
+	const spamBlocker = config.spamBlocker ? new SpamBlocker(config.spamBlocker, config.logFolder) : undefined
+	if (spamBlocker) app.use(spamBlocker.middleware())
 
 	// CORS handling, according to --CORSmode. This is registered before any routes so that it applies to all of them. In
 	// "manual" mode, the /query route inserts its own headers (routes/slepr.mts)
-	if (config.corsMode == CORSlibrary) app.use(cors());
+	if (config.corsMode == CORSlibrary) app.use(cors())
 
 	// the standard security headers, with these exceptions:
 	//   - the content security policy is CONTENT_SECURITY_POLICY, without helmet's defaults
@@ -82,51 +82,58 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 			crossOriginResourcePolicy: { policy: "cross-origin" },
 			xFrameOptions: { action: "sameorigin" },
 		})
-	);
+	)
 
 	// the health of the server, for a load balancer or container orchestrator. It is not logged, as it is asked for often.
 	// The server is ready once the service list registry has been read (the other reference data is loaded before the server
 	// listens), and stops being ready when it shuts down (server.mts sets app.locals.stopping)
 	app.get(HEALTH_ROUTE, (req: express.Request, res: express.Response) => {
-		const state = req.app.locals.stopping ? "stopping" : services.csr && !services.csr.loaded ? "starting" : "ok";
-		res.status(state == "ok" ? 200 : 503).set("Cache-Control", "no-store").type("text/plain").send(state);
-	});
+		const state = req.app.locals.stopping ? "stopping" : services.csr && !services.csr.loaded ? "starting" : "ok"
+		res
+			.status(state == "ok" ? 200 : 503)
+			.set("Cache-Control", "no-store")
+			.type("text/plain")
+			.send(state)
+	})
 
 	// the stylesheet and script of the pages. They are not logged, as each page asks for them. Their addresses have a hash of
 	// their content (?v=), so a browser can keep them for a long time
 	for (const asset of PAGE_ASSETS)
 		app.get(asset.path, (req: express.Request, res: express.Response) => {
-			res.set("Cache-Control", "public, max-age=31536000, immutable").type(asset.type).send(asset.body);
-		});
+			res.set("Cache-Control", "public, max-age=31536000, immutable").type(asset.type).send(asset.body)
+		})
 
 	// no static file serving: the pages are generated, and the installation directory holds keys, logs and configuration.
 	// The form's body parsers (file upload and URL encoded fields) are only on the /check route (routes/check.mts)
-	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")));
-	app.use(...requestLoggers());
-	app.get(ROBOTS_ROUTE, sendRobots);
+	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")))
+	app.use(...requestLoggers())
+	app.get(ROBOTS_ROUTE, sendRobots)
 
-	app.use(validateRouter(config, services));
-	app.use(imageRouter(config, services));
-	app.use(checkRouter(config, services));
-	app.use(sleprRouter(config, services));
-	app.use(infoRouter(config, services, spamBlocker));
+	app.use(validateRouter(config, services))
+	app.use(imageRouter(config, services))
+	app.use(checkRouter(config, services))
+	app.use(sleprRouter(config, services))
+	app.use(infoRouter(config, services, spamBlocker))
 
 	// any other path, with any method
 	app.use((req: express.Request, res: express.Response) => {
-		res.status(404).end();
-	});
+		res.status(404).end()
+	})
 
 	// an error not handled by a route (including a rejected async handler) is logged, and reported to the client
 	// without any detail of the server, such as a stack trace or file paths
 	app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-		console.log(chalk.red(`unhandled error for ${req.method} ${req.originalUrl}: ${err instanceof Error ? err.stack : String(err)}`));
-		if (res.headersSent) return next(err); // part of the response has been sent, so the connection can only be closed
+		console.log(chalk.red(`unhandled error for ${req.method} ${req.originalUrl}: ${err instanceof Error ? err.stack : String(err)}`))
+		if (res.headersSent) return next(err) // part of the response has been sent, so the connection can only be closed
 		// errors from the body parsers carry an HTTP status (e.g. 413 when a document exceeds the size limit), and
 		// "expose" when their message is safe to return to the client
-		const { status, expose, message } = (err ?? {}) as { status?: unknown; expose?: unknown; message?: unknown };
-		const code = typeof status == "number" && status >= 400 && status < 600 ? status : 500;
-		res.status(code).type("text/plain").send(expose === true && typeof message == "string" ? message : "internal error while processing the request");
-	});
+		const { status, expose, message } = (err ?? {}) as { status?: unknown; expose?: unknown; message?: unknown }
+		const code = typeof status == "number" && status >= 400 && status < 600 ? status : 500
+		res
+			.status(code)
+			.type("text/plain")
+			.send(expose === true && typeof message == "string" ? message : "internal error while processing the request")
+	})
 
-	return app;
+	return app
 }

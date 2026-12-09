@@ -26,28 +26,28 @@ import { validOutScheduleHours, validServiceLogo } from "./sl_data_versions.mts"
 // initialise string formatting extensions
 import {} from "./string-extensions.mts"
 
-const MARKET_KEY = "market";
+const MARKET_KEY = "market"
 
 // the market of the current validation, if it has one
 export const currentMarketDefinition = (): Market | undefined => {
-	const id = currentRequest().market;
-	return id == undefined ? undefined : findMarket(id);
-};
+	const id = currentRequest().market
+	return id == undefined ? undefined : findMarket(id)
+}
 
 // the id and name of a market, for the results of a validation made for it (phase 4 of issue #119)
 export const marketSummary = (id: string | undefined): { id: string; name: string } | undefined => {
-	const market = id == undefined ? undefined : findMarket(id);
-	return market ? { id: market.id, name: market.name } : undefined;
-};
+	const market = id == undefined ? undefined : findMarket(id)
+	return market ? { id: market.id, name: market.name } : undefined
+}
 
 // the settings of the market of the validation, for the document whose rules are being checked
 const documentSettings = (): MarketSettings | undefined => {
 	const market = currentRequest().market,
-		revision = documentRevision();
-	return market == undefined || revision == undefined ? undefined : marketSettings(market, revision);
-};
+		revision = documentRevision()
+	return market == undefined || revision == undefined ? undefined : marketSettings(market, revision)
+}
 
-const permittedList = (market: Market): string => (market.permitted ?? []).map((r) => r.label).join(", ");
+const permittedList = (market: Market): string => (market.permitted ?? []).map((r) => r.label).join(", ")
 
 /**
  * report a document whose A177 revision the market of the validation does not permit (decision 29 of issue #119). The
@@ -61,15 +61,15 @@ const permittedList = (market: Market): string => (market.permitted ?? []).map((
  *                    by the checker itself)
  */
 export function refusedRevision(revision: A177Revision, root: XmlElement, errs: ErrorList): boolean {
-	const market = currentMarketDefinition();
-	if (!market || !revision.known || market.permits(revision)) return false;
+	const market = currentMarketDefinition()
+	if (!market || !revision.known || market.permits(revision)) return false
 	errs.addError({
 		code: "MKT001",
 		message: `${revision.label} is not permitted for the market ${market.id} (permitted: ${permittedList(market)}), so the document is not validated`,
 		line: root.line,
 		key: MARKET_KEY,
-	});
-	return true;
+	})
+	return true
 }
 
 /**
@@ -83,20 +83,20 @@ export function refusedRevision(revision: A177Revision, root: XmlElement, errs: 
  * @returns {A177Revision | undefined} the revision, or undefined when the document is not permitted (and has been reported)
  */
 export function contentGuideRevision(tvaRevision: TVARevision, root: XmlElement, errs: ErrorList): A177Revision | undefined {
-	const market = currentMarketDefinition();
-	const revision = A177Revision.all.findLast((r) => r.tvAnytime == tvaRevision && (market?.permits(r) ?? true));
-	if (revision || !market || !tvaRevision.known) return revision ?? A177Revision.unknown;
+	const market = currentMarketDefinition()
+	const revision = A177Revision.all.findLast((r) => r.tvAnytime == tvaRevision && (market?.permits(r) ?? true))
+	if (revision || !market || !tvaRevision.known) return revision ?? A177Revision.unknown
 	errs.addError({
 		code: "MKT001",
 		message: `the TV-Anytime revision of this document is not used by an A177 revision permitted for the market ${market.id} (permitted: ${permittedList(market)}), so the document is not validated`,
 		line: root.line,
 		key: MARKET_KEY,
-	});
-	return undefined;
+	})
+	return undefined
 }
 
 // the A177 revision whose market settings apply to an XML AIT or an image validated on its own: the latest that the market permits
-export const latestPermittedRevision = (): A177Revision => currentMarketDefinition()?.permitted?.at(-1) ?? A177Revision.latest;
+export const latestPermittedRevision = (): A177Revision => currentMarketDefinition()?.permitted?.at(-1) ?? A177Revision.latest
 
 /**
  * whether a document is of the newest revision that the market of the validation permits, so that it is not reported as out of
@@ -107,9 +107,9 @@ export const latestPermittedRevision = (): A177Revision => currentMarketDefiniti
  * @returns {boolean} true if it is, false if it is not, or when there is no market or it permits every revision
  */
 export function newestPermitted(revision: A177Revision | TVARevision): boolean {
-	const newest = currentMarketDefinition()?.permitted?.at(-1);
-	if (!newest) return false;
-	return revision instanceof TVARevision ? newest.tvAnytime == revision : newest == revision;
+	const newest = currentMarketDefinition()?.permitted?.at(-1)
+	if (!newest) return false
+	return revision instanceof TVARevision ? newest.tvAnytime == revision : newest == revision
 }
 
 export const IMAGE_KIND_NAMES: Record<MarketImageKind, string> = {
@@ -117,12 +117,12 @@ export const IMAGE_KIND_NAMES: Record<MarketImageKind, string> = {
 	serviceLogo: "service logo",
 	contentGuideSourceLogo: "content guide source logo",
 	promotionalStillImage: "promotional still image",
-};
+}
 
 // an image has an aspect ratio when one of its dimensions is what the other gives, rounded to whole pixels
 function hasAspect(width: number, height: number, aspect: string): boolean {
-	const [across, down] = aspect.split(":").map(Number);
-	return height == Math.round((width * down) / across) || width == Math.round((height * across) / down);
+	const [across, down] = aspect.split(":").map(Number)
+	return height == Math.round((width * down) / across) || width == Math.round((height * across) / down)
 }
 
 /**
@@ -137,20 +137,20 @@ function hasAspect(width: number, height: number, aspect: string): boolean {
  */
 export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undefined, where: string, MediaUri: XmlElement | undefined, errs: ErrorList): void {
 	const market = currentRequest().market,
-		revision = documentRevision();
-	if (!kind || market == undefined || revision == undefined) return;
-	const required = marketSettings(market, revision).images[kind];
-	if (!required) return;
-	const name = IMAGE_KIND_NAMES[kind];
+		revision = documentRevision()
+	if (!kind || market == undefined || revision == undefined) return
+	const required = marketSettings(market, revision).images[kind]
+	if (!required) return
+	const name = IMAGE_KIND_NAMES[kind]
 	if (required.width != undefined && image.width != undefined && image.height != undefined) {
-		const sizeOK = image.width == required.width && (required.height == undefined || image.height == required.height);
+		const sizeOK = image.width == required.width && (required.height == undefined || image.height == required.height)
 		if (!sizeOK)
 			errs.addError({
 				code: "IMG020",
 				message: `${where} (a ${name}) is ${image.width}x${image.height}, but the market ${market} requires ${required.height == undefined ? `a width of ${required.width}` : `${required.width}x${required.height}`}`,
 				fragment: MediaUri,
 				key: MARKET_KEY,
-			});
+			})
 	}
 	if (required.maxBytes != undefined && image.size != undefined && image.size > required.maxBytes)
 		errs.addError({
@@ -159,7 +159,7 @@ export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undef
 			message: `${where} (a ${name}) is ${image.size} bytes, but the market ${market} recommends at most ${required.maxBytes}`,
 			fragment: MediaUri,
 			key: MARKET_KEY,
-		});
+		})
 	// (an image without pixels is IMG004)
 	if (required.aspect != undefined && image.width && image.height && !hasAspect(image.width, image.height, required.aspect))
 		errs.addError({
@@ -168,7 +168,7 @@ export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undef
 			message: `${where} (a ${name}) is ${image.width}x${image.height}, but the market ${market} recommends the aspect ratio ${required.aspect}`,
 			fragment: MediaUri,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 /**
@@ -178,7 +178,7 @@ export function checkMarketImage(image: ImageInfo, kind: MarketImageKind | undef
  * @returns {boolean} true if the rule is enabled
  */
 export function marketRule(rule: MarketRule): boolean {
-	return documentSettings()?.rules[rule] == true;
+	return documentSettings()?.rules[rule] == true
 }
 
 /**
@@ -190,33 +190,34 @@ export function marketRule(rule: MarketRule): boolean {
  * @param {ErrorList}  errs    where findings are reported
  */
 export function checkMarketPostcodes(Region: XmlElement, errs: ErrorList): void {
-	const digits = documentSettings()?.parameters.postcode.digits;
-	if (digits == undefined) return;
-	const market = currentRequest().market;
-	const exact = new RegExp(`^[0-9]{${digits}}$`);
-	const report = (fragment: XmlElement, message: string) => errs.addError({ code: "MKT003", message: `${message}, the market ${market} requires ${digits} digits`, fragment, key: MARKET_KEY });
+	const digits = documentSettings()?.parameters.postcode.digits
+	if (digits == undefined) return
+	const market = currentRequest().market
+	const exact = new RegExp(`^[0-9]{${digits}}$`)
+	const report = (fragment: XmlElement, message: string) =>
+		errs.addError({ code: "MKT003", message: `${message}, the market ${market} requires ${digits} digits`, fragment, key: MARKET_KEY })
 	Region.forEachNamedChildElement(dvbi.e_Postcode, (Postcode) => {
-		if (!exact.test(Postcode.content.trim())) report(Postcode, `the postcode ${Postcode.content.trim().quote()} is not ${digits} digits`);
-	});
+		if (!exact.test(Postcode.content.trim())) report(Postcode, `the postcode ${Postcode.content.trim().quote()} is not ${digits} digits`)
+	})
 	Region.forEachNamedChildElement(dvbi.e_PostcodeRange, (PostcodeRange) => {
 		const from = PostcodeRange.attrAnyNsValueOr(dvbi.a_from)?.trim(),
-			to = PostcodeRange.attrAnyNsValueOr(dvbi.a_to)?.trim();
-		[from, to].forEach((value) => {
-			if (value != undefined && !exact.test(value)) report(PostcodeRange, `the end of a postcode range ${value.quote()} is not ${digits} digits`);
-		});
+			to = PostcodeRange.attrAnyNsValueOr(dvbi.a_to)?.trim()
+		;[from, to].forEach((value) => {
+			if (value != undefined && !exact.test(value)) report(PostcodeRange, `the end of a postcode range ${value.quote()} is not ${digits} digits`)
+		})
 		if (from && to && exact.test(from) && exact.test(to) && from > to)
-			errs.addError({ code: "MKT003", message: `the postcode range starts at ${from.quote()}, after its end ${to.quote()}`, fragment: PostcodeRange, key: MARKET_KEY });
-	});
+			errs.addError({ code: "MKT003", message: `the postcode range starts at ${from.quote()}, after its end ${to.quote()}`, fragment: PostcodeRange, key: MARKET_KEY })
+	})
 	Region.forEachNamedChildElement(dvbi.e_WildcardPostcode, (WildcardPostcode) => {
-		const value = WildcardPostcode.content.trim();
-		const counted = value.replace("*", "");
+		const value = WildcardPostcode.content.trim()
+		const counted = value.replace("*", "")
 		if (value.split("*").length != 2 || !/^[0-9]*$/.test(counted) || counted.length >= digits)
-			report(WildcardPostcode, `the wildcard postcode ${value.quote()} is not at most ${digits - 1} digits and one *`);
-	});
+			report(WildcardPostcode, `the wildcard postcode ${value.quote()} is not at most ${digits - 1} digits and one *`)
+	})
 }
 
 // the direct tuning parameters of a DVB-S service instance (A177 clause 5.2.12, #139 DE-15)
-const DIRECT_TUNING = [dvbi.e_OrbitalPosition, dvbi.e_Frequency, dvbi.e_Polarization, dvbi.e_SymbolRate];
+const DIRECT_TUNING = [dvbi.e_OrbitalPosition, dvbi.e_Frequency, dvbi.e_Polarization, dvbi.e_SymbolRate]
 
 /**
  * the rule dvbsDirectTuning (#139 DE-15): every DVB-S service instance has the parameters for direct tuning
@@ -225,18 +226,18 @@ const DIRECT_TUNING = [dvbi.e_OrbitalPosition, dvbi.e_Frequency, dvbi.e_Polariza
  * @param {ErrorList}  errs                    where the finding is reported
  */
 export function checkDirectTuning(DVBSDeliveryParameters: XmlElement, errs: ErrorList): void {
-	if (!marketRule("dvbsDirectTuning")) return;
-	const missing = DIRECT_TUNING.filter((name) => !DVBSDeliveryParameters.hasChild(name));
+	if (!marketRule("dvbsDirectTuning")) return
+	const missing = DIRECT_TUNING.filter((name) => !DVBSDeliveryParameters.hasChild(name))
 	if (missing.length > 0)
 		errs.addError({
 			code: "MKT004",
 			message: `${dvbi.e_DVBSDeliveryParameters.elementize()} has no ${missing.map((m) => m.elementize()).join(", ")}, which the market ${currentRequest().market} requires for direct tuning`,
 			fragment: DVBSDeliveryParameters,
 			key: MARKET_KEY,
-		});
+		})
 }
 
-const hexId = (id: number): string => `0x${id.toString(16).toUpperCase().padStart(4, "0")}`;
+const hexId = (id: number): string => `0x${id.toString(16).toUpperCase().padStart(4, "0")}`
 
 /**
  * the original_network_ids that the market of the validation recommends for DVB-T services (parameter
@@ -246,12 +247,12 @@ const hexId = (id: number): string => `0x${id.toString(16).toUpperCase().padStar
  * @param {ErrorList}  errs                    where the finding is reported
  */
 export function checkOriginalNetworkId(DVBTDeliveryParameters: XmlElement, errs: ErrorList): void {
-	const recommended = documentSettings()?.parameters.dvbt.originalNetworkIds;
-	const DVBTriplet = DVBTDeliveryParameters.getAnyNs(dvbi.e_DVBTriplet);
-	const value = DVBTriplet?.attrAnyNsValueOr(dvbi.a_origNetId)?.trim();
+	const recommended = documentSettings()?.parameters.dvbt.originalNetworkIds
+	const DVBTriplet = DVBTDeliveryParameters.getAnyNs(dvbi.e_DVBTriplet)
+	const value = DVBTriplet?.attrAnyNsValueOr(dvbi.a_origNetId)?.trim()
 	// (a value that is not an unsignedShort is reported by the XSD validation)
-	if (recommended == undefined || !DVBTriplet || !value || !/^\+?[0-9]+$/.test(value)) return;
-	const id = Number(value);
+	if (recommended == undefined || !DVBTriplet || !value || !/^\+?[0-9]+$/.test(value)) return
+	const id = Number(value)
 	if (!recommended.includes(id))
 		errs.addError({
 			code: "MKT017",
@@ -259,7 +260,7 @@ export function checkOriginalNetworkId(DVBTDeliveryParameters: XmlElement, errs:
 			message: `the DVB-T ${dvbi.a_origNetId.attribute(dvbi.e_DVBTriplet)} is ${id} (${hexId(id)}), but the market ${currentRequest().market} recommends ${recommended.map((r) => `${r} (${hexId(r)})`).join(" or ")}`,
 			fragment: DVBTriplet,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 /**
@@ -271,9 +272,9 @@ export function checkOriginalNetworkId(DVBTDeliveryParameters: XmlElement, errs:
  * @param {ErrorList}  errs             where the findings are reported
  */
 export function checkTerrestrialBroadcastOnly(ServiceInstance: XmlElement, thisServiceId: string, errs: ErrorList): void {
-	if (!marketRule("terrestrialBroadcastOnly")) return;
-	[dvbi.e_DVBSDeliveryParameters, dvbi.e_DVBCDeliveryParameters].forEach((name) => {
-		const parameters = ServiceInstance.getAnyNs(name);
+	if (!marketRule("terrestrialBroadcastOnly")) return
+	;[dvbi.e_DVBSDeliveryParameters, dvbi.e_DVBCDeliveryParameters].forEach((name) => {
+		const parameters = ServiceInstance.getAnyNs(name)
 		if (parameters)
 			errs.addError({
 				code: "MKT018",
@@ -281,8 +282,8 @@ export function checkTerrestrialBroadcastOnly(ServiceInstance: XmlElement, thisS
 				message: `a ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()} has ${name.elementize()}, but the market ${currentRequest().market} uses DVB-I with terrestrial broadcast only`,
 				fragment: parameters,
 				key: MARKET_KEY,
-			});
-	});
+			})
+	})
 }
 
 /**
@@ -294,19 +295,19 @@ export function checkTerrestrialBroadcastOnly(ServiceInstance: XmlElement, thisS
  * @param {ErrorList}  errs            where the finding is reported
  */
 export function checkServiceLogoRequired(service: XmlElement, thisServiceId: string, errs: ErrorList): void {
-	if (!marketRule("serviceLogoRequired")) return;
-	let hasLogo = false;
+	if (!marketRule("serviceLogoRequired")) return
+	let hasLogo = false
 	service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
-		const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated);
-		if (HowRelated && validServiceLogo(HowRelated)) hasLogo = true;
-	});
+		const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
+		if (HowRelated && validServiceLogo(HowRelated)) hasLogo = true
+	})
 	if (!hasLogo)
 		errs.addError({
 			code: "MKT002",
 			message: `service ${thisServiceId.quote()} has no service logo in its ${dvbi.e_Service.elementize()}, which the market ${currentRequest().market} requires`,
 			line: service.line,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 /**
@@ -318,10 +319,10 @@ export function checkServiceLogoRequired(service: XmlElement, thisServiceId: str
  * @param {ErrorList}  errs    where the finding is reported
  */
 export function checkIcecastContentType(params: XmlElement, errs: ErrorList): void {
-	const permitted = documentSettings()?.parameters.icecast.contentTypes;
-	if (permitted == undefined || !params.content.trim().startsWith(dvbi.ICECAST_V1_IDENTIFIER)) return;
-	const contentType = params.attrAnyNsValueOr(dvbi.a_contentType);
-	const expected = permitted.map((t) => t.quote()).join(" or ");
+	const permitted = documentSettings()?.parameters.icecast.contentTypes
+	if (permitted == undefined || !params.content.trim().startsWith(dvbi.ICECAST_V1_IDENTIFIER)) return
+	const contentType = params.attrAnyNsValueOr(dvbi.a_contentType)
+	const expected = permitted.map((t) => t.quote()).join(" or ")
 	if (contentType == null || !permitted.includes(contentType.trim().toLowerCase()))
 		errs.addError({
 			code: "MKT005",
@@ -331,7 +332,7 @@ export function checkIcecastContentType(params: XmlElement, errs: ErrorList): vo
 					: `the Icecast ${dvbi.e_IdentifierBasedDeliveryParameters.elementize()} has ${dvbi.a_contentType.attribute()} ${contentType.quote()}, but the market ${currentRequest().market} requires ${expected}`,
 			fragment: params,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 /**
@@ -343,15 +344,15 @@ export function checkIcecastContentType(params: XmlElement, errs: ErrorList): vo
  * @param {ErrorList}  errs      where the finding is reported
  */
 export function checkInControlReference(MediaUri: XmlElement, AppType: string, errs: ErrorList): void {
-	if (AppType != dvbi.APP_IN_CONTROL || !marketRule("hbbtvInControl")) return;
-	const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType);
+	if (AppType != dvbi.APP_IN_CONTROL || !marketRule("hbbtvInControl")) return
+	const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 	if (contentType != dvbi.XML_AIT_CONTENT_TYPE)
 		errs.addError({
 			code: "MKT006",
 			message: `the linked application ${AppType.quote()} is ${contentType ? `of type ${contentType.quote()}` : `given without a ${tva.a_contentType.attribute()}`}, but the market ${currentRequest().market} requires an XML AIT (${dvbi.XML_AIT_CONTENT_TYPE.quote()})`,
 			fragment: MediaUri,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 /**
@@ -364,14 +365,14 @@ export function checkInControlReference(MediaUri: XmlElement, AppType: string, e
  * @param {ErrorList}                 errs                   where the finding is reported
  */
 export function checkInControlAit(linkedApplicationType: string | undefined, applicationTypes: (string | undefined)[], line: number | undefined, errs: ErrorList): void {
-	if (linkedApplicationType != dvbi.APP_IN_CONTROL || !marketRule("hbbtvInControl")) return;
+	if (linkedApplicationType != dvbi.APP_IN_CONTROL || !marketRule("hbbtvInControl")) return
 	if (!applicationTypes.includes(mhp.HBBTV_APP))
 		errs.addError({
 			code: "MKT007",
 			message: `the XML AIT of the linked application ${linkedApplicationType.quote()} has no HbbTV application (${mhp.e_OtherApp.elementize()} ${mhp.HBBTV_APP.quote()}), which the market ${currentRequest().market} requires`,
 			line,
 			key: MARKET_KEY,
-		});
+		})
 }
 
 // a <Service> that a market rule requires something of (#139, the IT-6 table of the DTVP profile)
@@ -381,7 +382,7 @@ const reportService = (code: string, service: XmlElement, thisServiceId: string,
 		message: `service ${thisServiceId.quote()} has no ${missing}, which the market ${currentRequest().market} requires`,
 		line: service.line,
 		key: MARKET_KEY,
-	});
+	})
 
 /**
  * the rules of a market for each <Service> (#139, the provider column of the IT-6 table of the DTVP profile):
@@ -397,20 +398,26 @@ const reportService = (code: string, service: XmlElement, thisServiceId: string,
  */
 export function checkServiceRequirements(service: XmlElement, thisServiceId: string, errs: ErrorList): void {
 	if (marketRule("outOfServiceBannerRequired")) {
-		let hasBanner = false;
+		let hasBanner = false
 		service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
-			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated);
-			if (HowRelated && validOutScheduleHours(HowRelated)) hasBanner = true;
-		});
-		if (!hasBanner) reportService("MKT008", service, thisServiceId, `out-of-service banner in its ${dvbi.e_Service.elementize()}`, errs);
+			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
+			if (HowRelated && validOutScheduleHours(HowRelated)) hasBanner = true
+		})
+		if (!hasBanner) reportService("MKT008", service, thisServiceId, `out-of-service banner in its ${dvbi.e_Service.elementize()}`, errs)
 	}
-	if (marketRule("serviceTypeRequired") && !service.hasChild(dvbi.e_ServiceType)) reportService("MKT009", service, thisServiceId, dvbi.e_ServiceType.elementize(), errs);
+	if (marketRule("serviceTypeRequired") && !service.hasChild(dvbi.e_ServiceType)) reportService("MKT009", service, thisServiceId, dvbi.e_ServiceType.elementize(), errs)
 	if (marketRule("contentGuideSourceRequired")) {
-		const listDefault = (service.parent as XmlElement | null)?.hasChild(dvbi.e_ContentGuideSource) ?? false;
+		const listDefault = (service.parent as XmlElement | null)?.hasChild(dvbi.e_ContentGuideSource) ?? false
 		if (!service.hasChild(dvbi.e_ContentGuideSource) && !service.hasChild(dvbi.e_ContentGuideSourceRef) && !listDefault)
-			reportService("MKT011", service, thisServiceId, `content guide source (${dvbi.e_ContentGuideSource.elementize()} or ${dvbi.e_ContentGuideSourceRef.elementize()}, or a default in the ${dvbi.e_ServiceList.elementize()})`, errs);
+			reportService(
+				"MKT011",
+				service,
+				thisServiceId,
+				`content guide source (${dvbi.e_ContentGuideSource.elementize()} or ${dvbi.e_ContentGuideSourceRef.elementize()}, or a default in the ${dvbi.e_ServiceList.elementize()})`,
+				errs
+			)
 	}
-	if (marketRule("serviceInstanceRequired") && !service.hasChild(dvbi.e_ServiceInstance)) reportService("MKT012", service, thisServiceId, dvbi.e_ServiceInstance.elementize(), errs);
+	if (marketRule("serviceInstanceRequired") && !service.hasChild(dvbi.e_ServiceInstance)) reportService("MKT012", service, thisServiceId, dvbi.e_ServiceInstance.elementize(), errs)
 }
 
 /**
@@ -422,14 +429,14 @@ export function checkServiceRequirements(service: XmlElement, thisServiceId: str
  * @param {ErrorList}  errs             where the finding is reported
  */
 export function checkDisplayNameRequired(ServiceInstance: XmlElement, thisServiceId: string, errs: ErrorList): void {
-	if (!marketRule("displayNameRequired") || ServiceInstance.hasChild(dvbi.e_DisplayName)) return;
-	const priority = ServiceInstance.attrAnyNsValueOr(dvbi.a_priority);
+	if (!marketRule("displayNameRequired") || ServiceInstance.hasChild(dvbi.e_DisplayName)) return
+	const priority = ServiceInstance.attrAnyNsValueOr(dvbi.a_priority)
 	errs.addError({
 		code: "MKT010",
 		message: `a ${dvbi.e_ServiceInstance.elementize()}${priority ? ` (priority ${priority})` : ""} of service ${thisServiceId.quote()} has no ${dvbi.e_DisplayName.elementize()}, which the market ${currentRequest().market} requires`,
 		line: ServiceInstance.line,
 		key: MARKET_KEY,
-	});
+	})
 }
 
 /**
@@ -440,13 +447,13 @@ export function checkDisplayNameRequired(ServiceInstance: XmlElement, thisServic
  * @param {ErrorList}  errs      where the finding is reported
  */
 export function checkLCNRangeRequired(LCNTable: XmlElement, errs: ErrorList): void {
-	if (!marketRule("lcnRangeRequired") || LCNTable.hasChild(dvbi.e_LCNRange)) return;
-	const regions: string[] = [];
-	LCNTable.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => regions.push(TargetRegion.content.trim().quote()));
+	if (!marketRule("lcnRangeRequired") || LCNTable.hasChild(dvbi.e_LCNRange)) return
+	const regions: string[] = []
+	LCNTable.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => regions.push(TargetRegion.content.trim().quote()))
 	errs.addError({
 		code: "MKT013",
 		message: `the ${dvbi.e_LCNTable.elementize()}${regions.length > 0 ? ` for ${regions.join(", ")}` : ""} has no ${dvbi.e_LCNRange.elementize()}, which the market ${currentRequest().market} requires`,
 		line: LCNTable.line,
 		key: MARKET_KEY,
-	});
+	})
 }

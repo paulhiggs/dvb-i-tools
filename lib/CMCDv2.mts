@@ -4,11 +4,11 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Definitions and check related to CMCD
  */
 
-// CTA-5004-B (a.k.a. second revision of CMCDv2) is available 
+// CTA-5004-B (a.k.a. second revision of CMCDv2) is available
 // at https://www.cta.tech/standards/wave-common-media-client-data/
 
 /**
@@ -53,9 +53,9 @@ import { isKnownCMCDCustomKey } from "./CMCD_custom_keys.js"
 
 import ErrorList from "./error_list.mts"
 
-const supported_CMCD_versions: number[] = [1, 2];
+const supported_CMCD_versions: number[] = [1, 2]
 
-const CMCD_keys = new class {
+const CMCD_keys = new (class {
 	aggregate_encoded_bitrate: string = "ab"
 	buffer_length: string = "bl"
 	backgrounded: string = "bg"
@@ -106,14 +106,14 @@ const CMCD_keys = new class {
 	time_to_last_byte: string = "ttlb"
 	request_url: string = "url"
 	CMCD_version: string = "v"
-};
+})()
 
-const CMCD_EVENT_TYPES: string[] = ["abs","abe","ae","as","b","bc","c","ce","e","h","m","pc","pe","pr","ps","rr","sk","t","um"];
-const CMCD_OBJECT_TYPES: string[] = ["m", "a", "v", "av", "i", "c", "tt", "k", "o"];
+const CMCD_EVENT_TYPES: string[] = ["abs", "abe", "ae", "as", "b", "bc", "c", "ce", "e", "h", "m", "pc", "pe", "pr", "ps", "rr", "sk", "t", "um"]
+const CMCD_OBJECT_TYPES: string[] = ["m", "a", "v", "av", "i", "c", "tt", "k", "o"]
 
 const request_mode_only: string[] = [CMCD_MODE_REQUEST],
 	event_mode_only: string[] = [CMCD_MODE_EVENT],
-	request_and_event_modes: string[] = [CMCD_MODE_REQUEST, CMCD_MODE_EVENT];
+	request_and_event_modes: string[] = [CMCD_MODE_REQUEST, CMCD_MODE_EVENT]
 
 const CMCDv1_keys = [
 	{ key: CMCD_keys.encoded_bitrate, allow_modes: request_mode_only },
@@ -134,7 +134,7 @@ const CMCDv1_keys = [
 	{ key: CMCD_keys.startup, allow_modes: request_mode_only },
 	{ key: CMCD_keys.top_encoded_bitrate, allow_modes: request_mode_only },
 	{ key: CMCD_keys.CMCD_version, allow_modes: request_mode_only },
-];
+]
 
 const CMCDv2_keys = [
 	{ key: CMCD_keys.aggregate_encoded_bitrate, allow_modes: request_and_event_modes },
@@ -142,7 +142,7 @@ const CMCDv2_keys = [
 	{ key: CMCD_keys.backgrounded, allow_modes: request_and_event_modes },
 	{ key: CMCD_keys.encoded_bitrate, allow_modes: request_and_event_modes },
 	{ key: CMCD_keys.buffer_starvation, allow_modes: request_and_event_modes },
-	{ key: CMCD_keys.buffer_starvation_absolute, allow_modes: request_and_event_modes }, 
+	{ key: CMCD_keys.buffer_starvation_absolute, allow_modes: request_and_event_modes },
 	{ key: CMCD_keys.buffer_starvation_duration, allow_modes: request_and_event_modes },
 	{ key: CMCD_keys.buffer_starvation_duration_absolute, allow_modes: request_and_event_modes },
 	{ key: CMCD_keys.custom_event_name, allow_modes: event_mode_only },
@@ -186,29 +186,29 @@ const CMCDv2_keys = [
 	{ key: CMCD_keys.time_to_last_byte, allow_modes: event_mode_only },
 	{ key: CMCD_keys.request_url, allow_modes: event_mode_only },
 	{ key: CMCD_keys.CMCD_version, allow_modes: request_and_event_modes },
-];
+]
 
-const isCustomKey = (key: string) => key.includes("-");
-const reportingMode = (mode: string) => (mode.indexOf(":") != -1 ? mode.substring(mode.lastIndexOf(":") + 1) : "***");
+const isCustomKey = (key: string) => key.includes("-")
+const reportingMode = (mode: string) => (mode.indexOf(":") != -1 ? mode.substring(mode.lastIndexOf(":") + 1) : "***")
 
-const error_key = keys.k_CMCD;
+const error_key = keys.k_CMCD
 
-type CountsAccumulator = Record<string, number[]>;
+type CountsAccumulator = Record<string, number[]>
 
 function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, errCode: string) {
-	if (!parameterCheck("checkCMCDkeys", Report, dvbi.e_Report, errs, `${errCode}-00`)) return;
-	if (Number.isNaN(version)) return;
+	if (!parameterCheck("checkCMCDkeys", Report, dvbi.e_Report, errs, `${errCode}-00`)) return
+	if (Number.isNaN(version)) return
 
-	const keys_to_use = version == 1 ? CMCDv1_keys : CMCDv2_keys;
-	const configured_keys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys);
+	const keys_to_use = version == 1 ? CMCDv1_keys : CMCDv2_keys
+	const configured_keys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
 	const reporting_mode: string = Report.attrAnyNsValueOr(dvbi.a_reportingMode, "undefined")!
-	const obfuscate_url = Report.attrAnyNsValueOr(dvbi.a_obfuscateURL);
+	const obfuscate_url = Report.attrAnyNsValueOr(dvbi.a_obfuscateURL)
 
 	if (configured_keys && configured_keys.length > 0) {
-		let hasURL = false;
+		let hasURL = false
 		configured_keys.split(" ").forEach((key: string) => {
-			if (key == CMCD_keys.request_url) hasURL = true;
-			const reserved_key = keys_to_use.find((e) => e.key == key);
+			if (key == CMCD_keys.request_url) hasURL = true
+			const reserved_key = keys_to_use.find((e) => e.key == key)
 			if (reserved_key) {
 				if (!reserved_key.allow_modes.includes(reporting_mode))
 					errs.addError({
@@ -216,11 +216,10 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 						message: `${key.quote()} is not allowed for the specified reporting mode (${reportingMode(reporting_mode)})`,
 						fragment: Report,
 						key: error_key,
-					});
-			} 
-			else if (isCustomKey(key)) {
-				const knownCustomKey = isKnownCMCDCustomKey(key);
-				if (knownCustomKey) 
+					})
+			} else if (isCustomKey(key)) {
+				const knownCustomKey = isKnownCMCDCustomKey(key)
+				if (knownCustomKey)
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-02`,
@@ -229,23 +228,23 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 						key: error_key,
 						clause: "SVTA",
 						description: `known CMCD Custom Key ${key.quote()}=${knownCustomKey.quote()}`,
-					});		
-				else errs.addError({
-					type: WARNING,
-					code: `${errCode}-03`,
-					message: `custom CMCD key ${key.quote()} in use`,
-					fragment: Report,
-					key: error_key,
-				});
-			}
-			else
+					})
+				else
+					errs.addError({
+						type: WARNING,
+						code: `${errCode}-03`,
+						message: `custom CMCD key ${key.quote()} in use`,
+						fragment: Report,
+						key: error_key,
+					})
+			} else
 				errs.addError({
 					code: `${errCode}-04`,
 					message: `${key.quote()} is not a reserved CMCDv${version} key or the correct format for a custom key`,
 					fragment: Report,
 					key: error_key,
-				});
-		});
+				})
+		})
 		if (obfuscate_url && obfuscate_url == "true" && !hasURL)
 			errs.addError({
 				type: WARNING,
@@ -253,24 +252,24 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 				fragment: Report,
 				message: `${dvbi.a_obfuscateURL.attribute()}="true" is only relevant when '${CMCD_keys.request_url}' is specified in ${dvbi.a_enabledKeys.attribute()}`,
 				key: error_key,
-			});
+			})
 	}
-	const configured_keys_array = configured_keys ? configured_keys.split(" ") : null;
+	const configured_keys_array = configured_keys ? configured_keys.split(" ") : null
 	if (configured_keys_array && reporting_mode == CMCD_MODE_EVENT) {
-		if (!configured_keys_array.includes(CMCD_keys.timestamp)) 
+		if (!configured_keys_array.includes(CMCD_keys.timestamp))
 			errs.addError({
 				code: `${errCode}-21`,
 				message: `the key ${CMCD_keys.timestamp.quote()} is required to be specified for ${reportingMode(reporting_mode)} reporting`,
 				fragment: Report,
 				key: error_key,
-			});
-		if (!configured_keys_array.includes(CMCD_keys.event)) 
+			})
+		if (!configured_keys_array.includes(CMCD_keys.event))
 			errs.addError({
 				code: `${errCode}-22`,
 				message: `${reportingMode(reporting_mode)} mode report will include ${CMCD_keys.event.quote()} - it is not specified here`,
 				fragment: Report,
 				key: error_key,
-			});
+			})
 	}
 	if (version >= 2) {
 		const missingMandatoryKeyError = (key: string) => ({
@@ -281,68 +280,66 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 			key: error_key,
 			description: "All keys are OPTIONAL except for 'bs', 'su', and 'v' which are now required as of version 2.",
 			clause: "CTA-5004-A clause 4.2 item 8",
-		});
+		})
 		if (configured_keys_array) {
 			// CTA-5004-A clause 4.2 item 8 says that "bs", "su" and "v" are mandatory
-			if (!configured_keys_array.includes(CMCD_keys.buffer_starvation)) errs.addError(missingMandatoryKeyError(CMCD_keys.buffer_starvation));
-			if (!configured_keys_array.includes(CMCD_keys.startup)) errs.addError(missingMandatoryKeyError(CMCD_keys.startup));
-			if (!configured_keys_array.includes(CMCD_keys.CMCD_version)) errs.addError(missingMandatoryKeyError(CMCD_keys.CMCD_version));
+			if (!configured_keys_array.includes(CMCD_keys.buffer_starvation)) errs.addError(missingMandatoryKeyError(CMCD_keys.buffer_starvation))
+			if (!configured_keys_array.includes(CMCD_keys.startup)) errs.addError(missingMandatoryKeyError(CMCD_keys.startup))
+			if (!configured_keys_array.includes(CMCD_keys.CMCD_version)) errs.addError(missingMandatoryKeyError(CMCD_keys.CMCD_version))
 		}
 	}
 }
 
 function list_versions(version_numbers: number[]) {
-	if (version_numbers.length == 0) return ` NONE `;
-	if (version_numbers.length == 1) return ` ${version_numbers[0]} is`;
+	if (version_numbers.length == 0) return ` NONE `
+	if (version_numbers.length == 1) return ` ${version_numbers[0]} is`
 	let rc = "s "
 	version_numbers.forEach((version: number, ix: number, arr: number[]) => {
-		rc += `${version}`;
-		rc += (ix == arr.length - 2) ? " and " : (ix == arr.length - 1) ? "" : ", ";
-	});
-	return rc + " are";
+		rc += `${version}`
+		rc += ix == arr.length - 2 ? " and " : ix == arr.length - 1 ? "" : ", "
+	})
+	return rc + " are"
 }
 
-
 function ValidateContentIdLength(contentId: string, element: XmlElement, CMCDversion: number, errs: ErrorList, errPrefix: string) {
-	if (!contentId)
-		return;
-	const contentIdLengthError = (_errCode: string, version: number, maxLen: number, foundLen: number) : ReportedErrorType => ({
+	if (!contentId) return
+	const contentIdLengthError = (_errCode: string, version: number, maxLen: number, foundLen: number): ReportedErrorType => ({
 		code: _errCode,
 		message: `length of ${dvbi.a_contentId.attribute(element.name)} must be less than or equal to ${maxLen} (counted ${foundLen}) for CMCDv${version}`,
 		fragment: element,
 		key: error_key,
-	});
-	if (!Number.isNaN(CMCDversion)) 
+	})
+	if (!Number.isNaN(CMCDversion))
 		switch (CMCDversion) {
 			case 1:
 				if (contentId.length > 64) {
-					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 64, contentId.length));
+					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 64, contentId.length))
 					errs.errorDescription({
 						code: `${errPrefix}a`,
 						clause: "CTA-5004 Table 1",
-					//TODO	reference: "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf",
+						//TODO	reference: "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf",
 						description: "A unique string identifying the current content. Maximum length is 64 characters.",
-					});
+					})
 				}
-				break;
+				break
 			default:
 				if (contentId.length > 128) {
 					// should not happen as the schema supporting CMCDv2 constrains the maximum length to 128 characters.
-					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 128, contentId.length));
+					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 128, contentId.length))
 					errs.errorDescription({
 						code: `${errPrefix}b`,
 						clause: "CTA-5004-B Table 1",
-					//TODO	reference: "https://shop.cta.tech/collections/standards/products/cta-5004-b",
+						//TODO	reference: "https://shop.cta.tech/collections/standards/products/cta-5004-b",
 						description: "A unique string identifying the current content. Maximum length is 128 characters.",
-					});
+					})
 				}
-				break;
+				break
 		}
 }
 
 function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string) {
 	const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode),
-			transmission_mode = Report.attrAnyNsValueOr(dvbi.a_transmissionMode);
+		transmission_mode = Report.attrAnyNsValueOr(dvbi.a_transmissionMode)
 	switch (reporting_mode) {
 		case CMCD_MODE_REQUEST:
 			if (transmission_mode && ![CMCD_METHOD_HTTP_HEADER, CMCD_METHOD_QUERY_ARGUMENT].includes(transmission_mode))
@@ -353,7 +350,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					key: error_key,
 					description: "The client attaches CMCD data to each media object request, using either query arguments or request headers.",
 					clause: "CTA-5004-A clause 2.1",
-				});
+				})
 			if (Report.attrAnyNs(dvbi.a_eventURL))
 				errs.addError({
 					type: WARNING,
@@ -361,7 +358,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					message: `${dvbi.a_eventURL.attribute(dvbi.e_Report)} is not used in request reporting mode`,
 					fragment: Report,
 					key: error_key,
-				});
+				})
 			if (Report.attrAnyNs(dvbi.a_batchSize))
 				errs.addError({
 					type: WARNING,
@@ -369,7 +366,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					message: `${dvbi.a_batchSize.attribute(dvbi.e_Report)} is not applicable in request reporting mode`,
 					fragment: Report,
 					key: error_key,
-				});
+				})
 			if (Report.attrAnyNs(dvbi.a_eventTypes))
 				errs.addError({
 					type: WARNING,
@@ -377,11 +374,11 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					message: `${dvbi.a_eventTypes.attribute(dvbi.e_Report)} is not applicable in request reporting mode`,
 					fragment: Report,
 					key: error_key,
-				});
-			break;
+				})
+			break
 
 		case CMCD_MODE_EVENT:
-			if (transmission_mode && transmission_mode != CMCD_METHOD_BODY) 
+			if (transmission_mode && transmission_mode != CMCD_METHOD_BODY)
 				errs.addError({
 					code: `${errCode}e`,
 					message: `only the body reporting method is permitted for evenet based reporting`,
@@ -389,48 +386,44 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					key: error_key,
 					description: "The player reports CMCD data to one or more alternate destinations in batches in the HTTP request body as defined in Section 3.3..",
 					clause: "CTA-5004-B clause 2.2",
-				});
+				})
 			// eslint-disable-next-line no-case-declarations
-			const Report_eventURL = Report.attrAnyNsValueOr(dvbi.a_eventURL);
+			const Report_eventURL = Report.attrAnyNsValueOr(dvbi.a_eventURL)
 			if (Report_eventURL) {
-				if (!isHTTPURL(Report_eventURL))
-					errs.addError(InvalidURL(Report_eventURL, Report, dvbi.a_eventURL.attribute(), `${errCode}-2b`));
+				if (!isHTTPURL(Report_eventURL)) errs.addError(InvalidURL(Report_eventURL, Report, dvbi.a_eventURL.attribute(), `${errCode}-2b`))
 			} else
 				errs.addError({
 					code: `${errCode}f`,
 					message: `${dvbi.a_eventURL.attribute()} must be specified for event reporting mode`,
 					fragment: Report,
 					key: error_key,
-				});
-			break;
-		}
+				})
+			break
+	}
 }
 
-
 function ValidateKeys(Report: XmlElement, CMCDversion: number, errs: ErrorList, errCode: string) {
-	const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys);
-	if (!enabledKeys) return;
+	const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
+	if (!enabledKeys) return
 
-	const keys = enabledKeys.split(" ");
-	let contentId = Report.attrAnyNsValueOr(dvbi.a_contentId);
-	if (!contentId)
-		contentId = (Report.parent as XmlElement).attrAnyNsValueOr(dvbi.a_contentId);
+	const keys = enabledKeys.split(" ")
+	let contentId = Report.attrAnyNsValueOr(dvbi.a_contentId)
+	if (!contentId) contentId = (Report.parent as XmlElement).attrAnyNsValueOr(dvbi.a_contentId)
 	if (!contentId && keys.includes(CMCD_keys.content_id))
 		errs.addError({
 			code: `${errCode}a`,
 			message: `${dvbi.a_contentId.attribute()} must be specified when ${dvbi.a_enabledKeys.attribute()} contains '${CMCD_keys.content_id}'`,
 			fragment: Report,
 			key: error_key,
-		});
-	
-	checkCMCDkeys(Report, CMCDversion, errs, `${errCode}b`);
+		})
+
+	checkCMCDkeys(Report, CMCDversion, errs, `${errCode}b`)
 }
 
-
 function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: CountsAccumulator, errs: ErrorList, errCode: string) {
-	const objectTypes = Report.attrAnyNsValueOr(dvbi.a_objectTypes);
+	const objectTypes = Report.attrAnyNsValueOr(dvbi.a_objectTypes)
 	if (objectTypes) {
-		const objectTypes_array = objectTypes.split(" ");
+		const objectTypes_array = objectTypes.split(" ")
 		objectTypes_array.forEach((objectType: string) => {
 			if (objectType.length != 0 && !CMCD_OBJECT_TYPES.includes(objectType))
 				errs.addError({
@@ -438,13 +431,13 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 					message: `invalid object type ${objectType.quote()} specified in ${dvbi.a_objectTypes.attribute()}`,
 					fragment: Report,
 					key: error_key,
-				});
-		});
+				})
+		})
 	}
 
-	const eventTypes = Report.attrAnyNsValueOr(dvbi.a_eventTypes);
+	const eventTypes = Report.attrAnyNsValueOr(dvbi.a_eventTypes)
 	if (eventTypes) {
-		const eventTypes_array = eventTypes.split(" ");
+		const eventTypes_array = eventTypes.split(" ")
 		eventTypes_array.forEach((eventType: string) => {
 			if (eventType.length != 0 && !CMCD_EVENT_TYPES.includes(eventType))
 				errs.addError({
@@ -452,45 +445,44 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 					message: `invalid event type ${eventType.quote()} specified in ${dvbi.a_eventTypes.attribute()}`,
 					fragment: Report,
 					key: error_key,
-				});
-		});
+				})
+		})
 	}
 
-	const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode);
+	const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode)
 
 	if (reporting_mode && supported_CMCD_versions.includes(CMCDversion) && HasProperty(counts, reportingMode(reporting_mode))) {
-		counts[reportingMode(reporting_mode)][CMCDversion-1]++;
-		if (counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion-1] > 1)
+		counts[reportingMode(reporting_mode)][CMCDversion - 1]++
+		if (counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion - 1] > 1)
 			errs.addError({
 				code: `${errCode}c`,
 				message: "only a single reporting configuration for Request Mode can be specified",
 				fragment: Report.parent as XmlElement,
 				key: error_key,
-			});
+			})
 	}
 }
 
 function ValidateCMCDv1Element(CMCDelem: XmlElement, counts: CountsAccumulator, errs: ErrorList, errCode: string) {
 	CMCDelem.forEachNamedChildElement(dvbi.e_Report, (Report: XmlElement) => {
-		const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode);
+		const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode)
 		if (reporting_mode != CMCD_MODE_REQUEST)
 			errs.addError({
 				code: `${errCode}-12`,
 				message: "This reporting type is not permitted in CMCDv1",
 				fragment: Report,
 				key: error_key,
-			});
-		ValidateReportType(Report, errs, `${errCode}-21`);
+			})
+		ValidateReportType(Report, errs, `${errCode}-21`)
 		let contentId = Report.attrAnyNsValueOr(dvbi.a_contentId)
-		if (!contentId) contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId);
-		if (contentId)
-			ValidateContentIdLength(contentId, Report, 1, errs, `${errCode}-23`)
-		ValidateKeys(Report, 1, errs, `${errCode}-25`);
-		ValidateAttributes(Report, 1, counts, errs, `${errCode}-25`);
+		if (!contentId) contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId)
+		if (contentId) ValidateContentIdLength(contentId, Report, 1, errs, `${errCode}-23`)
+		ValidateKeys(Report, 1, errs, `${errCode}-25`)
+		ValidateAttributes(Report, 1, counts, errs, `${errCode}-25`)
 		if (Report.attrAnyNs(dvbi.a_contentId)) {
-			const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys);
+			const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
 			if (enabledKeys) {
-				const keys = enabledKeys.split(" ");
+				const keys = enabledKeys.split(" ")
 				if (!keys.includes(CMCD_keys.content_id))
 					errs.addError({
 						type: WARNING,
@@ -498,56 +490,55 @@ function ValidateCMCDv1Element(CMCDelem: XmlElement, counts: CountsAccumulator, 
 						message: `${dvbi.a_contentId.attribute()} is specified but key '${CMCD_keys.content_id}' not requested for reporting`,
 						fragment: Report,
 						key: error_key,
-					});
+					})
 			}
 		}
-	});
+	})
 }
 
-function ValidateCMCDv2Element(CMCDelem: XmlElement, counts:CountsAccumulator, errs: ErrorList, errCode: string) {
-	const contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId);
+function ValidateCMCDv2Element(CMCDelem: XmlElement, counts: CountsAccumulator, errs: ErrorList, errCode: string) {
+	const contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId)
 	if (contentId) {
-		ValidateContentIdLength(contentId, CMCDelem, 2, errs,`${errCode}-23`);
+		ValidateContentIdLength(contentId, CMCDelem, 2, errs, `${errCode}-23`)
 	}
 	CMCDelem.forEachNamedChildElement(dvbi.e_Report, (Report) => {
-		ValidateReportType(Report, errs, `${errCode}-21`);
-		ValidateKeys(Report, 2, errs, `${errCode}-25`);
-		ValidateAttributes(Report, 2, counts, errs, `${errCode}-27`);
-	});
+		ValidateReportType(Report, errs, `${errCode}-21`)
+		ValidateKeys(Report, 2, errs, `${errCode}-25`)
+		ValidateAttributes(Report, 2, counts, errs, `${errCode}-27`)
+	})
 }
 
-function cidRequested(CMCDelem: XmlElement) : boolean {
+function cidRequested(CMCDelem: XmlElement): boolean {
 	// return true if the 'cid' metric is used in any child <Report>
-	let rc = false;
+	let rc = false
 	CMCDelem.forEachNamedChildElement(dvbi.e_Report, (Report) => {
-		const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys);
+		const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
 		if (enabledKeys) {
-			const keys = enabledKeys.split(" ");
-			if (keys.includes(CMCD_keys.content_id))
-				rc = true;
+			const keys = enabledKeys.split(" ")
+			if (keys.includes(CMCD_keys.content_id)) rc = true
 		}
-	});
-	return rc;
+	})
+	return rc
 }
 
 function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: ErrorList) {
-	if (!parameterCheck("check_CMCD", CMCDelem, dvbi.e_CMCD, errs, "CD000")) return;
-	
+	if (!parameterCheck("check_CMCD", CMCDelem, dvbi.e_CMCD, errs, "CD000")) return
+
 	if (isObjectEmpty(counts)) {
-		counts.version = [];
-		counts[reportingMode(CMCD_MODE_REQUEST)] = [];
-		counts[reportingMode(CMCD_MODE_EVENT)] = [];
-		for (let i=0; i < supported_CMCD_versions.length; i++) {
-			counts.version.push(0);
-			counts[reportingMode(CMCD_MODE_REQUEST)].push(0);
-			counts[reportingMode(CMCD_MODE_EVENT)].push(0);
-		};
+		counts.version = []
+		counts[reportingMode(CMCD_MODE_REQUEST)] = []
+		counts[reportingMode(CMCD_MODE_EVENT)] = []
+		for (let i = 0; i < supported_CMCD_versions.length; i++) {
+			counts.version.push(0)
+			counts[reportingMode(CMCD_MODE_REQUEST)].push(0)
+			counts[reportingMode(CMCD_MODE_EVENT)].push(0)
+		}
 	}
 
-	const CMCDversion = parseInt(CMCDelem.attrAnyNsValueOr(dvbi.a_CMCDversion) as string); // should result in a number or NaN, which is handled in the checks below
+	const CMCDversion = parseInt(CMCDelem.attrAnyNsValueOr(dvbi.a_CMCDversion) as string) // should result in a number or NaN, which is handled in the checks below
 
 	if (supported_CMCD_versions.includes(CMCDversion)) {
-		if (counts.version[CMCDversion-1] != 0)
+		if (counts.version[CMCDversion - 1] != 0)
 			errs.addError({
 				code: "CD001",
 				message: `Only a single ${dvbi.e_CMCD} element with ${dvbi.a_CMCDversion.attribute()}=${CMCDversion} is permitted`,
@@ -555,28 +546,27 @@ function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: Error
 				key: error_key,
 				clause: "A177 table 32",
 				description: "Only a single CMCD element for each CMCDversion is permited.",
-			});
-		counts.version[CMCDversion-1]++;
-	} 
-	else {
+			})
+		counts.version[CMCDversion - 1]++
+	} else {
 		// shouldn't happen as the value space is constrained in the schema
 		errs.addError({
 			code: "CD002",
 			message: `Only CMCD version${list_versions(supported_CMCD_versions)} supported, got (${CMCDversion})`,
 			fragment: CMCDelem,
 			key: error_key,
-		});
-		return;
+		})
+		return
 	}
 
 	//const specVersion = SL_SchemaVersion(CMCDelem.documentNamespace());
 	switch (CMCDversion) {
 		case 1:
-			ValidateCMCDv1Element(CMCDelem, counts, errs, "CD011");
-			break;
+			ValidateCMCDv1Element(CMCDelem, counts, errs, "CD011")
+			break
 		case 2:
-			ValidateCMCDv2Element(CMCDelem, counts, errs, "CD012");
-			break;
+			ValidateCMCDv2Element(CMCDelem, counts, errs, "CD012")
+			break
 	}
 
 	if (CMCDelem.attrAnyNs(dvbi.a_contentId) && !cidRequested(CMCDelem)) {
@@ -586,14 +576,13 @@ function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: Error
 			message: `${dvbi.a_contentId.attribute()} is specified but key '${CMCD_keys.content_id}' not requested for reporting`,
 			fragment: CMCDelem,
 			key: error_key,
-		});
+		})
 	}
 }
 
-
 export function ValidateCMCDinDASH(DASHDeliveryParameters: XmlElement, errs: ErrorList) {
-	const mode_counts: CountsAccumulator = {}; // accumulator of each request type
+	const mode_counts: CountsAccumulator = {} // accumulator of each request type
 	DASHDeliveryParameters.forEachNamedChildElement(dvbi.e_CMCD, (CMCDelem) => {
-		check_CMCD(CMCDelem, mode_counts, errs);
-	});	
+		check_CMCD(CMCDelem, mode_counts, errs)
+	})
 }

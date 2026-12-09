@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Check a service list registry response
  */
 
@@ -38,30 +38,29 @@ import { LoadSLRschemas, SLR_GetSchema, SLR_SchemaVersion, SLR_SchemaSpecVersion
 import { tva, tvaEA } from "./TVA_definitions.mts"
 import { parameterCheck, DefaultProperty } from "./utils.mts"
 import { ValidateSignaturePolicies } from "./signature_policies.mts"
-import { FoundDocumentItems} from "./sl_check.mts"
+import { FoundDocumentItems } from "./sl_check.mts"
 import type { SL_Validator_Options, ValidatorOptions } from "./sl_check.mts"
 import ClassificationScheme from "./classification_scheme.mts"
 import ISOcountries from "./ISO_countries.mts"
 import ServiceListCheck from "./sl_check.mts"
 import type { StatsType } from "./globals.mts"
 
-
 export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision, ApplicationTypeCS: ClassificationScheme, errs: ErrorList, errCode: string) {
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBTDelivery, (DVBTDelivery) => {
-		if (DVBTDelivery.attr(dvbisld.a_originalNetworkID) && SchemaVersion >= slVersions.r6) 
-			errs.addError(DeprecatedAttribute(DVBTDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`));
-	});
+		if (DVBTDelivery.attr(dvbisld.a_originalNetworkID) && SchemaVersion >= slVersions.r6)
+			errs.addError(DeprecatedAttribute(DVBTDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`))
+	})
 
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBSDelivery, (DVBSDelivery) => {
 		if (DVBSDelivery.attr(dvbisld.a_originalNetworkID) && SchemaVersion >= slVersions.r6)
-			errs.addError(DeprecatedAttribute(DVBSDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}b`));
-	});
-	
-	const ApplicationDelivery = Delivery.getAnyNs(dvbisld.e_ApplicationDelivery);
+			errs.addError(DeprecatedAttribute(DVBSDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}b`))
+	})
+
+	const ApplicationDelivery = Delivery.getAnyNs(dvbisld.e_ApplicationDelivery)
 	if (ApplicationDelivery) {
 		ApplicationDelivery.forEachNamedChildElement(dvbisld.e_ApplicationType, (ApplicationType) => {
 			ApplicationType.content.split(/\s+/).forEach((appType) => {
-				const appType_clean = appType.trim();
+				const appType_clean = appType.trim()
 				if (appType_clean.length > 0 && !ApplicationTypeCS.isLeaf(appType_clean)) {
 					errs.addError({
 						code: `${errCode}c`,
@@ -70,10 +69,10 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 						key: `invalid application type`,
 						clause: "A177 Table 12h",
 						description: "Values shall be taken from the LinkedApplicationCS.",
-					});
+					})
 				}
-			});
-			const Application_contentType = ApplicationType.attrAnyNsValueOr(dvbisld.a_contentType);
+			})
+			const Application_contentType = ApplicationType.attrAnyNsValueOr(dvbisld.a_contentType)
 			if (Application_contentType) {
 				if (!validApplicationTypes.includes(Application_contentType))
 					errs.addError({
@@ -83,11 +82,12 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 						key: `invalid ${tva.a_contentType.attribute(dvbisld.e_ApplicationType)}`,
 						clause: "A177 Table 12i",
 						description: "The MIME type of the application or application signalling, as defined in clause 5.2.3, table 7.",
-					});
+					})
 				if (Application_contentType == dvbi.XML_AIT_CONTENT_TYPE) {
-					const xmlAitApplicationType = ApplicationType.attrAnyNsValueOr(dvbisld.a_xmlAitApplicationType);
+					const xmlAitApplicationType = ApplicationType.attrAnyNsValueOr(dvbisld.a_xmlAitApplicationType)
 					if (xmlAitApplicationType) {
-						if (!isMIME(xmlAitApplicationType))  // this should not happen as the schema only allows valid MIME types, but check anyway
+						if (!isMIME(xmlAitApplicationType))
+							// this should not happen as the schema only allows valid MIME types, but check anyway
 							errs.addError({
 								code: `${errCode}e`,
 								message: `${dvbisld.a_xmlAitApplicationType.attribute()} must contain the MIME type of the signalled application`,
@@ -95,7 +95,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 								key: "invalid format",
 								clause: "A177 clause 5.2.4.1",
 								description: "Other MIME type values may also be signalled for applications specific to the DVB-I client or the underlying platform.",
-							});
+							})
 						else if (!DvbIApplicationTypes.includes(xmlAitApplicationType))
 							errs.addError({
 								code: `${errCode}f`,
@@ -103,7 +103,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 								message: `non-standard application type (${xmlAitApplicationType}) specified`,
 								fragment: ApplicationType,
 								key: "non-standard",
-							});
+							})
 					} else
 						errs.addError({
 							code: `${errCode}g`,
@@ -112,29 +112,29 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 							key: `missing ${dvbisld.a_xmlAitApplicationType.attribute(dvbisld.e_ApplicationType)}`,
 							clause: "A177 Table 12h",
 							description: `If @contentType=${dvbi.XML_AIT_CONTENT_TYPE.quote()}, the ${dvbisld.a_xmlAitApplicationType} attribute shall be included ...`,
-						});
+						})
 				}
 			}
-		});
+		})
 	}
 
 	Delivery.forEachNamedChildElement(dvbi.e_OtherDeliveryParameters, (Extension) => {
-		CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, `${errCode}h`);
-	});
+		CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, `${errCode}h`)
+	})
 }
 
- type SLR_Validator_Options = SL_Validator_Options
+type SLR_Validator_Options = SL_Validator_Options
 
 // the <MediaUri> elements of an element and its descendants that give an image inline, as a data: URI (issue #173)
 function inlineImages(element: XmlElement): XmlElement[] {
-	const found: XmlElement[] = [];
+	const found: XmlElement[] = []
 	const walk = (parent: XmlElement) =>
 		parent.forEachChildElement((child) => {
-			if (child.name == tva.e_MediaUri && isInlineImage(child.content)) found.push(child);
-			else walk(child);
-		});
-	walk(element);
-	return found;
+			if (child.name == tva.e_MediaUri && isInlineImage(child.content)) found.push(child)
+			else walk(child)
+		})
+	walk(element)
+	return found
 }
 
 export default class ServiceListRegistryCheck {
@@ -145,46 +145,44 @@ export default class ServiceListRegistryCheck {
 	#service_list_validator?: ServiceListCheck
 
 	constructor(opts: ValidatorOptions, sl_checker?: ServiceListCheck) {
-
-		DefaultProperty(opts, "useURLs", false);
-		DefaultProperty(opts, "async", true);
-		DefaultProperty(opts, "verbose", true);
+		DefaultProperty(opts, "useURLs", false)
+		DefaultProperty(opts, "async", true)
+		DefaultProperty(opts, "verbose", true)
 		DefaultProperty(opts, "traverse", false)
 
-		LoadSLschemas(opts);
-		LoadSLRschemas(opts);
-		LoadMarkets(opts);
+		LoadSLschemas(opts)
+		LoadSLRschemas(opts)
+		LoadMarkets(opts)
 
-		this.#numRequests = 0;
+		this.#numRequests = 0
 
-		this.#knownCountries = opts?.countries || LoadCountries(opts);
+		this.#knownCountries = opts?.countries || LoadCountries(opts)
 
-		if (opts.verbose) console.log(chalk.yellow.underline("loading classification schemes..."));
-		this.#allowedGenres = opts?.genres || LoadGenres(opts);
-		this.#allowedApplicationTypes = opts?.appfmts || LoadLinkedApplicationCS(opts);
+		if (opts.verbose) console.log(chalk.yellow.underline("loading classification schemes..."))
+		this.#allowedGenres = opts?.genres || LoadGenres(opts)
+		this.#allowedApplicationTypes = opts?.appfmts || LoadLinkedApplicationCS(opts)
 
 		this.#service_list_validator = sl_checker ?? undefined
 	}
 
-	stats() : StatsType {
+	stats(): StatsType {
 		return {
 			numRequests: this.#numRequests,
 			numKnownCountries: this.#knownCountries?.count(),
 			numAllowedGenres: this.#allowedGenres?.count(),
 			numAllowedApplicationTypes: this.#allowedApplicationTypes?.count(),
-		};
+		}
 	}
-
 
 	/*private*/ #doSchemaVerification(ServiceListRegistry: XmlDocument, errs: ErrorList, errCode: string, report_schema_version: boolean = true) {
 		// a market can have its own schema for the revision (issue #119)
-		const x = SLR_GetSchema(ServiceListRegistry.root.namespaceUri, currentMarket(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)));
+		const x = SLR_GetSchema(ServiceListRegistry.root.namespaceUri, currentMarket(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)))
 		if (x && x.schema) {
-			SchemaCheck(ServiceListRegistry, x.schema, x.filename, errs, `${errCode}:${SLR_SchemaVersion((ServiceListRegistry.root as XmlElement).documentNamespace())}`);
-			if (report_schema_version) SchemaVersionCheck(ServiceListRegistry, x.status, errs, `${errCode}:`, newestPermitted(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)));
-			return true;
+			SchemaCheck(ServiceListRegistry, x.schema, x.filename, errs, `${errCode}:${SLR_SchemaVersion((ServiceListRegistry.root as XmlElement).documentNamespace())}`)
+			if (report_schema_version) SchemaVersionCheck(ServiceListRegistry, x.status, errs, `${errCode}:`, newestPermitted(SLR_SchemaVersion(ServiceListRegistry.root.namespaceUri)))
+			return true
 		}
-		return false;
+		return false
 	}
 
 	/**
@@ -195,10 +193,10 @@ export default class ServiceListRegistryCheck {
 	 * @param {string}     errCode   error code prefix to be used in reports
 	 */
 	/* private */ #ValidateGenre(Offering: XmlElement, errs: ErrorList, errCode: string) {
-		if (!parameterCheck("ValidateGenre", Offering, dvbisld.e_ServiceListOffering, errs, "GE000")) return;
+		if (!parameterCheck("ValidateGenre", Offering, dvbisld.e_ServiceListOffering, errs, "GE000")) return
 
 		Offering.forEachNamedChildElement(tva.e_Genre, (Genre) => {
-			const genreValue = Genre.attrAnyNsValueOr(tva.a_href);
+			const genreValue = Genre.attrAnyNsValueOr(tva.a_href)
 			if (genreValue && !this.#allowedGenres.has(genreValue))
 				errs.addError({
 					code: `${errCode}-2`,
@@ -207,8 +205,8 @@ export default class ServiceListRegistryCheck {
 					fragment: Genre,
 					clause: "A177 Table 12",
 					description: "The genre of the contents available for the service list",
-				});
-		});
+				})
+		})
 	}
 
 	/**
@@ -221,17 +219,17 @@ export default class ServiceListRegistryCheck {
 	 * @param {string}     errCode           error code prefix to be used in reports
 	 */
 	/* private */ #ValidateRelatedMaterial(RelatedMaterial: XmlElement, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string) {
-		const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated);
+		const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
 		if (!HowRelated) {
 			errs.addError({
 				code: `${errCode}-2`,
 				message: `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()}`,
 				line: RelatedMaterial.line,
 				key: `no ${tva.e_HowRelated}`,
-			});
-			return;
+			})
+			return
 		}
-		checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, `${errCode}-5`);
+		checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, `${errCode}-5`)
 		if (HowRelated.attrAnyNs(tva.a_href) && !validServiceListLogo(HowRelated))
 			errs.addError({
 				code: `${errCode}-6`,
@@ -240,8 +238,8 @@ export default class ServiceListRegistryCheck {
 				key: keys.k_InvalidHRef,
 				clause: "A177 Table 12 and clause 5.2.6.1",
 				description: "Additional material related to the service. Use to signal the following: Service list logos",
-			});
-		checkValidLogos(RelatedMaterial, "Service List Registry", documentInfo, errs, `${errCode}-7`, "serviceListLogo");
+			})
+		checkValidLogos(RelatedMaterial, "Service List Registry", documentInfo, errs, `${errCode}-7`, "serviceListLogo")
 	}
 
 	/* private */ #CheckOrganisationType(Organisation: XmlElement, errs: ErrorList, errCode: string) {
@@ -256,7 +254,7 @@ export default class ServiceListRegistryCheck {
 		// OrganisationType <Address> checked by schema
 		// OrganisationType <ElectronicAddress> checked by schema
 
-		checkAttributes(Organisation, [], [dvbisld.a_regulatorFlag], [dvbisld.a_regulatorFlag], errs, `${errCode}-10`);
+		checkAttributes(Organisation, [], [dvbisld.a_regulatorFlag], [dvbisld.a_regulatorFlag], errs, `${errCode}-10`)
 		checkTopElementsAndCardinality(
 			Organisation,
 			[
@@ -271,29 +269,29 @@ export default class ServiceListRegistryCheck {
 			false,
 			errs,
 			`${errCode}-20`
-		);
+		)
 	}
 
 	/* private */ #CheckServiceListOffering(Offering: XmlElement, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string) {
-		const offeringNamespace = Offering.documentNamespace();
+		const offeringNamespace = Offering.documentNamespace()
 		// ServiceListOfferingType @regulatorListFlag checked by schema
 
 		// check ServiceListOfferingType@lang
-		const Offering_lang = Offering.attrAnyNsValueOr(tva.a_lang);
-		if (Offering_lang) ValidateLanguage(Offering_lang, errs, `${errCode}-10`, Offering.line);
+		const Offering_lang = Offering.attrAnyNsValueOr(tva.a_lang)
+		if (Offering_lang) ValidateLanguage(Offering_lang, errs, `${errCode}-10`, Offering.line)
 
 		//check <ServiceListName>
-		checkXMLLangs(dvbisld.e_ServiceListName, dvbisld.e_ServiceListOffering, Offering, errs, `${errCode}-20`);
+		checkXMLLangs(dvbisld.e_ServiceListName, dvbisld.e_ServiceListOffering, Offering, errs, `${errCode}-20`)
 
 		// check <ServiceListOffering><ServiceListURI>
 		// the lowest revision found so far: unknown (level -1) is lower than every revision
 		let lowest_version: A177Revision = slVersions.unknown,
-			found_versioned_URI = false;
+			found_versioned_URI = false
 		Offering.forEachNamedChildElement(dvbisld.e_ServiceListURI, (ListURI) => {
-			if (ListURI.attrAnyNs(dvbisld.a_standardVersion)) found_versioned_URI = true;
+			if (ListURI.attrAnyNs(dvbisld.a_standardVersion)) found_versioned_URI = true
 			// check ServiceListURI
-			const ListURI_standardVersion = ListURI.attrAnyNsValueOr(dvbisld.a_standardVersion);
-			
+			const ListURI_standardVersion = ListURI.attrAnyNsValueOr(dvbisld.a_standardVersion)
+
 			if (SLR_SchemaVersion(offeringNamespace) >= slVersions.r7) {
 				// check @standardVersion
 				if (found_versioned_URI && !ListURI.attrAnyNs(dvbisld.a_standardVersion)) {
@@ -304,12 +302,12 @@ export default class ServiceListRegistryCheck {
 						key: "improper semantics",
 						clause: "A177 Table 12",
 						description: "A ServiceListURI without the @standardVersion attribute should be specified first, for compatibility with any client that does not support versioning",
-					});
+					})
 				}
-				
+
 				if (ListURI_standardVersion) {
 					if (isA177specification_URN(ListURI_standardVersion)) {
-						const versionFound = a177versionFromURN(ListURI_standardVersion);
+						const versionFound = a177versionFromURN(ListURI_standardVersion)
 						// check the values are incrementing
 						if (versionFound != slVersions.unknown) {
 							if (versionFound < lowest_version)
@@ -319,8 +317,8 @@ export default class ServiceListRegistryCheck {
 									fragment: ListURI,
 									key: "wrong order",
 									clause: "A177 Table 12",
-								});
-							lowest_version = versionFound;
+								})
+							lowest_version = versionFound
 						}
 					} else
 						errs.addError({
@@ -329,15 +327,16 @@ export default class ServiceListRegistryCheck {
 							fragment: ListURI,
 							key: "invalid specifiction URN",
 							clause: "A177 Table 1c",
-						});
+						})
 				}
 			}
-			const ListURI_verifyVersion = ListURI_standardVersion ? a177versionFromURN(ListURI_standardVersion) : SLR_SchemaVersion(offeringNamespace);
+			const ListURI_verifyVersion = ListURI_standardVersion ? a177versionFromURN(ListURI_standardVersion) : SLR_SchemaVersion(offeringNamespace)
 
-			const ListURI_contentType = ListURI.attrAnyNsValueOr(dvbisld.a_contentType); // its a required attribute so should always exist
-			if (ListURI_contentType){
-				const _bad_content_type_description = "For ServiceListURI elements specified for Version less than or equal to relase 6 (see table 1c) the @contentType attribute shall be application/vnd.dvb.dvbisl+xml otherwise it should be application/xml";
-				if ((ListURI_verifyVersion <= slVersions.r6) && (ListURI_contentType != dvbi.CONTENT_TYPE_SERVCE_LIST)) {
+			const ListURI_contentType = ListURI.attrAnyNsValueOr(dvbisld.a_contentType) // its a required attribute so should always exist
+			if (ListURI_contentType) {
+				const _bad_content_type_description =
+					"For ServiceListURI elements specified for Version less than or equal to relase 6 (see table 1c) the @contentType attribute shall be application/vnd.dvb.dvbisl+xml otherwise it should be application/xml"
+				if (ListURI_verifyVersion <= slVersions.r6 && ListURI_contentType != dvbi.CONTENT_TYPE_SERVCE_LIST) {
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-34`,
@@ -346,9 +345,9 @@ export default class ServiceListRegistryCheck {
 						key: "invalid value",
 						clause: "A177 Table 12",
 						description: _bad_content_type_description,
-					});
+					})
 				}
-				if ((ListURI_verifyVersion >= slVersions.r7) && (ListURI_contentType != XMLdocumentType)) {
+				if (ListURI_verifyVersion >= slVersions.r7 && ListURI_contentType != XMLdocumentType) {
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-34`,
@@ -357,7 +356,7 @@ export default class ServiceListRegistryCheck {
 						key: "invalid value",
 						clause: "A177 Table 12",
 						description: _bad_content_type_description,
-					});
+					})
 				}
 			}
 
@@ -370,17 +369,16 @@ export default class ServiceListRegistryCheck {
 					clause: "A177 Table 12",
 					description:
 						"For ServiceListURI elements specified for Version less than or equal to relase 6 (see table 1c) the @contentType attribute shall be application/vnd.dvb.dvbisl+xml otherwise it should be application/xml",
-				});
+				})
 			}
 
 			// check <ServiceListURI><URI>
-			const URI = ListURI.getAnyNs(dvbisld.e_URI);
+			const URI = ListURI.getAnyNs(dvbisld.e_URI)
 			if (URI) {
-				if (!isHTTPURL(URI.content)) 
-					errs.addError(InvalidURL(URI.content, URI, dvbisld.e_URI.elementize(), `${errCode}-36`));
-				const policy = ValidateAnySignaturePolicy(URI, documentInfo, errs, `${errCode}-37`);
+				if (!isHTTPURL(URI.content)) errs.addError(InvalidURL(URI.content, URI, dvbisld.e_URI.elementize(), `${errCode}-36`))
+				const policy = ValidateAnySignaturePolicy(URI, documentInfo, errs, `${errCode}-37`)
 				// the service list's server is checked against the policy even when the service list is not traversed into
-				if (policy) checkConnection(URI, URI.content.trim(), policy, errs);
+				if (policy) checkConnection(URI, URI.content.trim(), policy, errs)
 
 				if (currentRequest().traverse && this.#service_list_validator) {
 					// with the image variant of the validation (issue #153)
@@ -389,21 +387,20 @@ export default class ServiceListRegistryCheck {
 					if (sl_errs) this.#service_list_validator.validateServiceList(URI, slURL, sl_errs)
 				}
 			}
-		});
+		})
 
 		// check <ServiceListOffering><Delivery>
-		const Delivery = Offering.getAnyNs(dvbisld.e_Delivery);
-		if (Delivery)
-			CheckDelivery(Delivery, SLR_SchemaVersion(offeringNamespace), this.#allowedApplicationTypes, errs, `${errCode}-40`);
+		const Delivery = Offering.getAnyNs(dvbisld.e_Delivery)
+		if (Delivery) CheckDelivery(Delivery, SLR_SchemaVersion(offeringNamespace), this.#allowedApplicationTypes, errs, `${errCode}-40`)
 
 		// check <ServiceListOffering><Language>
 		Offering.forEachNamedChildElement(dvbisld.e_Language, (Language) => {
-			checkAttributes(Language, [], [], tvaEA.AudioLanguage, errs, `${errCode}-41`);
-			ValidateLanguage(Language.content, errs, `${errCode}-42`, Language.line);
-		});
+			checkAttributes(Language, [], [], tvaEA.AudioLanguage, errs, `${errCode}-41`)
+			ValidateLanguage(Language.content, errs, `${errCode}-42`, Language.line)
+		})
 
 		// check <ServiceListOffering><Genre>
-		this.#ValidateGenre(Offering, errs, `${errCode}-44`);
+		this.#ValidateGenre(Offering, errs, `${errCode}-44`)
 
 		// check <ServiceListOffering><TargetCountry>
 		Offering.forEachNamedChildElement(dvbisld.e_TargetCountry, (TargetCountry) => {
@@ -413,18 +410,18 @@ export default class ServiceListRegistryCheck {
 					message: InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()),
 					fragment: TargetCountry,
 					key: keys.k_InvalidCountryCode,
-				});
-		});
+				})
+		})
 
 		// check <ServiceListOffering><RelatedMaterial>
 		Offering.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
-			this.#ValidateRelatedMaterial(RelatedMaterial, documentInfo, errs, `${errCode}-60`);
-		});
+			this.#ValidateRelatedMaterial(RelatedMaterial, documentInfo, errs, `${errCode}-60`)
+		})
 
 		// <ServiceListOffering><SRSSupport> validated by schema
 
 		// check <ServiceListOffering><ServiceListId>
-		const ServiceListId = Offering.getAnyNs(dvbisld.e_ServiceListId);
+		const ServiceListId = Offering.getAnyNs(dvbisld.e_ServiceListId)
 		if (ServiceListId && !isTAGURI(ServiceListId.content))
 			errs.addError({
 				code: `${errCode}-70`,
@@ -433,7 +430,7 @@ export default class ServiceListRegistryCheck {
 				key: keys.k_InvalidTag,
 				clause: "A177 Table 12 and clause 5.2.2",
 				description: "service list identifier should be a tag: URI according to IETF RFC 4151",
-			});
+			})
 	}
 
 	/**
@@ -447,26 +444,25 @@ export default class ServiceListRegistryCheck {
 	 *                      market                the id of the market to validate for (issue #119)
 	 *                      traverse              validate referenced DVB-I documents
 	 */
-	/*public*/ async doValidateServiceListRegistry(SLRtext: string, errs: ErrorList, options: SLR_Validator_Options = {}) : Promise<void> {
-		this.#numRequests++;
+	/*public*/ async doValidateServiceListRegistry(SLRtext: string, errs: ErrorList, options: SLR_Validator_Options = {}): Promise<void> {
+		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
-		using scope = ValidationScope.open(options);
-		const request = currentRequest();
+		using scope = ValidationScope.open(options)
+		const request = currentRequest()
 
 		if (!SLRtext) {
 			errs.addError({
 				type: APPLICATION,
 				code: "SR000",
 				message: "doValidateServiceListRegistry() called with SLRtext==null",
-			});
-			return;
+			})
+			return
 		}
 
-
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
-		using SLR = SchemaLoad(SLRtext, errs, "SR001");
-		if (!SLR) return;
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false);
+		using SLR = SchemaLoad(SLRtext, errs, "SR001")
+		if (!SLR) return
+		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (SLR.root.name !== dvbisld.e_ServiceListEntryPoints) {
 			errs.addError({
@@ -476,8 +472,8 @@ export default class ServiceListRegistryCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.3.1",
 				description: `the root element of the service list registry XML instance document must be ${dvbisld.e_ServiceListEntryPoints.elementize()}`,
-			});
-			return;
+			})
+			return
 		}
 		if (!SLR.root.namespaceUri) {
 			errs.addError({
@@ -487,82 +483,82 @@ export default class ServiceListRegistryCheck {
 				key: keys.k_XSDValidation,
 				clause: "A177 clause 5.3.1",
 				description: `the namespace for ${dvbisld.e_ServiceListEntryPoints.elementize()} is required to ensure appropriate syntax and semantic checking`,
-			});
-			return;
+			})
+			return
 		}
 
 		// the market settings of its revision apply to the findings of the registry (issue #119)
-		setDocumentRevision(SLR_SchemaVersion(SLR.root.namespaceUri));
+		setDocumentRevision(SLR_SchemaVersion(SLR.root.namespaceUri))
 		// a revision that the market does not permit is reported, and the response is not validated (decision 29)
-		if (refusedRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs)) return;
+		if (refusedRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs)) return
 		// an image variant that the revision does not define (issue #153)
-		checkImageVariantRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs);
+		checkImageVariantRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs)
 		// the Content-Type of the response it came in, when it has one (issue #172)
-		if (options.documentResponse) checkRegistryResponse(options.documentResponse, options.documentUrl, SLR.root as XmlElement, errs);
+		if (options.documentResponse) checkRegistryResponse(options.documentResponse, options.documentUrl, SLR.root as XmlElement, errs)
 		if (!this.#doSchemaVerification(SLR as XmlDocument, errs, "SR005", request.report_schema_version)) {
 			errs.addError({
 				code: "SR010",
 				message: `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}`,
 				key: keys.k_XSDValidation,
-			});
-			return;
+			})
+			return
 		}
 
-		const ServiceListRegistry = SLR.root as XmlElement;
+		const ServiceListRegistry = SLR.root as XmlElement
 		const slrRequiredAttributes = [],
-			slrOptionalAttributes = ["schemaLocation"];
-		const SLRversion = SLR_SchemaVersion(ServiceListRegistry.documentNamespace());
-		if (SLRversion >= slVersions.r3) slrRequiredAttributes.push(tva.a_lang);
-		if (SLRversion >= slVersions.r6) slrOptionalAttributes.push(dvbi.a_version);
-		checkAttributes(ServiceListRegistry, slrRequiredAttributes, slrOptionalAttributes, dvbiEA.ServiceListEntryPoints, errs, "SR011");
+			slrOptionalAttributes = ["schemaLocation"]
+		const SLRversion = SLR_SchemaVersion(ServiceListRegistry.documentNamespace())
+		if (SLRversion >= slVersions.r3) slrRequiredAttributes.push(tva.a_lang)
+		if (SLRversion >= slVersions.r6) slrOptionalAttributes.push(dvbi.a_version)
+		checkAttributes(ServiceListRegistry, slrRequiredAttributes, slrOptionalAttributes, dvbiEA.ServiceListEntryPoints, errs, "SR011")
 
 		// check ServiceListEntryPoints@lang
-		const SLRlang = ServiceListRegistry.attrAnyNsValueOr(tva.a_lang);
-		if (SLRlang) ValidateLanguage(SLRlang, errs, "SR012", ServiceListRegistry.line);
+		const SLRlang = ServiceListRegistry.attrAnyNsValueOr(tva.a_lang)
+		if (SLRlang) ValidateLanguage(SLRlang, errs, "SR012", ServiceListRegistry.line)
 
 		//<ServiceListEntryPoints><ServiceListRegistryEntry>
-		const RegistryEntity = ServiceListRegistry.getAnyNs(dvbisld.e_ServiceListRegistryEntity);
-		if (RegistryEntity) this.#CheckOrganisationType(RegistryEntity, errs, "SR051");
+		const RegistryEntity = ServiceListRegistry.getAnyNs(dvbisld.e_ServiceListRegistryEntity)
+		if (RegistryEntity) this.#CheckOrganisationType(RegistryEntity, errs, "SR051")
 
 		//<ServiceListEntryPoints><SignaturePolicies>
-		const documentInfo = new FoundDocumentItems(true);  // collectiom of things we learn when parsing the service list
-		documentInfo.signaturePolicies = ValidateSignaturePolicies(ServiceListRegistry, errs, "SR060");
+		const documentInfo = new FoundDocumentItems(true) // collectiom of things we learn when parsing the service list
+		documentInfo.signaturePolicies = ValidateSignaturePolicies(ServiceListRegistry, errs, "SR060")
 		// references in this document, and in the documents it traverses into, are resolved against these policies
-		setSignaturePolicies(documentInfo.signaturePolicies);
+		setSignaturePolicies(documentInfo.signaturePolicies)
 
 		//<ServiceListEntryPoints><ProviderOffering>
 		ServiceListRegistry.forEachNamedChildElement(dvbisld.e_ProviderOffering, (ProviderOffering) => {
-			const Provider = ProviderOffering.getAnyNs(dvbisld.e_Provider);
-			if (Provider) this.#CheckOrganisationType(Provider, errs, "SR081");
+			const Provider = ProviderOffering.getAnyNs(dvbisld.e_Provider)
+			if (Provider) this.#CheckOrganisationType(Provider, errs, "SR081")
 
 			ProviderOffering.forEachNamedChildElement(dvbisld.e_ServiceListOffering, (ServiceListOffering) => {
-				this.#CheckServiceListOffering(ServiceListOffering, documentInfo ,errs, "SR082");
-			});
-		});
+				this.#CheckServiceListOffering(ServiceListOffering, documentInfo, errs, "SR082")
+			})
+		})
 
 		//<ServiceListEntryPoints><Extension>
 		ServiceListRegistry.forEachNamedChildElement(dvbi.e_Extension, (Extension) => {
-			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, "SR089");
-		});
+			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, "SR089")
+		})
 
 		// the response against the query it was requested with (issue #173): without the URL, the checks that apply are
 		// reported as not made (REQ001)
-		if (options.documentUrl) this.#checkAgainstQuery(ServiceListRegistry, options.documentUrl, errs);
+		if (options.documentUrl) this.#checkAgainstQuery(ServiceListRegistry, options.documentUrl, errs)
 		else {
-			const notChecked: string[] = [];
-			if (ServiceListRegistry.hasChild(dvbisld.e_ProviderOffering)) notChecked.push("the offerings against the query of the request (REQ010)");
-			if (inlineImages(ServiceListRegistry).length > 0) notChecked.push("the inline images against the inlineImages of the request (REQ011)");
-			reportNoRequest(notChecked, ServiceListRegistry, errs);
+			const notChecked: string[] = []
+			if (ServiceListRegistry.hasChild(dvbisld.e_ProviderOffering)) notChecked.push("the offerings against the query of the request (REQ010)")
+			if (inlineImages(ServiceListRegistry).length > 0) notChecked.push("the inline images against the inlineImages of the request (REQ011)")
+			reportNoRequest(notChecked, ServiceListRegistry, errs)
 		}
 
 		// perform the deferred network work before the document is disposed (at the end of this method)
-		await scope.finish();
+		await scope.finish()
 		// the outermost validation reports how long it took, including the documents it traversed
 		if (scope.depth == 0) {
-			errs.timing = scope.timing();
-			errs.images = scope.imageDetails();
-			errs.market = marketSummary(scope.budget.request.market);
-			errs.imageVariant = scope.budget.request.imageVariant;
+			errs.timing = scope.timing()
+			errs.images = scope.imageDetails()
+			errs.market = marketSummary(scope.budget.request.market)
+			errs.imageVariant = scope.budget.request.imageVariant
 		}
 	}
 
@@ -579,18 +575,21 @@ export default class ServiceListRegistryCheck {
 	 * @param {ErrorList}  errs                 where the findings are reported
 	 */
 	/* private */ #checkAgainstQuery(ServiceListRegistry: XmlElement, documentUrl: string, errs: ErrorList): void {
-		let url: URL;
+		let url: URL
 		try {
-			url = new URL(documentUrl);
+			url = new URL(documentUrl)
 		} catch {
-			return;
+			return
 		}
-		const CLAUSE = "A177r8bis clause 5.1.3.2";
+		const CLAUSE = "A177r8bis clause 5.1.3.2"
 		const query = registryQueryOfURL(url),
-			values = query.values;
-		const requested = (name: string) => `${name}=${(values[name] ?? []).join(",")}`;
+			values = query.values
+		const requested = (name: string) => `${name}=${(values[name] ?? []).join(",")}`
 
-		const problems = registryQueryProblems(query, { isCountry: (country) => this.#knownCountries.isISO3166code(country, false), isGenre: (genre) => this.#allowedGenres.has(genre) });
+		const problems = registryQueryProblems(query, {
+			isCountry: (country) => this.#knownCountries.isISO3166code(country, false),
+			isGenre: (genre) => this.#allowedGenres.has(genre),
+		})
 		if (problems.length > 0 && isOutermostDocument())
 			errs.addError({
 				type: WARNING,
@@ -600,9 +599,9 @@ export default class ServiceListRegistryCheck {
 				key: REQUEST_KEY,
 				clause: CLAUSE,
 				description: "An HTTP 400 (Bad Request) response shall be returned if an undefined query parameter is provided, or if an invalid value is provided for a query parameter",
-			});
+			})
 
-		const nameOf = (element: XmlElement | null | undefined, child: string) => element?.getAnyNs(child)?.content.quote() ?? "";
+		const nameOf = (element: XmlElement | null | undefined, child: string) => element?.getAnyNs(child)?.content.quote() ?? ""
 		ServiceListRegistry.forEachNamedChildElement(dvbisld.e_ProviderOffering, (ProviderOffering) => {
 			if (!providerMatches(ProviderOffering, values)) {
 				errs.addError({
@@ -612,11 +611,11 @@ export default class ServiceListRegistryCheck {
 					key: REQUEST_KEY,
 					clause: CLAUSE,
 					description: "The query response includes the Service List Entry Points matching the query parameters",
-				});
-				return;
+				})
+				return
 			}
 			ProviderOffering.forEachNamedChildElement(dvbisld.e_ServiceListOffering, (ServiceListOffering) => {
-				const parameter = offeringMismatch(ServiceListOffering, values);
+				const parameter = offeringMismatch(ServiceListOffering, values)
 				if (parameter)
 					errs.addError({
 						code: "REQ010",
@@ -626,9 +625,9 @@ export default class ServiceListRegistryCheck {
 						clause: CLAUSE,
 						description:
 							"Multiple values for a parameter are alternatives, and an offering that does not specify the parameter matches it. The query response includes only the Service List Entry Points matching the query parameters",
-					});
-			});
-		});
+					})
+			})
+		})
 
 		if (!wantsInlineImages(values))
 			inlineImages(ServiceListRegistry).forEach((MediaUri) =>
@@ -638,9 +637,10 @@ export default class ServiceListRegistryCheck {
 					line: MediaUri.line,
 					key: REQUEST_KEY,
 					clause: CLAUSE,
-					description: "If inlineImages is not provided, the Service List Registry shall assume a value of false and only HTTP URLs to graphical elements will be provided in the response",
+					description:
+						"If inlineImages is not provided, the Service List Registry shall assume a value of false and only HTTP URLs to graphical elements will be provided in the response",
 				})
-			);
+			)
 	}
 
 	/**
@@ -649,7 +649,7 @@ export default class ServiceListRegistryCheck {
 	 * @param {string} SLRtext  The service list text to be validated
 	 * @returns {ErrorList} Errors found in validaton
 	 */
-	/*public*/ 
+	/*public*/
 	/* validateServiceListRegistry(SLRtext: string) : Promise<ErrorList> {
 		const errs = new ErrorList();
 		this.doValidateServiceListRegistry(SLRtext, errs);

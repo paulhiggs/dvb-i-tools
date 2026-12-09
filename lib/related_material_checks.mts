@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Checks performed in <RelatedMaterial> elements based on their use in DVB-I
  */
 
@@ -20,7 +20,7 @@ import { isJPEGmime, isPNGmime, validImageSet, isAllowedImageMime } from "./MIME
 import { isHTTPURL, isInlineImage, isDataURI } from "./pattern_checks.mts"
 import { cg_InvalidHrefValue, InvalidURL, keys } from "./common_errors.mts"
 import { parameterCheck } from "./utils.mts"
-import { CG_SchemaVersion} from "./cg_check.mts"
+import { CG_SchemaVersion } from "./cg_check.mts"
 import { cgVersions } from "./DVB-I_definitions.mts"
 import { checkReferencedResource, ValidateAnySignaturePolicy } from "./resource_checks.mts"
 
@@ -29,12 +29,11 @@ import type { MarketImageKind } from "./markets.mts"
 
 // the signature policy check is with the other checks of referenced resources, and is also available from here
 export { ValidateAnySignaturePolicy }
- 
- 
-const mimeExtractor: RegExp = new RegExp(/^data:(?<mime>(?:\w+\/(?:(?!;).)+)?)((?:;[\w=]*[^;])*),(.+)$/, "i");
-function contentMatches(dataURI: string, contentType: string) : boolean {
-	const prse = dataURI.match(mimeExtractor);
-	return prse?.groups?.mime == contentType || prse?.groups?.mime.length == 0;
+
+const mimeExtractor: RegExp = new RegExp(/^data:(?<mime>(?:\w+\/(?:(?!;).)+)?)((?:;[\w=]*[^;])*),(.+)$/, "i")
+function contentMatches(dataURI: string, contentType: string): boolean {
+	const prse = dataURI.match(mimeExtractor)
+	return prse?.groups?.mime == contentType || prse?.groups?.mime.length == 0
 }
 
 /**
@@ -49,8 +48,15 @@ function contentMatches(dataURI: string, contentType: string) : boolean {
  * @param {ErrorList}  errs              The class where errors and warnings relating to the serivce list processing are stored
  * @param {string}     errCode           Error code prefix for reporting
  */
-function validateImageRelatedMaterial(RelatedMaterial: XmlElement, location: string, allowedHowRelated: string[], documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string) {
-	if (!parameterCheck("validateImageRelatedMaterial", RelatedMaterial, tva.e_RelatedMaterial, errs, "PS000")) return;
+function validateImageRelatedMaterial(
+	RelatedMaterial: XmlElement,
+	location: string,
+	allowedHowRelated: string[],
+	documentInfo: FoundDocumentItems,
+	errs: ErrorList,
+	errCode: string
+) {
+	if (!parameterCheck("validateImageRelatedMaterial", RelatedMaterial, tva.e_RelatedMaterial, errs, "PS000")) return
 
 	checkTopElementsAndCardinality(
 		RelatedMaterial,
@@ -59,75 +65,78 @@ function validateImageRelatedMaterial(RelatedMaterial: XmlElement, location: str
 		false,
 		errs,
 		`${errCode}-1`
-	);
+	)
 
 	let HowRelated: XmlElement | undefined = undefined,
 		Format: XmlElement | undefined = undefined,
-		MediaLocator: XmlElement | undefined = undefined;
+		MediaLocator: XmlElement | undefined = undefined
 	// just use the first instance of any specified element
 	RelatedMaterial.forEachChildElement((child) => {
 		switch (child.name) {
 			case tva.e_HowRelated:
-				if (!HowRelated) HowRelated = child;
-				break;
+				if (!HowRelated) HowRelated = child
+				break
 			case tva.e_Format:
-				if (!Format) Format = child;
-				break;
+				if (!Format) Format = child
+				break
 			case tva.e_MediaLocator:
-				if (!MediaLocator) MediaLocator = child;
-				break;
+				if (!MediaLocator) MediaLocator = child
+				break
 		}
-	});
+	})
 
-	if (!HowRelated || !MediaLocator) return;
-	checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, `${errCode}-2`);
+	if (!HowRelated || !MediaLocator) return
+	checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, `${errCode}-2`)
 
-	const hrHref = (HowRelated as XmlElement).attrAnyNsValueOr(tva.a_href);
+	const hrHref = (HowRelated as XmlElement).attrAnyNsValueOr(tva.a_href)
 	if (hrHref && !allowedHowRelated.includes(hrHref)) {
 		errs.addError({
 			code: `${errCode}-10`,
 			message: `${tva.a_href.attribute(tva.e_HowRelated)}=${hrHref.quote()} is not valid for this use`,
 			fragment: HowRelated,
 			key: keys.k_InvalidHRef,
-		});
-		return;
+		})
+		return
 	}
 
 	let isJPEG: boolean = false,
 		isPNG: boolean = false,
-		StillPictureFormat: XmlElement | undefined = undefined;
+		StillPictureFormat: XmlElement | undefined = undefined
 	if (Format) {
-		checkTopElementsAndCardinality(Format, [{ name: tva.e_StillPictureFormat }], tvaEC.Format, false, errs, `${errCode}-11`);
-		errs.errorDescription({code: `${errCode}-11`, description: "Only the StillPictureFormat sub-element is permitted.", clause: "A177 Table 59"});
-		(Format as XmlElement).forEachNamedChildElement(tva.e_StillPictureFormat, (StillPicture) => {
-			StillPictureFormat = StillPicture;
-			checkAttributes(StillPicture, [tva.a_horizontalSize, tva.a_verticalSize, tva.a_href], [], tvaEA.StillPictureFormat, errs, `${errCode}-12`);
-			const childHref = StillPicture.attrAnyNsValueOr(tva.a_href);
+		checkTopElementsAndCardinality(Format, [{ name: tva.e_StillPictureFormat }], tvaEC.Format, false, errs, `${errCode}-11`)
+		errs.errorDescription({ code: `${errCode}-11`, description: "Only the StillPictureFormat sub-element is permitted.", clause: "A177 Table 59" })
+		;(Format as XmlElement).forEachNamedChildElement(tva.e_StillPictureFormat, (StillPicture) => {
+			StillPictureFormat = StillPicture
+			checkAttributes(StillPicture, [tva.a_horizontalSize, tva.a_verticalSize, tva.a_href], [], tvaEA.StillPictureFormat, errs, `${errCode}-12`)
+			const childHref = StillPicture.attrAnyNsValueOr(tva.a_href)
 			if (childHref)
 				switch (childHref) {
 					case mpeg7.JPEG_IMAGE_CS_VALUE:
-						isJPEG = true;
-						break;
+						isJPEG = true
+						break
 					case mpeg7.PNG_IMAGE_CS_VALUE:
-						isPNG = true;
-						break;
+						isPNG = true
+						break
 					default:
-						errs.addError(cg_InvalidHrefValue(childHref, StillPicture, `${RelatedMaterial.name}.${tva.e_Format}.${tva.e_StillPictureFormat}`, `${errCode}-13`));
+						errs.addError(cg_InvalidHrefValue(childHref, StillPicture, `${RelatedMaterial.name}.${tva.e_Format}.${tva.e_StillPictureFormat}`, `${errCode}-13`))
 				}
-		});
+		})
 	}
 
-	checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }], tvaEC.MediaLocator, false, errs, `${errCode}-21`);
+	checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }], tvaEC.MediaLocator, false, errs, `${errCode}-21`)
 
-	let hasMediaURI = false;
-	(MediaLocator as XmlElement).forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
-		hasMediaURI = true;
-		checkAttributes(MediaUri, 
-			[tva.a_contentType], 
+	let hasMediaURI = false
+	;(MediaLocator as XmlElement).forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
+		hasMediaURI = true
+		checkAttributes(
+			MediaUri,
+			[tva.a_contentType],
 			CG_SchemaVersion(MediaUri.documentNamespace()) >= cgVersions.r3 ? [tva.a_integrity, tva.a_verificationPolicy] : [],
-			tvaEA.MediaUri, 
-			errs, `${errCode}-22`);
-		const MediaUri_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType);
+			tvaEA.MediaUri,
+			errs,
+			`${errCode}-22`
+		)
+		const MediaUri_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 		if (MediaUri_contentType) {
 			if (!isAllowedImageMime(MediaUri_contentType))
 				errs.addError({
@@ -137,17 +146,23 @@ function validateImageRelatedMaterial(RelatedMaterial: XmlElement, location: str
 					key: "invalid format",
 					description: "at least one image shall be provided with the Media Type image/jpeg or image/png for compatibility purposes",
 					clause: "A177 clause 6.10.13",
-				});
+				})
 			if (StillPictureFormat && ((isJPEGmime(MediaUri_contentType) && !isJPEG) || (isPNGmime(MediaUri_contentType) && !isPNG))) {
 				errs.addError({
 					code: `${errCode}-24`,
 					message: `conflicting media types in ${tva.e_StillPictureFormat.elementize()} and ${tva.e_MediaUri.elementize()} for ${location}`,
 					fragments: [StillPictureFormat, MediaUri],
 					key: "invalid format",
-				});
+				})
 			}
 		}
-		checkReferencedResource(MediaUri, documentInfo, errs, { digest: `${errCode}-25`, policy: `${errCode}-26` }, { contentType: MediaUri_contentType, kind: "promotionalStillImage" });
+		checkReferencedResource(
+			MediaUri,
+			documentInfo,
+			errs,
+			{ digest: `${errCode}-25`, policy: `${errCode}-26` },
+			{ contentType: MediaUri_contentType, kind: "promotionalStillImage" }
+		)
 
 		if (!isHTTPURL(MediaUri.content) && !isDataURI(MediaUri.content))
 			errs.addError({
@@ -155,26 +170,24 @@ function validateImageRelatedMaterial(RelatedMaterial: XmlElement, location: str
 				message: `${tva.e_MediaUri.elementize()}=${MediaUri.content.quote()} is not a valid Image URL or data URI`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
-			});
-		if (isDataURI(MediaUri.content) && MediaUri_contentType && !contentMatches(MediaUri.content, MediaUri_contentType)) 
+			})
+		if (isDataURI(MediaUri.content) && MediaUri_contentType && !contentMatches(MediaUri.content, MediaUri_contentType))
 			errs.addError({
 				code: `${errCode}-28`,
 				message: `Content Type in data: URI does not match ${tva.a_contentType.attribute()}`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
-			});
-
-		});
+			})
+	})
 	const MediaLocator_contentLanguage = (MediaLocator as XmlElement).attrAnyNsValueOr(dvbi.a_contentLanguage)
-	if (MediaLocator_contentLanguage) 
-		checkLanguage(MediaLocator_contentLanguage, MediaLocator, errs, `${errCode}-29`);
+	if (MediaLocator_contentLanguage) checkLanguage(MediaLocator_contentLanguage, MediaLocator, errs, `${errCode}-29`)
 	if (!hasMediaURI)
 		errs.addError({
 			code: `${errCode}-29`,
 			message: `${tva.e_MediaUri.elementize()} not specified for ${tva.e_MediaLocator.elementize()} logo in ${location}`,
 			fragment: MediaLocator,
 			key: `no ${tva.e_MediaUri}`,
-		});
+		})
 }
 
 /**
@@ -188,8 +201,8 @@ function validateImageRelatedMaterial(RelatedMaterial: XmlElement, location: str
  * @param {ErrorList}  errs              The class where errors and warnings relating to the serivce list processing are stored
  * @param {string}     errCode           Error code prefix for reporting
  */
-export function ValidatePromotionalStillImage(RelatedMaterial: XmlElement, location: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string): void  {
-	validateImageRelatedMaterial(RelatedMaterial, location, [tva.cs_PromotionalStillImage], documentInfo, errs, errCode);
+export function ValidatePromotionalStillImage(RelatedMaterial: XmlElement, location: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string): void {
+	validateImageRelatedMaterial(RelatedMaterial, location, [tva.cs_PromotionalStillImage], documentInfo, errs, errCode)
 }
 
 /**
@@ -203,19 +216,19 @@ export function ValidatePromotionalStillImage(RelatedMaterial: XmlElement, locat
  * @param {string}     errCode            Error code prefix for reporting
  * @param {MarketImageKind} kind          the kind of logo, for the sizes that a market stipulates (issue #119), if it has one
  */
-export function checkValidLogos(RelatedMaterial: XmlElement, location: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string, kind?: MarketImageKind) : void {
-	if (!RelatedMaterial) return;
+export function checkValidLogos(RelatedMaterial: XmlElement, location: string, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string, kind?: MarketImageKind): void {
+	if (!RelatedMaterial) return
 
-	const specifiedMediaTypes: string[] = [];
+	const specifiedMediaTypes: string[] = []
 	RelatedMaterial.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) => {
-		checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }], tvaEC.MediaLocator, false, errs, `${errCode}-1`);
-		checkAttributes(MediaLocator, [], [dvbi.a_contentLanguage, dvbi.a_verificationPolicy], dvbiEA.MediaLocator, errs, `${errCode}-2`);
+		checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }], tvaEC.MediaLocator, false, errs, `${errCode}-1`)
+		checkAttributes(MediaLocator, [], [dvbi.a_contentLanguage, dvbi.a_verificationPolicy], dvbiEA.MediaLocator, errs, `${errCode}-2`)
 
-		const MediaLocator_language = MediaLocator.attrAnyNsValueOr(dvbi.a_contentLanguage);
-		if (MediaLocator_language) checkLanguage(MediaLocator_language, MediaLocator, errs, `${errCode}-3`);
+		const MediaLocator_language = MediaLocator.attrAnyNsValueOr(dvbi.a_contentLanguage)
+		if (MediaLocator_language) checkLanguage(MediaLocator_language, MediaLocator, errs, `${errCode}-3`)
 		MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
-			checkAttributes(MediaUri, [tva.a_contentType], [tva.a_integrity, tva.a_verificationPolicy], tvaEA.MediaUri, errs, `${errCode}-4`);
-			const MediaURI_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType);
+			checkAttributes(MediaUri, [tva.a_contentType], [tva.a_integrity, tva.a_verificationPolicy], tvaEA.MediaUri, errs, `${errCode}-4`)
+			const MediaURI_contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
 			if (MediaURI_contentType) {
 				if (!isAllowedImageMime(MediaURI_contentType))
 					errs.addError({
@@ -224,16 +237,15 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 						message: `non-standard ${tva.a_contentType.attribute()} ${MediaURI_contentType.quote()} specified for ${tva.e_RelatedMaterial.elementize()}${tva.e_MediaLocator.elementize()} in ${location}`,
 						key: `non-standard ${tva.a_contentType.attribute(tva.e_MediaUri)}`,
 						fragment: MediaUri,
-					});
-				specifiedMediaTypes.push(MediaURI_contentType);
+					})
+				specifiedMediaTypes.push(MediaURI_contentType)
 			}
 
-			checkReferencedResource(MediaUri, documentInfo, errs, { digest: `${errCode}-6`, policy: `${errCode}-7` }, { contentType: MediaURI_contentType, kind });
+			checkReferencedResource(MediaUri, documentInfo, errs, { digest: `${errCode}-6`, policy: `${errCode}-7` }, { contentType: MediaURI_contentType, kind })
 
-			if (!isHTTPURL(MediaUri.content) && !isInlineImage(MediaUri.content)) 
-				errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`));
-		});
-	});
+			if (!isHTTPURL(MediaUri.content) && !isInlineImage(MediaUri.content)) errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`))
+		})
+	})
 
 	if (specifiedMediaTypes.length != 0 && !validImageSet(specifiedMediaTypes)) {
 		errs.addError({
@@ -242,6 +254,6 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 			key: "invalid image set",
 			line: RelatedMaterial.line,
 			description: "At least one image shall be provided with the Media Type image/jpeg or image/png for compatibility purposes",
-		});
+		})
 	}
 }

@@ -4,7 +4,7 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * Load and check language identifiers
  */
 
@@ -38,34 +38,34 @@ type LanguageRangeType = {
 export type LanguageLookupResponse = {
 	resp: number
 	pref?: string
-} 
+}
 
 export default class IANAlanguages {
-	#languagesList;
-	#redundantLanguagesList: RedundntLanguageType[];
-	#languageRanges: LanguageRangeType[];
-	#signLanguagesList;
-	#regionsList;
-	#languageFileDate?: string;
+	#languagesList
+	#redundantLanguagesList: RedundntLanguageType[]
+	#languageRanges: LanguageRangeType[]
+	#signLanguagesList
+	#regionsList
+	#languageFileDate?: string
 
-	languageUnknown : number;
-	languageKnown : number;
-	languageRedundant : number;
-	languageNotSpecified : number;
-	languageInvalidType : number;
+	languageUnknown: number
+	languageKnown: number
+	languageRedundant: number
+	languageNotSpecified: number
+	languageInvalidType: number
 
 	constructor() {
-		this.languageUnknown = 0;
-		this.languageKnown = 1;
-		this.languageRedundant = 2;
-		this.languageNotSpecified = 3;
-		this.languageInvalidType = 4;
-		this.#languageFileDate = undefined;
-		this.#languagesList = new Set<string>();
-		this.#redundantLanguagesList = [];
-		this.#languageRanges = [];
-		this.#signLanguagesList = new Set<string>();
-		this.#regionsList = new Set<string>();				// we parse regions from the source location but dont use them in DVB-I validation
+		this.languageUnknown = 0
+		this.languageKnown = 1
+		this.languageRedundant = 2
+		this.languageNotSpecified = 3
+		this.languageInvalidType = 4
+		this.#languageFileDate = undefined
+		this.#languagesList = new Set<string>()
+		this.#redundantLanguagesList = []
+		this.#languageRanges = []
+		this.#signLanguagesList = new Set<string>()
+		this.#regionsList = new Set<string>() // we parse regions from the source location but dont use them in DVB-I validation
 	}
 
 	/**
@@ -73,60 +73,59 @@ export default class IANAlanguages {
 	 *
 	 */
 	clear() {
-		this.#languagesList = new Set<string>();
-		this.#redundantLanguagesList = [];
-		this.#languageRanges = [];
-		this.#signLanguagesList = new Set<string>();
-		this.#regionsList = new Set<string>();				// we parse regions from the source location but dont use them in DVB-I validation
-		this.#languageFileDate = undefined;
+		this.#languagesList = new Set<string>()
+		this.#redundantLanguagesList = []
+		this.#languageRanges = []
+		this.#signLanguagesList = new Set<string>()
+		this.#regionsList = new Set<string>() // we parse regions from the source location but dont use them in DVB-I validation
+		this.#languageFileDate = undefined
 	}
 
-	count() : string {
-		return `lang=${this.#languagesList.size},sign=${this.#signLanguagesList.size},redun=${this.#redundantLanguagesList.length}`;
+	count(): string {
+		return `lang=${this.#languagesList.size},sign=${this.#signLanguagesList.size},redun=${this.#redundantLanguagesList.length}`
 	}
 
 	stats(res: StatsType) {
-		res.numLanguages = this.#languagesList.size;
-		res.numRedundantLanguages = this.#redundantLanguagesList.length;
-		const t: string[] = [];
-		this.#redundantLanguagesList.forEach((lang) => t.push(`${lang.tag}${lang.preferred ? `~${lang.preferred}` : ""}`));
-		res.RedundantLanguages = t.join(", ");
-		res.numLanguageRanges = this.#languageRanges.length;
-		res.numSignLanguages = this.#signLanguagesList.size;
-		res.numRegions = this.#regionsList.size;
-		if (this.#languageFileDate) res.languageFileDate = this.#languageFileDate;
+		res.numLanguages = this.#languagesList.size
+		res.numRedundantLanguages = this.#redundantLanguagesList.length
+		const t: string[] = []
+		this.#redundantLanguagesList.forEach((lang) => t.push(`${lang.tag}${lang.preferred ? `~${lang.preferred}` : ""}`))
+		res.RedundantLanguages = t.join(", ")
+		res.numLanguageRanges = this.#languageRanges.length
+		res.numSignLanguages = this.#signLanguagesList.size
+		res.numRegions = this.#regionsList.size
+		if (this.#languageFileDate) res.languageFileDate = this.#languageFileDate
 	}
 
-
-	loadedLanguages(sort: boolean) : Record<string, string[]> {
-		const res: Record<string, string[]> = {};
+	loadedLanguages(sort: boolean): Record<string, string[]> {
+		const res: Record<string, string[]> = {}
 
 		if (this.#languagesList.size) {
-			res.languages = Array.from(this.#languagesList);
-			if (sort) res.languages.sort();
+			res.languages = Array.from(this.#languagesList)
+			if (sort) res.languages.sort()
 		}
 
 		if (this.#redundantLanguagesList.length) {
 			res.redundant = this.#redundantLanguagesList.map((r) => `${r.tag}${r.preferred ? ` &rarr; ${r.preferred}` : ""}`)
-			if (sort) res.redundant.sort();
+			if (sort) res.redundant.sort()
 		}
 
 		if (this.#signLanguagesList.size) {
-			res.sign = Array.from(this.#signLanguagesList);
-			if (sort) res.sign.sort();
+			res.sign = Array.from(this.#signLanguagesList)
+			if (sort) res.sign.sort()
 		}
 
 		if (this.#languageRanges.length) {
-			res.ranges = this.#languageRanges.map((r) => `${r.start}-${r.end}`);
-			if (sort) res.ranges.sort();
+			res.ranges = this.#languageRanges.map((r) => `${r.start}-${r.end}`)
+			if (sort) res.ranges.sort()
 		}
 
 		if (this.#regionsList.size) {
-			res.regions = Array.from(this.#regionsList);
-			if (sort) res.regions.sort();
+			res.regions = Array.from(this.#regionsList)
+			if (sort) res.regions.sort()
 		}
 
-		return res;
+		return res
 	}
 
 	/**
@@ -136,96 +135,91 @@ export default class IANAlanguages {
 	 * @param {string} languageData the text of the language data
 	 */
 	/* private method */
-	#processLanguageData(languageData: string) : void {
-
+	#processLanguageData(languageData: string): void {
 		/**
 		 * determines if provided language information relates to a sign language
 		 *
 		 * @param {string[]} items the language subtag
 		 * @returns {boolean} true if the language subtag is a sign language
 		 */
-		function isSignLanguage(items: string[]) : boolean {
-			for (let i = 0; i < items.length; i++)
-				 if (items[i].startsWith("Description") && items[i].toLowerCase().includes("sign")) 
-					return true;
-			return false;
+		function isSignLanguage(items: string[]): boolean {
+			for (let i = 0; i < items.length; i++) if (items[i].startsWith("Description") && items[i].toLowerCase().includes("sign")) return true
+			return false
 		}
 
-		function parseRegion(region: string) : string[] {
-			const res: string[] = [];
-			if (region.indexOf('..') == -1)
-				res.push(region);
+		function parseRegion(region: string): string[] {
+			const res: string[] = []
+			if (region.indexOf("..") == -1) res.push(region)
 			else {
 				const RegionRange: RegExp = new RegExp(/^(?<start>(?:[A-Z]{2}))\.\.(?<end>(?:[A-Z]{2}))$/)
-				const match = region.match(RegionRange);
+				const match = region.match(RegionRange)
 				if (match && match.groups) {
-					const start1 = match.groups.start.charCodeAt(0), start2 = match.groups.start.charCodeAt(1);
-					const end1 = match.groups.end.charCodeAt(0), end2 = match.groups.end.charCodeAt(1);
-					for (let a = start1; a <= end1; a++)
-						for (let b = start2; b <= end2; b++)
-							res.push(`${String.fromCharCode(a)}${String.fromCharCode(b)}`);
+					const start1 = match.groups.start.charCodeAt(0),
+						start2 = match.groups.start.charCodeAt(1)
+					const end1 = match.groups.end.charCodeAt(0),
+						end2 = match.groups.end.charCodeAt(1)
+					for (let a = start1; a <= end1; a++) for (let b = start2; b <= end2; b++) res.push(`${String.fromCharCode(a)}${String.fromCharCode(b)}`)
 				}
 			}
 			return res
 		}
 
-		const entries = languageData.split("%%");
+		const entries = languageData.split("%%")
 		entries.forEach((entry) => {
-			const items = entry.replace(/(\r|\t)/gm, "").split("\n");
+			const items = entry.replace(/(\r|\t)/gm, "").split("\n")
 
 			if (items[0].startsWith("File-Date")) {
-				const tl = items[0].split(":");
-				this.#languageFileDate = tl[1];
+				const tl = items[0].split(":")
+				this.#languageFileDate = tl[1]
 			}
 			if (items.includes("Type: language") || items.includes("Type: extlang")) {
 				for (let i = 0; i < items.length; i++)
 					if (items[i].startsWith("Subtag:")) {
-						const subtag = items[i].split(":")[1].trim();
+						const subtag = items[i].split(":")[1].trim()
 						if (items.includes("Scope: private-use")) {
-							if (subtag.indexOf("..") < 0) this.#languagesList.add(subtag);
+							if (subtag.indexOf("..") < 0) this.#languagesList.add(subtag)
 							else {
-								const range = subtag.split("..");
+								const range = subtag.split("..")
 								if (range[0].length == range[1].length) {
-									if (range[0] < range[1]) this.#languageRanges.push({ start: range[0], end: range[1] });
-									else this.#languageRanges.push({ start: range[1], end: range[0] });
+									if (range[0] < range[1]) this.#languageRanges.push({ start: range[0], end: range[1] })
+									else this.#languageRanges.push({ start: range[1], end: range[0] })
 								}
 							}
 						} else {
-							this.#languagesList.add(subtag);
-							if (isSignLanguage(items)) this.#signLanguagesList.add(subtag.toLowerCase());
+							this.#languagesList.add(subtag)
+							if (isSignLanguage(items)) this.#signLanguagesList.add(subtag.toLowerCase())
 						}
 					}
 			} else if (items.includes("Type: variant")) {
-				let subtag : string | undefined;
-				items.forEach((item) => { 
-					if (item.startsWith("Subtag:")) 
-						subtag = item.split(":")[1].trim() 
-				});
+				let subtag: string | undefined
+				items.forEach((item) => {
+					if (item.startsWith("Subtag:")) subtag = item.split(":")[1].trim()
+				})
 				if (subtag) {
 					for (let i = 0; i < items.length; i++)
-					items.forEach((item) => {
-						if (item.startsWith("Prefix:")) {
-							this.#languagesList.add(item.split(":")[1].trim()); // prefix on its own is allowed
-							this.#languagesList.add(`${item.split(":")[1].trim()}-${subtag}`); // prefix-suffix is allowed
-						}
-					});
+						items.forEach((item) => {
+							if (item.startsWith("Prefix:")) {
+								this.#languagesList.add(item.split(":")[1].trim()) // prefix on its own is allowed
+								this.#languagesList.add(`${item.split(":")[1].trim()}-${subtag}`) // prefix-suffix is allowed
+							}
+						})
 				}
 			} else if (items.includes("Type: redundant")) {
-				const redund: RedundntLanguageType = {};
+				const redund: RedundntLanguageType = {}
 				items.forEach((item) => {
-					if (item.startsWith("Tag:")) redund.tag = item.split(":")[1].trim();
-					else if (item.startsWith("Preferred-Value:")) redund.preferred = item.split(":")[1].trim();
-				});
-				if (redund.tag) this.#redundantLanguagesList.push(redund);
+					if (item.startsWith("Tag:")) redund.tag = item.split(":")[1].trim()
+					else if (item.startsWith("Preferred-Value:")) redund.preferred = item.split(":")[1].trim()
+				})
+				if (redund.tag) this.#redundantLanguagesList.push(redund)
 			} else if (items.includes("Type: region")) {
-				items.forEach((item) => { 
+				items.forEach((item) => {
 					if (item.startsWith("Subtag:")) {
-						const regions = parseRegion(item.split(":")[1].trim());
-						regions.forEach((region) =>	this.#regionsList.add(region));
+						const regions = parseRegion(item.split(":")[1].trim())
+						regions.forEach((region) => this.#regionsList.add(region))
 					}
-				});
+				})
 			}
-		});
+		})
 	}
 
 	/**
@@ -239,22 +233,18 @@ export default class IANAlanguages {
 	 */
 	/* private method */
 	#loadLanguagesFromFile(languagesFile: string, purge: boolean = false, async: boolean = true, verbose: boolean = true) {
-		if (verbose) console.log(chalk.yellow(`reading languages from ${languagesFile}`));
-		if (purge) this.clear();
+		if (verbose) console.log(chalk.yellow(`reading languages from ${languagesFile}`))
+		if (purge) this.clear()
 
 		if (async) {
-			readFile(
-				languagesFile,
-				read_string_options,
-				(err: NodeJS.ErrnoException | null, data: string) => {
-					if (!err) {
-						this.#processLanguageData(data);
-					} else console.log(chalk.red(`error loading languages ${err}`));
-				}
-			);
+			readFile(languagesFile, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
+				if (!err) {
+					this.#processLanguageData(data)
+				} else console.log(chalk.red(`error loading languages ${err}`))
+			})
 		} else {
-			const langs = readFileSync(languagesFile, read_string_options).toString();
-			this.#processLanguageData(langs);
+			const langs = readFileSync(languagesFile, read_string_options).toString()
+			this.#processLanguageData(langs)
 		}
 	}
 
@@ -268,38 +258,38 @@ export default class IANAlanguages {
 	 */
 	/* private method */
 	#loadLanguagesFromURL(languagesURL: string, purge: boolean = false, async: boolean = true, verbose: boolean = true) {
-		const isHTTPurl = isHTTPURL(languagesURL);
-		if (verbose) console.log(chalk.yellow(`${isHTTPurl ? "" : "--> NOT "}retrieving languages from ${languagesURL} using fetch()`));
-		if (!isHTTPurl) return;
+		const isHTTPurl = isHTTPURL(languagesURL)
+		if (verbose) console.log(chalk.yellow(`${isHTTPurl ? "" : "--> NOT "}retrieving languages from ${languagesURL} using fetch()`))
+		if (!isHTTPurl) return
 
-		if (purge) this.clear();
+		if (purge) this.clear()
 
 		if (async)
 			fetch(languagesURL, fetch_options)
 				.then(handleErrors)
 				.then((response) => response.text())
 				.then((responseText) => this.#processLanguageData(responseText))
-				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${languagesURL}`)));
+				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${languagesURL}`)))
 		else {
-			let resp = null;
+			let resp = null
 			try {
-				resp = fetchS(languagesURL, fetch_options);
+				resp = fetchS(languagesURL, fetch_options)
 			} catch (err) {
-				const err_message = (err instanceof TypeError || err instanceof RangeError) ? err.message : "no message"
-				console.log(chalk.red(err_message));
+				const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
+				console.log(chalk.red(err_message))
 			}
 			if (resp) {
-				if (resp.ok) this.#processLanguageData(resp.text());
-				else console.log(chalk.red(`status (${resp.status}) retrieving ${languagesURL}`));
+				if (resp.ok) this.#processLanguageData(resp.text())
+				else console.log(chalk.red(`status (${resp.status}) retrieving ${languagesURL}`))
 			}
 		}
 	}
 
 	loadLanguages(source: FileLocations, options: LoadOptions) {
-		DefaultProperty(source, "purge", false);
+		DefaultProperty(source, "purge", false)
 
-		if (source.file) this.#loadLanguagesFromFile(source.file, options.purge, options.async, options.verbose);
-		else if (source.url) this.#loadLanguagesFromURL(source.url, options.purge, options.async, options.verbose);
+		if (source.file) this.#loadLanguagesFromFile(source.file, options.purge, options.async, options.verbose)
+		else if (source.url) this.#loadLanguagesFromURL(source.url, options.purge, options.async, options.verbose)
 	}
 
 	/**
@@ -308,31 +298,31 @@ export default class IANAlanguages {
 	 * @param {string} value The value to check for existance
 	 * @returns {LanguageLookupResponse} indicating the "known" state of the language
 	 */
-	isKnown(value: string) : LanguageLookupResponse {
-		if (value === null || value === undefined) return { resp: this.languageNotSpecified };
+	isKnown(value: string): LanguageLookupResponse {
+		if (value === null || value === undefined) return { resp: this.languageNotSpecified }
 
 		if (datatypeIs(value, "string")) {
-			if (this.#languageRanges.find((range) => range.start <= value && value <= range.end)) return { resp: this.languageKnown };
+			if (this.#languageRanges.find((range) => range.start <= value && value <= range.end)) return { resp: this.languageKnown }
 
-			const found = this.#redundantLanguagesList.find((e) => e.tag!.toLowerCase() == value.toLowerCase());
+			const found = this.#redundantLanguagesList.find((e) => e.tag!.toLowerCase() == value.toLowerCase())
 			if (found) {
-				const res: LanguageLookupResponse = { resp: this.languageRedundant };
-				if (found?.preferred) res.pref = found.preferred;
-				return res;
+				const res: LanguageLookupResponse = { resp: this.languageRedundant }
+				if (found?.preferred) res.pref = found.preferred
+				return res
 			}
 
 			if (value.indexOf("-") != -1) {
-				let matches = true;
-				const parts = value.split("-");
+				let matches = true
+				const parts = value.split("-")
 				parts.forEach((part) => {
-					matches &&= this.#languagesList.has(part);
-				});
-				if (matches) return { resp: this.languageKnown };
+					matches &&= this.#languagesList.has(part)
+				})
+				if (matches) return { resp: this.languageKnown }
 			}
 
-			return { resp: this.#languagesList.has(value) ? this.languageKnown : this.languageUnknown };
+			return { resp: this.#languagesList.has(value) ? this.languageKnown : this.languageUnknown }
 		}
-		return { resp: this.languageInvalidType };
+		return { resp: this.languageInvalidType }
 	}
 
 	/**
@@ -341,32 +331,32 @@ export default class IANAlanguages {
 	 * @param {string} language The value to check for existance in the list of known signing languages
 	 * @returns {number} indicating the "known" state of the language
 	 */
-	checkSignLanguage(language: string) : number {
-		return this.#signLanguagesList.has(language.toLowerCase()) ? this.languageKnown : this.languageUnknown;
+	checkSignLanguage(language: string): number {
+		return this.#signLanguagesList.has(language.toLowerCase()) ? this.languageKnown : this.languageUnknown
 	}
 
-	isKnownSignLanguage(value: string) : number {
-		const lcValue = value.toLowerCase();
-		let res = this.checkSignLanguage(lcValue);
-		if (res == this.languageUnknown) res = this.checkSignLanguage(`sgn-${lcValue}`);
-		return res;
+	isKnownSignLanguage(value: string): number {
+		const lcValue = value.toLowerCase()
+		let res = this.checkSignLanguage(lcValue)
+		if (res == this.languageUnknown) res = this.checkSignLanguage(`sgn-${lcValue}`)
+		return res
 	}
 }
 
 // return true is @lang is formatted according to BCP47 Language-Tag
-const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`);
-const isValidLangFormat = (lang: string) : boolean => BCP47langaugetag_exp.test(lang);
+const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`)
+const isValidLangFormat = (lang: string): boolean => BCP47langaugetag_exp.test(lang)
 
-export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string, errLoc: number) : boolean {
+export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string, errLoc: number): boolean {
 	// language format check
-	let valid = isValidLangFormat(lang);
+	let valid = isValidLangFormat(lang)
 	if (!valid)
 		errs.addError({
 			code: `${errCode}a`,
 			key: "invalid language format",
 			line: errLoc,
 			message: `xml:${tva.a_lang} value ${lang.quote()} does not match format for Language-Tag in BCP47`,
-		});
+		})
 	if (valid && lang.indexOf("-") != -1) {
 		errs.addError({
 			code: `${errCode}b`,
@@ -376,9 +366,9 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 			message: "Language code should only include the primary language subtag",
 			clause: "A184 clause 4.14",
 			description: "Language codes should only include the primary language subtag as defined in IETF RFC 5646",
-		});
+		})
 		valid = false
 	}
 
-	return valid;
+	return valid
 }

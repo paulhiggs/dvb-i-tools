@@ -27,7 +27,7 @@ export const DVB_DASH_DELIVERY = "dvb-dash",
 	DVB_S_DELIVERY = "dvb-s",
 	DVB_C_DELIVERY = "dvb-c",
 	DVB_IPTV_DELIVERY = "dvb-iptv",
-	DVB_APPLICATION_DELIVERY = "application";
+	DVB_APPLICATION_DELIVERY = "application"
 
 // the delivery systems a Delivery value selects, by the child elements of <Delivery>
 const DELIVERY_ELEMENTS: Record<string, string[]> = {
@@ -37,7 +37,7 @@ const DELIVERY_ELEMENTS: Record<string, string[]> = {
 	[DVB_S_DELIVERY]: [dvbisld.e_DVBSDelivery],
 	[DVB_IPTV_DELIVERY]: [dvbisld.e_RTSPDelivery, dvbisld.e_MulticastTSDelivery],
 	[DVB_APPLICATION_DELIVERY]: [dvbisld.e_ApplicationDelivery],
-};
+}
 
 // the query parameters of a registry, in the order of clause 5.1.3.2
 export const REGISTRY_QUERY_PARAMETERS = [
@@ -49,15 +49,15 @@ export const REGISTRY_QUERY_PARAMETERS = [
 	dvbi.e_ProviderName,
 	dvbisld.q_inlineImages,
 	IMAGE_VARIANT_PARAMETER,
-];
+]
 
 // the values of each parameter of a query, from either form of its name ("Delivery=dvb-t" or "Delivery[]=dvb-t")
-export type RegistryQueryValues = Partial<Record<string, string[]>>;
+export type RegistryQueryValues = Partial<Record<string, string[]>>
 
 export type ParsedRegistryQuery = {
-	values: RegistryQueryValues;
-	unknown: string[]; // the parameters that a registry does not define
-};
+	values: RegistryQueryValues
+	unknown: string[] // the parameters that a registry does not define
+}
 
 /**
  * the parameters of a query
@@ -67,27 +67,27 @@ export type ParsedRegistryQuery = {
  */
 export function parseRegistryQuery(entries: Iterable<[string, unknown]>): ParsedRegistryQuery {
 	const values: RegistryQueryValues = {},
-		unknown: string[] = [];
+		unknown: string[] = []
 	for (const [key, value] of entries) {
-		const name = key.endsWith("[]") ? key.slice(0, -2) : key;
+		const name = key.endsWith("[]") ? key.slice(0, -2) : key
 		if (!REGISTRY_QUERY_PARAMETERS.includes(name)) {
-			unknown.push(key);
-			continue;
+			unknown.push(key)
+			continue
 		}
-		const list = Array.isArray(value) ? value : [value];
-		values[name] = [...(values[name] ?? []), ...list.map((v) => (typeof v == "string" ? v : String(v)))];
+		const list = Array.isArray(value) ? value : [value]
+		values[name] = [...(values[name] ?? []), ...list.map((v) => (typeof v == "string" ? v : String(v)))]
 	}
-	return { values, unknown };
+	return { values, unknown }
 }
 
 // the parameters of the query of a URL
-export const registryQueryOfURL = (url: URL): ParsedRegistryQuery => parseRegistryQuery(url.searchParams.entries());
+export const registryQueryOfURL = (url: URL): ParsedRegistryQuery => parseRegistryQuery(url.searchParams.entries())
 
 // the checks of a value that need reference data
 export type RegistryValueChecks = {
-	isCountry: (country: string) => boolean;
-	isGenre: (genre: string) => boolean;
-};
+	isCountry: (country: string) => boolean
+	isGenre: (genre: string) => boolean
+}
 
 /**
  * the problems of a query that a registry answers with 400 (Bad Request): an undefined parameter, or an invalid value
@@ -97,25 +97,25 @@ export type RegistryValueChecks = {
  * @returns {string[]} a description of each problem
  */
 export function registryQueryProblems(query: ParsedRegistryQuery, checks: RegistryValueChecks): string[] {
-	const problems = query.unknown.map((key) => `invalid argument - ${key}`);
-	const { values } = query;
-	const checkAll = (name: string, valid: (value: string) => boolean) => values[name]?.forEach((value) => !valid(value) && problems.push(`invalid ${name} [${value}]`));
-	const single = (name: string) => (values[name]?.length ?? 0) > 1 && problems.push(`only a single &${name} can be specified`);
-	const isBoolean = (value: string) => ["true", "false"].includes(value);
+	const problems = query.unknown.map((key) => `invalid argument - ${key}`)
+	const { values } = query
+	const checkAll = (name: string, valid: (value: string) => boolean) => values[name]?.forEach((value) => !valid(value) && problems.push(`invalid ${name} [${value}]`))
+	const single = (name: string) => (values[name]?.length ?? 0) > 1 && problems.push(`only a single &${name} can be specified`)
+	const isBoolean = (value: string) => ["true", "false"].includes(value)
 
-	checkAll(dvbisld.a_regulatorListFlag, isBoolean);
-	single(dvbisld.a_regulatorListFlag);
-	checkAll(dvbisld.q_inlineImages, isBoolean);
-	single(dvbisld.q_inlineImages);
+	checkAll(dvbisld.a_regulatorListFlag, isBoolean)
+	single(dvbisld.a_regulatorListFlag)
+	checkAll(dvbisld.q_inlineImages, isBoolean)
+	single(dvbisld.q_inlineImages)
 	// the image variant (A177r8 clause 5.2.8.2.1, issue #153): one of the values of table 8
-	checkAll(IMAGE_VARIANT_PARAMETER, isImageVariant);
-	single(IMAGE_VARIANT_PARAMETER);
-	checkAll(dvbi.e_TargetCountry, checks.isCountry);
-	checkAll(dvbi.e_Language, isTVAAudioLanguageType);
-	checkAll(dvbi.e_Delivery, (system) => Object.keys(DELIVERY_ELEMENTS).includes(system));
-	checkAll(dvbi.e_Genre, checks.isGenre);
+	checkAll(IMAGE_VARIANT_PARAMETER, isImageVariant)
+	single(IMAGE_VARIANT_PARAMETER)
+	checkAll(dvbi.e_TargetCountry, checks.isCountry)
+	checkAll(dvbi.e_Language, isTVAAudioLanguageType)
+	checkAll(dvbi.e_Delivery, (system) => Object.keys(DELIVERY_ELEMENTS).includes(system))
+	checkAll(dvbi.e_Genre, checks.isGenre)
 	// the value space of ProviderName is not constrained
-	return problems;
+	return problems
 }
 
 /**
@@ -126,21 +126,21 @@ export function registryQueryProblems(query: ParsedRegistryQuery, checks: Regist
  * @returns {boolean} true if the provider is one of those requested, or no ProviderName is requested
  */
 export function providerMatches(ProviderOffering: XmlElement, values: RegistryQueryValues): boolean {
-	const names = values[dvbi.e_ProviderName];
-	if (!names) return true;
-	let matched = false;
+	const names = values[dvbi.e_ProviderName]
+	if (!names) return true
+	let matched = false
 	ProviderOffering.getAnyNs(dvbisld.e_Provider)?.forEachNamedChildElement(dvbi.e_Name, (Name) => {
-		if (names.includes(Name.content)) matched = true;
-	});
-	return matched;
+		if (names.includes(Name.content)) matched = true
+	})
+	return matched
 }
 
 // the values of the child elements of an offering
 const childValues = (offering: XmlElement, name: string, value: (child: XmlElement) => string[]): string[] => {
-	const found: string[] = [];
-	offering.forEachNamedChildElement(name, (child) => found.push(...value(child)));
-	return found;
-};
+	const found: string[] = []
+	offering.forEachNamedChildElement(name, (child) => found.push(...value(child)))
+	return found
+}
 
 /**
  * the first parameter of a query that a <ServiceListOffering> does not match: regulatorListFlag (whose default is false),
@@ -152,32 +152,53 @@ const childValues = (offering: XmlElement, name: string, value: (child: XmlEleme
  * @returns {string | undefined} the name of the parameter the offering does not match, or undefined if it matches them all
  */
 export function offeringMismatch(ServiceListOffering: XmlElement, values: RegistryQueryValues): string | undefined {
-	const flag = values[dvbisld.a_regulatorListFlag];
-	if (flag && flag[0] != ServiceListOffering.attrAnyNsValueOr(dvbisld.a_regulatorListFlag, "false")) return dvbisld.a_regulatorListFlag;
+	const flag = values[dvbisld.a_regulatorListFlag]
+	if (flag && flag[0] != ServiceListOffering.attrAnyNsValueOr(dvbisld.a_regulatorListFlag, "false")) return dvbisld.a_regulatorListFlag
 
 	// an offering that gives none of the values of a parameter matches it, as does one that gives one of those requested
 	const matches = (requested: string[] | undefined, given: string[], caseless: boolean) => {
-		if (!requested || given.length == 0) return true;
-		const norm = (value: string) => (caseless ? value.toLowerCase() : value);
-		const wanted = requested.map(norm);
-		return given.some((value) => wanted.includes(norm(value)));
-	};
-	if (!matches(values[dvbi.e_Language], childValues(ServiceListOffering, dvbi.e_Language, (e) => [e.content.trim()]), true)) return dvbi.e_Language;
-	// a <TargetCountry> can signal several countries: its pattern is "\c\c\c(,\c\c\c)*"
-	if (!matches(values[dvbi.e_TargetCountry], childValues(ServiceListOffering, dvbi.e_TargetCountry, (e) => e.content.split(",").map((c) => c.trim())), true)) return dvbi.e_TargetCountry;
-	if (!matches(values[dvbi.e_Genre], childValues(ServiceListOffering, tva.e_Genre, (e) => [e.attrAnyNsValueOr(tva.a_href, "")!]), false)) return dvbi.e_Genre;
-
-	const delivery = values[dvbi.e_Delivery];
-	if (delivery) {
-		const Delivery = ServiceListOffering.getAnyNs(dvbi.e_Delivery);
-		if (!Delivery || !delivery.some((system) => (DELIVERY_ELEMENTS[system] ?? []).some((element) => Delivery.hasChild(element)))) return dvbi.e_Delivery;
+		if (!requested || given.length == 0) return true
+		const norm = (value: string) => (caseless ? value.toLowerCase() : value)
+		const wanted = requested.map(norm)
+		return given.some((value) => wanted.includes(norm(value)))
 	}
-	return undefined;
+	if (
+		!matches(
+			values[dvbi.e_Language],
+			childValues(ServiceListOffering, dvbi.e_Language, (e) => [e.content.trim()]),
+			true
+		)
+	)
+		return dvbi.e_Language
+	// a <TargetCountry> can signal several countries: its pattern is "\c\c\c(,\c\c\c)*"
+	if (
+		!matches(
+			values[dvbi.e_TargetCountry],
+			childValues(ServiceListOffering, dvbi.e_TargetCountry, (e) => e.content.split(",").map((c) => c.trim())),
+			true
+		)
+	)
+		return dvbi.e_TargetCountry
+	if (
+		!matches(
+			values[dvbi.e_Genre],
+			childValues(ServiceListOffering, tva.e_Genre, (e) => [e.attrAnyNsValueOr(tva.a_href, "")!]),
+			false
+		)
+	)
+		return dvbi.e_Genre
+
+	const delivery = values[dvbi.e_Delivery]
+	if (delivery) {
+		const Delivery = ServiceListOffering.getAnyNs(dvbi.e_Delivery)
+		if (!Delivery || !delivery.some((system) => (DELIVERY_ELEMENTS[system] ?? []).some((element) => Delivery.hasChild(element)))) return dvbi.e_Delivery
+	}
+	return undefined
 }
 
 // whether a query asks for inline images (inlineImages=true): without it, only HTTP URLs are given for images
-export const wantsInlineImages = (values: RegistryQueryValues): boolean => values[dvbisld.q_inlineImages]?.[0]?.toLowerCase() == "true";
+export const wantsInlineImages = (values: RegistryQueryValues): boolean => values[dvbisld.q_inlineImages]?.[0]?.toLowerCase() == "true"
 
 // an image given inline, as an RFC 2397 data: URI
-export const RFC2397_PREFIX = "data:";
-export const isInlineImage = (uri: string): boolean => uri.trim().toLowerCase().startsWith(RFC2397_PREFIX);
+export const RFC2397_PREFIX = "data:"
+export const isInlineImage = (uri: string): boolean => uri.trim().toLowerCase().startsWith(RFC2397_PREFIX)

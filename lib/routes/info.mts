@@ -27,7 +27,7 @@ import type { ValidatorConfig } from "../config.mts"
 import { ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.mts"
 import type { SpamBlocker } from "../spam_disruptions.mts"
 
-const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString());
+const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
 
 /**
  * the /stats and /langs pages
@@ -38,25 +38,28 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string
  * @returns {express.Router} the router
  */
 export function infoRouter(config: ValidatorConfig, services: ValidatorServices, spamBlocker?: SpamBlocker): express.Router {
-	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles);
-	const router = express.Router();
-	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr } = services;
+	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles)
+	const router = express.Router()
+	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr } = services
 
 	router.get("/stats", async (req: express.Request, res: express.Response) => {
-		const InactiveFeatureStats = { active: "false" };
+		const InactiveFeatureStats = { active: "false" }
 		await drawStats(req, res, [
-			["System", {
-				arch: os.arch(),
-				endianness: os.endianness(),
-				host: os.hostname(),
-				os: os.type(),
-				numCPUs: os.cpus().length,
-				machine: os.machine(),
-				platform: os.platform(),
-				release: os.release(),
-				version: os.version(),
-				node: process.version,
-			}],
+			[
+				"System",
+				{
+					arch: os.arch(),
+					endianness: os.endianness(),
+					host: os.hostname(),
+					os: os.type(),
+					numCPUs: os.cpus().length,
+					machine: os.machine(),
+					platform: os.platform(),
+					release: os.release(),
+					version: os.version(),
+					node: process.version,
+				},
+			],
 			["Application", { version: pkg?.version ? pkg.version : "unknown" }],
 			["Configuration", configuration],
 			...(spamBlocker ? [["Spam blocker", spamBlocker.stats()] as [string, StatsType]] : []),
@@ -67,29 +70,29 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices,
 			["CG", cgcheck ? cgcheck.stats() : InactiveFeatureStats],
 			["AIT", aitcheck ? aitcheck.stats() : InactiveFeatureStats],
 			["Image", imagecheck ? imagecheck.stats() : InactiveFeatureStats],
-		]);
-		res.status(200).end();
-	});
+		])
+		res.status(200).end()
+	})
 
 	// the markets (issue #119), with the default market of the deployment marked (issue #209): HTML, or JSON with format=json
 	// or Accept: application/json
 	router.get("/markets", async (req: express.Request, res: express.Response) => {
-		const defaultMarket = chooseMarket(undefined, config).market;
+		const defaultMarket = chooseMarket(undefined, config).market
 		// only the markets this validator offers (issue #213)
-		const markets = allowedMarkets(config).map((m) => describeMarket(m, m.id == defaultMarket));
-		const json = req.query.format == "json" || (req.query.format == undefined && req.accepts(["text/html", "application/json"]) == "application/json");
-		res.vary("Accept");
-		if (json) res.status(200).json(markets);
+		const markets = allowedMarkets(config).map((m) => describeMarket(m, m.id == defaultMarket))
+		const json = req.query.format == "json" || (req.query.format == undefined && req.accepts(["text/html", "application/json"]) == "application/json")
+		res.vary("Accept")
+		if (json) res.status(200).json(markets)
 		else {
-			await drawMarkets(req, res, markets);
-			res.status(200).end();
+			await drawMarkets(req, res, markets)
+			res.status(200).end()
 		}
-	});
+	})
 
 	router.get("/langs", async (req: express.Request, res: express.Response) => {
-		const langs = slcheck ? (slcheck.langs(true) as Record<string, string[]>) : { empty: [] };
-		await drawLanguages(req, res, langs);
-		res.status(200).end();
-	});
-	return router;
+		const langs = slcheck ? (slcheck.langs(true) as Record<string, string[]>) : { empty: [] }
+		await drawLanguages(req, res, langs)
+		res.status(200).end()
+	})
+	return router
 }

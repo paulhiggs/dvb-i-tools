@@ -1,16 +1,16 @@
 /**
  * identifiers.mts
- * 
+ *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  * various identifiers and their meaningful names
  */
 
-export const UUID_type: string ="urn:uuid:";
-export const DASH_IF_Content_Protection_List: string = "https://dashif.org/identifiers/content_protection/";
-export const ContentProtectionIDs: {id: string; description: string}[] = [
+export const UUID_type: string = "urn:uuid:"
+export const DASH_IF_Content_Protection_List: string = "https://dashif.org/identifiers/content_protection/"
+export const ContentProtectionIDs: { id: string; description: string }[] = [
 	{ id: "urn:mpeg:mp4protection:2011", description: "ISO/IEC 14496-12 with CENC" },
 	{ id: "urn:mpeg:dash:13818:1:CA_descriptor:2011", description: "CAS in ISO/IEC 13818-1" },
 	{ id: `${UUID_type}6dd8b3c3-45f4-4a68-bf3a-64168d01a4a6`, description: "ABV DRM (MoDRM)" },
@@ -41,20 +41,19 @@ export const ContentProtectionIDs: {id: string; description: string}[] = [
 	{ id: `${UUID_type}793b7956-9f94-4946-a942-23e7ef7e44b4`, description: "VisionCrypt" },
 	{ id: `${UUID_type}1077efec-c0b2-4d02-ace3-3c1e52e2fb4b`, description: "W3C Common PSSH box" },
 	{ id: `${UUID_type}edef8ba9-79d6-4ace-a3c8-27dcd51d21ed`, description: "Widevine Content Protection" },
-];
+]
 
 /**
  * Check is the DRM System Id is known
- * 
- * @param {string} systemId  the DRM System ID to verify 
+ *
+ * @param {string} systemId  the DRM System ID to verify
  * @returns true is @schemeId is a known DRM System ID, otherwise false
  */
-export const KnownDRMScheme = (systemId: string) : boolean => 
-	ContentProtectionIDs.find((el) => el.id == systemId || el.id.substring(el.id.lastIndexOf(":") + 1) == systemId) != undefined;
+export const KnownDRMScheme = (systemId: string): boolean =>
+	ContentProtectionIDs.find((el) => el.id == systemId || el.id.substring(el.id.lastIndexOf(":") + 1) == systemId) != undefined
 
-
-export const CA_SYSTEM_ID_REGISTRY: string = "https://www.dvbservices.com/identifiers/ca_system_id";
-const CASystemIDs: {id_from: number; id_to: number, description: string}[] = [
+export const CA_SYSTEM_ID_REGISTRY: string = "https://www.dvbservices.com/identifiers/ca_system_id"
+const CASystemIDs: { id_from: number; id_to: number; description: string }[] = [
 	{ id_from: 0x0001, id_to: 0x0001, description: "IPDC SPP Open Security Framework Generic Roaming (IPDC SPP (TS 102 474) Annex A)" },
 	{ id_from: 0x0002, id_to: 0x0002, description: "18Crypt (IPDC SPP (TS 102 474) Annex B)" },
 	{ id_from: 0x0004, id_to: 0x0004, description: "OMA DRM Content Format ? MPEG-2 TS Profile: MDCF - see OMA-TS-SCE_MDCF-V1_0" },
@@ -225,13 +224,12 @@ const CASystemIDs: {id_from: number; id_to: number, description: string}[] = [
 	{ id_from: 0x7be0, id_to: 0x7be1, description: "OOO" },
 	{ id_from: 0xaa00, id_to: 0xaa00, description: "Best CAS Ltd" },
 	{ id_from: 0xaa01, id_to: 0xaa01, description: "BestCAS Ltd" },
-];
+]
 
 /**
  * Check is the CA System Id is known
- * 
- * @param {Number} systemId  the CA System ID to verify 
+ *
+ * @param {Number} systemId  the CA System ID to verify
  * @returns true if @systemId is a known CA System ID, otherwise false
  */
-export const KnownCASystemID = (systemId: number) : boolean => 
-	CASystemIDs.find((el) => systemId >= el.id_from && systemId <= el.id_to) != undefined;
+export const KnownCASystemID = (systemId: number): boolean => CASystemIDs.find((el) => systemId >= el.id_from && systemId <= el.id_to) != undefined

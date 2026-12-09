@@ -4,12 +4,12 @@
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
- * 
+ *
  */
 
 import { XsdValidator, XmlDocument, XmlAttribute, XmlValidateError, XmlParseError } from "libxml2-wasm"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
-xmlRegisterFsInputProviders();
+xmlRegisterFsInputProviders()
 
 // xml-formatter ships CommonJS with ES module style types: at runtime the default import is the formatter function
 import xmlFormatter from "xml-formatter"
@@ -25,13 +25,12 @@ import { StandardStatus } from "./globals.mts"
 import { parameterCheck } from "./utils.mts"
 import { keys } from "./common_errors.mts"
 
-
-function isSchemaAttribute(attribute : XmlAttribute) {
+function isSchemaAttribute(attribute: XmlAttribute) {
 	if (attribute.name == "schemaLocation") {
-		const prefix = attribute.namespacePrefix;
-		return (attribute.namespaces[prefix].includes("XMLSchema-instance"))
+		const prefix = attribute.namespacePrefix
+		return attribute.namespaces[prefix].includes("XMLSchema-instance")
 	}
-	return false;
+	return false
 }
 
 /**
@@ -44,32 +43,45 @@ function isSchemaAttribute(attribute : XmlAttribute) {
  * @param {ErrorList}  errs               errors found in validaton
  * @param {string}     errCode            error code to be used in reports,
  */
-export function checkAttributes(checkElement: XmlElement, requiredAttributes: string[], optionalAttributes: string[], definedAttributes: string[], errs: ErrorList, errCode: string) {
-	if (!parameterCheck("checkAttributes", checkElement, null, errs, "AT000")) return;
+export function checkAttributes(
+	checkElement: XmlElement,
+	requiredAttributes: string[],
+	optionalAttributes: string[],
+	definedAttributes: string[],
+	errs: ErrorList,
+	errCode: string
+) {
+	if (!parameterCheck("checkAttributes", checkElement, null, errs, "AT000")) return
 	if (!requiredAttributes) {
-		errs.addError({ type: APPLICATION, code: "AT001", message: "checkAttributes() called with requiredAttributes==null" });
-		return;
+		errs.addError({ type: APPLICATION, code: "AT001", message: "checkAttributes() called with requiredAttributes==null" })
+		return
 	}
-	const qualifiedName = `${checkElement.parent ? `${checkElement.parent.name}.` : ""}${checkElement.name}`;
+	const qualifiedName = `${checkElement.parent ? `${checkElement.parent.name}.` : ""}${checkElement.name}`
 
 	requiredAttributes.forEach((attributeName) => {
 		if (!checkElement.attrAnyNs(attributeName))
-			errs.addError({ 
-				code: `${errCode}-1`, 
-				message: `${attributeName.attribute(`${qualifiedName}`)} is a required attribute`, 
-				key: "missing attribute", 
-				line: checkElement.line });
-	});
+			errs.addError({
+				code: `${errCode}-1`,
+				message: `${attributeName.attribute(`${qualifiedName}`)} is a required attribute`,
+				key: "missing attribute",
+				line: checkElement.line,
+			})
+	})
 
 	checkElement.attrs.forEach((attribute) => {
-		if (!isSchemaAttribute(attribute) && !requiredAttributes.includes(attribute.name) && !optionalAttributes.includes(attribute.name) && !definedAttributes.includes(attribute.name))
-			errs.addError({ 
-				code: `${errCode}-2`, 
-				message: `${attribute.name.attribute()} is not permitted in ${qualifiedName}`, 
-				key: "unexpected attribute", 
-				line: checkElement.line 
-			});
-	});
+		if (
+			!isSchemaAttribute(attribute) &&
+			!requiredAttributes.includes(attribute.name) &&
+			!optionalAttributes.includes(attribute.name) &&
+			!definedAttributes.includes(attribute.name)
+		)
+			errs.addError({
+				code: `${errCode}-2`,
+				message: `${attribute.name.attribute()} is not permitted in ${qualifiedName}`,
+				key: "unexpected attribute",
+				line: checkElement.line,
+			})
+	})
 
 	definedAttributes.forEach((attribute) => {
 		if (!requiredAttributes.includes(attribute) && !optionalAttributes.includes(attribute))
@@ -80,8 +92,8 @@ export function checkAttributes(checkElement: XmlElement, requiredAttributes: st
 					message: `${attribute.attribute()} is profiled out of  ${checkElement.name.elementize()}`,
 					key: "profiled out",
 					line: checkElement.line,
-				});
-	});
+				})
+	})
 }
 
 export type ElementCardinalityType = {
@@ -105,28 +117,35 @@ export type ElementCardinalityType = {
  * NOTE: elements are described as an object containing "name", "minOccurs", "maxOccurs".
  *   Default values for minOccurs and maxOccurs are 1
  */
-export function checkTopElementsAndCardinality(parentElement: XmlElement, childElements: ElementCardinalityType[], definedChildElements: string[], allowOtherElements: boolean, errs: ErrorList, errCode: string): boolean {
-	if (!parameterCheck("checkTopElementsAndCardinality", parentElement, null, errs, "TE000")) return false;
+export function checkTopElementsAndCardinality(
+	parentElement: XmlElement,
+	childElements: ElementCardinalityType[],
+	definedChildElements: string[],
+	allowOtherElements: boolean,
+	errs: ErrorList,
+	errCode: string
+): boolean {
+	if (!parameterCheck("checkTopElementsAndCardinality", parentElement, null, errs, "TE000")) return false
 
-	const findElementIn = (elementList: ElementCardinalityType[], elementName: string) => elementList.find((element) => element.name == elementName) !== undefined;
+	const findElementIn = (elementList: ElementCardinalityType[], elementName: string) => elementList.find((element) => element.name == elementName) !== undefined
 
 	function getNamedChildElements(node: XmlElement, childElementName: string): XmlElement[] {
-		const res: XmlElement[] = [];
+		const res: XmlElement[] = []
 		node?.forEachNamedChildElement(childElementName, (child) => {
-			res.push(child);
-		});
-		return res;
+			res.push(child)
+		})
+		return res
 	}
 
-	let rv = true;
-	const thisElem = elementize(`${parentElement.parent?.name}.${parentElement.name}`);
+	let rv = true
+	const thisElem = elementize(`${parentElement.parent?.name}.${parentElement.name}`)
 	// check that each of the specifid childElements exists
 	childElements.forEach((child) => {
 		if (child.name) {
-			const min = child.minOccurs != undefined ? child.minOccurs : 1;
-			const max = child.maxOccurs != undefined ? child.maxOccurs : 1;
+			const min = child.minOccurs != undefined ? child.minOccurs : 1
+			const max = child.maxOccurs != undefined ? child.maxOccurs : 1
 			const namedChildren = getNamedChildElements(parentElement, child.name),
-				count = namedChildren.length;
+				count = namedChildren.length
 
 			if (count == 0 && min != 0) {
 				errs.addError({
@@ -134,8 +153,8 @@ export function checkTopElementsAndCardinality(parentElement: XmlElement, childE
 					line: parentElement.line,
 					message: `Mandatory element ${child.name.elementize()} not specified in ${thisElem}`,
 					key: keys.k_MissingElement,
-				});
-				rv = false;
+				})
+				rv = false
 			} else {
 				if (count < min || count > max) {
 					namedChildren.forEach((child) =>
@@ -145,23 +164,23 @@ export function checkTopElementsAndCardinality(parentElement: XmlElement, childE
 							message: `Cardinality of ${child.name.elementize()} in ${thisElem} is not in the range ${min}..${max == Infinity ? "unbounded" : max}`,
 							key: "wrong element count",
 						})
-					);
-					rv = false;
+					)
+					rv = false
 				}
 			}
 		}
-	});
+	})
 
 	// check that no additional child elements existance if the "Other Child Elements are OK" flag is not set
 	if (parentElement.hasChildren()) {
 		// create a set of child elements that are in the schema but not in DVB-I
-		const excludedChildren: string[] = [];
+		const excludedChildren: string[] = []
 		definedChildElements.forEach((child) => {
-			if (!findElementIn(childElements, child)) excludedChildren.push(child);
-		});
+			if (!findElementIn(childElements, child)) excludedChildren.push(child)
+		})
 
 		parentElement.forEachChildElement((child) => {
-			const childName = child.name;
+			const childName = child.name
 			if (!findElementIn(childElements, childName)) {
 				if (excludedChildren.includes(childName))
 					errs.addError({
@@ -170,15 +189,15 @@ export function checkTopElementsAndCardinality(parentElement: XmlElement, childE
 						message: `Element ${childName.elementize()} in ${thisElem} is not included in DVB-I`,
 						line: child.line,
 						key: "profiled out",
-					});
+					})
 				else if (!allowOtherElements) {
-					errs.addError({ code: `${errCode}-11`, line: child.line, message: `Element ${childName.elementize()} is not permitted in ${thisElem}`, key: "element not allowed" });
-					rv = false;
+					errs.addError({ code: `${errCode}-11`, line: child.line, message: `Element ${childName.elementize()} is not permitted in ${thisElem}`, key: "element not allowed" })
+					rv = false
 				}
 			}
-		});
+		})
 	}
-	return rv;
+	return rv
 }
 
 /**
@@ -191,20 +210,20 @@ export function checkTopElementsAndCardinality(parentElement: XmlElement, childE
  * @param {string}      errCode      the error code to report with each error
  */
 export function SchemaCheck(XML: XmlDocument, XSD: XmlDocument, XSDfilename: string, errs: ErrorList, errCode: string) {
-	const validator = getValidator(XSD, XSDfilename, errs);
+	const validator = getValidator(XSD, XSDfilename, errs)
 	if (!validator) {
-		errs.addError({ code: "LS001", type: DEBUG, message: `validator not loaded. XSDfilename=${XSDfilename.quote()}` });
-		return;
+		errs.addError({ code: "LS001", type: DEBUG, message: `validator not loaded. XSDfilename=${XSDfilename.quote()}` })
+		return
 	}
 	try {
-		validator.validate(XML);
+		validator.validate(XML)
 	} catch (err) {
-		const details = validationDetails(err);
+		const details = validationDetails(err)
 		if (details) {
-			const lines = formatXml(XML.toString(), { collapseContent: true, lineSeparator: "\n", strictMode: true }).split("\n");
+			const lines = formatXml(XML.toString(), { collapseContent: true, lineSeparator: "\n", strictMode: true }).split("\n")
 			details.forEach((ve) => {
-				errs.addError({ code: errCode, message: ve.message, fragment: lines[ve.line - 1], line: ve.line, key: keys.k_XSDValidation });
-			});
+				errs.addError({ code: errCode, message: ve.message, fragment: lines[ve.line - 1], line: ve.line, key: keys.k_XSDValidation })
+			})
 		} else
 			// the document could not be validated, so it must not be reported as schema valid
 			errs.addError({
@@ -212,7 +231,7 @@ export function SchemaCheck(XML: XmlDocument, XSD: XmlDocument, XSDfilename: str
 				code: "LS002",
 				message: `schema validation against ${XSDfilename.quote()} failed: ${errorMessage(err)}`,
 				key: keys.k_XSDValidation,
-			});
+			})
 	}
 }
 
@@ -221,34 +240,34 @@ export function SchemaCheck(XML: XmlDocument, XSD: XmlDocument, XSDfilename: str
  * Schemas are loaded once at startup and are not disposed, so the validators are kept for the life of the process.
  * If a schema document is ever disposed or replaced, its validator must be disposed and removed from here.
  */
-const validators = new WeakMap<XmlDocument, XsdValidator>();
+const validators = new WeakMap<XmlDocument, XsdValidator>()
 
 function getValidator(XSD: XmlDocument, XSDfilename: string, errs: ErrorList): XsdValidator | undefined {
-	const cached = validators.get(XSD);
-	if (cached) return cached;
+	const cached = validators.get(XSD)
+	if (cached) return cached
 	try {
-		const validator = XsdValidator.fromDoc(XSD);
-		validators.set(XSD, validator);
-		return validator;
+		const validator = XsdValidator.fromDoc(XSD)
+		validators.set(XSD, validator)
+		return validator
 	} catch (err) {
-		const details = validationDetails(err);
+		const details = validationDetails(err)
 		if (details)
 			details.forEach((e) => {
-				errs.addError({ code: "LS000", type: DEBUG, message: `${JSON.stringify(e)}, url: ${XSDfilename}` });
-			});
-		else errs.addError({ code: "LS000", type: DEBUG, message: `${errorMessage(err)}, url: ${XSDfilename}` });
+				errs.addError({ code: "LS000", type: DEBUG, message: `${JSON.stringify(e)}, url: ${XSDfilename}` })
+			})
+		else errs.addError({ code: "LS000", type: DEBUG, message: `${errorMessage(err)}, url: ${XSDfilename}` })
 	}
-	return undefined;
+	return undefined
 }
 
 /**
  * @returns the validation details from an XmlValidateError, or undefined if the error is of another kind or has no details
  */
 function validationDetails(err: unknown) {
-	return err instanceof XmlValidateError && Array.isArray(err.details) && err.details.length > 0 ? err.details : undefined;
+	return err instanceof XmlValidateError && Array.isArray(err.details) && err.details.length > 0 ? err.details : undefined
 }
 
-const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err))
 
 /**
  * report if the schema version being used is not 'formal'
@@ -261,16 +280,16 @@ const errorMessage = (err: unknown): string => (err instanceof Error ? err.messa
  *                                           old one is not reported as out of date (issue #143)
  */
 export function SchemaVersionCheck(document: XmlDocument, publication_state: number, errs: ErrorList, errCode: string, newestForMarket: boolean = false) {
-	const ServiceList = (document.root as XmlElement)?.getAnyNs(dvbi.e_ServiceList);
+	const ServiceList = (document.root as XmlElement)?.getAnyNs(dvbi.e_ServiceList)
 	if (publication_state & StandardStatus.OLD && !newestForMarket) {
-		const err1: ReportedErrorType = { code: `${errCode}a`, message: "schema version is out of date", key: "schema version" };
-		if (ServiceList) err1.line = ServiceList.line;
-		errs.addError(err1);
+		const err1: ReportedErrorType = { code: `${errCode}a`, message: "schema version is out of date", key: "schema version" }
+		if (ServiceList) err1.line = ServiceList.line
+		errs.addError(err1)
 	}
 	if (publication_state & StandardStatus.DRAFT) {
-		const err2: ReportedErrorType  = { type: WARNING, code: `${errCode}b`, message: "schema is in draft state", key: "schema version" };
-		if (ServiceList) err2.line = ServiceList.line;
-		errs.addError(err2);
+		const err2: ReportedErrorType = { type: WARNING, code: `${errCode}b`, message: "schema is in draft state", key: "schema version" }
+		if (ServiceList) err2.line = ServiceList.line
+		errs.addError(err2)
 	}
 }
 
@@ -282,39 +301,39 @@ export function SchemaVersionCheck(document: XmlDocument, publication_state: num
  * @returns {XMLDocument}  an XML document structure
  */
 export function SchemaLoad(document: string, errs: ErrorList, errCode: string): XmlDocument | null {
-	// eslint-disable-next-line no-useless-assignment
-	let tmp = null, prettyXML = null;
+	let prettyXML: string
+	let tmp: XmlDocument
 	try {
 		// this parse of the raw document is only used to report errors with their original positions,
 		// the document returned is parsed from the formatted text below
-		XmlDocument.fromString(document).dispose();
+		XmlDocument.fromString(document).dispose()
 	} catch (err) {
 		if (err instanceof XmlParseError && Array.isArray(err.details))
 			err.details.forEach((e) =>
 				errs.addError({ type: FATAL, code: `${errCode}-1`, message: `Raw XML parsing failed: ${e.message} at char ${e.col}`, line: e.line, key: keys.k_MalformedXML })
-			);
-		else errs.addError({ type: FATAL, code: `${errCode}-2`, message: `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML });
+			)
+		else errs.addError({ type: FATAL, code: `${errCode}-2`, message: `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML })
 	}
 	try {
-		prettyXML = formatXml(document.replace(/(\n\t)/gm, "\n"), { collapseContent: true, lineSeparator: "\n" });
+		prettyXML = formatXml(document.replace(/(\n\t)/gm, "\n"), { collapseContent: true, lineSeparator: "\n" })
 	} catch (err) {
-		errs.addError({ type: FATAL, code: `${errCode}-10`, message: `XML format failed: ${err instanceof Error ? err.cause : err}`, key: keys.k_MalformedXML });
-		return null;
+		errs.addError({ type: FATAL, code: `${errCode}-10`, message: `XML format failed: ${err instanceof Error ? err.cause : err}`, key: keys.k_MalformedXML })
+		return null
 	}
 	try {
-		tmp = XmlDocument.fromString(prettyXML);
+		tmp = XmlDocument.fromString(prettyXML)
 	} catch (err) {
-		errs.addError({ type: FATAL, code: `${errCode}-11`, message: `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML });
-		errs.loadDocument(prettyXML);
-		return null;
+		errs.addError({ type: FATAL, code: `${errCode}-11`, message: `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML })
+		errs.loadDocument(prettyXML)
+		return null
 	}
 	if (!tmp || !tmp.root) {
-		tmp?.dispose();
-		errs.addError({ type: FATAL, code: `${errCode}-12`, message: "XML document is empty", key: keys.k_MalformedXML });
-		errs.loadDocument(prettyXML);
-		return null;
+		tmp?.dispose()
+		errs.addError({ type: FATAL, code: `${errCode}-12`, message: "XML document is empty", key: keys.k_MalformedXML })
+		errs.loadDocument(prettyXML)
+		return null
 	}
 
-	errs.loadDocument(prettyXML);
-	return tmp;
+	errs.loadDocument(prettyXML)
+	return tmp
 }
