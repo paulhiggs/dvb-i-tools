@@ -12,7 +12,7 @@ import chalk from "chalk"
 
 import { tva, tvaEA } from "./TVA_definitions.mts"
 import { sats } from "./DVB_definitions.mts"
-import { slVersions, cgVersions, dvbi, dvbisld, dvbiEC, dvbiEA, XMLdocumentType, validApplicationTypes } from "./DVB-I_definitions.mts"
+import { slVersions, dvbi, dvbisld, dvbiEC, dvbiEA, XMLdocumentType, validApplicationTypes } from "./DVB-I_definitions.mts"
 import type { A177Revision } from "./revisions.mts"
 import type XmlAitCheck from "./ait_check.mts"
 import type PlaylistCheck from "./playlist_check.mts"
@@ -277,6 +277,20 @@ const SERVICE_LIST_RM: string = "service list"
 const SERVICE_RM: string = "service"
 const SERVICE_INSTANCE_RM: string = "service instance"
 const CONTENT_GUIDE_RM: string = "content guide"
+
+/**
+ * the device types an application is for: the terms of MediaUri@deviceType, a list separated by commas (TV-Anytime 2027,
+ * A177r8 second edition clause 5.2.3.1, #132). Spaces also separate terms here, so that a list the XSD refuses for its spaces
+ * is not reported again as an unknown term
+ *
+ * @param {XmlElement} MediaUri  The <MediaUri> of the application
+ * @returns {string[] | undefined} the terms, or undefined when there is no @deviceType, which is for any device
+ */
+const deviceTypesOf = (MediaUri: XmlElement): string[] | undefined =>
+	MediaUri.attrAnyNsValueOr(tva.a_deviceType)
+		?.split(/[\s,]+/)
+		.map((term) => term.trim())
+		.filter((term) => term.length > 0)
 
 type FoundRegion = {
 	countries: string[]
@@ -583,6 +597,103 @@ export default class ServiceListCheck {
 	}
 
 	/**
+	 * checks the device types an application is for (MediaUri@deviceType, A177r8 second edition clause 5.2.3.1, #132): each
+	 * is a term of DeviceTypeCS (clause D.7) or of another scheme, and none is given twice
+	 *
+	 * @param {XmlElement} MediaUri  The <MediaUri> of the application
+	 * @param {ErrorList}  errs      The class where errors and warnings relating to the service list processing are stored
+	 */
+	/*private*/ #checkDeviceTypes(MediaUri: XmlElement, errs: ErrorList): void {
+		const deviceTypes = deviceTypesOf(MediaUri)
+		if (!deviceTypes) return
+		const found = new Set<string>()
+		deviceTypes.forEach((deviceType) => {
+			if (DuplicatedValue(found, deviceType))
+				errs.addError({
+					code: "SA042",
+					message: `${deviceType.quote()} is given more than once in ${tva.a_deviceType.attribute(tva.e_MediaUri)}`,
+					fragment: MediaUri,
+					key: "device type",
+					clause: "A177 clause 5.2.3.1",
+				})
+			else if (this.#allowedDeviceTypes.has(deviceType)) return
+			else if (this.#allowedDeviceTypes.hasScheme(deviceType))
+				errs.addError({
+					code: "SA041",
+					message: `${deviceType.quote()} in ${tva.a_deviceType.attribute(tva.e_MediaUri)} is not a term of ${dvbi.DEVICE_TYPE_CS.quote()}`,
+					fragment: MediaUri,
+					key: "device type",
+					clause: "A177 clause D.7",
+				})
+			else
+				errs.addError({
+					type: INFORMATION,
+					code: "SA040",
+					message: `third party device type ${deviceType.quote()} in ${tva.a_deviceType.attribute(tva.e_MediaUri)}`,
+					fragment: MediaUri,
+					key: "device type",
+					clause: "A177 clause 5.2.3.1",
+				})
+		})
+	}
+
+	/**
+	 * checks the linked applications of a service or a service instance (A177 clause 5.2.3.1, #132): for one MediaUri@contentType
+	 * and device type, at most one <RelatedMaterial> has an application of type 1.1 or 1.2. A <MediaUri> without @deviceType is for
+	 * any device, which is a value of its own. An XML AIT referred to by several of these applications is reported, as one <MediaUri>
+	 * can give all their device types
+	 *
+	 * @param {XmlElement} parent    The <Service> or <ServiceInstance> whose <RelatedMaterial> elements are checked
+	 * @param {string}     Location  The printable name of the parent, for error reporting
+	 * @param {ErrorList}  errs      The class where errors and warnings relating to the service list processing are stored
+	 */
+	/*private*/ #checkLinkedApplications(parent: XmlElement, Location: string, errs: ErrorList): void {
+		const ANY_DEVICE = "any device"
+		const applications = new Map<string, XmlElement>(),
+			aits = new Map<string, { MediaUri: XmlElement; deviceTypes: string }>()
+		parent.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
+			const href = RelatedMaterial.getAnyNs(tva.e_HowRelated)?.attrAnyNsValueOr(dvbi.a_href)
+			if (href != dvbi.APP_IN_PARALLEL && href != dvbi.APP_IN_CONTROL) return
+			const thisElement = new Set<string>()
+			RelatedMaterial.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) =>
+				MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
+					const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType) ?? "",
+						deviceTypes = deviceTypesOf(MediaUri)
+					;(deviceTypes ?? [ANY_DEVICE]).forEach((deviceType) => {
+						const key = `${contentType}\n${deviceType}`
+						if (thisElement.has(key)) return
+						thisElement.add(key)
+						const other = applications.get(key)
+						if (other)
+							errs.addError({
+								code: "SA044",
+								message: `more than one application of type 1.1 or 1.2 with ${tva.a_contentType.attribute()} ${contentType.quote()} for ${deviceType == ANY_DEVICE ? ANY_DEVICE : deviceType.quote()} in ${Location}`,
+								fragments: [other, MediaUri],
+								key: "duplicate application",
+								clause: "A177 clause 5.2.3.1",
+								description: `for a particular ${tva.a_contentType.attribute(tva.e_MediaUri)} and ${tva.a_deviceType.attribute(tva.e_MediaUri)} combination, there shall be at most one ${tva.e_RelatedMaterial.elementize()} element referencing an application with ${tva.a_href.attribute(tva.e_HowRelated)} set to either ${dvbi.APP_IN_PARALLEL.quote()} or ${dvbi.APP_IN_CONTROL.quote()}`,
+							})
+						else applications.set(key, MediaUri)
+					})
+					if (contentType != dvbi.XML_AIT_CONTENT_TYPE || !deviceTypes) return
+					const url = `${href}\n${MediaUri.content.trim()}`,
+						other = aits.get(url)
+					if (!other) aits.set(url, { MediaUri, deviceTypes: deviceTypes.join(",") })
+					else if (other.deviceTypes != deviceTypes.join(","))
+						errs.addError({
+							type: WARNING,
+							code: "SA045",
+							message: `the XML AIT ${MediaUri.content.trim().quote()} is referred to by more than one application for different device types in ${Location}, one ${tva.e_MediaUri.elementize()} can list all the device types in its ${tva.a_deviceType.attribute()}`,
+							fragments: [other.MediaUri, MediaUri],
+							key: "device type",
+							clause: "A177 clause 5.2.3.1",
+						})
+				})
+			)
+		})
+	}
+
+	/**
 	 * verifies if the specified application is valid according to specification
 	 *
 	 * @param {XmlElement} MediaLocator  The <MediaLocator> subelement (a libxmls object tree) of the <RelatedMaterial> element
@@ -625,6 +736,7 @@ export default class ServiceListCheck {
 					fragment: MediaUri,
 					key: "invalid app type",
 				})
+			if (SL_SchemaVersion(MediaUri.documentNamespace()) >= slVersions.r8) this.#checkDeviceTypes(MediaUri, errs)
 			checkReferencedResource(MediaUri, documentInfo, errs, { digest: "SA015", policy: "SA021" })
 			checkInControlReference(MediaUri, AppType, errs)
 			if (MediaUri_contentType == dvbi.XML_AIT_CONTENT_TYPE) this.#validateReferencedAit(MediaUri, AIT_ROLE_LINKED, errs, { linkedApplicationType: AppType })
@@ -708,13 +820,7 @@ export default class ServiceListCheck {
 		const documentNamespace = RelatedMaterial.documentNamespace()
 		checkTopElementsAndCardinality(
 			RelatedMaterial,
-			[
-				{ name: tva.e_HowRelated },
-				{ name: tva.e_MediaLocator, maxOccurs: Infinity },
-				{ name: tva.e_AccessibilityAttributes, minOccurs: 0 },
-				// <DeviceType> is in TV-Anytime 2027 (v1.15.1), used from A177r8 second edition (clause 5.2.3.1, issue #132)
-				...(SL_SchemaVersion(documentNamespace).tvAnytime >= cgVersions.r3 ? [{ name: tva.e_DeviceType, minOccurs: 0, maxOccurs: Infinity }] : []),
-			],
+			[{ name: tva.e_HowRelated }, { name: tva.e_MediaLocator, maxOccurs: Infinity }, { name: tva.e_AccessibilityAttributes, minOccurs: 0 }],
 			dvbiEC.RelatedMaterial,
 			false,
 			errs,
@@ -723,8 +829,7 @@ export default class ServiceListCheck {
 
 		let HowRelated: XmlElement | null = null
 		const MediaLocators: XmlElement[] = [],
-			AccessibilityAttributes: XmlElement[] = [],
-			DeviceTypes: XmlElement[] = []
+			AccessibilityAttributes: XmlElement[] = []
 		RelatedMaterial.forEachChildElement((child) => {
 			switch (child.name) {
 				case tva.e_HowRelated:
@@ -736,31 +841,6 @@ export default class ServiceListCheck {
 				case tva.e_AccessibilityAttributes:
 					AccessibilityAttributes.push(child)
 					break
-				case tva.e_DeviceType:
-					DeviceTypes.push(child)
-					break
-			}
-		})
-
-		const found_types = new Set<string>()
-		DeviceTypes.forEach((dt) => {
-			const device_type = dt.attrAnyNsValueOr(tva.a_href)
-			if (device_type) {
-				if (!this.#allowedDeviceTypes.has(device_type))
-					errs.addError({
-						type: INFORMATION,
-						code: `${errCode}-6a`,
-						message: "third party device type in use",
-						fragment: dt,
-						key: "device type",
-					})
-				if (DuplicatedValue(found_types, device_type))
-					errs.addError({
-						code: `${errCode}-6b`,
-						message: `duplicate value for ${tva.e_DeviceType.elementize()}`,
-						fragment: dt,
-						key: "device type",
-					})
 			}
 		})
 
@@ -1374,7 +1454,9 @@ export default class ServiceListCheck {
 				})
 			}
 		})
-		if (controlApps.length > 1)
+		// from A177r8, several are allowed for different MediaUri@contentType and @deviceType (clause 5.2.3.1, #132)
+		if (SL_SchemaVersion(documentNamespace) >= slVersions.r8) this.#checkLinkedApplications(ServiceInstance, `service instance of ${thisServiceId.quote()}`, errs)
+		else if (controlApps.length > 1)
 			controlApps.forEach((app) => {
 				errs.addError({
 					code: "SI021",
@@ -2217,6 +2299,8 @@ export default class ServiceListCheck {
 		service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) =>
 			this.#validateRelatedMaterial(RelatedMaterial, `service ${thisServiceId.quote()}`, SERVICE_RM, documentInfo, errs, "SL150")
 		)
+		// @deviceType and the rule for several applications are from A177r8 (clause 5.2.3.1, #132)
+		if (SL_SchemaVersion(service.documentNamespace()) >= slVersions.r8) this.#checkLinkedApplications(service, `service ${thisServiceId.quote()}`, errs)
 		//check <ServiceGenre>
 		service.forEachNamedChildElement(dvbi.e_ServiceGenre, (ServiceGenre) => {
 			checkAttributes(ServiceGenre, [tva.a_href], [tva.a_type], tvaEA.Genre, errs, "SL160")

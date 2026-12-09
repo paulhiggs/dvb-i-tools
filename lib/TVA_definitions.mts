@@ -84,7 +84,6 @@ export const tva = new (class {
 	e_DeliveryMode: string = "DeliveryMode"
 	e_DepictedCoordinates: string = "DepictedCoordinates"
 	e_DerivedFrom: string = "DerivedFrom"
-	e_DeviceType: string = "DeviceType"
 	e_DialogueEnhancementAttributes: string = "DialogueEnhancementAttributes"
 	e_Duration: string = "Duration"
 	e_EarlyPlayout: string = "EarlyPlayout"
@@ -199,6 +198,7 @@ export const tva = new (class {
 	a_contentLanguage: string = "contentLanguage"
 	a_contentType: string = "contentType"
 	a_crid: string = "crid"
+	a_deviceType: string = "deviceType"
 	a_end: string = "end"
 	a_fragmentId: string = "fragmentId"
 	a_fragmentVersion: string = "fragmentVersion"
@@ -243,7 +243,7 @@ export const tva = new (class {
 const tvaBaseMemberOfTypeAttributes: string[] = [tva.a_crid, tva.a_index],
 	tvaControlledTermTypeAttributes: string[] = [tva.a_href],
 	tvafragmentIdentificationAttributes: string[] = [tva.a_fragmentId, tva.a_fragmentVersion, tva.a_fragmentExpirationDate],
-	tvaExtendedURITypeAttributes: string[] = [tva.a_contentType, tva.a_uriType, tva.a_integrity, tva.a_verificationPolicy],
+	tvaExtendedURITypeAttributes: string[] = [tva.a_contentType, tva.a_uriType, tva.a_integrity, tva.a_verificationPolicy, tva.a_deviceType],
 	mpeg7UniqueIDTypeAttributes: string[] = [mpeg7.a_type, mpeg7.a_organization, mpeg7.a_authority, mpeg7.a_encoding]
 
 export const tvaEA = new (class {
@@ -401,7 +401,6 @@ export const tvaEC = new (class {
 		tva.e_SocialMediaReference,
 		tva.e_SourceMediaLocator,
 		tva.e_AccessibilityAttributes,
-		tva.e_DeviceType,
 	]
 	Schedule: string[] = [tva.e_ScheduleEvent]
 	ScheduleEvent: string[] = [

@@ -191,6 +191,9 @@ export const dvbi = new (class {
 	APP_WITHDRAW_AGREEMENT: string = `${LINKED_APLICATION_CS}:4.2`
 	APP_RENEW_AGREEMENT: string = `${LINKED_APLICATION_CS}:4.3`
 
+	// A177r8 second edition, clause 5.2.3.1 and D.7 (MediaUri@deviceType, #132)
+	DEVICE_TYPE_CS: string = `${DVB_CSmetadata}:DeviceTypeCS:2026`
+
 	NVOD_MODE_REFERENCE: string = "reference"
 	NVOD_MODE_TIMESHIFTED: string = "timeshifted"
 
