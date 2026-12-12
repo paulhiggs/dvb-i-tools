@@ -160,6 +160,32 @@ const isRestartAvailability = (genre: string): boolean => [dvbi.RESTART_AVAILABL
 const isRestartLink = (href: string): boolean => href == dvbi.RESTART_LINK
 
 /**
+ * when a program event is, for the restart signalling in its <InstanceDescription> (A177r8 clause 6.5.5.3, issue #224):
+ * - current: the current ("now") program of a Now/Next filtered schedule
+ * - future: a <ScheduleEvent> that starts after the time of the validation
+ * - other: any other event, or an <OnDemandProgram>
+ */
+type EventTiming = "current" | "future" | "other"
+
+/**
+ * when an event starts: its <ActualStartTime>, or else its <PublishedStartTime>, as a DVB-I client determines the current event
+ * (A177r8 clause 6.5.6)
+ *
+ * @param {XmlElement} Event  the <ScheduleEvent> or <BroadcastEvent>
+ * @returns {Temporal.Instant | undefined} the start, or undefined when it has no valid start time
+ */
+function eventStart(Event: XmlElement): Temporal.Instant | undefined {
+	const start = [tva.e_ActualStartTime, tva.e_PublishedStartTime].map((name) => Event.getAnyNs(name)?.content.trim()).find((value) => value && isUTCDateTime(value))
+	if (!start) return undefined
+	try {
+		return Temporal.Instant.from(start)
+	} catch {
+		// an invalid time is reported where the element itself is checked
+		return undefined
+	}
+}
+
+/**
  * @param {string} label the synopsis length type
  * @param {number} length the number of characters allowed for the length type
  * @param {number} actual the number of characters found in the synopsis
@@ -3367,10 +3393,11 @@ export default class ContentGuideCheck {
 	 *                                           BroadcastEvent has the same children as a ScheduleEvent (A177r8 table 62, issues #123
 	 *                                           and #186), and may signal restart whether or not it is the current program (#224)
 	 * @param {XmlElement} InstanceDescription   the <InstanceDescription> node to be checked
-	 * @param {boolean}    isCurrentProgram      indicates if this <InstanceDescription> element is for the currently airing program
+	 * @param {EventTiming} timing               when the event of this <InstanceDescription> element is: the current program, a future
+	 *                                           ScheduleEvent or another (#224)
 	 * @param {ErrorList}  errs                  errors found in validaton
 	 */
-	/* private */ #ValidateInstanceDescription(VerifyType: string, InstanceDescription: XmlElement, isCurrentProgram: boolean, errs: ErrorList): void {
+	/* private */ #ValidateInstanceDescription(VerifyType: string, InstanceDescription: XmlElement, timing: EventTiming, errs: ErrorList): void {
 		if (!parameterCheck("ValidateInstanceDescription", InstanceDescription, tva.e_InstanceDescription, errs, "ID000")) return
 
 		function checkGenre(genre: XmlElement | null, errs: ErrorList, errCode: string) {
@@ -3580,20 +3607,25 @@ export default class ContentGuideCheck {
 		}
 
 		// Genre and RelatedMaterial for restart capability should only be specified for the "current" (ie. 'now') program of a
-		// schedule. Table 62 of A177r8 permits them in a BroadcastEvent, which is never the current program (issue #224)
-		const restartPermitted = isCurrentProgram || VerifyType == tva.e_BroadcastEvent
-		if (!restartPermitted && restartGenre)
-			errs.addError({
-				code: "ID061",
-				message: `restart ${tva.e_Genre.elementize()} is only permitted for the current ("now") program`,
-				fragment: restartGenre,
-			})
-		if (!restartPermitted && restartRelatedMaterial)
-			errs.addError({
-				code: "ID062",
-				message: `restart ${tva.e_RelatedMaterial.elementize()} is only permitted for the current ("now") program`,
-				fragment: restartRelatedMaterial,
-			})
+		// schedule. Table 62 of A177r8 permits them in a BroadcastEvent, which is never the current program (issue #224). For a
+		// future ScheduleEvent, clause 6.5.5.3 has the DVB-I client keep the information until the event is current, so it is
+		// only a warning there (#224)
+		const restartPermitted = timing == "current" || VerifyType == tva.e_BroadcastEvent
+		const futureEvent = timing == "future"
+		const restartFinding = (code: string, element: string, fragment: XmlElement): ReportedErrorType =>
+			futureEvent
+				? {
+						type: WARNING,
+						code,
+						message: `restart ${element.elementize()} for a future event is only used once the event is the current ("now") program`,
+						fragment,
+						clause: "A177r8 clause 6.5.5.3",
+						description:
+							"For future events, the DVB-I client shall not display the option to restart to the user, but the client should cache the information, ready for when the event becomes current.",
+					}
+				: { code, message: `restart ${element.elementize()} is only permitted for the current ("now") program`, fragment }
+		if (!restartPermitted && restartGenre) errs.addError(restartFinding("ID061", tva.e_Genre, restartGenre))
+		if (!restartPermitted && restartRelatedMaterial) errs.addError(restartFinding("ID062", tva.e_RelatedMaterial, restartRelatedMaterial))
 
 		if ((restartGenre && !restartRelatedMaterial) || (restartRelatedMaterial && !restartGenre))
 			errs.addError({
@@ -3791,7 +3823,7 @@ export default class ContentGuideCheck {
 		// <InstanceDescription>
 		if (validRequest && [CG_REQUEST_BS_CONTENTS, CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_SCHEDULE_WINDOW, CG_REQUEST_PROGRAM].includes(requestType)) {
 			const InstanceDescription = OnDemandProgram.getAnyNs(tva.e_InstanceDescription)
-			if (InstanceDescription) this.#ValidateInstanceDescription(OnDemandProgram.name, InstanceDescription, false, errs)
+			if (InstanceDescription) this.#ValidateInstanceDescription(OnDemandProgram.name, InstanceDescription, "other", errs)
 		}
 
 		// <PublishedDuration>
@@ -3986,9 +4018,11 @@ export default class ContentGuideCheck {
 				})
 
 		// <InstanceDescription>
+		const start = prefix == "BE" ? undefined : eventStart(Event)
+		const timing: EventTiming = isCurrentProgram ? "current" : start && Temporal.Instant.compare(start, Temporal.Now.instant()) == 1 ? "future" : "other"
 		const serviceIDs = new Set<string>()
 		Event.forEachNamedChildElement(tva.e_InstanceDescription, (thisInstanceDescription) => {
-			this.#ValidateInstanceDescription(Event.name, thisInstanceDescription, isCurrentProgram, errs)
+			this.#ValidateInstanceDescription(Event.name, thisInstanceDescription, timing, errs)
 			const instanceServiceID = thisInstanceDescription.attrAnyNsValueOr(tva.a_serviceInstanceID, "dflt")!
 			if (DuplicatedValue(serviceIDs, instanceServiceID))
 				errs.addError({
