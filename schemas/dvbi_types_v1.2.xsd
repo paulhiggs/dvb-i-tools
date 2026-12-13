@@ -9,10 +9,10 @@
 	<!ENTITY Identifier "[.\-_:/&Letter;\d&CombiningChar;&Extender;]+">
 	<!ENTITY UUID "&HexDigit;{8}\-&HexDigit;{4}\-&HexDigit;{4}\-&HexDigit;{4}\-&HexDigit;{12}">
 ]>
-<schema targetNamespace="urn:dvb:metadata:servicediscovery-types:2026" xmlns="http://www.w3.org/2001/XMLSchema" xmlns:dvbi-types="urn:dvb:metadata:servicediscovery-types:2026" xmlns:mpeg7="urn:tva:mpeg7:2008" xmlns:tva="urn:tva:metadata:2027"  elementFormDefault="qualified" attributeFormDefault="unqualified">
-	<import namespace="urn:tva:metadata:2027" schemaLocation="./tva_metadata_3-1_v1151.xsd"/>
-	<import namespace="urn:tva:mpeg7:2008" schemaLocation="./tva_mpeg7.xsd"/>
-	<import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="./xml.xsd"/>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:dvbi-types="urn:dvb:metadata:servicediscovery-types:2026" xmlns:mpeg7="urn:tva:mpeg7:2008" xmlns:tva="urn:tva:metadata:2027" targetNamespace="urn:dvb:metadata:servicediscovery-types:2026" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<import namespace="urn:tva:metadata:2027" schemaLocation="tva_metadata_3-1_v1151.xsd"/>
+	<import namespace="urn:tva:mpeg7:2008" schemaLocation="tva_mpeg7.xsd"/>
+	<import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
 	<complexType name="ExtensionBaseType" abstract="true">
 		<attribute name="extensionName" use="required">
 			<simpleType>
@@ -102,7 +102,14 @@
 	<complexType name="DVBTDeliveryType">
 		<complexContent>
 			<extension base="dvbi-types:AbstractDeliveryType">
-				<attribute name="originalNetworkID" type="dvbi-types:NetworkIdType" use="optional"/>
+				<sequence>
+					<element name="OriginalNetworkID" type="dvbi-types:NetworkIdType" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+				<attribute name="originalNetworkID" type="dvbi-types:NetworkIdType" use="optional">
+					<annotation>
+						<documentation>The use of this attribute is deprecated.</documentation>
+					</annotation>
+				</attribute>
 			</extension>
 		</complexContent>
 	</complexType>
@@ -119,7 +126,7 @@
 				<sequence>
 					<element name="OrbitalPosition" type="dvbi-types:LongitudeType" maxOccurs="unbounded"/>
 				</sequence>
-				<attribute name="directTuningAvailable" type="boolean" default="false"/>
+				<attribute name="directTuningAvailable" type="boolean" use="optional" default="false"/>
 				<attribute name="originalNetworkID" type="dvbi-types:NetworkIdType" use="optional">
 					<annotation>
 						<documentation>The use of this attribute is deprecated.</documentation>
@@ -151,11 +158,13 @@
 	<complexType name="ExtendedURIPathType">
 		<sequence>
 			<element name="URI">
-				<simpleType>
-					<restriction base="anyURI">
-						<pattern value=".+/"/>
-					</restriction>
-				</simpleType>
+				<complexType>
+					<simpleContent>
+						<restriction base="dvbi-types:uriWithVerificationPolicy">
+							<pattern value=".+/"/>
+						</restriction>
+					</simpleContent>
+				</complexType>
 			</element>
 		</sequence>
 		<attribute name="contentType" type="mpeg7:mimeType" use="required"/>
@@ -263,5 +272,4 @@
 			</extension>
 		</simpleContent>
 	</complexType>
-
 </schema>

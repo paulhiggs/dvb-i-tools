@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2019 sp2 (x64) (http://www.altova.com) by Paul Higgs (Private) -->
 <!DOCTYPE schema [
 	<!ENTITY PostcodeChar "A-Za-z0-9">
 	<!ENTITY PostcodeSep "\- ">
@@ -13,10 +14,10 @@
 	<!ENTITY Hex16 "&HexDigit;{1,4}">
 	<!ENTITY Hex8 "&HexDigit;{1,2}">
 ]>
-<schema targetNamespace="urn:dvb:metadata:servicediscovery:2026" elementFormDefault="qualified" attributeFormDefault="unqualified" xmlns="http://www.w3.org/2001/XMLSchema" xmlns:dvbisd="urn:dvb:metadata:servicediscovery:2026" xmlns:dvbi-types="urn:dvb:metadata:servicediscovery-types:2026" xmlns:mpeg7="urn:tva:mpeg7:2008" xmlns:tva="urn:tva:metadata:2027" >
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:dvbisd="urn:dvb:metadata:servicediscovery:2026" xmlns:dvbi-types="urn:dvb:metadata:servicediscovery-types:2026" xmlns:mpeg7="urn:tva:mpeg7:2008" xmlns:tva="urn:tva:metadata:2027" targetNamespace="urn:dvb:metadata:servicediscovery:2026" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<import namespace="urn:dvb:metadata:servicediscovery-types:2026" schemaLocation="dvbi_types_v1.2.xsd"/>
-	<import namespace="urn:tva:metadata:2027" schemaLocation="./tva_metadata_3-1_v1151.xsd"/>
-	<import namespace="urn:tva:mpeg7:2008" schemaLocation="./tva_mpeg7.xsd"/>
+	<import namespace="urn:tva:metadata:2027" schemaLocation="tva_metadata_3-1_v1151.xsd"/>
+	<import namespace="urn:tva:mpeg7:2008" schemaLocation="tva_mpeg7.xsd"/>
 	<import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
 	<element name="ServiceList" type="dvbisd:ServiceListType"/>
 	<element name="Playlist" type="dvbisd:DASHPlaylistType"/>
@@ -60,6 +61,16 @@
 		</attribute>
 		<attribute ref="xml:lang" use="required"/>
 	</complexType>
+	<complexType name="InstallationRequirementsType">
+		<sequence>
+			<element name="Delivery" type="dvbi-types:DeliveryType" minOccurs="0"/>
+		</sequence>
+		<attribute name="extraCapabilities">
+			<simpleType>
+				<list itemType="dvbi-types:IdentifierOrUUIDType"/>
+			</simpleType>
+		</attribute>
+	</complexType>
 	<complexType name="ContentGuideSourceListType">
 		<sequence>
 			<element name="ContentGuideSource" type="dvbisd:ContentGuideSourceType" maxOccurs="unbounded"/>
@@ -86,16 +97,6 @@
 	<simpleType name="ContentGuideProviderRefIdType">
 		<restriction base="IDREF"/>
 	</simpleType>
-	<complexType name="InstallationRequirementsType">
-		<sequence>
-			<element name="Delivery" type="dvbi-types:DeliveryType" minOccurs="0"/>
-		</sequence>
-		<attribute name="extraCapabilities">
-			<simpleType>
-				<list itemType="dvbi-types:IdentifierOrUUIDType"/>
-			</simpleType>
-		</attribute>
-	</complexType>
 	<complexType name="LanguageListType">
 		<sequence>
 			<element name="Language" type="tva:AudioLanguageType" maxOccurs="unbounded"/>
@@ -110,7 +111,15 @@
 			<element name="ProviderName" type="mpeg7:TextualType" maxOccurs="unbounded"/>
 			<element name="RelatedMaterial" type="tva:RelatedMaterialType" minOccurs="0" maxOccurs="unbounded"/>
 			<element name="ServiceGenre" type="tva:GenreType" minOccurs="0" maxOccurs="unbounded"/>
-			<element name="ServiceType" type="tva:ControlledTermType" minOccurs="0"/>
+			<element name="ServiceType" type="tva:ControlledTermType" minOccurs="0">
+				<annotation>
+					<documentation>
+					The use of this element is deprecated in the present document, in favour of the DVB-I client
+					utilising other information provided in the service list to determine the nature of the service and hence
+					the presentation of the service in the user interface.
+					</documentation>
+				</annotation>
+			</element>
 			<element name="ServiceDescription" type="tva:SynopsisType" minOccurs="0" maxOccurs="unbounded"/>
 			<element name="RecordingInfo" type="tva:ControlledTermType" minOccurs="0"/>
 			<choice minOccurs="0">
@@ -140,8 +149,8 @@
 			<element name="SourceType" type="anyURI" minOccurs="0">
 				<annotation>
 					<documentation>
-					The use of this element is deprecated in this version of the specification, in favour of the client application making 
-					a delivery system determination based on the specified delivery parameters.
+					The use of this element is deprecated in the present document, in favour of the client 
+					application making a delivery system determination based on the specified delivery parameters.
 					</documentation>
 				</annotation>
 			</element>
@@ -213,7 +222,7 @@
 	<complexType name="FTAContentManagementType">
 		<attribute name="userDefined" type="boolean" use="required"/>
 		<attribute name="doNotScramble" type="boolean" use="required"/>
-		<attribute name="controlRemoteAccessOverInternet">
+		<attribute name="controlRemoteAccessOverInternet" use="required">
 			<simpleType>
 				<restriction base="unsignedByte">
 					<minInclusive value="0"/>
@@ -432,13 +441,6 @@
 			<element name="Extension" type="dvbi-types:ExtensionBaseType" minOccurs="0" maxOccurs="unbounded"/>
 		</sequence>
 	</complexType>
-	<complexType name="IdentifierBasedDeliveryParametersType">
-		<simpleContent>
-			<extension base="anyURI">
-				<attribute name="contentType" type="mpeg7:mimeType"/>
-			</extension>
-		</simpleContent>
-	</complexType>
 	<complexType name="CMCDInitialisationType">
 		<sequence>
 			<element name="Report" maxOccurs="unbounded">
@@ -470,9 +472,9 @@
 						</simpleType>
 					</attribute>
 					<attribute name="batchSize" type="positiveInteger"/>
-					<attribute name="enabledKeys" type="string"/>
 					<attribute name="eventTypes" type="string"/>
 					<attribute name="objectTypes" type="string"/>
+					<attribute name="enabledKeys" type="string"/>
 					<attribute name="probability" default="1000">
 						<simpleType>
 							<restriction base="unsignedInt">
@@ -500,6 +502,13 @@
 				</restriction>
 			</simpleType>
 		</attribute>
+	</complexType>
+	<complexType name="IdentifierBasedDeliveryParametersType">
+		<simpleContent>
+			<extension base="anyURI">
+				<attribute name="contentType" type="mpeg7:mimeType"/>
+			</extension>
+		</simpleContent>
 	</complexType>
 	<complexType name="ServiceAvailabilityType">
 		<sequence>
@@ -669,7 +678,6 @@
 					<enumeration value="dvbi"/>
 					<enumeration value="targetBroadcast"/>
 					<enumeration value="otherBroadcast"/>
-					<enumeration value="otherIP"/>
 				</restriction>
 			</simpleType>
 		</attribute>
@@ -689,7 +697,7 @@
 	</complexType>
 	<complexType name="DASHPlaylistType">
 		<sequence>
-			<element name="PlaylistEntry" type="anyURI" maxOccurs="unbounded"/>
+			<element name="PlaylistEntry" type="dvbi-types:uriWithVerificationPolicy" maxOccurs="unbounded"/>
 		</sequence>
 	</complexType>
 	<complexType name="NVODType">

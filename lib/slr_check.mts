@@ -47,8 +47,35 @@ import type { StatsType } from "./globals.mts"
 
 export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision, ApplicationTypeCS: ClassificationScheme, errs: ErrorList, errCode: string) {
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBTDelivery, (DVBTDelivery) => {
-		if (DVBTDelivery.attr(dvbisld.a_originalNetworkID) && SchemaVersion >= slVersions.r6)
-			errs.addError(DeprecatedAttribute(DVBTDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`))
+		const originalNetworkID = DVBTDelivery.attr(dvbisld.a_originalNetworkID)
+		if (originalNetworkID && SchemaVersion >= slVersions.r6) errs.addError(DeprecatedAttribute(originalNetworkID, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`))
+
+		// A177r8 clause 5.3.6.5: the original networks are signalled in <OriginalNetworkID> elements, in place of the deprecated
+		// @originalNetworkID (issue #229). The schemas of earlier revisions do not have the element
+		const listed: number[] = []
+		DVBTDelivery.forEachNamedChildElement(dvbisld.e_OriginalNetworkID, (OriginalNetworkID) => {
+			const value = Number(OriginalNetworkID.content.trim())
+			if (listed.includes(value))
+				errs.addError({
+					type: WARNING,
+					code: `${errCode}i`,
+					message: `original network ${OriginalNetworkID.content.trim()} is given more than once in ${dvbisld.e_DVBTDelivery.elementize()}`,
+					fragment: OriginalNetworkID,
+					key: `duplicate ${dvbisld.e_OriginalNetworkID.elementize()}`,
+					clause: "A177r8 clause 5.3.6.5",
+				})
+			else listed.push(value)
+		})
+		if (originalNetworkID && listed.length > 0 && !listed.includes(Number(originalNetworkID.value.trim())))
+			errs.addError({
+				type: WARNING,
+				code: `${errCode}j`,
+				message: `${dvbisld.a_originalNetworkID.attribute(dvbisld.e_DVBTDelivery)} (${originalNetworkID.value.trim()}) is not one of the ${dvbisld.e_OriginalNetworkID.elementize()} elements (${listed.join(", ")})`,
+				fragment: DVBTDelivery,
+				key: `inconsistent original network`,
+				clause: "A177r8 clause 5.3.6.5",
+				description: `The deprecated ${dvbisld.a_originalNetworkID.attribute()} and the ${dvbisld.e_OriginalNetworkID.elementize()} elements that replace it should identify the same original networks.`,
+			})
 	})
 
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBSDelivery, (DVBSDelivery) => {

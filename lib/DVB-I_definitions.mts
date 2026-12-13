@@ -473,6 +473,7 @@ export const dvbisld = new (class {
 	e_DVBTDelivery: string = "DVBTDelivery"
 	e_Language: string = dvbi.e_Language
 	e_MulticastTSDelivery: string = "MulticastTSDelivery"
+	e_OriginalNetworkID: string = "OriginalNetworkID"
 	e_Provider: string = "Provider"
 	e_ProviderOffering: string = "ProviderOffering"
 	e_RelatedMaterial: string = dvbi.e_RelatedMaterial

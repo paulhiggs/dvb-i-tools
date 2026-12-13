@@ -580,7 +580,6 @@
 					<enumeration value="dvbi"/>
 					<enumeration value="targetBroadcast"/>
 					<enumeration value="otherBroadcast"/>
-					<enumeration value="otherIP"/>
 				</restriction>
 			</simpleType>
 		</attribute>
