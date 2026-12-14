@@ -502,6 +502,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_SHORT_LENGTH)
 								errs.addError({
 									code: `${errCode}-11`,
+									clause: "A177r8 clause 6.10.5",
 									message: synopsisLengthError(tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH, _len),
 									fragment: Synopsis,
 									key: keys.k_LengthError,
@@ -512,6 +513,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_MEDIUM_LENGTH)
 								errs.addError({
 									code: `${errCode}-12`,
+									clause: "A177r8 clause 6.10.5",
 									message: synopsisLengthError(tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH, _len),
 									fragment: Synopsis,
 									key: keys.k_LengthError,
@@ -522,6 +524,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_LONG_LENGTH)
 								errs.addError({
 									code: `${errCode}-13`,
+									clause: "A177r8 clause 6.10.5",
 									message: synopsisLengthError(tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH, _len),
 									fragment: Synopsis,
 									key: keys.k_LengthError,
@@ -532,6 +535,7 @@ export default class ContentGuideCheck {
 				} else
 					errs.addError({
 						code: `${errCode}-14`,
+						clause: "A177r8 clause 6.10.5",
 						message: `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted for this request type`,
 						fragment: Synopsis,
 						key: "unexpected length",
@@ -544,6 +548,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(shortLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-16`,
+								clause: "A177r8 clause 6.10.5",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
 								key: keys.k_DuplicatedSynopsisLength,
@@ -553,6 +558,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(mediumLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-17`,
+								clause: "A177r8 clause 6.10.5",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
 								key: keys.k_DuplicatedSynopsisLength,
@@ -562,6 +568,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(longLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-18`,
+								clause: "A177r8 clause 6.10.5",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
 								key: keys.k_DuplicatedSynopsisLength,
@@ -574,6 +581,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_SHORT_LABEL) && !hasShort)
 			errs.addError({
 				code: `${errCode}-19`,
+				clause: "A177r8 clause 6.10.5",
 				message: requiredSynopsisError(tva.SYNOPSIS_SHORT_LABEL),
 				line: BasicDescription.line,
 				key: keys.k_MissingSynopsisLength,
@@ -581,6 +589,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_MEDIUM_LABEL) && !hasMedium)
 			errs.addError({
 				code: `${errCode}-20`,
+				clause: "A177r8 clause 6.10.5",
 				message: requiredSynopsisError(tva.SYNOPSIS_MEDIUM_LABEL),
 				line: BasicDescription.line,
 				key: keys.k_MissingSynopsisLength,
@@ -588,6 +597,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
 			errs.addError({
 				code: `${errCode}-21`,
+				clause: "A177r8 clause 6.10.5",
 				message: requiredSynopsisError(tva.SYNOPSIS_LONG_LABEL),
 				line: BasicDescription.line,
 				key: keys.k_MissingSynopsisLength,
@@ -619,6 +629,7 @@ export default class ContentGuideCheck {
 			if (keywordType != tva.KEYWORD_TYPE_MAIN && keywordType != tva.KEYWORD_TYPE_OTHER)
 				errs.addError({
 					code: `${errCode}-11`,
+					clause: "A177r8 clause 6.10.5",
 					key: keys.k_InvalidKeywordType,
 					message: `${tva.a_type.attribute()}=${keywordType.quote()} not permitted for ${tva.e_Keyword.elementize()}`,
 					fragment: Keyword,
@@ -626,6 +637,7 @@ export default class ContentGuideCheck {
 			if (unEntity(Keyword.content).length > dvbi.MAX_KEYWORD_LENGTH)
 				errs.addError({
 					code: `${errCode}-12`,
+					clause: "A177r8 clause 6.10.5",
 					message: `length of ${tva.e_Keyword.elementize()} is greater than ${dvbi.MAX_KEYWORD_LENGTH}`,
 					fragment: Keyword,
 					key: keys.k_InvalidKeywordType,
@@ -636,6 +648,7 @@ export default class ContentGuideCheck {
 			if (counts[i].length != 0 && counts[i].length > maxKeywords)
 				errs.addError({
 					code: `${errCode}-13`,
+					clause: "A177r8 clause 6.10.5",
 					key: "excess keywords",
 					message: `More than ${maxKeywords} ${tva.e_Keyword.elementize()} element${maxKeywords > 1 ? "s" : ""} specified${
 						i == DEFAULT_LANGUAGE ? "" : ` for language ${i.quote()}`
@@ -645,6 +658,7 @@ export default class ContentGuideCheck {
 			if (counts[i].length != 0 && counts[i].length < minKeywords)
 				errs.addError({
 					code: `${errCode}-14`,
+					clause: "A177r8 clause 6.10.5",
 					key: "insufficient keywords",
 					message: `Less than ${minKeywords} ${tva.e_Keyword.elementize()} element${minKeywords > 1 ? "s" : ""} specified${
 						i == DEFAULT_LANGUAGE ? "" : ` for language ${i.quote()}`
@@ -672,7 +686,7 @@ export default class ContentGuideCheck {
 					key: "disallowed genre type",
 					message: `${tva.a_type.attribute(tva.e_Genre)}=${genreType.quote()} not permitted for ${tva.e_Genre.elementize()}`,
 					fragment: Genre,
-					clause: "A177 clause 6.10.5",
+					clause: "A177r8 clause 6.10.5",
 					description: `${tva.a_type.attribute(tva.e_Genre)} must be ${tva.GENRE_TYPE_MAIN.quote()}, semantic definitions of ${tva.e_Genre.elementize()}`,
 				})
 
@@ -683,7 +697,7 @@ export default class ContentGuideCheck {
 					key: "invalid genre",
 					message: `invalid ${tva.a_href.attribute()} value ${genreValue.quote()} for ${tva.e_Genre.elementize()}`,
 					fragment: Genre,
-					clause: "A177 clause 6.10.5",
+					clause: "A177r8 clause 6.10.5",
 					description: `The value of ${tva.a_href.attribute(tva.e_Genre)} must be as specified in the semantic definitions of ${tva.e_Genre.elementize()}`,
 				})
 		})
@@ -720,13 +734,14 @@ export default class ContentGuideCheck {
 						message: `${lang == NO_DOCUMENT_LANGUAGE ? "default language" : `xml:lang=${lang.quote()}`} with length=${length.quote()} already specifed for ${child.name.elementize()} in ${elementLocation}`,
 						fragment: child,
 						key: "duplicate @xml:lang/length",
-						clause: "A177 table 61",
+						clause: "A177r8 clause 6.10.15, table 61",
 						description: "otherwise optional {0..1} per language.",
 					})
 
 				if (child.content.length == 0)
 					errs.addError({
 						code: `${errCode}-3`,
+						clause: "A177r8 clause 6.10.15, table 61",
 						message: `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}`,
 						fragment: child,
 						key: "empty value",
@@ -752,6 +767,7 @@ export default class ContentGuideCheck {
 				if (pgCountry != UNSPECIFIED_COUNTRY && !this.#knownCountries.isISO3166code(pgCountry))
 					errs.addError({
 						code: `${errCode}-5`,
+						clause: "A177r8 clause 6.10.15, table 61",
 						key: keys.k_ParentalGuidance,
 						message: `invalid country code (${pgCountry}) specified`,
 						fragment: ParentalGuidance.getAnyNs(tva.e_CountryCodes)!,
@@ -766,6 +782,7 @@ export default class ContentGuideCheck {
 								// only one minimum age value is permitted per country
 								errs.addError({
 									code: `${errCode}-11`,
+									clause: "A177r8 clause 6.10.15, table 61",
 									key: keys.k_ParentalGuidance,
 									message: `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_MinimumAge.elementize()} can be specified per country ${
 										pgCountry == UNSPECIFIED_COUNTRY ? "" : `(${pgCountry})`
@@ -779,6 +796,7 @@ export default class ContentGuideCheck {
 							if ((age < 4 || age > 18) && age != 255)
 								errs.addError({
 									code: `${errCode}-12`,
+									clause: "A177r8 clause 6.10.15, table 61",
 									key: keys.k_ParentalGuidance,
 									message: `value of ${tva.e_MinimumAge.elementize()} must be between 4 and 18 (to align with parental_rating_descriptor) or be 255`,
 									fragment: pgChild,
@@ -790,6 +808,7 @@ export default class ContentGuideCheck {
 								// only one parental rating value is permitted per country
 								errs.addError({
 									code: `${errCode}-21`,
+									clause: "A177r8 clause 6.10.15, table 61",
 									key: keys.k_ParentalGuidance,
 									message: `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_ParentalRating.elementize()} can be specified per country ${
 										pgCountry == UNSPECIFIED_COUNTRY ? "" : `(${pgCountry})`
@@ -804,6 +823,7 @@ export default class ContentGuideCheck {
 									if (!this.#allowedRatings.has(rating))
 										errs.addError({
 											code: `${errCode}-22`,
+											clause: "A177r8 clause 6.10.15, table 61",
 											key: keys.k_ParentalGuidance,
 											fragment: pgChild,
 											message: `invalid rating term ${rating.quote()}`,
@@ -812,6 +832,7 @@ export default class ContentGuideCheck {
 									errs.addError({
 										type: WARNING,
 										code: `${errCode}-23`,
+										clause: "A177r8 clause 6.10.15, table 61",
 										key: keys.k_ParentalGuidance,
 										message: "foreign (non DVB or TVA) parental rating scheme used",
 										fragment: pgChild,
@@ -821,6 +842,7 @@ export default class ContentGuideCheck {
 									if (!ParentalGuidance.hasChild(tva.e_ExplanatoryText))
 										errs.addError({
 											code: `${errCode}-24`,
+											clause: "A177r8 clause 6.10.15, table 61",
 											key: keys.k_ParentalGuidance,
 											message: `${tva.e_ExplanatoryText.elementize()} is required for DTGContentWarningCS`,
 											fragment: ParentalGuidance,
@@ -836,6 +858,7 @@ export default class ContentGuideCheck {
 							if (lengthAttr && lengthAttr != tva.v_lengthLong)
 								errs.addError({
 									code: `${errCode}-31`,
+									clause: "A177r8 clause 6.10.15, table 61",
 									message: `${tva.a_length.attribute()}=${lengthAttr.quote()} is not allowed for ${tva.e_ExplanatoryText.elementize()}`,
 									fragment: pgChild,
 									key: keys.k_LengthError,
@@ -843,6 +866,7 @@ export default class ContentGuideCheck {
 							if (unEntity(pgChild.content).length > dvbi.MAX_EXPLANATORY_TEXT_LENGTH)
 								errs.addError({
 									code: `${errCode}-32`,
+									clause: "A177r8 clause 6.10.15, table 61",
 									message: `length of ${tva.e_ExplanatoryText.elementize()} cannot exceed ${dvbi.MAX_EXPLANATORY_TEXT_LENGTH} characters`,
 									fragment: pgChild,
 									key: keys.k_LengthError,
@@ -865,7 +889,7 @@ export default class ContentGuideCheck {
 					}`,
 					fragment: pgCountry.ParentalRating,
 					description: "Mandatory for the first ParentalGuidance element defined",
-					clause: "A177 table 61",
+					clause: "A177r8 clause 6.10.15, table 61",
 				})
 		})
 	}
@@ -894,6 +918,7 @@ export default class ContentGuideCheck {
 				if (unEntity(elem.content).length > dvbi.MAX_NAME_PART_LENGTH)
 					errs.addError({
 						code: errCode,
+						clause: "A177r8 clause 6.10.14, table 60",
 						fragment: elem,
 						message: `${elem.name.elementize()} in ${elem.parent?.name.elementize()} is longer than ${dvbi.MAX_NAME_PART_LENGTH} characters`,
 						key: keys.k_LengthError,
@@ -919,6 +944,7 @@ export default class ContentGuideCheck {
 			if (givenNameCount == 0)
 				errs.addError({
 					code: `${errCode}-4`,
+					clause: "A177r8 clause 6.10.14, table 60",
 					message: `${tva.e_GivenName.elementize()} is mandatory in ${elem.name.elementize()}`,
 					line: elem.line,
 					key: "missing element",
@@ -926,6 +952,7 @@ export default class ContentGuideCheck {
 			if (familyNameCount.length > 1)
 				errs.addError({
 					code: `${errCode}-5`,
+					clause: "A177r8 clause 6.10.14, table 60",
 					message: `only a single ${tva.e_FamilyName.elementize()} is permitted in ${elem.name.elementize()}`,
 					multiElementError: familyNameCount,
 					key: "multiple element",
@@ -943,6 +970,7 @@ export default class ContentGuideCheck {
 					if (!this.#allowedCreditItemRoles.has(CreditsItemRole))
 						errs.addError({
 							code: `${errCode}-6`,
+							clause: "A177r8 clause 6.10.14, table 60",
 							message: `${CreditsItemRole.quote()} is not valid for ${tva.a_role.attribute(tva.e_CreditsItem)}`,
 							fragment: CreditsItem,
 							key: keys.k_InvalidValue,
@@ -987,6 +1015,7 @@ export default class ContentGuideCheck {
 							if (unEntity(child.content).length > dvbi.MAX_ORGANIZATION_NAME_LENGTH)
 								errs.addError({
 									code: `${errCode}-31`,
+									clause: "A177r8 clause 6.10.14, table 60",
 									message: `length of ${tva.e_OrganizationName.elementize()} in ${tva.e_CreditsItem.elementize()} exceeds ${dvbi.MAX_ORGANIZATION_NAME_LENGTH} characters`,
 									fragment: child,
 									key: keys.k_LengthError,
@@ -999,6 +1028,7 @@ export default class ContentGuideCheck {
 				if (foundPersonName.length > 1)
 					errs.addError({
 						code: `${errCode}-51`,
+						clause: "A177r8 clause 6.10.14, table 60",
 						message: singleElementError(tva.e_PersonName, tva.e_CreditsItem),
 						multiElementError: foundPersonName,
 						key: keys.k_InvalidElement,
@@ -1006,6 +1036,7 @@ export default class ContentGuideCheck {
 				if (foundCharacter.length > 1)
 					errs.addError({
 						code: `${errCode}-52`,
+						clause: "A177r8 clause 6.10.14, table 60",
 						message: singleElementError(tva.e_Character, tva.e_CreditsItem),
 						multiElementError: foundCharacter,
 						key: keys.k_InvalidElement,
@@ -1013,6 +1044,7 @@ export default class ContentGuideCheck {
 				if (foundOrganizationName.length > 1)
 					errs.addError({
 						code: `${errCode}-53`,
+						clause: "A177r8 clause 6.10.14, table 60",
 						message: singleElementError(tva.e_OrganizationName, tva.e_CreditsItem),
 						multiElementError: foundOrganizationName,
 						key: keys.k_InvalidElement,
@@ -1020,6 +1052,7 @@ export default class ContentGuideCheck {
 				if (foundCharacter.length > 0 && foundPersonName.length == 0)
 					errs.addError({
 						code: `${errCode}-54`,
+						clause: "A177r8 clause 6.10.14, table 60",
 						message: `${tva.e_Character.elementize()} in ${tva.e_CreditsItem.elementize()} requires ${tva.e_PersonName.elementize()}`,
 						line: CreditsItem.line,
 						key: keys.k_InvalidElement,
@@ -1027,6 +1060,7 @@ export default class ContentGuideCheck {
 				if (foundOrganizationName.length > 0 && (foundPersonName.length > 0 || foundCharacter.length > 0))
 					errs.addError({
 						code: `${errCode}-55`,
+						clause: "A177r8 clause 6.10.14, table 60",
 						message: `${tva.e_OrganizationName.elementize()} can only be present when ${tva.e_PersonName.elementize()} and ${tva.e_OrganizationName.elementize()} are absent in ${tva.e_CreditsItem.elementize()}`,
 						line: CreditsItem.line,
 						key: keys.k_InvalidElement,
@@ -1035,6 +1069,7 @@ export default class ContentGuideCheck {
 			if (numCreditsItems > dvbi.MAX_CREDITS_ITEMS)
 				errs.addError({
 					code: `${errCode}-16`,
+					clause: "A177r8 clause 6.10.14, table 60",
 					message: `a maximum of ${dvbi.MAX_CREDITS_ITEMS} ${tva.e_CreditsItem.elementize()} elements are permitted in ${tva.e_CreditsList.elementize()}`,
 					line: CreditsList.line,
 					key: `excess ${tva.e_CreditsItem.elementize()}`,
@@ -1071,6 +1106,7 @@ export default class ContentGuideCheck {
 			if (elements.length > 1) {
 				errs.addError({
 					code: errCode,
+					clause: "A177r8 clause 6.9, table 40",
 					message: `more than 1 ${quote(`${label} pagination`)} link is specified`,
 					multiElementError: elements,
 				})
@@ -1109,6 +1145,7 @@ export default class ContentGuideCheck {
 					if (!isHTTPURL(MediaURI.content))
 						errs.addError({
 							code: "VP011",
+							clause: "A177r8 clause 6.9, table 40",
 							message: `${tva.e_MediaUri.elementize()}=${MediaURI.content.quote()} is not a valid Pagination URL`,
 							key: keys.k_InvalidURL,
 							fragment: MediaURI,
@@ -1116,6 +1153,7 @@ export default class ContentGuideCheck {
 				} else
 					errs.addError({
 						code: "VP010",
+						clause: "A177r8 clause 6.9, table 40",
 						message: `${tva.e_MediaLocator.elementize()}${tva.e_MediaUri.elementize()} not specified for pagination link`,
 						fragment: RelatedMaterial,
 						key: keys.k_MissingElement,
@@ -1134,6 +1172,7 @@ export default class ContentGuideCheck {
 			if (numPaginations != 0 && numPaginations != 2 && numPaginations != 4)
 				errs.addError({
 					code: "VP020",
+					clause: "A177r8 clause 6.9, table 40",
 					message: `only 0, 2 or 4 paginations links may be signalled in ${tva.e_RelatedMaterial.elementize()} elements for ${Location}`,
 					multiElementError: countPaginationFirst.concat(countPaginationPrev).concat(countPaginationNext).concat(countPaginationLast),
 				})
@@ -1141,12 +1180,14 @@ export default class ContentGuideCheck {
 				if (countPaginationPrev.length == 1 && countPaginationLast.length == 1)
 					errs.addError({
 						code: "VP021",
+						clause: "A177r8 clause 6.9, table 40",
 						message: `"previous" and "last" links cannot be specified alone`,
 						multiElementError: countPaginationPrev.concat(countPaginationLast),
 					})
 				if (countPaginationFirst.length == 1 && countPaginationNext.length == 1)
 					errs.addError({
 						code: "VP022",
+						clause: "A177r8 clause 6.9, table 40",
 						message: `"first" and "next" links cannot be specified alone`,
 						multiElementError: countPaginationFirst.concat(countPaginationNext),
 					})
@@ -1208,6 +1249,7 @@ export default class ContentGuideCheck {
 			if (HowRelated_href != dvbi.TEMPLATE_AIT_URI)
 				errs.addError({
 					code: "TA003",
+					clause: "A177r8 clause 6.10.5.6, table 46",
 					message: `${tva.a_href.attribute(tva.e_HowRelated)}=${HowRelated_href.quote()} does not designate a Template AIT`,
 					fragment: HowRelated,
 					key: "not template AIT",
@@ -1230,6 +1272,7 @@ export default class ContentGuideCheck {
 							if (contentType && contentType != dvbi.XML_AIT_CONTENT_TYPE)
 								errs.addError({
 									code: "TA011",
+									clause: "A177r8 clause 6.10.5.6, table 46",
 									message: `invalid ${tva.a_contentType.attribute()}=${contentType.quote()} specified for ${RelatedMaterial.name.elementize()}${tva.e_MediaLocator.elementize()} in ${Location}`,
 									fragment: AuxiliaryURI,
 									key: keys.k_InvalidValue,
@@ -1292,18 +1335,21 @@ export default class ContentGuideCheck {
 		if (countTemplateAIT.length == 0)
 			errs.addError({
 				code: "MB021",
+				clause: "A177r8 clause 6.10.5.6, table 46",
 				message: `a ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT must be specified for a Box Set List`,
 				multiElementError: countTemplateAIT,
 			})
 		if (countTemplateAIT.length > 1)
 			errs.addError({
 				code: "MB022",
+				clause: "A177r8 clause 6.10.5.6, table 46",
 				message: `only one ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT can be specified for a Box Set List`,
 				multiElementError: countTemplateAIT,
 			})
 		if (countImage.length > 1)
 			errs.addError({
 				code: "MB023",
+				clause: "A177r8 clause 6.10.5.6, table 46",
 				message: `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specified for a Box Set List`,
 				multiElementError: countImage,
 			})
@@ -1338,7 +1384,7 @@ export default class ContentGuideCheck {
 							message: `${tva.e_RelatedMaterial.elementize()} for TemplateAIT is not allowed in Box Set Contents responses`,
 							fragment: RelatedMaterial,
 							key: keys.k_InvalidHRef,
-							clause: "A177r8 Table 47a",
+							clause: "A177r8 clause 6.10.5.6, table 46a",
 						})
 						break
 					case dvbi.PAGINATION_FIRST_URI:
@@ -1360,6 +1406,7 @@ export default class ContentGuideCheck {
 		if (countImage.length > 1)
 			errs.addError({
 				code: "MC023",
+				clause: "A177r8 clause 6.10.5.6, table 46a",
 				message: `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specified for a Box Set Contents`,
 				multiElementError: countImage,
 			})
@@ -1401,6 +1448,7 @@ export default class ContentGuideCheck {
 			if (titleStr.length > dvbi.MAX_TITLE_LENGTH)
 				errs.addError({
 					code: `${errCode}-11`,
+					clause: "A177r8 clause 6.10.5",
 					message: `${tva.e_Title.elementize()} length exceeds ${dvbi.MAX_TITLE_LENGTH} characters`,
 					fragment: Title,
 					description: "refer clause 6.10.5 in A177",
@@ -1410,6 +1458,7 @@ export default class ContentGuideCheck {
 					if (mainTitles.find((e) => e.lang == titleLang))
 						errs.addError({
 							code: `${errCode}-12`,
+							clause: "A177r8 clause 6.10.5",
 							message: `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_MAIN.quote()}`,
 						})
 					else mainTitles.push({ lang: titleLang, elem: Title })
@@ -1419,12 +1468,14 @@ export default class ContentGuideCheck {
 						if (secondaryTitles.find((e) => e.lang == titleLang))
 							errs.addError({
 								code: `${errCode}-13`,
+								clause: "A177r8 clause 6.10.5",
 								message: `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()}`,
 							})
 						else secondaryTitles.push({ lang: titleLang, elem: Title })
 					} else
 						errs.addError({
 							code: `${errCode}-14`,
+							clause: "A177r8 clause 6.10.5",
 							message: `${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} is not permitted for this ${BasicDescription.name.elementize()}`,
 							fragment: Title,
 						})
@@ -1432,6 +1483,7 @@ export default class ContentGuideCheck {
 				default:
 					errs.addError({
 						code: `${errCode}-15`,
+						clause: "A177r8 clause 6.10.5",
 						message: `${tva.a_type.attribute()} must be ${mpeg7.TITLE_TYPE_MAIN.quote()} or ${mpeg7.TITLE_TYPE_SECONDARY.quote()} for ${tva.e_Title.elementize()}`,
 						fragment: Title,
 						description: "refer to the relevant subsection of clause 6.10.5 in A177",
@@ -1444,6 +1496,7 @@ export default class ContentGuideCheck {
 				const tLoc = title.lang != DEFAULT_LANGUAGE ? ` for @xml:${tva.a_lang}=${title.lang.quote()}` : ""
 				errs.addError({
 					code: `${errCode}-16`,
+					clause: "A177r8 clause 6.10.5",
 					message: `${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} specified without ${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_MAIN.quote()}${tLoc}`,
 					fragment: title.elem,
 				})
@@ -1467,6 +1520,7 @@ export default class ContentGuideCheck {
 			if (!release.hasChild(tva.e_ReleaseDate) && !release.hasChild(tva.e_ReleaseLocation)) {
 				errs.addError({
 					code: `${errCode}-11`,
+					clause: "A177r8 clause 6.10.5",
 					type: WARNING,
 					message: `${tva.e_ReleaseDate.elementize()} and/or ${tva.e_ReleaseLocation.elementize()} should be specified`,
 					fragment: release,
@@ -1478,6 +1532,7 @@ export default class ContentGuideCheck {
 				if (DuplicatedValue(locations, ReleaseLocation))
 					errs.addError({
 						code: `${errCode}-21`,
+						clause: "A177r8 clause 6.10.5",
 						type: WARNING,
 						message:
 							ReleaseLocation == defaultLocation
@@ -1783,6 +1838,7 @@ export default class ContentGuideCheck {
 			if (programCRIDs.DuplicateValue(programCRID))
 				errs.addError({
 					code: "PI012",
+					clause: "A177r8 clause 6.10.4, table 41",
 					message: `${tva.a_programId.attribute(ProgramInformation.name)}=${programCRID.quote()} is already used`,
 					line: ProgramInformation.line,
 				})
@@ -1820,7 +1876,7 @@ export default class ContentGuideCheck {
 							message: `${tva.e_OtherIdentifier.elementize()} is not permitted in this request type`,
 							fragment: child,
 							description: `The ${tva.e_OtherIdentifier.elementize()} element shall not be present in More Episodes responses.`,
-							clause: "A177 table 41",
+							clause: "A177r8 clause 6.10.4, table 41",
 						})
 					break
 				case tva.e_EpisodeOf: // <ProgramInformation><EpisodeOf>
@@ -1831,6 +1887,7 @@ export default class ContentGuideCheck {
 						if (groupCRIDs && !groupCRIDs.has(foundCRID))
 							errs.addError({
 								code: "PI032",
+								clause: "A177r8 clause 6.10.4, table 41",
 								message: `${tva.a_crid.attribute(
 									`${ProgramInformation.name}.${tva.e_EpisodeOf}`
 								)}=${foundCRID.quote()} is not a defined Group CRID for ${tva.e_EpisodeOf.elementize()}`,
@@ -1860,7 +1917,7 @@ export default class ContentGuideCheck {
 							message: `${attribute(`xsi:${tva.a_type}`)} must be ${tva.t_MemberOfType.quote()} for ${ProgramInformation.name}.${tva.e_MemberOf}`,
 							fragment: child,
 							description: "The @xsi:type attribute shall always be set to MemberOfType.",
-							clause: "A177 table 41",
+							clause: "A177r8 clause 6.10.4, table 41",
 						})
 					// <ProgramInformation><MemberOf>@crid
 					foundCRID = child_crid
@@ -1868,6 +1925,7 @@ export default class ContentGuideCheck {
 						if (groupCRIDs && !groupCRIDs.has(foundCRID))
 							errs.addError({
 								code: "PI044",
+								clause: "A177r8 clause 6.10.4, table 41",
 								message: `${tva.a_crid.attribute(
 									`${ProgramInformation.name}.${tva.e_MemberOf}`
 								)}=${foundCRID.quote()} is not a defined Group CRID for ${tva.e_MemberOf.elementize()}`,
@@ -1889,6 +1947,7 @@ export default class ContentGuideCheck {
 						if (indexes.DuplicateValue(indexInCRID))
 							errs.addError({
 								code: "PI046",
+								clause: "A177r8 clause 6.10.4, table 41",
 								message: `${tva.a_index.attribute(tva.e_MemberOf)}=${index} is in use by another ${ProgramInformation.name} element`,
 								fragment: child,
 							})
@@ -2008,7 +2067,7 @@ export default class ContentGuideCheck {
 							message: `the value of ${tva.a_ordered.attribute()} must be "true" when specified`,
 							line: GroupInformation.line,
 							key: keys.k_InvalidValue,
-							clause: "A177 table 63",
+							clause: "A177r8 clause 6.10.17.2, table 63",
 							description: "This shall always be set to true.",
 						})
 					this.#traverseNextPage(GroupInformation, CG_REQUEST_BS_CATEGORIES, "Box Set Categories", errs, options)
@@ -2049,7 +2108,7 @@ export default class ContentGuideCheck {
 							message: `the value of ${tva.a_ordered.attribute()} must be "true" when specified`,
 							line: GroupInformation.line,
 							key: keys.k_InvalidValue,
-							clause: "A177 table 63",
+							clause: "A177r8 clause 6.10.17.2, table 63",
 							description: "This shall always be set to true.",
 						})
 					this.#traverseNextPage(GroupInformation, CG_REQUEST_BS_LISTS, "Box Set Lists", errs, options)
@@ -2099,6 +2158,7 @@ export default class ContentGuideCheck {
 				if (member && member != tva.t_MemberOfType)
 					errs.addError({
 						code: "GIB042",
+						clause: "A177r8 clause 6.10.17.2, table 63",
 						message: `${GroupInformation.name}.${tva.e_MemberOf}@xsi:${tva.a_type} is invalid (${member.quote()})`,
 						fragment: MemberOf,
 						key: keys.k_InvalidValue,
@@ -2109,6 +2169,7 @@ export default class ContentGuideCheck {
 					if (indexes && index >= 0 && DuplicatedValue(indexes, index))
 						errs.addError({
 							code: "GI043",
+							clause: "A177r8 clause 6.10.17.2, table 63",
 							message: `duplicated ${tva.a_index.attribute(`${GroupInformation.name}.${tva.e_MemberOf}`)} values (${index})`,
 							fragment: MemberOf,
 							key: keys.k_DuplicateValue,
@@ -2118,12 +2179,14 @@ export default class ContentGuideCheck {
 				if (crid && crid != categoryCRID)
 					errs.addError({
 						code: "GIB045",
+						clause: "A177r8 clause 6.10.17.2, table 63",
 						message: `${tva.a_crid.attribute(`${GroupInformation.name}.${tva.e_MemberOf}`)} (${crid}) does not match the ${CATEGORY_GROUP_NAME} crid (${categoryCRID})`,
 						fragment: MemberOf,
 					})
 			} else
 				errs.addError({
 					code: "GIB046",
+					clause: "A177r8 clause 6.10.17.2, table 63",
 					message: `${GroupInformation.name} requires a ${tva.e_MemberOf.elementize()} element referring to the ${CATEGORY_GROUP_NAME} (${categoryCRID})`,
 					line: GroupInformation.line,
 					key: keys.k_MissingElement,
@@ -2154,6 +2217,7 @@ export default class ContentGuideCheck {
 			if (![dvbi.CRID_NOW, dvbi.CRID_LATER, dvbi.CRID_EARLIER].includes(groupId))
 				errs.addError({
 					code: "GIS011",
+					clause: "A177r8 clause 6.10.17.3, table 64",
 					message: `${tva.a_groupId.attribute(GroupInformation.name)} value ${groupId.quote()} is not valid for this request type`,
 					line: GroupInformation.line,
 				})
@@ -2163,6 +2227,7 @@ export default class ContentGuideCheck {
 			if (!GroupInformation.attrAnyNs(tva.a_numOfItems))
 				errs.addError({
 					code: "GIS015",
+					clause: "A177r8 clause 6.10.17.3, table 64",
 					message: `${tva.a_numOfItems.attribute(GroupInformation.name)} is required for this request type`,
 					line: GroupInformation.line,
 				})
@@ -2193,6 +2258,7 @@ export default class ContentGuideCheck {
 		if (categoryGroup)
 			errs.addError({
 				code: "GIM001",
+				clause: "A177r8 clause 6.10.17.4, table 65",
 				message: `${CATEGORY_GROUP_NAME} should not be specified for this request type`,
 				line: GroupInformation.line,
 			})
@@ -2220,6 +2286,7 @@ export default class ContentGuideCheck {
 			if (GroupType_type && GroupType_type != tva.t_ProgramGroupTypeType)
 				errs.addError({
 					code: "GIM012",
+					clause: "A177r8 clause 6.10.17.4, table 65",
 					message: `${tva.e_GroupType}@xsi:${tva.a_type} must be ${tva.t_ProgramGroupTypeType.quote()}`,
 					fragment: GroupType,
 				})
@@ -2227,12 +2294,14 @@ export default class ContentGuideCheck {
 			if (GroupTYpe_value && GroupTYpe_value != tva.v_otherCollection)
 				errs.addError({
 					code: "GIM013",
+					clause: "A177r8 clause 6.10.17.4, table 65",
 					message: `${tva.a_value.attribute(tva.e_GroupType)} must be ${tva.v_otherCollection.quote()}`,
 					fragment: GroupType,
 				})
 		} else
 			errs.addError({
 				code: "GIM014",
+				clause: "A177r8 clause 6.10.17.4, table 65",
 				message: `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}`,
 				line: GroupInformation.line,
 			})
@@ -2274,7 +2343,7 @@ export default class ContentGuideCheck {
 	 * Only the outermost document is checked: the validator builds the URLs of the documents it traverses into itself, and a
 	 * next page is the server's own link
 	 *
-	 * - NowNext: now_next=true, and no start or end (A177r8 clause 6.5.2.3)
+	 * - NowNext: now_next=true, and no start or end (A177r8 clause 6.5.3.1)
 	 * - Window: now_next=window
 	 * - Time: start and end, and no now_next (6.5.2.2)
 	 * - ProgInfo, MoreEpisodes: pid (6.5.3, 6.5.4)
@@ -2393,7 +2462,7 @@ export default class ContentGuideCheck {
 								"REQ003",
 								`${tva.a_serviceIDRef.attribute(tva.e_Schedule)} ${ref.quote()} is not the service requested (sid=${sid})`,
 								Schedule.line,
-								"A177r8bis clause 6.5.2.2, 6.5.3",
+								"A177r8 clause 6.5.2.2, 6.5.3",
 								"The schedule of a request is for the single service of its sid parameter"
 							)
 					})
@@ -2410,7 +2479,7 @@ export default class ContentGuideCheck {
 								"REQ006",
 								`${tva.a_programId.attribute(tva.e_ProgramInformation)} ${programId.quote()} is not the programme requested (pid=${pid})`,
 								ProgramInformation.line,
-								"A177r8bis clause 6.6.2",
+								"A177r8 clause 6.6.2",
 								"The ProgramInformation of a Programme Information response is the programme of its pid parameter"
 							)
 					})
@@ -2430,7 +2499,7 @@ export default class ContentGuideCheck {
 						"REQ007",
 						`the ${lists ? "parent group" : "Results Group"} ${tva.a_groupId.attribute(tva.e_GroupInformation)} ${parentId.quote()} is not the ${lists ? "Box Set category" : "Box Set"} requested (groupId=${groupId})`,
 						parent.line,
-						lists ? "A177r8bis clause 6.8.3.2, 6.8.3.3" : "A177r8bis clause 6.8.4.2, 6.8.4.3",
+						lists ? "A177r8 clause 6.8.3.2, 6.8.3.3" : "A177r8 clause 6.8.4.2, 6.8.4.3",
 						lists
 							? "The parent group of a Box Set Lists response represents the category of its groupId parameter"
 							: "The Results Group of a Box Set Contents response represents the whole Box Set of its groupId parameter"
@@ -2447,7 +2516,7 @@ export default class ContentGuideCheck {
 										"REQ008",
 										`the Box Set ${(GroupInformation.attrAnyNsValueOr(tva.a_groupId) ?? "").quote()} is for the service ${ref.quote()}, which is not one of those requested (sid[]=${sids.join(", ")})`,
 										GroupInformation.line,
-										"A177r8bis clause 6.8.3.2",
+										"A177r8 clause 6.8.3.2",
 										"Box Sets shall be filtered by the Content Guide Server based on the service identifiers provided in the query"
 									)
 							})
@@ -2462,7 +2531,7 @@ export default class ContentGuideCheck {
 								"REQ009",
 								`${excluded.elementize()} is not a result of the request, which has type=${type}`,
 								location.line,
-								"A177r8bis clause 6.8.4.2",
+								"A177r8 clause 6.8.4.2",
 								"type=ondemand filters the results to OnDemandProgram, and type=linear to BroadcastEvent"
 							)
 						)
@@ -2512,14 +2581,14 @@ export default class ContentGuideCheck {
 
 	/**
 	 * the events of a timestamp filtered schedule against the start and end of its request (REQ004), and for the outermost
-	 * document, the start and end against the limits of A177r8bis clause 6.5.2.1 (REQ005)
+	 * document, the start and end against the limits of A177r8 clause 6.5.2.1 (REQ005)
 	 */
 	/* private */ #checkScheduleWindow(
 		schedules: XmlElement[],
 		params: URLSearchParams,
 		report: (code: string, message: string, line: number | undefined, clause: string, description: string, type?: string) => void
 	): void {
-		const CLAUSE = "A177r8bis clause 6.5.2.1"
+		const CLAUSE = "A177r8 clause 6.5.2.1"
 		const unixtime = (name: string) => {
 			const value = params.get(name)
 			return value != null && /^\d+$/.test(value) ? Number(value) : undefined
@@ -2674,7 +2743,7 @@ export default class ContentGuideCheck {
 				message: `this page has no ${kind}, although the "next" pagination link of the page before it refers to it: that page is the last page, and should not have "next" and "last" links`,
 				line: ProgramDescription.line,
 				key: "pagination",
-				clause: "A177 clause 6.9",
+				clause: "A177r8 clause 6.9",
 				description: `the "Next" and "Last" pagination links shall be omitted from the last page, and their presence is used to determine whether there are further pages of results`,
 			})
 	}
@@ -2755,6 +2824,7 @@ export default class ContentGuideCheck {
 			if (!GroupType_type || GroupType_type != tva.t_ProgramGroupTypeType)
 				errs.addError({
 					code: "GI011",
+					clause: "A177r8 clause 6.10.17",
 					message: `${tva.e_GroupType}@xsi:${tva.a_type}=${tva.t_ProgramGroupTypeType.quote()} is required`,
 					fragment: GroupType,
 				})
@@ -2762,12 +2832,14 @@ export default class ContentGuideCheck {
 			if (!GroupType_value || GroupType_value != tva.v_otherCollection)
 				errs.addError({
 					code: "GI022",
+					clause: "A177r8 clause 6.10.17",
 					message: `${tva.a_value.attribute(tva.e_GroupType)}=${tva.v_otherCollection.quote()} is required`,
 					fragment: GroupType,
 				})
 		} else
 			errs.addError({
 				code: "GI014",
+				clause: "A177r8 clause 6.10.17",
 				message: `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}`,
 				line: GroupInformation.line,
 			})
@@ -2820,6 +2892,7 @@ export default class ContentGuideCheck {
 					if (categoryGroup)
 						errs.addError({
 							code: "GI111",
+							clause: "A177r8 clause 6.8.2.3, 6.8.3.3",
 							message: `only a single ${CATEGORY_GROUP_NAME} can be present in ${tva.e_GroupInformationTable.elementize()}`,
 							line: GroupInformation.line,
 						})
@@ -2829,6 +2902,7 @@ export default class ContentGuideCheck {
 			if (!categoryGroup)
 				errs.addError({
 					code: "GI112",
+					clause: "A177r8 clause 6.8.2.3, 6.8.3.3",
 					message: `a ${CATEGORY_GROUP_NAME} must be specified in ${tva.e_GroupInformationTable.elementize()} for this request type`,
 					line: GroupInformationTable.line,
 				})
@@ -2846,6 +2920,7 @@ export default class ContentGuideCheck {
 			if (requestType != CG_REQUEST_BS_CONTENTS && numOfItems != giCount)
 				errs.addError({
 					code: "GI113",
+					clause: "A177r8 clause 6.8.2.3, 6.8.3.3",
 					message: `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} specified in ${CATEGORY_GROUP_NAME} (${numOfItems}) does match the number of items (${giCount})`,
 					line: cg.line,
 					key: "mismatch count",
@@ -2856,6 +2931,7 @@ export default class ContentGuideCheck {
 		if (requestType == CG_REQUEST_MORE_EPISODES && giCount > 1)
 			errs.addError({
 				code: "GI114",
+				clause: "A177r8 clause 6.7.3",
 				message: `only one ${tva.e_GroupInformation.elementize()} element is premitted for this request type`,
 				line: GroupInformationTable.line,
 			})
@@ -2910,6 +2986,7 @@ export default class ContentGuideCheck {
 				if (contentsGroup)
 					errs.addError({
 						code: "GIC112",
+						clause: "A177r8 clause 6.8.4.3",
 						message: `only a single Contents group (a ${tva.e_GroupInformation} without a ${tva.e_MemberOf} child element) can be present in ${tva.e_GroupInformationTable.elementize()}`,
 						line: GroupInformation.line,
 						key: ERROR_KEY,
@@ -2921,6 +2998,7 @@ export default class ContentGuideCheck {
 		if (!contentsGroup)
 			errs.addError({
 				code: "GIC115",
+				clause: "A177r8 clause 6.8.4.3",
 				message: `a Contents group (a ${tva.e_GroupInformation} element without a ${tva.e_MemberOf} child element) must be specified in ${tva.e_GroupInformationTable.elementize()} for this request type`,
 				line: GroupInformationTable.line,
 				key: ERROR_KEY,
@@ -2938,7 +3016,7 @@ export default class ContentGuideCheck {
 
 		// the format of the request (issue #162): known from the URL the document was requested with, the default
 		// (paginated) when it has no format, and unknown for a document without a URL
-		const CLAUSE = "A177r8bis clause 6.8.4.2, 6.8.4.3"
+		const CLAUSE = "A177r8 clause 6.8.4.2, 6.8.4.3"
 		const format = options?.boxSetFormat
 		const groups: XmlElement[] = []
 		GroupInformationTable.forEachNamedChildElement(tva.e_GroupInformation, (GroupInformation) => groups.push(GroupInformation))
@@ -3027,12 +3105,14 @@ export default class ContentGuideCheck {
 			if (numOfItems <= 0)
 				errs.addError({
 					code: "VNN101",
+					clause: "A177r8 clause 6.5.4.4",
 					message: `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be > 0 for ${grp.quote()}`,
 					line: element.line,
 				})
 			if (numOfItems > numAllowed)
 				errs.addError({
 					code: "VNN102",
+					clause: "A177r8 clause 6.5.4.4",
 					message: `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be <= ${numAllowed} for ${grp.quote()}`,
 					line: element.line,
 				})
@@ -3063,12 +3143,14 @@ export default class ContentGuideCheck {
 				if (groupCRIDsFound.DuplicateValue(GroupInformation_groupId))
 					errs.addError({
 						code: "VNN001",
+						clause: "A177r8 clause 6.5.4.4",
 						message: `only a single ${GroupInformation_groupId.quote()} structural CRID is premitted in this request`,
 						line: GroupInformation.line,
 					})
 			} else
 				errs.addError({
 					code: "VNN002",
+					clause: "A177r8 clause 6.5.4.4",
 					message: `${tva.e_GroupInformation.elementize()} for ${GroupInformation_groupId.quote()} is not permitted for this request type`,
 					line: GroupInformation.line,
 				})
@@ -3090,6 +3172,7 @@ export default class ContentGuideCheck {
 		if (!GroupInformationTable) {
 			errs.addError({
 				code: "NN001",
+				clause: "A177r8 clause 6.5.4.4",
 				message: `${tva.e_GroupInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}`,
 				line: ProgramDescription.line,
 			})
@@ -3181,6 +3264,7 @@ export default class ContentGuideCheck {
 					if (AudioCodecCS.count() && !AudioCodecCS.isLeaf(Coding_val))
 						errs.addError({
 							code: "AV007",
+							clause: "A177r8 clause 6.10.10, table 56",
 							message: CStermUsage(Coding_val, `${tva.e_AudioAttributes}.${tva.e_Coding}`, true),
 							fragment: Coding,
 						})
@@ -3196,6 +3280,7 @@ export default class ContentGuideCheck {
 					if (!isValidAudioMixType(MixType_href))
 						errs.addError({
 							code: "AV012",
+							clause: "A177r8 clause 6.10.10, table 56",
 							message: `${tva.e_AudioAttributes}.${tva.e_MixType} is not valid`,
 							fragment: MixType,
 						})
@@ -3215,7 +3300,7 @@ export default class ContentGuideCheck {
 							message: `${tva.a_purpose.attribute(tva.e_AudioLanguage)} is not valid`,
 							fragment: AudioLanguage,
 							key: "audio purpose",
-							clause: "A177 Table 67 (clause 6.11.3)",
+							clause: "A177r8 clause 6.11.3, table 67",
 							description: `The allowed set of values for ${tva.a_purpose.attribute(tva.e_AudioLanguage)} was reduced wih the introduction of ${tva.e_AccessibilityAttributes.elementize()} in A177r${slVersions.r6}`,
 						})
 				}
@@ -3231,6 +3316,7 @@ export default class ContentGuideCheck {
 						const unspecified = "not specified"
 						errs.addError({
 							code: "AV016",
+							clause: "A177r8 clause 6.10.10, table 56",
 							message: `${tva.e_AudioAttributes.elementize()} with ${tva.e_Coding} ${Coding_val ? Coding_val.quote() : unspecified}, ${tva.e_MixType} ${MixType_href ? MixType_href.quote() : unspecified} and ${tva.e_AudioLanguage} ${audioLang.quote()} (${tva.a_purpose.attribute()} ${AudioLanguage_purpose!.quote()}) is already specified`,
 							fragment: AudioLanguage,
 						})
@@ -3245,6 +3331,7 @@ export default class ContentGuideCheck {
 				if (audioCounts[audioLanguage].length > 2)
 					errs.addError({
 						code: "AV020",
+						clause: "A177r8 clause 6.10.10, table 56",
 						message: `more than 2 ${tva.e_AudioAttributes.elementize()} elements for language ${audioLanguage.quote()}`,
 						multiElementError: audioCounts[audioLanguage],
 					})
@@ -3279,6 +3366,7 @@ export default class ContentGuideCheck {
 				if (codingHref && ![dvbi.DVB_BITMAP_SUBTITLES, dvbi.DVB_CHARACTER_SUBTITLES, dvbi.EBU_TT_D].includes(codingHref))
 					errs.addError({
 						code: "AV042",
+						clause: "A177r8 clause 6.10.9, table 55",
 						message: `${tva.a_href.attribute(`${tva.e_CaptioningAttributes}.${tva.e_Coding}`)} is not valid - should be DVB (bitmap or character) or EBU TT-D`,
 						fragment: Coding,
 					})
@@ -3340,6 +3428,7 @@ export default class ContentGuideCheck {
 				if (!isRestartLink(HowRelated_href)) {
 					errs.addError({
 						code: "RR003",
+						clause: "A177r8 clause 6.5.5.3",
 						message: `invalid ${tva.a_href.attribute(tva.e_HowRelated)} (${HowRelated_href}) for Restart Application Link`,
 						fragment: HowRelated,
 					})
@@ -3407,6 +3496,7 @@ export default class ContentGuideCheck {
 			if (GenreType != tva.GENRE_TYPE_OTHER)
 				errs.addError({
 					code: `${errCode}-2`,
+					clause: "A177r8 clause 6.10.16, table 62",
 					message: `${tva.a_type.attribute(`${genre.parent!.name}.${genre.name}`)} must contain ${tva.GENRE_TYPE_OTHER.quote()}`,
 					fragment: genre,
 				})
@@ -3470,6 +3560,7 @@ export default class ContentGuideCheck {
 		if (InstanceDescription_serviceInstanceID && InstanceDescription_serviceInstanceID.length == 0)
 			errs.addError({
 				code: "ID009",
+				clause: "A177r8 clause 6.10.16, table 62",
 				message: `${tva.a_serviceInstanceID.attribute()} should not be empty is specified`,
 				line: InstanceDescription.line,
 				key: "empty ID",
@@ -3490,6 +3581,7 @@ export default class ContentGuideCheck {
 				if (g1href && !isAvailability(g1href))
 					errs.addError({
 						code: "ID012",
+						clause: "A177r8 clause 6.10.16, table 62",
 						message: `first ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability indicator`,
 						fragment: Genre1!,
 					})
@@ -3499,6 +3591,7 @@ export default class ContentGuideCheck {
 				if (g2href && !isAvailability(g2href))
 					errs.addError({
 						code: "ID014",
+						clause: "A177r8 clause 6.10.16, table 62",
 						message: `second ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability indicator`,
 						fragment: Genre2!,
 					})
@@ -3507,6 +3600,7 @@ export default class ContentGuideCheck {
 					if ((isMediaAvailability(g1href!) && isMediaAvailability(g2href!)) || (isEPGAvailability(g1href!) && isEPGAvailability(g2href!))) {
 						errs.addError({
 							code: "ID015-1",
+							clause: "A177r8 clause 6.10.16, table 62",
 							message: `${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} elements must indicate different availabilities`,
 							fragments: [Genre1, Genre2],
 						})
@@ -3527,12 +3621,14 @@ export default class ContentGuideCheck {
 							if (Genre_type && Genre_type != tva.GENRE_TYPE_OTHER)
 								errs.addError({
 									code: "ID018",
+									clause: "A177r8 clause 6.10.16, table 62",
 									message: `${tva.a_type.attribute(Genre.name)} must be ${tva.GENRE_TYPE_OTHER.quote()}`,
 									fragment: Genre,
 								})
 						} else
 							errs.addError({
 								code: "ID017",
+								clause: "A177r8 clause 6.10.16, table 62",
 								message: `${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a restart link indicator`,
 								line: InstanceDescription.line,
 							})
@@ -3557,6 +3653,7 @@ export default class ContentGuideCheck {
 			if (SignLanguage.content != "sgn" && !this.#knownLanguages.isKnownSignLanguage(SignLanguage.content))
 				errs.addError({
 					code: "ID033",
+					clause: "A177r8 clause 6.10.16, table 62",
 					message: `invalid ${tva.e_SignLanguage.elementize()} ${SignLanguage.content.quote()} in ${InstanceDescription.name.elementize()}`,
 					fragment: SignLanguage,
 				})
@@ -3594,6 +3691,7 @@ export default class ContentGuideCheck {
 					if (!isCRIDURI(OtherIdentifier.content))
 						errs.addError({
 							code: "ID051",
+							clause: "A177r8 clause 6.10.16, table 62",
 							message: `${tva.e_OtherIdentifier} must be a CRID for ${tva.a_type.attribute()}=${OtherIdentifier_type.quote()}`,
 							fragment: OtherIdentifier,
 						})
@@ -3630,6 +3728,7 @@ export default class ContentGuideCheck {
 		if ((restartGenre && !restartRelatedMaterial) || (restartRelatedMaterial && !restartGenre))
 			errs.addError({
 				code: "ID063",
+				clause: "A177r8 clause 6.5.5.3",
 				message: `both ${tva.e_Genre.elementize()} and ${tva.e_RelatedMaterial.elementize()} are required together for ${VerifyType}`,
 				multiElementError: [restartGenre, restartRelatedMaterial],
 			})
@@ -3650,6 +3749,7 @@ export default class ContentGuideCheck {
 		if (!node.attrAnyNs(tva.a_contentType)) {
 			errs.addError({
 				code: `${errCode}-1`,
+				clause: "A177r8 clause 6.10.8",
 				message: `${tva.a_contentType.attribute()} attribute is required when signalling a player in ${node.name.elementize()}`,
 				key: `missing ${tva.a_contentType.attribute()}`,
 				fragment: node,
@@ -3664,6 +3764,7 @@ export default class ContentGuideCheck {
 					if (!isHTTPURL(node.content))
 						errs.addError({
 							code: `${errCode}-2`,
+							clause: "A177r8 clause 6.10.8",
 							message: `${node.name.elementize()}=${node.content.quote()} is not a valid HTTP or HTTP URL`,
 							key: keys.k_InvalidURL,
 							fragment: node,
@@ -3680,6 +3781,7 @@ export default class ContentGuideCheck {
 		} else
 			errs.addError({
 				code: `${errCode}-4`,
+				clause: "A177r8 clause 6.10.8",
 				message: `${tva.a_contentType.attribute(node.name)}=${node_contentType.quote()} is not valid for a player`,
 				fragment: node,
 				key: `invalid ${tva.a_contentType}`,
@@ -3781,6 +3883,7 @@ export default class ContentGuideCheck {
 				if (!isCRIDURI(programCRID))
 					errs.addError({
 						code: "OD010",
+						clause: "A177r8 clause 6.10.8",
 						message: `${tva.a_crid.attribute(`${OnDemandProgram.name}.${tva.e_Program}`)} is not a CRID URI`,
 						line: Program.line,
 					})
@@ -3788,6 +3891,7 @@ export default class ContentGuideCheck {
 					if (!programCRIDs.has(programCRID))
 						errs.addError({
 							code: "OD011",
+							clause: "A177r8 clause 6.10.8",
 							message: `${tva.a_crid.attribute(
 								`${OnDemandProgram.name}.${tva.e_Program}`
 							)}=${programCRID.quote()} does not refer to a program in the ${tva.e_ProgramInformationTable.elementize()}`,
@@ -3839,6 +3943,7 @@ export default class ContentGuideCheck {
 				if (Temporal.Instant.compare(fr, to) == 1)
 					errs.addError({
 						code: "OD062",
+						clause: "A177r8 clause 6.10.8",
 						message: `${tva.e_StartOfAvailability.elementize()} must be earlier than ${tva.e_EndOfAvailability.elementize()}`,
 						multiElementError: [soa, eoa],
 						key: "bad timing",
@@ -3860,6 +3965,7 @@ export default class ContentGuideCheck {
 			if (DeliveryMode && DeliveryMode.content != tva.DELIVERY_MODE_STREAMING)
 				errs.addError({
 					code: "OD070",
+					clause: "A177r8 clause 6.10.8.2, table 52",
 					message: `${OnDemandProgram.name}.${tva.e_DeliveryMode} must be ${tva.DELIVERY_MODE_STREAMING.quote()}`,
 					fragment: DeliveryMode,
 				})
@@ -3891,6 +3997,7 @@ export default class ContentGuideCheck {
 		if (!parameterCheck("ValidateEvent", Event, [tva.e_BroadcastEvent, tva.e_ScheduleEvent], errs, "VE000")) return
 
 		const prefix = Event.name == tva.e_BroadcastEvent ? "BE" : "SE"
+		const eventClause = prefix == "BE" ? "A177r8 clause 6.10.18, table 65a" : "A177r8 clause 6.10.7, table 51"
 		const startSchedule = Schedule ? Schedule.attrAnyNs(tva.a_start) : null,
 			endSchedule = Schedule ? Schedule.attrAnyNs(tva.a_end) : null
 
@@ -3923,6 +4030,7 @@ export default class ContentGuideCheck {
 			if (start_schedule_period && end_schedule_period && Temporal.Instant.compare(start_schedule_period, end_schedule_period) == 1)
 				errs.addError({
 					code: `${prefix}005`,
+					clause: eventClause,
 					message: `${tva.a_end.attribute(tva.e_Schedule)} is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
 					fragment: Schedule!,
 				})
@@ -3930,6 +4038,7 @@ export default class ContentGuideCheck {
 			const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
 			errs.addError({
 				code: `${prefix}006`,
+				clause: eventClause,
 				message: `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, mesage="${err_message}"`,
 				fragment: Schedule!,
 			})
@@ -3938,12 +4047,14 @@ export default class ContentGuideCheck {
 			if (start_schedule_period && end_schedule_period && Temporal.Instant.compare(start_schedule_period, end_schedule_period) == 1)
 				errs.addError({
 					code: `${prefix}005`,
+					clause: eventClause,
 					message: `${tva.a_end.attribute(tva.e_Schedule)} is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
 					fragment: Schedule!,
 				})
 		} catch (err) {
 			errs.addError({
 				code: `${prefix}006`,
+				clause: eventClause,
 				message: `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, error="${err}"`,
 				fragment: Schedule!,
 			})
@@ -3999,6 +4110,7 @@ export default class ContentGuideCheck {
 				if (!programCRIDs.has(ProgramCRID))
 					errs.addError({
 						code: `${prefix}012`,
+						clause: eventClause,
 						message: `${tva.a_crid.attribute(tva.e_Program)}=${ProgramCRID.quote()} does not refer to a program in the ${tva.e_ProgramInformationTable.elementize()}`,
 						fragment: Program,
 					})
@@ -4013,6 +4125,7 @@ export default class ContentGuideCheck {
 			if (!isDVBLocator(ProgramURL.content))
 				errs.addError({
 					code: `${prefix}021`,
+					clause: eventClause,
 					message: `${Event.name}.${tva.e_ProgramURL} (${ProgramURL.content}) is not a valid DVB locator`,
 					fragment: ProgramURL,
 				})
@@ -4027,6 +4140,7 @@ export default class ContentGuideCheck {
 			if (DuplicatedValue(serviceIDs, instanceServiceID))
 				errs.addError({
 					code: instanceServiceID == "dflt" ? `${prefix}031` : `${prefix}032`,
+					clause: eventClause,
 					line: thisInstanceDescription.line,
 					message: instanceServiceID == "dflt" ? "Default instance description is already specified" : `Instance description for ${instanceServiceID} is already specified`,
 					key: "duplicate instance",
@@ -4052,12 +4166,14 @@ export default class ContentGuideCheck {
 				if (start_schedule_period && PublishedStartTime && Temporal.Instant.compare(PublishedStartTime, start_schedule_period) == -1)
 					errs.addError({
 						code: `${prefix}041`,
+						clause: eventClause,
 						message: `${tva.e_PublishedStartTime.elementize()} (${PublishedStartTime.toString()}) is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
 						multiElementError: [Schedule, pstElem],
 					})
 				if (end_schedule_period && PublishedStartTime && Temporal.Instant.compare(PublishedStartTime, end_schedule_period) == 1)
 					errs.addError({
 						code: `${prefix}042`,
+						clause: eventClause,
 						message: `${tva.e_PublishedStartTime.elementize()} (${PublishedStartTime.toString()}) is after ${tva.a_end.attribute(tva.e_Schedule)}`,
 						multiElementError: [Schedule, pstElem],
 					})
@@ -4085,6 +4201,7 @@ export default class ContentGuideCheck {
 						)
 							errs.addError({
 								code: `${prefix}043`,
+								clause: eventClause,
 								message: `${tva.e_PublishedStartTime}+${tva.e_PublishedDuration} of event is after ${tva.a_end.attribute(tva.e_Schedule)}`,
 								multiElementError: [Schedule, pdElem],
 							})
@@ -4101,6 +4218,7 @@ export default class ContentGuideCheck {
 			} else
 				errs.addError({
 					code: `${prefix}049`,
+					clause: eventClause,
 					message: `${tva.e_PublishedStartTime.elementize()} is not expressed in UTC format (${pstElem.content})`,
 					fragment: pstElem,
 				})
@@ -4111,6 +4229,7 @@ export default class ContentGuideCheck {
 		if (astElem && !isUTCDateTime(astElem.content))
 			errs.addError({
 				code: `${prefix}051`,
+				clause: eventClause,
 				message: `${tva.e_ActualStartTime.elementize()} is not expressed in UTC format (${astElem.content})`,
 				fragment: astElem,
 			})
@@ -4214,6 +4333,7 @@ export default class ContentGuideCheck {
 			if (Temporal.Instant.compare(fr, to) == 1)
 				errs.addError({
 					code: "VS012",
+					clause: "A177r8 clause 6.10.6, table 50",
 					message: `${tva.a_start.attribute(Schedule.name)} must be earlier than ${tva.a_end.attribute()}`,
 					fragment: Schedule,
 				})
@@ -4288,6 +4408,7 @@ export default class ContentGuideCheck {
 			if (ProgramLocationTable.hasChild(tva.e_Schedule) && ProgramLocationTable.hasChild(tva.e_BroadcastEvent))
 				errs.addError({
 					code: "PT015",
+					clause: "A177r8 clause 6.6.2",
 					message: `The ${tva.e_ProgramLocationTable.elementize()} may not contain both ${tva.e_Schedule.elementize()} and ${tva.e_BroadcastEvent.elementize()} elements`,
 					line: ProgramLocationTable.line,
 					key: "mixed schedule and broadcast events",
@@ -4341,6 +4462,7 @@ export default class ContentGuideCheck {
 			if (cntODP > 1 || cntSE != 0)
 				errs.addError({
 					code: "PLT023",
+					clause: "A177r8 clause 6.6.2",
 					message: `The ${tva.e_ProgramLocationTable.elementize()} may only contain a single OnDemandProgram element representing the current On Demand availability of this programme`,
 				})
 		}
@@ -4538,7 +4660,7 @@ export default class ContentGuideCheck {
 				)
 					errs.errorDescription({
 						code: "CG081",
-						clause: "A177 clause 6.8.4.3",
+						clause: "A177r8 clause 6.8.4.3",
 						description: `the required child elements of ${tva.e_ProgramDescription.elementize()} for Box Set Contents need to be provied`,
 					})
 				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options, o)
