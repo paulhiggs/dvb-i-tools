@@ -54,7 +54,7 @@ export type ErrorType = {
 
 export type ErrorDescriptionType = {
 	code: string
-	description: string
+	description?: string // a finding may give only its clause
 	clause?: string
 	url?: string // where the clause can be read
 }
@@ -365,7 +365,7 @@ export default class ErrorList {
 	 * @param {string | XmlElement} e.fragment    (optional) The XML fragment (or node in the XML document) triggering the error
 	 * @param {number}              e.line        (optional) the line number of the element in the XML document that triggered the error
 	 * @param {string}              e.description (optional) a description of the error
-	 * @param {string}              e.clause      (optional) the specification clause/section that is violated (only used with @e.description is provided)
+	 * @param {string}              e.clause      (optional) the specification clause/section that is violated
 	 */
 	addError(e: ReportedErrorType) {
 		const _INVALID_CALL = "invalid addError call"
@@ -464,9 +464,10 @@ export default class ErrorList {
 		}
 		if (e.description) this.errorDescription({ code: e.code, description: e.description, clause: e.clause })
 		else if (!this.codeCounts) {
-			// a finding without a description has the one of the market of the validation, if it gives one (#139)
+			// a finding without a description has the one of the market of the validation, if it gives one (#139), else only its clause (#242)
 			const finding = marketFindingOf(e.code)
 			if (finding) this.errorDescription({ code: e.code, ...finding })
+			else if (e.clause) this.errorDescription({ code: e.code, clause: e.clause })
 		}
 	}
 
@@ -537,15 +538,25 @@ export default class ErrorList {
 	 * built up descriptive information on the errors found in the analysis
 	 *
 	 * @param {string}  e.code         Error code, should be the same as @e.code passed to addError
-	 * @param {string}  e.description  A long form description of the stated error code
-	 * @param {string}  e.clause      (optional) the specification clause/section that is violated (only used with @e.description is provided)
+	 * @param {string}  e.description  (optional) A long form description of the stated error code
+	 * @param {string}  e.clause      (optional) the specification clause/section that is violated. A code reported with different clauses lists each of them
 	 * @param {string}  e.url          (optional) where the clause can be read
 	 */
 	errorDescription(e: ErrorDescriptionType) {
-		if (this.codeCounts || !e.code || !e.description) return
+		if (this.codeCounts || !e.code || !(e.description || e.clause)) return
 		const found = this.errorDescriptions.find((element) => e.code == element.code)
-		if (found) {
-			if (found.description.indexOf(e.description) == -1) found.description += `\n${e.description}`
-		} else this.errorDescriptions.push(e)
+		if (!found) {
+			this.errorDescriptions.push({ ...e })
+			return
+		}
+		if (e.description) {
+			if (!found.description) found.description = e.description
+			else if (found.description.indexOf(e.description) == -1) found.description += `\n${e.description}`
+		}
+		// the clause of a market's finding goes with its link, so is not added to
+		if (e.clause && !found.url) {
+			if (!found.clause) found.clause = e.clause
+			else if (!found.clause.split("; ").includes(e.clause)) found.clause += `; ${e.clause}`
+		}
 	}
 }

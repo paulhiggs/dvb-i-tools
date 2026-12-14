@@ -455,10 +455,11 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 		for (const desc of errs.errorDescriptions) {
 			yield html`<tr><td><span class="chip">${text(desc.code)}</span></td>`
 			// the first line break of the description starts a new line
-			const breakAt = desc.description.indexOf("\n")
-			yield html`<td>${breakAt < 0 ? text(desc.description) : html`${text(desc.description.slice(0, breakAt))}${BR}${text(desc.description.slice(breakAt + 1))}`}`
+			const description = desc.description ?? "",
+				breakAt = description.indexOf("\n")
+			yield html`<td>${breakAt < 0 ? text(description) : html`${text(description.slice(0, breakAt))}${BR}${text(description.slice(breakAt + 1))}`}`
 			if (desc.clause && desc.clause.length)
-				yield html`${BR}<span class="ref">Reference: ${desc.url ? html`<a href="${desc.url}" target="_blank" rel="noopener noreferrer">${desc.clause}</a>` : desc.clause}</span>`
+				yield html`${description ? BR : ""}<span class="ref">Reference: ${desc.url ? html`<a href="${desc.url}" target="_blank" rel="noopener noreferrer">${desc.clause}</a>` : desc.clause}</span>`
 			yield "</td></tr>"
 		}
 		yield `</tbody></table></div>${SECTION_END}`
