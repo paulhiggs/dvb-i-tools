@@ -97,7 +97,7 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						fragment: child,
 						message: `${child.content.quote()} is not a known Standard Version`,
 						key: keys.k_Accessibility,
-						clause: "A177r8 clause 4.5.3.2",
+						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
 					})
 				break
 			case tva.e_RequiredOptionalFeature:
@@ -108,7 +108,7 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						fragment: child,
 						message: `${child.content.quote()} is not a known Optional Feature`,
 						key: keys.k_Accessibility,
-						clause: "A177r8 clause 4.5.3.2",
+						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
 					})
 				break
 		}
