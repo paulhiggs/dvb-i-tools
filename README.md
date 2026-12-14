@@ -657,6 +657,11 @@ The URL of a service list is checked for the DVB-I standard version it signals, 
 - `REQ015` (information) the URL has no version, so a client may handle the service list as compatible with A177r6
 - `REQ016` (warning) the version is not one of table 1c
 
+A service list traversed from a registry response is compared with the `ServiceListOffering` it was found in (issue #233, A177r8 clause 5.3.5). Each is an error, reported in the results of the service list:
+- `SLO001` the `ServiceList@id` is not the `ServiceListId` of the offering
+- `SLO002` a `ServiceListName` of the offering is not a `Name` of the service list in the same language
+- `SLO003` the namespace of the service list is not of the A177 revision of the `ServiceListURI@standardVersion` it was requested with
+
 On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
 
 The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.

@@ -116,6 +116,8 @@ import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
 import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import { checkUrlStandardVersion } from "./standard_version.mts"
+import { checkAgainstOffering } from "./offering_checks.mts"
+import type { ServiceListOfferingValues } from "./offering_checks.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
 
 /**
@@ -380,7 +382,8 @@ export type ValidatorOptions = LoadOptions & {
 // the validation that traversed into it are used
 // the choices of the validation, and the URL and the response that this service list was retrieved from (for the image
 // variants a market requires, issue #153, and the Content-Type of the response, issue #172), which are values of this document
-export type SL_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse }
+// offering: the ServiceListOffering of the registry that the service list was traversed from (issue #233)
+export type SL_Validator_Options = ValidationOptions & { documentUrl?: string; documentResponse?: DocumentResponse; offering?: ServiceListOfferingValues }
 
 export default class ServiceListCheck {
 	#numRequests: number
@@ -3211,6 +3214,8 @@ export default class ServiceListCheck {
 		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs)
 		// the DVB-I standard version in the URL it was requested with, when it is known (issue #232)
 		checkUrlStandardVersion(options.documentUrl, SL.root, SL_SchemaVersion(ns), errs)
+		// the offering of the registry it was traversed from (issue #233)
+		if (options.offering) checkAgainstOffering(SL.root, options.offering, SL_SchemaVersion(ns), errs)
 		const documentInfo = new FoundDocumentItems(true) // collection of things we learn when parsing the service list
 
 		if (!this.#doSchemaVerification(SL as XmlDocument, errs, "SL005", request.report_schema_version)) {
@@ -3755,6 +3760,7 @@ export default class ServiceListCheck {
 	 * @param {XmlElement} Location  The service list text to be validated
 	 * @param {string} requestUrl
 	 * @param {ErrorList} errs  Errors found in validaton
+	 * @param {ServiceListOfferingValues} offering  the offering of the registry the service list is traversed from, if any (issue #233)
 	 * @param {SL_Validator_Options}    options
 	 *                      log_prefix            the first part of the logging location (or null if no logging)
 	 *                      report_schema_version report the state of the schema in the error/warning list
@@ -3762,7 +3768,7 @@ export default class ServiceListCheck {
 	 *                      traverse              validate referenced DVB-I documents
 	 */
 	/*public*/
-	validateServiceList(Location: XmlElement, requestUrl: string, errs: ErrorList): void {
+	validateServiceList(Location: XmlElement, requestUrl: string, errs: ErrorList, offering?: ServiceListOfferingValues): void {
 		const limited = allowTraversal(requestUrl)
 		if (limited) {
 			errs.addError({
@@ -3804,7 +3810,7 @@ export default class ServiceListCheck {
 					})
 				if (resp) {
 					if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation)
-					if (resp.ok) await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp) })
+					if (resp.ok) await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), offering })
 					// a 400 for a valid image variant is a finding of its own (issue #153)
 					else
 						errs.addError(
