@@ -212,11 +212,23 @@ export const PIXEL_LIMITS = Object.freeze({
  * @param {ErrorList}     errs      where findings are reported
  * @param {string}        value     the image variant
  */
+// what table 8 of A177r8 clause 5.2.8.2.1 says of the colours of each image variant
+const VARIANT_COLOURS =
+	"The white variants are white on transparent, and the colour light and colour dark variants are on transparent. Colour_light is a light coloured image for use on a dark background and colour_dark is a dark coloured image for use on a light background."
+
 export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined): void {
 	const wanted = variantNamed(value)
 	if (!wanted || !pixels.readable) return
 	const report = (code: string, message: string) =>
-		errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE })
+		errs.addError({
+			type: WARNING,
+			code,
+			message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`,
+			fragment: MediaUri,
+			key: KEY,
+			clause: CLAUSE,
+			description: VARIANT_COLOURS,
+		})
 	const percent = (share: number) => `${Math.round(share * 100)}%`
 	if (wanted.transparent && pixels.transparentShare < PIXEL_LIMITS.transparentShare) report("IMV006", `${where} has ${percent(pixels.transparentShare)} of its pixels transparent`)
 	if (wanted.value.endsWith("_white") && pixels.whiteShare < PIXEL_LIMITS.whiteShare) report("IMV007", `${where} is ${percent(pixels.whiteShare)} white`)
