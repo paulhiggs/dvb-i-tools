@@ -42,6 +42,7 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 			if (extLoc != EXTENSION_LOCATION_SERVICE_ELEMENT)
 				errs.addError({
 					code: `${errCode}-2`,
+					clause: "ETSI TS 102 796 annex O.4",
 					message: where("HbbTV", "Service List"),
 					fragment: extn,
 					key: keys.k_Extensibility,

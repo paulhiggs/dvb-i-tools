@@ -353,6 +353,7 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 	if (!valid)
 		errs.addError({
 			code: `${errCode}a`,
+			clause: "IETF BCP 47 clause 2.1",
 			key: "invalid language format",
 			line: errLoc,
 			message: `xml:${tva.a_lang} value ${lang.quote()} does not match format for Language-Tag in BCP47`,

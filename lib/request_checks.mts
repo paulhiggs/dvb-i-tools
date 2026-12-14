@@ -130,6 +130,7 @@ export function checkContentGuideResponse(contentType: string | null, expected: 
 	errs.addError({
 		type: WARNING,
 		code: "RSP002",
+		clause: "A177r8 clause 5.5.7, table 20",
 		message: `the response to ${url.quote()} is delivered with Content-Type ${(contentType ?? "(none)").quote()}, not the ${expected.quote()} that the service list gives for its endpoint`,
 		fragment: Location,
 		key: "Content-Type",
@@ -157,7 +158,7 @@ export function checkPlaylistResponse(response: DocumentResponse, expected: stri
 		message: `the playlist${url ? ` ${url.quote()}` : ""} is delivered with Content-Type ${(response.contentType ?? "(none)").quote()}, not ${expected.quote()}${signalled ? ", the @contentType of the UriBasedLocation that refers to it" : ""}`,
 		line: root.line,
 		key: "Content-Type",
-		clause: "A177r8bis clause 5.2.7.2",
+		clause: "A177r8 clause 5.2.7.2",
 		description: "The @contentType of the UriBasedLocation gives the media type of a playlist: application/vnd.dvb.dash-playlist+xml (application/xml before A177r8)",
 	})
 }

@@ -503,6 +503,7 @@ export default class XmlAitCheck {
 		if (!ns) {
 			errs.addError({
 				code: "AIT003",
+				clause: "ETSI TS 102 809 clause 5.4",
 				message: `namespace is not provided for ${mhp.e_ServiceDiscovery.elementize()}`,
 				line: AIT.root.line,
 				key: keys.k_XSDValidation,
@@ -513,6 +514,7 @@ export default class XmlAitCheck {
 		if (!version?.schema) {
 			errs.addError({
 				code: "AIT004",
+				clause: "ETSI TS 102 809 clause 5.4",
 				message: `Unsupported namespace ${ns.quote()}, expected ${AIT_SchemaVersions.map((v) => v.namespace.quote()).join(" or ")}`,
 				line: AIT.root.line,
 				key: keys.k_XSDValidation,

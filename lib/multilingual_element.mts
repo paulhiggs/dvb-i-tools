@@ -66,7 +66,7 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 					message: `xml:lang must be declared for each multilingual element for ${elementName.elementize()} in ${elementLocation}`,
 					fragment: child,
 					key: "required @xml:lang",
-					clause: "A177 clause 5.2.10",
+					clause: "A177r8 clause 5.2.10",
 					description: "If more than one language is provided for an element, each such element shall include the @xml:lang attribute.",
 				})
 		})
@@ -80,13 +80,14 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 				message: `${lang == NO_DOCUMENT_LANGUAGE ? "default language" : `xml:lang=${lang.quote()}`} already specifed for ${elementName.elementize()} in ${elementLocation}`,
 				fragment: child,
 				key: "duplicate @xml:lang",
-				clause: "A177 clause 5.2.10",
+				clause: "A177r8 clause 5.2.10",
 				description: "Each such element shall only be repeated once per language code.",
 			})
 
 		if (child.content.length == 0)
 			errs.addError({
 				code: `${errCode}-3`,
+				clause: "A177r8 clause 5.2.10",
 				message: `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}`,
 				fragment: child,
 				key: "empty value",
@@ -109,7 +110,13 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 export function GetNodeLanguage(node: XmlElement, isRequired: boolean, errs: ErrorList, errCode: string): string {
 	if (!node) return NO_DOCUMENT_LANGUAGE
 	if (isRequired && !node.attrAnyNs(tva.a_lang))
-		errs.addError({ code: `${errCode}-1`, message: `${tva.a_lang.attribute()} is required for ${node.name.quote()}`, key: "unspecified language", line: node.line })
+		errs.addError({
+			code: `${errCode}-1`,
+			message: `${tva.a_lang.attribute()} is required for ${node.name.quote()}`,
+			key: "unspecified language",
+			line: node.line,
+			clause: "A177r8 clause 5.2.10",
+		})
 
 	const localLang = mlLanguage(node)
 

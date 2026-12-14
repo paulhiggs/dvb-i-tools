@@ -43,6 +43,20 @@ const applicationAccessibilityElement: ElementCardinalityType[] = [
 	{ name: tva.e_ResponseToUserActionAttributes, minOccurs: 0, maxOccurs: Infinity },
 ]
 
+// the clause of A177r8 that defines the use of each kind of access service
+const ACCESSIBILITY_CLAUSES: Record<string, string> = {
+	[tva.e_SigningAttributes]: "A177r8 clause 4.5.2.2",
+	[tva.e_SubtitleAttributes]: "A177r8 clause 4.5.2.3",
+	[tva.e_AudioDescriptionAttributes]: "A177r8 clause 4.5.2.4",
+	[tva.e_DialogueEnhancementAttributes]: "A177r8 clause 4.5.2.5",
+	[tva.e_SpokenSubtitlesAttributes]: "A177r8 clause 4.5.2.6",
+	[tva.e_MagnificationUIAttributes]: "A177r8 clause 4.5.3.3",
+	[tva.e_HighContrastUIAttributes]: "A177r8 clause 4.5.3.4",
+	[tva.e_ScreenReaderAttributes]: "A177r8 clause 4.5.3.5",
+	[tva.e_ResponseToUserActionAttributes]: "A177r8 clause 4.5.3.6",
+}
+const accessibilityClause = (elem: XmlElement): string => ACCESSIBILITY_CLAUSES[elem.name] ?? "A177r8 clause 4.5.2.1"
+
 const checkPurpose = (elem: XmlElement, mainTerm: string, cs: ClassificationScheme, errs: ErrorList, errCode: string, errNum: number) => {
 	elem?.forEachNamedChildElement(tva.e_Purpose, (purpose: XmlElement) => {
 		const purposeTerm = purpose.attrAnyNsValueOr(tva.a_href)
@@ -53,6 +67,7 @@ const checkPurpose = (elem: XmlElement, mainTerm: string, cs: ClassificationSche
 					message: `${purposeTerm.quote()} is not a valid accessibility purpose. Only leaf nodes are permitted from the classification scheme`,
 					fragment: purpose,
 					key: keys.k_Accessibility,
+					clause: `${accessibilityClause(elem)} and ETSI TS 102 822-3-1 clause A.22`,
 				})
 			const li = purposeTerm.lastIndexOf(CS_URI_DELIMITER)
 			if (li != -1) {
@@ -62,6 +77,7 @@ const checkPurpose = (elem: XmlElement, mainTerm: string, cs: ClassificationSche
 						fragment: purpose,
 						message: `${purposeTerm.quote()} is not valid for ${elem.name.elementize()}`,
 						key: keys.k_Accessibility,
+						clause: `${accessibilityClause(elem)} and ETSI TS 102 822-3-1 clause A.22`,
 					})
 			}
 		}
@@ -81,6 +97,7 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						fragment: child,
 						message: `${child.content.quote()} is not a known Standard Version`,
 						key: keys.k_Accessibility,
+						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
 					})
 				break
 			case tva.e_RequiredOptionalFeature:
@@ -91,6 +108,7 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						fragment: child,
 						message: `${child.content.quote()} is not a known Optional Feature`,
 						key: keys.k_Accessibility,
+						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
 					})
 				break
 		}
@@ -126,6 +144,7 @@ const checkCS = (
 				fragment: child,
 				message: CStermUsage(href, location, leafs == "required"),
 				key: keys.k_Accessibility,
+				clause: accessibilityClause(elem),
 			})
 			rc = false
 		} else if (href && leafs == "warn" && !cs.isLeaf(href)) {
@@ -136,7 +155,7 @@ const checkCS = (
 				fragment: child,
 				message: `${href.quote()} is not a leaf term of the classification scheme. Only leaf terms are permitted for ${location} from A177r8`,
 				key: keys.k_Accessibility,
-				clause: "A177r8 (DVB Bugzilla 3421)",
+				clause: "A177r8 clause 4.5.2.1 (DVB Bugzilla 3421)",
 				description:
 					"From A177r8, only the leaf terms of the classification schemes may be used with accessibility attributes. Other terms are allowed in earlier revisions, but should be replaced with leaf terms",
 			})
@@ -155,6 +174,7 @@ const checkSignLanguage = (elem: XmlElement, childName: string, cs: IANAlanguage
 				fragment: child,
 				message: `${languageCode.quote()} is not a valid sign language for ${child.name.elementize()} in ${elem.name.elementize()}`,
 				key: keys.k_Accessibility,
+				clause: "A177r8 clause 4.5.2.2",
 				description: `language used for ${child.name.elementize()}} must be a sign language in the IANA language-subtag-registry`,
 			})
 	})
@@ -172,7 +192,7 @@ const checkLanguageAttributes = (elem: XmlElement, childName: string, errs: Erro
 		if (child.attrAnyNs(tva.a_purpose))
 			errs.errorDescription({
 				code: `${errCode}-${errNum}`,
-				clause: "A177 table 56 (clause 6.10.10)",
+				clause: "A177r8 clause 6.10.10, table 56",
 				description: "The @purpose attribute shall not be used when signalling the audio language of an accessibility feature.",
 			})
 	})
@@ -216,6 +236,7 @@ const checkAudioAttributes = (
 							fragment: child2,
 							message: CStermUsage(href, `${elem.name.elementize()}${child.name.elementize()}${child2.name.elementize()}`, true),
 							key: keys.k_Accessibility,
+							clause: accessibilityClause(elem),
 						})
 					break
 				case tva.e_MixType:
@@ -226,6 +247,7 @@ const checkAudioAttributes = (
 							fragment: child2,
 							message: `${href.quote()} is not valid for ${elem.name.elementize()}${child.name.elementize()}${child2.name.elementize()}`,
 							key: keys.k_Accessibility,
+							clause: "ETSI TS 102 822-3-1 clause 6.3.5 and ISO/IEC 15938-5 clause B.2.6",
 						})
 					break
 				case tva.e_AudioLanguage:
@@ -235,6 +257,7 @@ const checkAudioAttributes = (
 							fragment: child2,
 							message: `${tva.a_purpose.attribute(child2.name).quote()} is not permitted for ${elem.name.elementize()}${child.name.elementize()}`,
 							key: keys.k_Accessibility,
+							clause: accessibilityClause(elem),
 						})
 						if (disallowClause) {
 							errs.errorDescription({
@@ -397,7 +420,7 @@ export default function CheckAccessibilityAttributes(AccessibilityAttributes: Xm
 							fragment: child,
 							message: `${tva.e_AppInformation.elementize()} must be provided for application defined subtitles`,
 							key: keys.k_Accessibility,
-							clause: "A177 clause 4.5.2.3",
+							clause: "A177r8 clause 4.5.2.3",
 							description: `When the SubtitlesAttributes.Carriage element is set to "Application Subtitles" and/or the SubtitlesAttributes.Coding element is set to "Application - defined Subtitle Format", the SubtitlesAttributes.AppInformation should be defined, as subtitle availability depends on whether the application is supported by the DVB - I client.`,
 						})
 					}
@@ -413,7 +436,7 @@ export default function CheckAccessibilityAttributes(AccessibilityAttributes: Xm
 					`${errCode}-61`
 				)
 				checkAppInformation(child, errs, errCode, 62)
-				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 63, false, "A177 clause 4.5.2.4")
+				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 63, false, "A177r8 clause 4.5.2.4")
 				break
 			case tva.e_SigningAttributes:
 				checkTopElementsAndCardinality(
@@ -458,12 +481,12 @@ export default function CheckAccessibilityAttributes(AccessibilityAttributes: Xm
 			case tva.e_DialogueEnhancementAttributes:
 				checkTopElementsAndCardinality(child, appInformationElements.concat([{ name: tva.e_AudioAttributes }]), tvaEC.DialogEnhancementAttributes, false, errs, `${errCode}-81`)
 				checkAppInformation(child, errs, errCode, 82)
-				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 83, false, "A177 clause 4.5.2.5")
+				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 83, false, "A177r8 clause 4.5.2.5")
 				break
 			case tva.e_SpokenSubtitlesAttributes:
 				checkTopElementsAndCardinality(child, appInformationElements.concat([{ name: tva.e_AudioAttributes }]), tvaEC.SpokenSubtitlesAttributes, false, errs, `${errCode}-91`)
 				checkAppInformation(child, errs, errCode, 92)
-				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 93, false, "A177 clause 4.5.2.6")
+				checkAudioAttributes(child, tva.e_AudioAttributes, cs.AudioCodecCS, cs.AudioPresentationCS, errs, errCode, 93, false, "A177r8 clause 4.5.2.6")
 				break
 		}
 	})

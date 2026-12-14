@@ -44,6 +44,7 @@ export function ValidateSignaturePolicies(element: XmlElement, errs: ErrorList, 
 					if (Fingerprint_algorithm && dvbi.ALLOWED_FINGERPRINT_ALGOS.length > 0 && !dvbi.ALLOWED_FINGERPRINT_ALGOS.includes(Fingerprint_algorithm))
 						errs.addError({
 							code: `${errCode}-02`,
+							clause: "A177r8 clause 7.6.2.3, table 77d",
 							message: `${Fingerprint_algorithm} is not a valid algorithm for ${dvbi.e_CAFingerprint.elementize()}`,
 							key: keys.k_SignaturePolicies,
 							fragment: CAFingerprint,
@@ -59,6 +60,7 @@ export function ValidateSignaturePolicies(element: XmlElement, errs: ErrorList, 
 			if (policies.has(policyID))
 				errs.addError({
 					code: `${errCode}-01`,
+					clause: "A177r8 clause 7.6.2.3, table 77d",
 					message: `Duplicate policy ID found: ${policyID}`,
 					key: keys.k_SignaturePolicies,
 					fragment: SignaturePolicy,

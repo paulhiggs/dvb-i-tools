@@ -147,11 +147,12 @@ function validateImageRelatedMaterial(
 					fragment: MediaUri,
 					key: "invalid format",
 					description: "at least one image shall be provided with the Media Type image/jpeg or image/png for compatibility purposes",
-					clause: "A177 clause 6.10.13",
+					clause: "A177r8 clause 6.10.13, table 59",
 				})
 			if (StillPictureFormat && ((isJPEGmime(MediaUri_contentType) && !isJPEG) || (isPNGmime(MediaUri_contentType) && !isPNG))) {
 				errs.addError({
 					code: `${errCode}-24`,
+					clause: "A177r8 clause 6.10.13, table 59",
 					message: `conflicting media types in ${tva.e_StillPictureFormat.elementize()} and ${tva.e_MediaUri.elementize()} for ${location}`,
 					fragments: [StillPictureFormat, MediaUri],
 					key: "invalid format",
@@ -169,6 +170,7 @@ function validateImageRelatedMaterial(
 		if (!isHTTPURL(MediaUri.content) && !isDataURI(MediaUri.content))
 			errs.addError({
 				code: `${errCode}-27`,
+				clause: "A177r8 clause 6.10.13, table 59",
 				message: `${tva.e_MediaUri.elementize()}=${MediaUri.content.quote()} is not a valid Image URL or data URI`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
@@ -176,6 +178,7 @@ function validateImageRelatedMaterial(
 		if (isDataURI(MediaUri.content) && MediaUri_contentType && !contentMatches(MediaUri.content, MediaUri_contentType))
 			errs.addError({
 				code: `${errCode}-28`,
+				clause: "A177r8 clause 6.10.13, table 59",
 				message: `Content Type in data: URI does not match ${tva.a_contentType.attribute()}`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
@@ -186,6 +189,7 @@ function validateImageRelatedMaterial(
 	if (!hasMediaURI)
 		errs.addError({
 			code: `${errCode}-29`,
+			clause: "A177r8 clause 6.10.13, table 59",
 			message: `${tva.e_MediaUri.elementize()} not specified for ${tva.e_MediaLocator.elementize()} logo in ${location}`,
 			fragment: MediaLocator,
 			key: `no ${tva.e_MediaUri}`,
@@ -239,6 +243,7 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 				if (!isAllowedImageMime(MediaURI_contentType))
 					errs.addError({
 						code: `${errCode}-5`,
+						clause: "A177r8 clause 5.2.6",
 						type: WARNING,
 						message: `non-standard ${tva.a_contentType.attribute()} ${MediaURI_contentType.quote()} specified for ${tva.e_RelatedMaterial.elementize()}${tva.e_MediaLocator.elementize()} in ${location}`,
 						key: `non-standard ${tva.a_contentType.attribute(tva.e_MediaUri)}`,
@@ -256,6 +261,7 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 	if (specifiedMediaTypes.length != 0 && !validImageSet(specifiedMediaTypes)) {
 		errs.addError({
 			code: `${errCode}-7`,
+			clause: "A177r8 clause 5.2.6",
 			message: "A PNG or JPG image must be specified when other MIME types are used",
 			key: "invalid image set",
 			line: RelatedMaterial.line,
