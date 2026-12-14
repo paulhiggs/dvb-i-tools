@@ -184,6 +184,8 @@ export default class XmlAitCheck {
 					fragment: transport.getAnyNs(mhp.e_URLBase) ?? transport,
 					key: keys.k_InvalidURL,
 					clause: "ETSI TS 102 809 clause 5.4.4.17",
+					description:
+						"An application delivered over HTTP is located by the URLBase of its HTTP transport (mhp:HTTPTransportType), combined with its applicationLocation: the URLBase is an HTTP or HTTPS URL.",
 				})
 				return
 			}
@@ -257,6 +259,8 @@ export default class XmlAitCheck {
 				fragment: mhpVersion,
 				key: "platform profile",
 				clause: "ETSI TS 102 796 clause 7.2.3.1",
+				description:
+					"The application profile of an HbbTV application is 0x0000 (basic), which may be combined with the profile bits that ETSI TS 102 796 table 5 defines (0x0001 and 0x0002).",
 			})
 	}
 
@@ -345,6 +349,8 @@ export default class XmlAitCheck {
 					fragment: app.element,
 					key: AIT_KEY,
 					clause: "A177r8 clause 5.2.4.2",
+					description:
+						"When the content provider is unable to provide a suitable application for the device, for example for regionally restricted content, an XML AIT shall be returned whose mhp:OtherApp is application/vnd.dvbi.non, and the client shows the content as unavailable.",
 				})
 			else
 				errs.addError({
@@ -354,6 +360,8 @@ export default class XmlAitCheck {
 					fragment: app.element,
 					key: AIT_KEY,
 					clause: "A177r8 clause 5.2.4.2",
+					description:
+						"application/vnd.dvbi.non signals that content is not available to a device. It is defined for the XML AIT returned for a content deep link, when no suitable application can be provided.",
 				})
 		})
 
@@ -368,6 +376,7 @@ export default class XmlAitCheck {
 					fragment: app.element,
 					key: AIT_KEY,
 					clause: "A177r8 clause 5.2.4.1, 5.2.4.2",
+					description: "The client shall ignore applications listed with values other than application/vnd.hbbtv.xhtml+xml or text/html or application/xhtml+xml in mhp:OtherApp.",
 				})
 			)
 
@@ -396,6 +405,8 @@ export default class XmlAitCheck {
 						fragment: b.element,
 						key: AIT_KEY,
 						clause: "A177r8 clause 5.2.4.2",
+						description:
+							"The client launches the application with the highest mhp:priority value whose type and platform profile it supports. Two applications of the same type, mhpVersion and priority give it no way to choose between them.",
 					})
 			}
 
@@ -444,6 +455,7 @@ export default class XmlAitCheck {
 						fragment: app.element,
 						key: AIT_KEY,
 						clause: "A177r8 clause 5.2.3.1",
+						description: "A service provider or service list application signalled as a linked application can have icons, which the DVB-I client can show with its name.",
 					})
 				)
 	}
@@ -489,6 +501,7 @@ export default class XmlAitCheck {
 				line: AIT.root.line,
 				key: keys.k_XSDValidation,
 				clause: "ETSI TS 102 809 clause 5.4",
+				description: "An XML AIT is a ServiceDiscovery document, whose root element is mhp:ServiceDiscovery.",
 			})
 			return
 		}
@@ -504,6 +517,7 @@ export default class XmlAitCheck {
 			errs.addError({
 				code: "AIT003",
 				clause: "ETSI TS 102 809 clause 5.4",
+				description: "The root element of an XML AIT, mhp:ServiceDiscovery, is in the namespace of the XML AIT schema of ETSI TS 102 809.",
 				message: `namespace is not provided for ${mhp.e_ServiceDiscovery.elementize()}`,
 				line: AIT.root.line,
 				key: keys.k_XSDValidation,
@@ -515,6 +529,7 @@ export default class XmlAitCheck {
 			errs.addError({
 				code: "AIT004",
 				clause: "ETSI TS 102 809 clause 5.4",
+				description: "The root element of an XML AIT, mhp:ServiceDiscovery, is in the namespace of one of the XML AIT schemas of ETSI TS 102 809.",
 				message: `Unsupported namespace ${ns.quote()}, expected ${AIT_SchemaVersions.map((v) => v.namespace.quote()).join(" or ")}`,
 				line: AIT.root.line,
 				key: keys.k_XSDValidation,
@@ -565,6 +580,8 @@ export default class XmlAitCheck {
 				fragment: Location,
 				key: "caching",
 				clause: "A177r8 clause 5.2.4.4.5",
+				description:
+					"The client device shall respect the Expires header and/or Cache-Control: max-age header when retrieving Template XML AIT documents. If no Expires or max-age header is provided the client device shall assume an expiry of 24 hours from retrieval.",
 			})
 	}
 

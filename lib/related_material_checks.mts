@@ -153,6 +153,8 @@ function validateImageRelatedMaterial(
 				errs.addError({
 					code: `${errCode}-24`,
 					clause: "A177r8 clause 6.10.13, table 59",
+					description:
+						"Only the StillPictureFormat sub-element of Format is permitted. It describes the same image as the MediaUri@contentType, so the two give the same media type.",
 					message: `conflicting media types in ${tva.e_StillPictureFormat.elementize()} and ${tva.e_MediaUri.elementize()} for ${location}`,
 					fragments: [StillPictureFormat, MediaUri],
 					key: "invalid format",
@@ -171,6 +173,7 @@ function validateImageRelatedMaterial(
 			errs.addError({
 				code: `${errCode}-27`,
 				clause: "A177r8 clause 6.10.13, table 59",
+				description: "MediaLocator specifies the location of the media asset: the MediaUri of an image is the URL of the image, or a data: URI that contains it.",
 				message: `${tva.e_MediaUri.elementize()}=${MediaUri.content.quote()} is not a valid Image URL or data URI`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
@@ -179,6 +182,7 @@ function validateImageRelatedMaterial(
 			errs.addError({
 				code: `${errCode}-28`,
 				clause: "A177r8 clause 6.10.13, table 59",
+				description: "The media type of the image in a data: URI is the MediaUri@contentType.",
 				message: `Content Type in data: URI does not match ${tva.a_contentType.attribute()}`,
 				key: keys.k_InvalidURL,
 				fragment: MediaUri,
@@ -190,6 +194,7 @@ function validateImageRelatedMaterial(
 		errs.addError({
 			code: `${errCode}-29`,
 			clause: "A177r8 clause 6.10.13, table 59",
+			description: "MediaLocator is mandatory, and specifies the location of the media asset or content in its MediaUri.",
 			message: `${tva.e_MediaUri.elementize()} not specified for ${tva.e_MediaLocator.elementize()} logo in ${location}`,
 			fragment: MediaLocator,
 			key: `no ${tva.e_MediaUri}`,
@@ -244,6 +249,8 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 					errs.addError({
 						code: `${errCode}-5`,
 						clause: "A177r8 clause 5.2.6",
+						description:
+							"At least one logo shall be provided with the Media Type image/jpeg or image/png for compatibility purposes, and other image formats including image/webp may be optionally provided.",
 						type: WARNING,
 						message: `non-standard ${tva.a_contentType.attribute()} ${MediaURI_contentType.quote()} specified for ${tva.e_RelatedMaterial.elementize()}${tva.e_MediaLocator.elementize()} in ${location}`,
 						key: `non-standard ${tva.a_contentType.attribute(tva.e_MediaUri)}`,

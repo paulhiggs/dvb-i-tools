@@ -85,6 +85,8 @@ export function checkImageVariantRevision(revision: A177Revision, root: XmlEleme
 			line: root.line,
 			key: KEY,
 			clause: CLAUSE,
+			description:
+				"Table 8 lists the image_variant query parameters, which shall be used by all endpoints to validate the image_variant query parameters. The table is extended in later revisions.",
 		})
 }
 
@@ -175,6 +177,7 @@ export function checkImageVariant(
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
+			description: "The image variant requested names the aspect ratio of the image (16:9, 1:1, 4:3 or 2:3). The requested variant, if available for an item, shall be returned.",
 		})
 	if (wanted.transparent && image.transparency == false)
 		errs.addError({
@@ -184,6 +187,7 @@ export function checkImageVariant(
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
+			description: "The white, colour light and colour dark image variants are on a transparent background. The requested variant, if available for an item, shall be returned.",
 		})
 }
 
@@ -246,6 +250,8 @@ export function paginationWithImageVariant(url: string, link: XmlElement, errs: 
 			fragment: link,
 			key: KEY,
 			clause: CLAUSE,
+			description:
+				"The image variant of a request specifies the variant of the image URLs in its response, and the next page of a paginated response is part of the same response. If no image_variant is specified in a request, a backwards-compatible variant using the default variant shall be included in the response.",
 		})
 	return withImageVariant(url, variant)
 }
