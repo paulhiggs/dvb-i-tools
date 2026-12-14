@@ -2,8 +2,69 @@
 <schema targetNamespace="urn:dvb:metadata:dvbhb-extensions:2023" 
 		xmlns="http://www.w3.org/2001/XMLSchema" 
 		xmlns:dvbi-types="urn:dvb:metadata:servicediscovery-types:2026" 
+		xmlns:dvbhbx="urn:dvb:metadata:dvbhb-extensions:2023" 
+		xmlns:mpeg7="urn:tva:mpeg7:2008" 
+		xmlns:tva="urn:tva:metadata:2027" 
 		elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<!-- DVB BlueBook A179r2 (July 2023) clauses 7.2 and 9, with the types of A177r8 -->
 	<import namespace="urn:dvb:metadata:servicediscovery-types:2026" schemaLocation="dvbi_types_v1.2.xsd"/> 
+	<import namespace="urn:tva:metadata:2027" schemaLocation="./tva_metadata_3-1_v1151.xsd"/>
+	<import namespace="urn:tva:mpeg7:2008" schemaLocation="./tva_mpeg7.xsd"/>
+	<!-- A179r2 clause 9.2.2, pseudocode 13 -->
+	<complexType name="HBxServiceListEntryPointsType" abstract="false">
+		<annotation>
+			<documentation xml:lang="en">
+				DVB-HB extension to dvbisld:ServiceListEntryPointsType
+			</documentation>
+		</annotation>
+		<complexContent>
+			<extension base="dvbi-types:ExtensionBaseType">
+				<sequence>
+					<element name="HBLocalServerEntity" type="dvbhbx:HBLocalServerType" minOccurs="0"/>
+				</sequence>
+			</extension>
+		</complexContent>
+	</complexType>
+	<!-- A179r2 clause 7.2, pseudocode 3 -->
+	<complexType name="HBLocalServerType">
+		<sequence>
+			<element name="DeviceType" type="anyURI"/>
+			<element name="UniqueDeviceName">
+				<simpleType>
+					<restriction base="string">
+						<pattern value="uuid:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"/>
+					</restriction>
+				</simpleType>
+			</element>
+			<element name="UniversalProductCode" minOccurs="0">
+				<simpleType>
+					<restriction base="string">
+						<pattern value="[0-9]{12}"/>
+					</restriction>
+				</simpleType>
+			</element>
+			<element name="ModelName" type="mpeg7:TextualType"/>
+			<element name="FriendlyName" type="mpeg7:TextualType" maxOccurs="unbounded"/>
+			<element name="Manufacturer" type="mpeg7:TextualType" maxOccurs="unbounded"/>
+			<element name="ModelNumber" type="mpeg7:TextualType" minOccurs="0"/>
+			<element name="SerialNumber" type="mpeg7:TextualType" minOccurs="0"/>
+			<element name="ModelDescription" type="mpeg7:TextualType" minOccurs="0" maxOccurs="unbounded"/>
+			<element name="ManufacturerURL" type="anyURI" minOccurs="0"/>
+			<element name="ModelURL" type="anyURI" minOccurs="0"/>
+			<element name="Icon" type="tva:RelatedMaterialType" minOccurs="0" maxOccurs="unbounded"/>
+			<element name="Availability" type="dvbhbx:HBServiceAvailabilityType" minOccurs="0"/>
+		</sequence>
+		<attribute name="specVersion" type="positiveInteger" use="required"/>
+	</complexType>
+	<complexType name="HBServiceAvailabilityType">
+		<sequence>
+			<element name="OrbitalPosition" type="dvbi-types:LongitudeType" minOccurs="0" maxOccurs="unbounded"/>
+			<element name="ServiceAvailabilityMapIdleURL" type="dvbi-types:ExtendedURIType"/>
+			<element name="ServiceAvailabilityMapUpdateURL" type="dvbi-types:ExtendedURIType" minOccurs="0"/>
+		</sequence>
+		<attribute name="version" type="positiveInteger" use="required"/>
+	</complexType>
+	<!-- A179r2 clause 9.3.2, pseudocode 15 -->
 	<complexType name="HBxDASHDeliveryParametersType" abstract="false">
 		<annotation>
 			<documentation xml:lang="en">
