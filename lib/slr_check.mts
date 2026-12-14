@@ -251,6 +251,7 @@ export default class ServiceListRegistryCheck {
 		if (!HowRelated) {
 			errs.addError({
 				code: `${errCode}-2`,
+				clause: "A177r8 clause 6.10.13, table 59",
 				message: `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()}`,
 				line: RelatedMaterial.line,
 				key: `no ${tva.e_HowRelated}`,
@@ -435,6 +436,7 @@ export default class ServiceListRegistryCheck {
 			if (!this.#knownCountries.isISO3166code(TargetCountry.content))
 				errs.addError({
 					code: `${errCode}-50`,
+					clause: "A177r8 clause 5.3.5, table 12",
 					message: InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()),
 					fragment: TargetCountry,
 					key: keys.k_InvalidCountryCode,

@@ -87,6 +87,7 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 		if (child.content.length == 0)
 			errs.addError({
 				code: `${errCode}-3`,
+				clause: "A177r8 clause 5.2.10",
 				message: `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}`,
 				fragment: child,
 				key: "empty value",
@@ -109,7 +110,13 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 export function GetNodeLanguage(node: XmlElement, isRequired: boolean, errs: ErrorList, errCode: string): string {
 	if (!node) return NO_DOCUMENT_LANGUAGE
 	if (isRequired && !node.attrAnyNs(tva.a_lang))
-		errs.addError({ code: `${errCode}-1`, message: `${tva.a_lang.attribute()} is required for ${node.name.quote()}`, key: "unspecified language", line: node.line })
+		errs.addError({
+			code: `${errCode}-1`,
+			message: `${tva.a_lang.attribute()} is required for ${node.name.quote()}`,
+			key: "unspecified language",
+			line: node.line,
+			clause: "A177r8 clause 5.2.10",
+		})
 
 	const localLang = mlLanguage(node)
 

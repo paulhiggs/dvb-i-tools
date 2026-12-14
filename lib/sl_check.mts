@@ -1185,6 +1185,7 @@ export default class ServiceListCheck {
 							if (cleanSynopsisLength > tva.SYNOPSIS_BRIEF_LENGTH)
 								errs.addError({
 									code: `${errCode}-10`,
+									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_BRIEF_LABEL, tva.SYNOPSIS_BRIEF_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1195,6 +1196,7 @@ export default class ServiceListCheck {
 							if (cleanSynopsisLength > tva.SYNOPSIS_SHORT_LENGTH)
 								errs.addError({
 									code: `${errCode}-11`,
+									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1215,6 +1217,7 @@ export default class ServiceListCheck {
 							if (cleanSynopsisLength > tva.SYNOPSIS_LONG_LENGTH)
 								errs.addError({
 									code: `${errCode}-13`,
+									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1225,6 +1228,7 @@ export default class ServiceListCheck {
 							if (cleanSynopsisLength < tva.SYNOPSIS_EXTENDED_MIN_LENGTH)
 								errs.addError({
 									code: `${errCode}-14`,
+									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
 									message: synopsisToShortError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL, tva.SYNOPSIS_EXTENDED_MIN_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
