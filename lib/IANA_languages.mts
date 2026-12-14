@@ -354,6 +354,7 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 		errs.addError({
 			code: `${errCode}a`,
 			clause: "IETF BCP 47 clause 2.1",
+			description: "The value of an @xml:lang attribute shall be a language code as defined by IETF RFC 5646, which has the syntax of the Language-Tag of IETF BCP 47.",
 			key: "invalid language format",
 			line: errLoc,
 			message: `xml:${tva.a_lang} value ${lang.quote()} does not match format for Language-Tag in BCP47`,

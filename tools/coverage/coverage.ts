@@ -289,7 +289,7 @@ const siteCodes = new Map<string, Set<string>>() // site -> "<code>|<type>"
 for (const [k, r] of raised) for (const s of r.sites) addTo(siteCodes, s, k)
 
 // ---------------------------------------------------------------- the references in a clause
-const SPEC = /(A177(?:r\d+)?(?:bis)?|A184|ETSI (?:TS|EN) \d{3} \d{3}(?:-\d+)*|CTA-\d+(?:-[A-Z])?|IETF (?:BCP|RFC) \d+|ISO\/IEC [\d-]+|SVTA|DVB Bugzilla \d+)/
+const SPEC = /(A177(?:r\d+)?(?:bis)?|A179r\d+|A184|ETSI (?:TS|EN) \d{3} \d{3}(?:-\d+)*|CTA-\d+(?:-[A-Z])?|IETF (?:BCP|RFC) \d+|ISO\/IEC [\d-]+|SVTA|DVB Bugzilla \d+)/
 
 /** [specification, clause] for each reference in a clause string */
 function parseRefs(s: string): [string, string][] {
@@ -384,6 +384,7 @@ w()
 w(`- **A177r8:** the draft \`${basename(args.a177)}\`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.`)
 w("- **ETSI TS 102 822-3-1 (TV-Anytime):** the v1.15.1 draft (TM-I0480r1).")
 w("- **ETSI TS 102 796 (HbbTV):** v1.8.1, the HbbTV 2.0.5 draft of 2026-02-25.")
+w("- **A179r2 (DVB-HB):** July 2023.")
 w("- **CTA-5004:** CMCD version 1.")
 w("- **CTA-5004-B:** CMCD version 2.")
 w()

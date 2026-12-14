@@ -22,7 +22,7 @@ import { checkImageVariantRevision, withImageVariant } from "./image_variants.mt
 import { checkRegistryResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.mts"
 import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
 import { checkConnection } from "./tls_checks.mts"
-import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
+import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
 import document_logger from "./logger.mts"
 import { mpeg7 } from "./MPEG7_definitions.mts"
@@ -63,6 +63,8 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 					fragment: OriginalNetworkID,
 					key: `duplicate ${dvbisld.e_OriginalNetworkID.elementize()}`,
 					clause: "A177r8 clause 5.3.6.5",
+					description:
+						"OriginalNetworkID identifies an original network to which one or more service instances in the service list belong: each original network is identified once.",
 				})
 			else listed.push(value)
 		})
@@ -127,6 +129,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 							errs.addError({
 								code: `${errCode}f`,
 								clause: "A177r8 clause 5.2.4.1",
+								description: "The application types of an XML AIT that a DVB-I client runs are application/vnd.hbbtv.xhtml+xml, text/html and application/xhtml+xml.",
 								type: WARNING,
 								message: `non-standard application type (${xmlAitApplicationType}) specified`,
 								fragment: ApplicationType,
@@ -252,6 +255,8 @@ export default class ServiceListRegistryCheck {
 			errs.addError({
 				code: `${errCode}-2`,
 				clause: "A177r8 clause 6.10.13, table 59",
+				description:
+					"HowRelated is mandatory in a RelatedMaterial element, and describes the type of related material with an item from the HowRelatedCS vocabulary in its @href attribute.",
 				message: `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()}`,
 				line: RelatedMaterial.line,
 				key: `no ${tva.e_HowRelated}`,
@@ -346,6 +351,8 @@ export default class ServiceListRegistryCheck {
 									fragment: ListURI,
 									key: "wrong order",
 									clause: "A177r8 clause 5.3.5, table 12",
+									description:
+										"URIs for the same Service List compatible with different DVB-I standard versions shall be signalled with a @standardVersion attribute in increasing version order.",
 								})
 							lowest_version = versionFound
 						}
@@ -356,6 +363,7 @@ export default class ServiceListRegistryCheck {
 							fragment: ListURI,
 							key: "invalid specifiction URN",
 							clause: "A177r8 clause 4.6.1.1, table 1c",
+							description: "ServiceListURI@standardVersion is one of the URNs of table 1c, which lists the DVB-I standard versions supported by the versioning mechanism.",
 						})
 				}
 			}
@@ -437,6 +445,7 @@ export default class ServiceListRegistryCheck {
 				errs.addError({
 					code: `${errCode}-50`,
 					clause: "A177r8 clause 5.3.5, table 12",
+					description: "TargetCountry is the country code or a list of country codes indicating the countries where the service is intended to be received.",
 					message: InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()),
 					fragment: TargetCountry,
 					key: keys.k_InvalidCountryCode,
@@ -568,7 +577,7 @@ export default class ServiceListRegistryCheck {
 
 		//<ServiceListEntryPoints><Extension>
 		ServiceListRegistry.forEachNamedChildElement(dvbi.e_Extension, (Extension) => {
-			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY, errs, "SR089")
+			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, errs, "SR089")
 		})
 
 		// the response against the query it was requested with (issue #173): without the URL, the checks that apply are

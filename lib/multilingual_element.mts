@@ -88,6 +88,7 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 			errs.addError({
 				code: `${errCode}-3`,
 				clause: "A177r8 clause 5.2.10",
+				description: "An element that is repeated to convey the same information in different natural languages carries that information as its value.",
 				message: `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}`,
 				fragment: child,
 				key: "empty value",
@@ -116,6 +117,8 @@ export function GetNodeLanguage(node: XmlElement, isRequired: boolean, errs: Err
 			key: "unspecified language",
 			line: node.line,
 			clause: "A177r8 clause 5.2.10",
+			description:
+				"Each element of a multilingual group shall only be repeated once per language code. If more than one language is provided for an element, each such element shall include the @xml:lang attribute.",
 		})
 
 	const localLang = mlLanguage(node)

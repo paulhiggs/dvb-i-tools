@@ -16,7 +16,17 @@
 import ErrorList, { APPLICATION, INFORMATION, WARNING } from "./error_list.mts"
 import { ValidationScope, currentRequest, currentValidation, deferRetrieval, deferTask, firstReference, imageColours, imageScaling, setDocumentRevision } from "./safe_fetch.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
-import { IMAGE_KEY, SCALING_CLAUSE, checkImagePixels, checkImageProperties, reportImage, reportImageScaling, scaledURL, scalingWidth } from "./image_checks.mts"
+import {
+	IMAGE_KEY,
+	SCALING_CLAUSE,
+	SCALING_DESCRIPTION,
+	checkImagePixels,
+	checkImageProperties,
+	reportImage,
+	reportImageScaling,
+	scaledURL,
+	scalingWidth,
+} from "./image_checks.mts"
 import { recordImage, recordImageFile } from "./image_details.mts"
 import { readImageInfo } from "./image_format.mts"
 import { measurePixels } from "./image_pixels.mts"
@@ -180,7 +190,7 @@ export default class ImageValidator {
 	}
 
 	#scaling(errs: ErrorList, code: string, message: string, type?: string): void {
-		errs.addError({ code, message, key: IMAGE_KEY, clause: SCALING_CLAUSE, ...(type ? { type } : {}) })
+		errs.addError({ code, message, key: IMAGE_KEY, clause: SCALING_CLAUSE, description: SCALING_DESCRIPTION, ...(type ? { type } : {}) })
 	}
 
 	// a market requires a size for some kinds of image, at the URL that is signalled. The result says when the size is not

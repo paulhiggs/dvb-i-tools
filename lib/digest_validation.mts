@@ -50,6 +50,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 						errs.addError({
 							code: `${errCode}a`,
 							clause: "A177r8 clause 7.5.2",
+							description: "The digest algorithms supported are sha-1, sha-256 and sm3. Other digest algorithms and values can be used but may get ignored by the DVB-I client.",
 							message: `invalid digest algorithm specified (${result.groups.algorithm})`,
 							fragment: element,
 							key: `invalid ${tva.a_integrity.attribute()}`,
@@ -62,6 +63,8 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 									errs.addError({
 										code: `${errCode}c`,
 										clause: "A177r8 clause 7.5.1",
+										description:
+											"The @integrity attribute gives the digest of the referenced object, with the syntax of the Content-Digest header of IETF RFC 9530, which the DVB-I client uses to determine the validity of the object once it is loaded.",
 										message: `incorrect digest specified for "${result.groups.algorithm}"`,
 										fragment: element,
 										key: keys.k_InvalidDigest,
@@ -72,6 +75,8 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 									errs.addError({
 										code: `${errCode}d`,
 										clause: "A177r8 clause 7.5.1",
+										description:
+											"The @integrity attribute gives the digest of the referenced object, with the syntax of the Content-Digest header of IETF RFC 9530, which the DVB-I client uses to determine the validity of the object once it is loaded.",
 										message: `incorrect digest specified for "${result.groups.algorithm}"`,
 										fragment: element,
 										key: keys.k_InvalidDigest,
@@ -82,6 +87,8 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 									type: WARNING,
 									code: `${errCode}e`,
 									clause: "A177r8 clause 7.5.2",
+									description:
+										"The digest algorithms supported are sha-1, sha-256 and sm3. Other digest algorithms and values can be used but may get ignored by the DVB-I client.",
 									message: `digest not calculated/compared for "result.groups.algorithm"`,
 									fragment: element,
 								})
@@ -106,6 +113,8 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 					type: INFORMATION,
 					code: `${errCode}${isDataURI(element.content) ? "i" : "u"}`,
 					clause: "A177r8 clause 7.5.1",
+					description:
+						"Digest values for an object referenced through the RelatedMaterial element can be supplied in the @integrity attribute. These digests can be used by the DVB-I client to determine the validity of the object once it is loaded.",
 					message: `${isDataURI(element.content) ? "inline " : ""}resource${isDataURI(element.content) ? "" : ` at "${element.content}"`} could not be retrieved`,
 					key: "unavailable resource",
 				})

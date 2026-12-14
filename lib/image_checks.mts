@@ -27,6 +27,8 @@ import type { MarketImageKind } from "./markets.mts"
 export const IMAGE_KEY = "image checks"
 const RESPONSE_CLAUSE = "A177r8 clause 5.2.8.3"
 export const SCALING_CLAUSE = "A177r8 clause 5.2.8.2.2"
+export const SCALING_DESCRIPTION =
+	"When the client adds ?w=<width> to the image URL, the server shall return the image scaled to that width, keeping its aspect ratio. An unsupported width shall be answered with 400 (Bad Request)."
 
 const mediaType = (mime: string): string => mime.split(";")[0].trim().toLowerCase()
 export const FORMAT_NAME: Record<string, string> = { png: "PNG", jpeg: "JPEG", webp: "WebP", gif: "GIF", bmp: "BMP", svg: "SVG", unknown: "unrecognised" }
@@ -272,8 +274,7 @@ export function reportImageScaling(
 			key: IMAGE_KEY,
 			...(type ? { type } : {}),
 			clause: SCALING_CLAUSE,
-			description:
-				"When the client adds ?w=<width> to the image URL, the server shall return the image scaled to that width, keeping its aspect ratio. An unsupported width shall be answered with 400 (Bad Request).",
+			description: SCALING_DESCRIPTION,
 		})
 	if (!scaled.ok) {
 		if (scaled.error) scaling("IMG011", `the scaled image ${request} could not be retrieved: ${scaled.error}`, WARNING)

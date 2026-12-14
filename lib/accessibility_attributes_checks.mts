@@ -68,6 +68,8 @@ const checkPurpose = (elem: XmlElement, mainTerm: string, cs: ClassificationSche
 					fragment: purpose,
 					key: keys.k_Accessibility,
 					clause: `${accessibilityClause(elem)} and ETSI TS 102 822-3-1 clause A.22`,
+					description:
+						"The Purpose of an access service is a term of the AccessibilityPurposeCS (ETSI TS 102 822-3-1 clause A.22). Only leaf term values from the relevant classification schemes shall be used.",
 				})
 			const li = purposeTerm.lastIndexOf(CS_URI_DELIMITER)
 			if (li != -1) {
@@ -78,6 +80,8 @@ const checkPurpose = (elem: XmlElement, mainTerm: string, cs: ClassificationSche
 						message: `${purposeTerm.quote()} is not valid for ${elem.name.elementize()}`,
 						key: keys.k_Accessibility,
 						clause: `${accessibilityClause(elem)} and ETSI TS 102 822-3-1 clause A.22`,
+						description:
+							"Each kind of access service has its own branch of the AccessibilityPurposeCS (ETSI TS 102 822-3-1 clause A.22): the Purpose of an access service is a term of its own branch.",
 					})
 			}
 		}
@@ -98,6 +102,8 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						message: `${child.content.quote()} is not a known Standard Version`,
 						key: keys.k_Accessibility,
 						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
+						description:
+							"The AppInformation of an access service provided by an application shall indicate the RequiredStandardVersion by linking it to a corresponding URN, such as the HbbTV standard versions of ETSI TS 102 796 annex Q.",
 					})
 				break
 			case tva.e_RequiredOptionalFeature:
@@ -109,6 +115,8 @@ const checkAppInformation = (elem: XmlElement, errs: ErrorList, errCode: string,
 						message: `${child.content.quote()} is not a known Optional Feature`,
 						key: keys.k_Accessibility,
 						clause: "A177r8 clause 4.5.3.2 and ETSI TS 102 796 annex Q",
+						description:
+							"The AppInformation of an access service provided by an application shall indicate the RequiredOptionalFeature by linking it to a corresponding URN, such as the HbbTV optional features of ETSI TS 102 796 annex Q.",
 					})
 				break
 		}
@@ -248,6 +256,8 @@ const checkAudioAttributes = (
 							message: `${href.quote()} is not valid for ${elem.name.elementize()}${child.name.elementize()}${child2.name.elementize()}`,
 							key: keys.k_Accessibility,
 							clause: "ETSI TS 102 822-3-1 clause 6.3.5 and ISO/IEC 15938-5 clause B.2.6",
+							description:
+								"MixType is a term of the AudioPresentationCS of MPEG-7 (ISO/IEC 15938-5 clause B.2.6), as TV-Anytime defines for AudioAttributes (ETSI TS 102 822-3-1 clause 6.3.5).",
 						})
 					break
 				case tva.e_AudioLanguage:

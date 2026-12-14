@@ -85,6 +85,8 @@ export function checkImageVariantRevision(revision: A177Revision, root: XmlEleme
 			line: root.line,
 			key: KEY,
 			clause: CLAUSE,
+			description:
+				"Table 8 lists the image_variant query parameters, which shall be used by all endpoints to validate the image_variant query parameters. The table is extended in later revisions.",
 		})
 }
 
@@ -175,6 +177,7 @@ export function checkImageVariant(
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
+			description: "The image variant requested names the aspect ratio of the image (16:9, 1:1, 4:3 or 2:3). The requested variant, if available for an item, shall be returned.",
 		})
 	if (wanted.transparent && image.transparency == false)
 		errs.addError({
@@ -184,6 +187,7 @@ export function checkImageVariant(
 			fragment: MediaUri,
 			key: KEY,
 			clause: CLAUSE,
+			description: "The white, colour light and colour dark image variants are on a transparent background. The requested variant, if available for an item, shall be returned.",
 		})
 }
 
@@ -208,11 +212,23 @@ export const PIXEL_LIMITS = Object.freeze({
  * @param {ErrorList}     errs      where findings are reported
  * @param {string}        value     the image variant
  */
+// what table 8 of A177r8 clause 5.2.8.2.1 says of the colours of each image variant
+const VARIANT_COLOURS =
+	"The white variants are white on transparent, and the colour light and colour dark variants are on transparent. Colour_light is a light coloured image for use on a dark background and colour_dark is a dark coloured image for use on a light background."
+
 export function checkVariantPixels(pixels: PixelMeasures, where: string, MediaUri: XmlElement | undefined, errs: ErrorList, value: string | undefined): void {
 	const wanted = variantNamed(value)
 	if (!wanted || !pixels.readable) return
 	const report = (code: string, message: string) =>
-		errs.addError({ type: WARNING, code, message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`, fragment: MediaUri, key: KEY, clause: CLAUSE })
+		errs.addError({
+			type: WARNING,
+			code,
+			message: `${message}, but the image variant ${wanted.value.quote()} is ${wanted.label}`,
+			fragment: MediaUri,
+			key: KEY,
+			clause: CLAUSE,
+			description: VARIANT_COLOURS,
+		})
 	const percent = (share: number) => `${Math.round(share * 100)}%`
 	if (wanted.transparent && pixels.transparentShare < PIXEL_LIMITS.transparentShare) report("IMV006", `${where} has ${percent(pixels.transparentShare)} of its pixels transparent`)
 	if (wanted.value.endsWith("_white") && pixels.whiteShare < PIXEL_LIMITS.whiteShare) report("IMV007", `${where} is ${percent(pixels.whiteShare)} white`)
@@ -246,6 +262,8 @@ export function paginationWithImageVariant(url: string, link: XmlElement, errs: 
 			fragment: link,
 			key: KEY,
 			clause: CLAUSE,
+			description:
+				"The image variant of a request specifies the variant of the image URLs in its response, and the next page of a paginated response is part of the same response. If no image_variant is specified in a request, a backwards-compatible variant using the default variant shall be included in the response.",
 		})
 	return withImageVariant(url, variant)
 }
