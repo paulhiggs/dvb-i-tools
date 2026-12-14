@@ -201,6 +201,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 
 	const keys_to_use = version == 1 ? CMCDv1_keys : CMCDv2_keys
 	const ctaKeyTable = version == 1 ? "CTA-5004 table 1" : "CTA-5004-B table 1"
+	const ctaCustomKeys = version == 1 ? "CTA-5004 clause 3.2 item 4" : "CTA-5004-B clause 4.1 item 5"
 	const configured_keys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
 	const reporting_mode: string = Report.attrAnyNsValueOr(dvbi.a_reportingMode, "undefined")!
 	const obfuscate_url = Report.attrAnyNsValueOr(dvbi.a_obfuscateURL)
@@ -235,7 +236,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-03`,
-						clause: "CTA-5004-B clause 4.1 item 5",
+						clause: ctaCustomKeys,
 						message: `custom CMCD key ${key.quote()} in use`,
 						fragment: Report,
 						key: error_key,
@@ -243,7 +244,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 			} else
 				errs.addError({
 					code: `${errCode}-04`,
-					clause: `${ctaKeyTable}${version == 1 ? "" : " and clause 4.1 item 5"}`,
+					clause: version == 1 ? "CTA-5004 table 1 and clause 3.2 item 4" : "CTA-5004-B table 1 and clause 4.1 item 5",
 					message: `${key.quote()} is not a reserved CMCDv${version} key or the correct format for a custom key`,
 					fragment: Report,
 					key: error_key,
@@ -278,23 +279,18 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 				key: error_key,
 			})
 	}
-	if (version >= 2) {
-		const missingMandatoryKeyError = (key: string) => ({
+	// CTA-5004-B clause 4.1 item 9: "All keys are OPTIONAL except for 'v' which is now required as of version 2" ('bs' and 'su' were
+	// also required by CTA-5004-A, but are optional in CTA-5004-B, which A177r8 refers to). All keys are optional in CMCDv1 (CTA-5004 clause 3.2 item 8)
+	if (version >= 2 && configured_keys_array && !configured_keys_array.includes(CMCD_keys.CMCD_version))
+		errs.addError({
 			code: `${errCode}-31`,
 			type: WARNING,
-			message: `key ${key.quote()} is required in all reports since CMCDv2 and should be included`,
+			message: `key ${CMCD_keys.CMCD_version.quote()} is required in all reports since CMCDv2 and should be included`,
 			fragment: Report,
 			key: error_key,
-			description: "All keys are OPTIONAL except for 'bs', 'su', and 'v' which are now required as of version 2.",
-			clause: "CTA-5004-A clause 4.2 item 8",
+			description: "All keys are OPTIONAL except for 'v' which is now required as of version 2.",
+			clause: "CTA-5004-B clause 4.1 item 9",
 		})
-		if (configured_keys_array) {
-			// CTA-5004-A clause 4.2 item 8 says that "bs", "su" and "v" are mandatory
-			if (!configured_keys_array.includes(CMCD_keys.buffer_starvation)) errs.addError(missingMandatoryKeyError(CMCD_keys.buffer_starvation))
-			if (!configured_keys_array.includes(CMCD_keys.startup)) errs.addError(missingMandatoryKeyError(CMCD_keys.startup))
-			if (!configured_keys_array.includes(CMCD_keys.CMCD_version)) errs.addError(missingMandatoryKeyError(CMCD_keys.CMCD_version))
-		}
-	}
 }
 
 function list_versions(version_numbers: number[]) {
@@ -310,41 +306,27 @@ function list_versions(version_numbers: number[]) {
 
 function ValidateContentIdLength(contentId: string, element: XmlElement, CMCDversion: number, errs: ErrorList, errPrefix: string) {
 	if (!contentId) return
-	const contentIdLengthError = (_errCode: string, version: number, maxLen: number, foundLen: number): ReportedErrorType => ({
-		code: _errCode,
+	const contentIdLengthError = (version: number, maxLen: number, foundLen: number, clause: string): ReportedErrorType => ({
+		code: `${errPrefix}-18`,
 		message: `length of ${dvbi.a_contentId.attribute(element.name)} must be less than or equal to ${maxLen} (counted ${foundLen}) for CMCDv${version}`,
 		fragment: element,
 		key: error_key,
+		clause,
+		description: `A unique string identifying the current content. Maximum length is ${maxLen} characters.`,
 	})
 	if (!Number.isNaN(CMCDversion))
 		switch (CMCDversion) {
 			case 1:
-				if (contentId.length > 64) {
-					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 64, contentId.length))
-					errs.errorDescription({
-						code: `${errPrefix}a`,
-						clause: "CTA-5004 table 1",
-						//TODO	reference: "https://cdn.cta.tech/cta/media/media/resources/standards/pdfs/cta-5004-final.pdf",
-						description: "A unique string identifying the current content. Maximum length is 64 characters.",
-					})
-				}
+				if (contentId.length > 64) errs.addError(contentIdLengthError(CMCDversion, 64, contentId.length, "CTA-5004 table 1"))
 				break
 			default:
-				if (contentId.length > 128) {
-					// should not happen as the schema supporting CMCDv2 constrains the maximum length to 128 characters.
-					errs.addError(contentIdLengthError(`${errPrefix}-18`, CMCDversion, 128, contentId.length))
-					errs.errorDescription({
-						code: `${errPrefix}b`,
-						clause: "CTA-5004-B table 1",
-						//TODO	reference: "https://shop.cta.tech/collections/standards/products/cta-5004-b",
-						description: "A unique string identifying the current content. Maximum length is 128 characters.",
-					})
-				}
+				// should not happen as the schema supporting CMCDv2 constrains the maximum length to 128 characters.
+				if (contentId.length > 128) errs.addError(contentIdLengthError(CMCDversion, 128, contentId.length, "CTA-5004-B table 1"))
 				break
 		}
 }
 
-function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string) {
+function ValidateReportType(Report: XmlElement, CMCDversion: number, errs: ErrorList, errCode: string) {
 	const reporting_mode = Report.attrAnyNsValueOr(dvbi.a_reportingMode),
 		transmission_mode = Report.attrAnyNsValueOr(dvbi.a_transmissionMode)
 	switch (reporting_mode) {
@@ -355,8 +337,11 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					message: `only request header and query parameter methods are permitted for request based reporting`,
 					fragment: Report,
 					key: error_key,
-					description: "The client attaches CMCD data to each media object request, using either query arguments or request headers.",
-					clause: "CTA-5004-B clause 2.1",
+					description:
+						CMCDversion == 1
+							? "A HTTP request can carry a Common Media Client Data (CMCD) header or a CMCD query arg."
+							: "The player attaches CMCD data to each media object request, using either query arguments or request headers.",
+					clause: CMCDversion == 1 ? "CTA-5004 clause 2" : "CTA-5004-B clause 2.1",
 				})
 			if (Report.attrAnyNs(dvbi.a_eventURL))
 				errs.addError({
@@ -467,12 +452,17 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 
 	if (reporting_mode && supported_CMCD_versions.includes(CMCDversion) && HasProperty(counts, reportingMode(reporting_mode))) {
 		counts[reportingMode(reporting_mode)][CMCDversion - 1]++
-		if (counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion - 1] > 1)
+		// the request mode report is the CMCD data attached to the requests for the media segments and manifests (CTA-5004-B clause 2.1),
+		// so a second one would contradict the first. Reported on each extra request mode <Report>, not on the reports after it
+		if (reporting_mode == CMCD_MODE_REQUEST && counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion - 1] > 1)
 			errs.addError({
 				code: `${errCode}c`,
 				message: "only a single reporting configuration for Request Mode can be specified",
-				fragment: Report.parent as XmlElement,
+				fragment: Report,
 				key: error_key,
+				clause: CMCDversion == 1 ? "A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2" : "A177r8 clause 5.5.30, table 37h and CTA-5004-B clause 2.1",
+				description:
+					"The request mode report is sent with the requests for the media segments and manifests, to the server that provides them, so there can only be one: a second would contradict it.",
 			})
 	}
 }
@@ -483,12 +473,12 @@ function ValidateCMCDv1Element(CMCDelem: XmlElement, counts: CountsAccumulator, 
 		if (reporting_mode != CMCD_MODE_REQUEST)
 			errs.addError({
 				code: `${errCode}-12`,
-				clause: "A177r8 clause 5.5.30, table 37h",
+				clause: "A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2",
 				message: "This reporting type is not permitted in CMCDv1",
 				fragment: Report,
 				key: error_key,
 			})
-		ValidateReportType(Report, errs, `${errCode}-21`)
+		ValidateReportType(Report, 1, errs, `${errCode}-21`)
 		let contentId = Report.attrAnyNsValueOr(dvbi.a_contentId)
 		if (!contentId) contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId)
 		if (contentId) ValidateContentIdLength(contentId, Report, 1, errs, `${errCode}-23`)
@@ -518,7 +508,7 @@ function ValidateCMCDv2Element(CMCDelem: XmlElement, counts: CountsAccumulator, 
 		ValidateContentIdLength(contentId, CMCDelem, 2, errs, `${errCode}-23`)
 	}
 	CMCDelem.forEachNamedChildElement(dvbi.e_Report, (Report) => {
-		ValidateReportType(Report, errs, `${errCode}-21`)
+		ValidateReportType(Report, 2, errs, `${errCode}-21`)
 		ValidateKeys(Report, 2, errs, `${errCode}-25`)
 		ValidateAttributes(Report, 2, counts, errs, `${errCode}-27`)
 	})
