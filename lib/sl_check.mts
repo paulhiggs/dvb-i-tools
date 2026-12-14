@@ -199,6 +199,7 @@ const checkElement = (element: XmlElement | null, elementName: string, allowed: 
 			message: `${elementName}=${element.content.quote()} is not permitted for ${modulation} modulation system`,
 			fragment: element,
 			clause: "A177r8 clause 5.5.18.2, table 28",
+			description: "Table 28 gives the values of the DVB-S delivery parameters that apply to each modulation system (DVB-S, DVB-S2 and DVB-S2X).",
 		})
 }
 
@@ -210,6 +211,7 @@ const DisallowedElement = (element: XmlElement, childElementName: string, modula
 			message: `${childElementName.elementize()} is not permitted for ${dvbi.e_ModulationSystem}=${modulation.quote()}`,
 			fragment: element.getAnyNs(childElementName) as XmlElement,
 			clause: "A177r8 clause 5.5.18.2, table 28",
+			description: "Table 28 gives the DVB-S delivery parameters that apply to each modulation system: some are only used for DVB-S2X, and are not used for DVB-S and DVB-S2.",
 		})
 }
 
@@ -488,6 +490,7 @@ export default class ServiceListCheck {
 				key: "ccode in subRegion",
 				line: Region.line,
 				clause: "A177r8 clause 5.6.2.1, table 38",
+				description: "@countryCodes gives the list of countries that make up a top level region. A sub-region is within the countries of its parent region.",
 			})
 
 		if (countryCodesSpecified) {
@@ -502,6 +505,7 @@ export default class ServiceListCheck {
 							key: "duplicated country code",
 							line: Region.line,
 							clause: "A177r8 clause 5.6.2.1, table 38",
+							description: "@countryCodes gives the list of countries that make up the region: each country is given once.",
 						})
 					else if (!this.#knownCountries.isISO3166code(country))
 						errs.addError({
@@ -510,6 +514,7 @@ export default class ServiceListCheck {
 							key: keys.k_InvalidCountryCode,
 							line: Region.line,
 							clause: "A177r8 clause 5.6.2.1, table 38",
+							description: "@countryCodes gives the list of countries that make up the region, as ISO 3166 country codes.",
 						})
 				})
 			}
@@ -526,6 +531,8 @@ export default class ServiceListCheck {
 					key: "not selectable",
 					line: Region.line,
 					clause: "A177r8 clause 5.6.2.1",
+					description:
+						"Regions at the lowest levels, i.e. regions that are leaves in the region list tree structure, shall always be selectable to prevent navigation in user interfaces leading to no selectable region.",
 				})
 
 			if (regionID) {
@@ -536,6 +543,7 @@ export default class ServiceListCheck {
 						key: `duplicate ${dvbi.a_regionID.attribute()}`,
 						line: Region.line,
 						clause: "A177r8 clause 5.6.2.1, table 38",
+						description: "@regionID is a unique identifier used to identify the region within a Service List XML document.",
 					})
 				else
 					documentInfo.knownRegionIDs.push({
@@ -552,6 +560,7 @@ export default class ServiceListCheck {
 					key: `no ${dvbi.a_regionID.attribute()}`,
 					line: Region.line,
 					clause: "A177r8 clause 5.6.2.1, table 38",
+					description: "@regionID is a unique identifier used to identify the region within a Service List XML document, and is mandatory.",
 				})
 		} else {
 			if (regionID) {
@@ -562,6 +571,7 @@ export default class ServiceListCheck {
 						key: `duplicate ${dvbi.a_regionID.attribute()}`,
 						line: Region.line,
 						clause: "A177r8 clause 5.6.2.1, table 38",
+						description: "@regionID is a unique identifier used to identify the region within a Service List XML document.",
 					})
 				else
 					documentInfo.knownRegionIDs.push({
@@ -578,6 +588,7 @@ export default class ServiceListCheck {
 					key: `no ${dvbi.a_regionID.attribute()}`,
 					line: Region.line,
 					clause: "A177r8 clause 5.6.2.1, table 38",
+					description: "@regionID is a unique identifier used to identify the region within a Service List XML document, and is mandatory.",
 				})
 		}
 
@@ -588,6 +599,7 @@ export default class ServiceListCheck {
 				key: "region depth exceeded",
 				line: Region.line,
 				clause: "A177r8 clause 5.6.2.1",
+				description: "A region list hierarchy shall consist of up to four levels in total: countries, and primary, secondary and tertiary sub-regions.",
 			})
 
 		checkXMLLangs(dvbi.e_RegionName, `${dvbi.a_regionID.attribute(dvbi.e_Region)}=${displayRegionID}`, Region, errs, "AR041")
@@ -602,6 +614,8 @@ export default class ServiceListCheck {
 					key: "invalid postcode",
 					fragment: Postcode,
 					clause: "A177r8 clause 5.6.2.1, table 38",
+					description:
+						'A Postcode defines the geographical location of the region. A wildcard "*" matches one or more alphanumeric characters, and shall only be used once within a single wildcard postcode string.',
 				})
 		})
 		// a market can give the format of its postcodes (#139)
@@ -628,6 +642,7 @@ export default class ServiceListCheck {
 					fragment: MediaUri,
 					key: "device type",
 					clause: "A177r8 clause 5.2.3.1",
+					description: "MediaUri@deviceType lists the device types, from the DeviceTypeCS, that the application is for: each is given once.",
 				})
 			else if (this.#allowedDeviceTypes.has(deviceType)) return
 			else if (this.#allowedDeviceTypes.hasScheme(deviceType))
@@ -637,6 +652,7 @@ export default class ServiceListCheck {
 					fragment: MediaUri,
 					key: "device type",
 					clause: "A177r8 clause D.7",
+					description: "MediaUri@deviceType carries values from the urn:dvb:metadata:cs:DeviceTypeCS:2026 classification scheme, defined in clause D.7.",
 				})
 			else
 				errs.addError({
@@ -646,6 +662,8 @@ export default class ServiceListCheck {
 					fragment: MediaUri,
 					key: "device type",
 					clause: "A177r8 clause 5.2.3.1",
+					description:
+						"MediaUri@deviceType carries values from the urn:dvb:metadata:cs:DeviceTypeCS:2026 classification scheme. The DVB-I client shall ignore any signalled application when none of the values specified in MediaUri@deviceType correspond to the DVB-I client.",
 				})
 		})
 	}
@@ -700,6 +718,8 @@ export default class ServiceListCheck {
 							fragments: [other.MediaUri, MediaUri],
 							key: "device type",
 							clause: "A177r8 clause 5.2.3.1",
+							description:
+								"Multiple applications may be present with distinct combinations of MediaUri@contentType and MediaUri@deviceType values. All applications signalled within a single XML AIT are expected to be suitable for the same type of device.",
 						})
 				})
 			)
@@ -728,6 +748,8 @@ export default class ServiceListCheck {
 					fragment: MediaUri,
 					key: `invalid ${tva.a_contentType.attribute(tva.e_MediaUri)}`,
 					clause: "A177r8 clause 5.2.3.1, table 7",
+					description:
+						"The MediaUri@contentType of an application describes the type of application being referenced, with one of the values of table 7: application/vnd.dvb.ait+xml for an XML AIT, or text/html or application/xhtml+xml for an HTML5 webpage.",
 				})
 			if (!isASCII(MediaUri.content))
 				errs.addError({
@@ -763,6 +785,8 @@ export default class ServiceListCheck {
 				fragment: MediaLocator,
 				key: `no ${tva.e_MediaUri}`,
 				clause: "A177r8 clause 5.2.3.1",
+				description:
+					"A RelatedMaterial element that signals an application shall contain a HowRelated element and a MediaUri element whose value contains a URI for the application.",
 			})
 	}
 
@@ -867,6 +891,8 @@ export default class ServiceListCheck {
 				line: RelatedMaterial.line,
 				key: `no ${tva.e_HowRelated}`,
 				clause: "A177r8 clause 6.10.13, table 59",
+				description:
+					"HowRelated is mandatory in a RelatedMaterial element, and describes the type of related material with an item from the HowRelatedCS vocabulary in its @href attribute.",
 			})
 			return rc
 		}
@@ -1072,6 +1098,8 @@ export default class ServiceListCheck {
 						fragment: ep,
 						key: "not URL path",
 						clause: "A177r8 clause 5.5.7, table 20",
+						description:
+							"An endpoint is the scheme, authority and path syntax components of a URL, to which the client adds the path and query of its request, such as <GroupInfoEndpoint>categories?…, so the path ends with '/'.",
 					})
 				const policy = ValidateAnySignaturePolicy(epURL, documentInfo, errs, `${errCode}-${suffix}c`)
 				// the endpoint's server is checked against the policy even when the endpoint is not traversed into
@@ -1086,6 +1114,7 @@ export default class ServiceListCheck {
 					fragment: ep,
 					key: `invalid @${dvbi.a_contentType}`,
 					clause: "A177r8 clause 5.5.7, table 20",
+					description: "The @contentType attribute of an endpoint should be set to application/xml, denoting that the endpoint will provide an XML document.",
 				})
 		}
 		loc = loc ? loc : source.parent ? source.parent.name.elementize() : "unknown"
@@ -1129,6 +1158,7 @@ export default class ServiceListCheck {
 				key: keys.k_UnspecifiedLanguage,
 				line: node.line,
 				clause: "A177r8 clause 5.2.10",
+				description: "If more than one language is provided for an element, each such element shall include the @xml:lang attribute.",
 			})
 			return parentLang
 		}
@@ -1186,6 +1216,7 @@ export default class ServiceListCheck {
 								errs.addError({
 									code: `${errCode}-10`,
 									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+									description: "TV-Anytime: a brief synopsis will not exceed 30 characters.",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_BRIEF_LABEL, tva.SYNOPSIS_BRIEF_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1197,6 +1228,7 @@ export default class ServiceListCheck {
 								errs.addError({
 									code: `${errCode}-11`,
 									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+									description: "TV-Anytime: a short synopsis will not exceed 90 characters.",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1218,6 +1250,7 @@ export default class ServiceListCheck {
 								errs.addError({
 									code: `${errCode}-13`,
 									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+									description: "TV-Anytime: a long synopsis will not exceed 1 200 characters.",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1229,6 +1262,7 @@ export default class ServiceListCheck {
 								errs.addError({
 									code: `${errCode}-14`,
 									clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+									description: "TV-Anytime: an extended synopsis has a length in excess of 1 200 characters.",
 									message: synopsisToShortError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL, tva.SYNOPSIS_EXTENDED_MIN_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
@@ -1255,6 +1289,7 @@ export default class ServiceListCheck {
 								fragment: ste,
 								key: ERROR_KEY,
 								clause: "A177r8 clause 5.5.2, table 15",
+								description: "Multiple descriptions can be specified as long as they have different @xml:lang and @length values.",
 							})
 						break
 					case tva.SYNOPSIS_SHORT_LABEL:
@@ -1265,6 +1300,7 @@ export default class ServiceListCheck {
 								fragment: ste,
 								key: ERROR_KEY,
 								clause: "A177r8 clause 5.5.2, table 15",
+								description: "Multiple descriptions can be specified as long as they have different @xml:lang and @length values.",
 							})
 						break
 					case tva.SYNOPSIS_MEDIUM_LABEL:
@@ -1275,6 +1311,7 @@ export default class ServiceListCheck {
 								fragment: ste,
 								key: ERROR_KEY,
 								clause: "A177r8 clause 5.5.2, table 15",
+								description: "Multiple descriptions can be specified as long as they have different @xml:lang and @length values.",
 							})
 						break
 					case tva.SYNOPSIS_LONG_LABEL:
@@ -1285,6 +1322,7 @@ export default class ServiceListCheck {
 								fragment: ste,
 								key: ERROR_KEY,
 								clause: "A177r8 clause 5.5.2, table 15",
+								description: "Multiple descriptions can be specified as long as they have different @xml:lang and @length values.",
 							})
 						break
 					case tva.SYNOPSIS_EXTENDED_LABEL:
@@ -1295,6 +1333,7 @@ export default class ServiceListCheck {
 								fragment: ste,
 								key: ERROR_KEY,
 								clause: "A177r8 clause 5.5.2, table 15",
+								description: "Multiple descriptions can be specified as long as they have different @xml:lang and @length values.",
 							})
 						break
 				}
@@ -1418,6 +1457,8 @@ export default class ServiceListCheck {
 					line: ServiceInstance_prior.line,
 					key: `negative ${dvbi.a_priority.attribute()}`,
 					clause: "A177r8 clause 5.5.4, table 16",
+					description:
+						"ServiceInstance@priority gives the priority of this service instance relative to the other service instances of the service. Lower values of this attribute indicate a higher priority.",
 				})
 		}
 
@@ -1430,6 +1471,7 @@ export default class ServiceListCheck {
 				line: ServiceInstance.line,
 				key: "empty ID",
 				clause: "A177r8 clause 5.5.4, table 16",
+				description: "ServiceInstance@id is an identifier of this service instance, primarily used to link with program metadata defined in ETSI TS 102 822-3-1.",
 			})
 
 		//<ServiceInstance@xml:lang>
@@ -1455,6 +1497,8 @@ export default class ServiceListCheck {
 						fragments: [RelatedMaterial, foundDeliveryParams],
 						key: "unnecessary delivery",
 						clause: "A177r8 clause 5.2.3.2.2",
+						description:
+							"When an application controls the media presentation, no media stream shall be presented by the DVB-I client when the service is selected. A service instance containing one of these applications should not include any delivery parameters elements.",
 					})
 			} else if (foundHref == dvbi.APP_SERVICE_PROVIDER)
 				errs.addError({
@@ -1463,6 +1507,8 @@ export default class ServiceListCheck {
 					fragment: RelatedMaterial,
 					key: "disallowed app",
 					clause: "A177r8 clause 5.2.3.1, table 7a",
+					description:
+						"Table 7a gives where each linked application is signalled: the service provider home page (urn:dvb:metadata:cs:LinkedApplicationCS:2019:3) is signalled for a Service, not a ServiceInstance.",
 				})
 			if ([dvbi.APP_IN_PARALLEL, dvbi.APP_IN_CONTROL, dvbi.APP_IN_SERIES].includes(foundHref)) {
 				// since:r8 these apps can only be signalled in a service instance if it is not signalled at the service level or
@@ -1532,6 +1578,8 @@ export default class ServiceListCheck {
 							fragment: CASystemID,
 							key: keys.k_InvalidIdentifier,
 							clause: "A177r8 clause 5.5.20, table 35",
+							description:
+								"CASystemId denotes the Conditional Access system(s) being used for this service instance. The value(s) shall consist of CA System ID(s) as defined in clause 5.2 of ETSI TS 101 162.",
 						})
 					} else {
 						if (!KnownCASystemID(CASid_value)) {
@@ -1553,6 +1601,8 @@ export default class ServiceListCheck {
 							message: `format of ${dvbi.e_CASystemId.elementize()} should be "0xHHHH"`,
 							fragment: CASystemID,
 							clause: "A177r8 clause 5.5.20, table 35",
+							description:
+								"CASystemId denotes the Conditional Access system(s) being used for this service instance. The value(s) shall consist of CA System ID(s) as defined in clause 5.2 of ETSI TS 101 162, which are 16-bit values.",
 						})
 				}
 			})
@@ -1576,6 +1626,8 @@ export default class ServiceListCheck {
 							fragment: DRMSystemID,
 							key: keys.k_InvalidIdentifier,
 							clause: "A177r8 clause 5.5.20, table 35",
+							description:
+								"DRMSystemId denotes the content protection scheme(s) being used for this service instance. The value(s) shall consist of DRM System ID values as described in clause 8.2 of ETSI TS 103 285, which are UUIDs.",
 						})
 					if (!KnownDRMScheme(DRMSystemID_value))
 						errs.addError({
@@ -1595,6 +1647,8 @@ export default class ServiceListCheck {
 							fragment: DRMSystemID,
 							key: "invalid license acquisition URL",
 							clause: "A177r8 clause 5.5.20, table 35",
+							description:
+								"DRMSystemId@LAURL denotes the License Acquisition URL used as an override for any license acquisition URLs found in the DVB-DASH manifest and related to this DRMSystemId element.",
 						})
 					if (DRMSystemID_Certificateurl && !isHTTPURL(DRMSystemID_Certificateurl))
 						errs.addError({
@@ -1603,6 +1657,7 @@ export default class ServiceListCheck {
 							fragment: DRMSystemID,
 							key: "invalid certificate URL",
 							clause: "A177r8 clause 5.5.20, table 35",
+							description: "DRMSystemId@certificateURL denotes the URL of a certificate to be used when obtaining the LAURL, if required by the DRM system.",
 						})
 					if (DRMSystemID_Certificateurl && !DRMSystemID_LAurl)
 						errs.addError({
@@ -1612,6 +1667,7 @@ export default class ServiceListCheck {
 							fragment: DRMSystemID,
 							key: "unnecessary certificate URL",
 							clause: "A177r8 clause 5.5.20, table 35",
+							description: "DRMSystemId@certificateURL denotes the URL of a certificate to be used when obtaining the LAURL, so it is used with a @LAURL.",
 						})
 				}
 			})
@@ -1660,6 +1716,7 @@ export default class ServiceListCheck {
 									fragment: child,
 									key: "audio codec",
 									clause: "A177r8 clause 6.10.10, table 56",
+									description: "The coding format of the audio should be taken from the leaf terms of its classification schemes.",
 								})
 							break
 						case tva.e_AudioLanguage:
@@ -1675,6 +1732,7 @@ export default class ServiceListCheck {
 										fragment: child,
 										key: "audio language",
 										clause: "A177r8 clause 5.5.1, table 14",
+										description: "LanguageList is a list of audio languages related to the Service List's services.",
 									})
 								} else found.used = true
 							}
@@ -1712,6 +1770,8 @@ export default class ServiceListCheck {
 						fragment: conf,
 						key: "audio conf point",
 						clause: "A177r8 clause 5.5.5, table 18",
+						description:
+							"AudioConformancePoint is a conformance point according to urn:dvb:metadata:cs:AudioConformancePointsCS:2017 or :2024, as defined in ETSI TS 101 154. Its use is deprecated in favour of AudioAttributes.",
 					})
 			})
 
@@ -1742,6 +1802,7 @@ export default class ServiceListCheck {
 									fragment: child,
 									key: "video codec",
 									clause: "A177r8 clause 5.5.5, table 18",
+									description: "The coding format should be taken from the leaf terms of its classification schemes.",
 								})
 							break
 						case tva.e_PictureFormat:
@@ -1752,6 +1813,7 @@ export default class ServiceListCheck {
 									fragment: child,
 									key: tva.e_PictureFormat,
 									clause: "A177r8 clause 5.5.5, table 18",
+									description: "The picture format is a term of the PictureFormatCS classification scheme.",
 								})
 							break
 						case dvbi.e_Colorimetry:
@@ -1762,6 +1824,7 @@ export default class ServiceListCheck {
 									fragment: child,
 									key: dvbi.e_Colorimetry,
 									clause: "A177r8 clause 5.5.24, table 37a",
+									description: "The colorimetry of the video image should be taken from the ColorimetryCS classification scheme defined in clause D.6.",
 								})
 							break
 						case tva.e_AspectRatio:
@@ -1784,6 +1847,8 @@ export default class ServiceListCheck {
 							fragment: conf,
 							key: "video conf point",
 							clause: "A177r8 clause 5.5.5, table 18",
+							description:
+								"VideoConformancePoint is a conformance point according to the leaf term values of urn:dvb:metadata:cs:VideoConformancePointsCS:2017 or :2021, as defined in ETSI TS 101 154.",
 						})
 					else if (!isHDRDMISystem(conformanceVal)) {
 						codec_count++
@@ -1794,6 +1859,7 @@ export default class ServiceListCheck {
 								fragment: conf,
 								key: "video conf point",
 								clause: "A177r8 clause 5.5.5, table 18",
+								description: "VideoConformancePoint denotes the video format that may be used in the service, as a conformance point of ETSI TS 101 154 for its codec.",
 							})
 					}
 					if (DuplicatedValue(conf_points, conformanceVal))
@@ -1803,6 +1869,7 @@ export default class ServiceListCheck {
 							fragment: conf,
 							key: "duplicate conformance point",
 							clause: "A177r8 clause 5.5.5, table 18",
+							description: "VideoConformancePoint denotes the video formats that may be used in the service: each is given once.",
 						})
 				}
 			})
@@ -1855,6 +1922,7 @@ export default class ServiceListCheck {
 								fragment: Period,
 								key: "period start>end",
 								clause: "A177r8 clause 5.5.15, table 26",
+								description: "A Period of availability starts at its @validFrom and ends at its @validTo, so it does not end before it starts.",
 							})
 					} catch (err) {
 						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
@@ -1877,6 +1945,7 @@ export default class ServiceListCheck {
 								fragment: Interval,
 								key: "interval start>end",
 								clause: "A177r8 clause 5.5.15, table 26",
+								description: "An Interval of availability starts at its @startTime and ends at its @endTime, so it does not end before it starts.",
 							})
 					} catch (err) {
 						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
@@ -1904,6 +1973,8 @@ export default class ServiceListCheck {
 						fragment: SubscriptionPackage,
 						key: `undeclared ${dvbi.e_SubscriptionPackage}`,
 						clause: "A177r8 clause 5.1.5",
+						description:
+							"When SubscriptionPackage elements are used in a Service List, a SubscriptionPackageList element shall be defined, containing a list of all unique SubscriptionPackage elements present in the LCN tables and/or Service Instances within the Service List.",
 					})
 			}
 			if (DuplicatedValue(packages_found, pkg))
@@ -1914,6 +1985,8 @@ export default class ServiceListCheck {
 					fragment: SubscriptionPackage,
 					key: `duplicate ${dvbi.e_SubscriptionPackage}`,
 					clause: "A177r8 clause 5.1.5",
+					description:
+						"To describe a Service Instance with several DRM system identifiers and subscription packages, several ServiceInstance elements shall be used with their respective SubscriptionPackage elements.",
 				})
 		})
 
@@ -1957,6 +2030,8 @@ export default class ServiceListCheck {
 							fragments: [SourceType, foundDeliveryParameters],
 							key: "invalid application",
 							clause: "A177r8 clause 5.5.4, table 17",
+							description:
+								"Table 17: a service instance with the source type urn:dvb:metadata:source:application has no delivery parameters, as the application is signalled by means of a RelatedMaterial element.",
 						})
 						v1Params = true
 					} else {
@@ -1970,6 +2045,7 @@ export default class ServiceListCheck {
 								line: service.line,
 								key: "no application",
 								clause: "A177r8 clause 5.5.4, table 17",
+								description: "Table 17: for the source type urn:dvb:metadata:source:application, the application is signalled by means of a RelatedMaterial element.",
 							})
 							errs.addError({
 								code: "SI157b",
@@ -1977,6 +2053,7 @@ export default class ServiceListCheck {
 								line: ServiceInstance.line,
 								key: "no application",
 								clause: "A177r8 clause 5.5.4, table 17",
+								description: "Table 17: for the source type urn:dvb:metadata:source:application, the application is signalled by means of a RelatedMaterial element.",
 							})
 						}
 					}
@@ -1990,6 +2067,8 @@ export default class ServiceListCheck {
 								fragment: SourceType,
 								key: `invalid ${dvbi.e_SourceType}`,
 								clause: "A177r8 clause 5.5.4, table 16",
+								description:
+									"SourceType identifies the primary delivery source for this service instance with one of the values of table 17, and thus determines the required delivery parameters. Its use is deprecated.",
 							})
 							break
 						case slVersions.r1:
@@ -2004,6 +2083,8 @@ export default class ServiceListCheck {
 									line: ServiceInstance.line,
 									key: `no ${dvbi.e_OtherDeliveryParameters}`,
 									clause: "A177r8 clause 5.5.4, table 17",
+									description:
+										"SourceType determines the required delivery parameters: a source type other than those of table 17 has its delivery parameters in OtherDeliveryParameters.",
 								})
 							break
 					}
@@ -2016,6 +2097,7 @@ export default class ServiceListCheck {
 					message: `${dvbi.e_SourceType.elementize()} not specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()}`,
 					key: `no ${dvbi.e_SourceType}`,
 					clause: "A177r8 clause 5.5.4, table 16",
+					description: "SourceType identifies the primary delivery source for this service instance and thus determines the required delivery parameters according to table 17.",
 				})
 		}
 
@@ -2030,6 +2112,8 @@ export default class ServiceListCheck {
 					message: `${dvbi.e_AltServiceName}=${altSN.content.quote()} already specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()}`,
 					key: "duplicate name",
 					clause: "A177r8 clause 5.5.4, table 16",
+					description:
+						"AltServiceName gives names to use in combination with ServiceName when matching this service instance with a service from a broadcast signal. Multiple alternative names can be specified, each once.",
 				})
 		})
 
@@ -2058,6 +2142,7 @@ export default class ServiceListCheck {
 							fragment: uri,
 							key: "invalid resource URL",
 							clause: "A177r8 clause 5.5.18.6, table 32",
+							description: "UriBasedLocation provides the URI where the service is located, where the target of the URI has the MIME type provided in the @contentType attribute.",
 						})
 					checkReferencedResource(uri, documentInfo, errs, { digest: "SI176", policy: "SI177" })
 					// a playlist (A177r8bis clause 5.2.7.2) is validated as a traversed document (issue #174)
@@ -2093,6 +2178,8 @@ export default class ServiceListCheck {
 						fragment: DVBTtargetCountry,
 						key: keys.k_InvalidCountryCode,
 						clause: "A177r8 clause 5.5.18.1, table 27",
+						description:
+							"TargetCountry is the country where the broadcast service is delivered. Its use is deprecated, as receivers depend on the ONID to determine the provenance of a terrestrial broadcast signal.",
 					})
 				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183"))
 			}
@@ -2111,6 +2198,8 @@ export default class ServiceListCheck {
 						fragment: DVBCtargetCountry,
 						key: keys.k_InvalidCountryCode,
 						clause: "A177r8 clause 5.5.18.3, table 29",
+						description:
+							"TargetCountry is the country identifier where the broadcast service is delivered. Its use is deprecated, as receivers depend on the Network ID to determine the provenance of a cable broadcast signal.",
 					})
 				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBCtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI192"))
 			}
@@ -2127,6 +2216,8 @@ export default class ServiceListCheck {
 							fragment: NetworkID,
 							message: `duplicated Network ID value "${NetworkID.content}"`,
 							clause: "A177r8 clause 5.5.18.3, table 29",
+							description:
+								"NetworkID identifies the cable network that supports the service. Service instance matching is valid if the scanned Network ID matches any of the specified NetworkID values, so each is given once.",
 						})
 				})
 			}
@@ -2178,6 +2269,7 @@ export default class ServiceListCheck {
 										message: `${dvbi.e_Frequency.elementize()} value ${Frequency.content.quote()} already specified`,
 										fragment: Frequency,
 										clause: "A177r8 clause 5.5.18.2, table 28",
+										description: "For a DVB-S2X delivery system part of a channel bond, the centre frequencies of the bonded transponders shall be listed: each transponder once.",
 									})
 								const Frequency_primary = Frequency.attrAnyNsValueOr(dvbi.a_primary)
 								if (Frequency_primary && Frequency_primary.toLowerCase() == "true") {
@@ -2188,6 +2280,8 @@ export default class ServiceListCheck {
 											message: `${dvbi.e_Frequency.elementize()} already specified with ${dvbi.a_primary.attribute()}=true`,
 											fragment: Frequency,
 											clause: "A177r8 clause 5.5.18.2, table 28",
+											description:
+												"For a DVB-S2X delivery system part of a channel bond, the @primary attribute indicates the role of each frequency in the channel bond, and one of them is the primary.",
 										})
 									else primarySpecified = true
 								}
@@ -2320,6 +2414,7 @@ export default class ServiceListCheck {
 					key: "non unique id",
 					fragment: uID,
 					clause: "A177r8 clause 5.1.4",
+					description: "A Service shall only be defined once in a Service List, but may be referenced multiple times with different logical channel numbers.",
 				})
 		}
 
@@ -2339,6 +2434,8 @@ export default class ServiceListCheck {
 						fragment: TargetRegion,
 						key: "unselectable target region",
 						clause: "A177r8 clause 5.6.2.1",
+						description:
+							"When a region is only used to structure the region list, and no services or LCN tables are targeted at that region, then @selectable=false shall be specified for the region. A region that a service targets is selectable.",
 					})
 				found.used = true
 			}
@@ -2350,6 +2447,7 @@ export default class ServiceListCheck {
 					message: `duplicate value ${TargetRegion.content.quote()} specified for ${dvbi.e_TargetRegion.elementize()}`,
 					fragment: TargetRegion,
 					clause: "A177r8 clause 5.5.2, table 15",
+					description: "TargetRegion gives the region identifiers of the regions where the service is intended to be received: each is given once.",
 				})
 			}
 		})
@@ -2381,6 +2479,7 @@ export default class ServiceListCheck {
 					fragment: ServiceGenre,
 					key: `invalid ${tva.a_type.attribute(dvbi.e_ServiceGenre)}`,
 					clause: "A177r8 clause 5.5.2, table 15",
+					description: "A ServiceGenre is a genre that characterizes the programming on the service, whose @type is one of those of TV-Anytime (main, secondary or other).",
 				})
 
 			const Genre_value = ServiceGenre.attrAnyNsValueOr(dvbi.a_href)
@@ -2406,6 +2505,7 @@ export default class ServiceListCheck {
 					fragment: ServiceType,
 					key: `invalid ${dvbi.a_href.attribute(dvbi.e_ServiceType)}`,
 					clause: "A177r8 clause 5.5.2, table 15",
+					description: "ServiceType identifies the representation of the service, selected from the values available in the ServiceTypeCS classification scheme (see clause D.4).",
 				})
 		}
 
@@ -2431,6 +2531,7 @@ export default class ServiceListCheck {
 					fragment: RecordingInfo,
 					key: `invalid ${dvbi.a_href.attribute(dvbi.e_RecordingInfo)}`,
 					clause: "A177r8 clause 5.5.2, table 15",
+					description: "The value for RecordingInfo should be taken from the RecordingInfoCS defined in clause D.3.",
 				})
 		}
 
@@ -2447,6 +2548,7 @@ export default class ServiceListCheck {
 				fragment: sCGref,
 				key: "unspecified content guide source",
 				clause: "A177r8 clause 5.5.2, table 15",
+				description: "ContentGuideSourceRef is the ID referencing a ContentGuideSource defined in the ContentGuideSourceList.",
 			})
 
 		if (this.#content_guide_validator != undefined && currentRequest().traverse) {
@@ -2572,6 +2674,7 @@ export default class ServiceListCheck {
 						fragment: NVOD,
 						key: "unallowed attribute",
 						clause: "A177r8 clause 5.5.26, table 37c",
+						description: 'NVOD@reference applies only when @mode="timeshifted": it is the unique identifier of the reference service in the service list.',
 					})
 				if (NVOD.attrAnyNs(dvbi.a_offset))
 					errs.addError({
@@ -2580,6 +2683,8 @@ export default class ServiceListCheck {
 						fragment: NVOD,
 						key: "unallowed attribute",
 						clause: "A177r8 clause 5.5.26, table 37c",
+						description:
+							'NVOD@offset applies only when @mode="timeshifted": it specifies the time difference of programs shown on the time-shifted service in relation to the reference service.',
 					})
 			}
 			if (NVOD_mode && NVOD_mode == dvbi.NVOD_MODE_TIMESHIFTED) {
@@ -2596,6 +2701,7 @@ export default class ServiceListCheck {
 							fragment: NVOD,
 							key: "NVOD timeshift",
 							clause: "A177r8 clause 5.5.26, table 37c",
+							description: "NVOD@reference is the unique identifier of the reference service in the service list, and the unique identifier of a service is a TAG URI.",
 						})
 					}
 					if (!isASCII(NVOD_reference)) {
@@ -2605,6 +2711,8 @@ export default class ServiceListCheck {
 							fragment: NVOD,
 							key: "NVOD timeshift",
 							clause: "A177r8 clause 5.5.26, table 37c",
+							description:
+								"NVOD@reference is the unique identifier of the reference service in the service list, and the unique identifier of a service is a TAG URI, which has only ASCII characters.",
 						})
 					}
 
@@ -2626,6 +2734,7 @@ export default class ServiceListCheck {
 							fragment: NVOD,
 							key: "NVOD timeshift",
 							clause: "A177r8 clause 5.5.26, table 37c",
+							description: "NVOD@reference is the unique identifier of the reference service in the service list.",
 						})
 					else {
 						const refNVOD = referredService.getAnyNs(dvbi.e_NVOD)
@@ -2636,6 +2745,8 @@ export default class ServiceListCheck {
 								fragment: NVOD,
 								key: "not NVOD",
 								clause: "A177r8 clause 5.5.26, table 37c",
+								description:
+									"NVOD@reference is the unique identifier of the reference service of a time-shifted service, which is itself identified as an NVOD reference service by its NVOD element.",
 							})
 						else {
 							const refNVOD_mode = refNVOD.attrAnyNsValueOr(dvbi.a_mode)
@@ -2646,6 +2757,8 @@ export default class ServiceListCheck {
 									fragment: NVOD,
 									key: "not NVOD",
 									clause: "A177r8 clause 5.5.26, table 37c",
+									description:
+										"NVOD@reference is the unique identifier of the reference service of a time-shifted service, which is itself identified as an NVOD reference service by its NVOD@mode.",
 								})
 						}
 					}
@@ -2680,6 +2793,7 @@ export default class ServiceListCheck {
 							fragment: PE,
 							key: keys.k_InvalidRegion,
 							clause: "A177r8 clause 5.5.27, table 37e",
+							description: "Prominence@region is the region identifier (@regionID as defined in clause 5.6.2.1) for the region where this prominence entry applies.",
 						})
 					else found.used = true
 				}
@@ -2697,6 +2811,7 @@ export default class ServiceListCheck {
 									fragment: PE,
 									key: keys.k_InvalidRegion,
 									clause: "A177r8 clause 5.5.27, table 37e",
+									description: "Prominence@region is the region identifier for the region where this prominence entry applies, within the country given by Prominence@country.",
 								})
 							else found.used = true
 						}
@@ -2710,6 +2825,7 @@ export default class ServiceListCheck {
 						fragment: PE,
 						key: keys.k_InvalidCountryCode,
 						clause: "A177r8 clause 5.5.27, table 37e",
+						description: "Prominence@country is the code for the country where this prominence entry applies.",
 					})
 				}
 				// for exact match
@@ -2726,6 +2842,7 @@ export default class ServiceListCheck {
 						fragment: PE,
 						key: `duplicate ${dvbi.e_Prominence}`,
 						clause: "A177r8 clause 5.5.27, table 37e",
+						description: "Each prominence entry gives the prominence of the service within a country or region, so the same entry is given once.",
 					})
 				}
 				// for multiple @ranking in same country/region pair
@@ -2741,6 +2858,8 @@ export default class ServiceListCheck {
 							fragment: PE,
 							key: `duplicate ${dvbi.e_Prominence}`,
 							clause: "A177r8 clause 5.5.27, table 37e",
+							description:
+								"Prominence@ranking indicates the relative prominence to be attributed to the service within the specified country or region, so a country or region has one ranking.",
 						})
 					}
 				}
@@ -2765,6 +2884,8 @@ export default class ServiceListCheck {
 									key: keys.k_InvalidCountryCode,
 									fragment: MinimumAge,
 									clause: "A177r8 clause 5.5.28, table 37f",
+									description:
+										"The country or countries to which the associated minimum age rating applies may be defined, by specifying one or more ISO 3166 country codes as a comma-separated list.",
 								})
 							if (DuplicatedValue(foundCountries, country))
 								errs.addError({
@@ -2784,6 +2905,8 @@ export default class ServiceListCheck {
 							fragment: MinimumAge,
 							message: "a default minimum age is already specified for this service",
 							clause: "A177r8 clause 5.5.28, table 37f",
+							description:
+								"When no country is defined, the minimum age rating shall apply irrespective of the country, so only one such rating is given. Different minimum age ratings may be defined for different countries.",
 						})
 					else noCountrySpecified = true
 				}
@@ -2808,6 +2931,8 @@ export default class ServiceListCheck {
 						message: `the value ${capability.quote()} is not a term from the audio codecs scheme or the video codecs scheme or a known DRM System identifier`,
 						key: "unknown capability",
 						clause: "A177r8 clause 5.5.31, table 37j",
+						description:
+							"Table 37j gives the capability identifiers: the UUID of a DRM System Identifier, or a value of the urn:dvb:metadata:cs:VideoCodecCS or urn:dvb:metadata:cs:AudioCodecCS classification scheme.",
 					})
 				}
 			})
@@ -2984,6 +3109,8 @@ export default class ServiceListCheck {
 								line: service.line,
 								key: MARKET,
 								clause: "A177r8 clause 5.2.8.2.1",
+								description:
+									"The colour_light variant is a light coloured image for use on a dark background, and the colour_dark variant a dark coloured image for use on a light background, so they are different images.",
 							})
 					}
 				}
@@ -3126,6 +3253,7 @@ export default class ServiceListCheck {
 						fragment: Language,
 						key: "duplicate language",
 						clause: "A177r8 clause 5.5.1, table 14",
+						description: "LanguageList is a list of audio languages related to the Service List's services: each language is listed once.",
 					})
 				else documentInfo.declaredAudioLanguages.push({ language: lang_lower, used: false, fragment: Language })
 			})
@@ -3158,6 +3286,8 @@ export default class ServiceListCheck {
 					fragment: TargetRegion,
 					key: "unselectable region",
 					clause: "A177r8 clause 5.5.1, table 14",
+					description:
+						"When a region is only used to structure the region list, and no services or LCN tables are targeted at that region, then @selectable=false shall be specified for the region. A region that is targeted is selectable.",
 				})
 			else found.used = true
 			if (DuplicatedValue(rBuf, TargetRegion.content)) {
@@ -3168,6 +3298,7 @@ export default class ServiceListCheck {
 					message: `duplicate value (${TargetRegion.content}) specified for ${dvbi.e_TargetRegion.elementize()}`,
 					fragment: TargetRegion,
 					clause: "A177r8 clause 5.5.1, table 14",
+					description: "TargetRegion gives the identifiers of those regions specified in the RegionList for which this service list is targeted: each is given once.",
 				})
 			}
 		})
@@ -3185,6 +3316,8 @@ export default class ServiceListCheck {
 						key: "duplicate subscription package",
 						fragment: SubscriptionPackage,
 						clause: "A177r8 clause 5.5.25, table 37b",
+						description:
+							"SubscriptionPackageList contains a list of all unique SubscriptionPackage elements present in the LCN tables and/or Service Instances within the Service List.",
 					})
 
 				const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang)
@@ -3210,6 +3343,7 @@ export default class ServiceListCheck {
 							key: `duplicate ${dvbi.a_CGSID.attribute()}`,
 							fragment: CGSource,
 							clause: "A177r8 clause 5.5.7, table 20",
+							description: "ContentGuideSource@CGSID is the unique ID of the ContentGuideSource in the ContentGuideSourceList.",
 						})
 				}
 			})
@@ -3268,6 +3402,8 @@ export default class ServiceListCheck {
 						fragments: [uniqueID, CGSR],
 						key: `self ${dvbi.e_ContentGuideServiceRef.elementize()}`,
 						clause: "A177r8 clause 5.5.2, table 15",
+						description:
+							"ContentGuideServiceRef is the identifier to be used in queries to the Content Guide Server to obtain programme metadata for this service, instead of the unique ID: it is not needed when it is the service's own unique ID.",
 					})
 			}
 		})
@@ -3287,6 +3423,8 @@ export default class ServiceListCheck {
 							fragments: [uniqueID, CGSR],
 							key: `self ${dvbi.e_ContentGuideServiceRef.elementize()}`,
 							clause: "A177r8 clause 5.5.2, table 15",
+							description:
+								"ContentGuideServiceRef is the identifier to be used in queries to the Content Guide Server to obtain programme metadata for this service, instead of the unique ID: it is not needed when it is the service's own unique ID.",
 						})
 				}
 			})
@@ -3310,6 +3448,7 @@ export default class ServiceListCheck {
 							fragment: TargetRegion,
 							key: "undefined region",
 							clause: "A177r8 clause 5.5.12, table 25",
+							description: "The TargetRegion of an LCN table is the region identifier, as denoted by Region@regionID, of a region where the LCN table applies.",
 						})
 					else {
 						if (foundRegion.selectable == false)
@@ -3331,6 +3470,8 @@ export default class ServiceListCheck {
 							fragment: TargetRegion,
 							key: "duplicate region",
 							clause: "A177r8 clause 5.5.12, table 25",
+							description:
+								"There shall be only one corresponding LCNTable for each unique TargetRegion when no SubscriptionPackage is used, or for each unique combination of TargetRegion and SubscriptionPackage.",
 						})
 				})
 
@@ -3357,6 +3498,8 @@ export default class ServiceListCheck {
 							fragment: SubscriptionPackage,
 							key: "duplicate package name",
 							clause: "A177r8 clause 5.5.12, table 25",
+							description:
+								"There shall be only one corresponding LCNTable for each unique SubscriptionPackage when no TargetRegion is used, or for each unique combination of TargetRegion and SubscriptionPackage.",
 						})
 
 					if (SL_SchemaVersion(ns) >= slVersions.r3)
@@ -3367,6 +3510,8 @@ export default class ServiceListCheck {
 								fragment: SubscriptionPackage,
 								key: `undeclared ${dvbi.e_SubscriptionPackage}`,
 								clause: "A177r8 clause 5.1.5",
+								description:
+									"When SubscriptionPackage elements are used in a Service List, a SubscriptionPackageList element shall be defined, containing a list of all unique SubscriptionPackage elements present in the LCN tables and/or Service Instances within the Service List.",
 							})
 				})
 
@@ -3386,6 +3531,8 @@ export default class ServiceListCheck {
 								key: "reused region/package",
 								line: LCNTable.line,
 								clause: "A177r8 clause 5.1.5",
+								description:
+									"There shall be only one corresponding LCNTable for each unique SubscriptionPackage when no TargetRegion is used, or for each unique combination of TargetRegion and SubscriptionPackage when both TargetRegion and SubscriptionPackage are used.",
 							})
 					})
 				})
@@ -3414,6 +3561,7 @@ export default class ServiceListCheck {
 								key: "duplicate channel number",
 								fragment: LCN,
 								clause: "A177r8 clause 5.5.12, table 25",
+								description: "An LCN describes a channel number to service mapping: within an LCN table, each channel number is mapped to one service.",
 							})
 						else LCNNumbers.add(LCN_channelNumber)
 						const chanNumV = parseInt(LCN_channelNumber, 10)
@@ -3463,6 +3611,7 @@ export default class ServiceListCheck {
 								fragment: LCNRange,
 								key: keys.k_InvalidValue,
 								clause: "A177r8 clause 5.5.29, table 37g",
+								description: "LCNs from an LCN range shall only be mapped to DVB-I services of the type given by @serviceType, which is a ServiceType of table 15.",
 							})
 					}
 
@@ -3475,6 +3624,7 @@ export default class ServiceListCheck {
 							fragment: LCNRange,
 							key: keys.k_InvalidValue,
 							clause: "A177r8 clause 5.5.29, table 37g",
+							description: "LCNs from an LCN range shall only be mapped to DVB-I services of the genre given by @serviceGenre, which is a ServiceGenre of table 15.",
 						})
 				})
 			})
@@ -3491,6 +3641,7 @@ export default class ServiceListCheck {
 						key: `unused ${dvbi.a_regionID.attribute()}`,
 						line: region.line,
 						clause: "A177r8 clause 5.6.2.1",
+						description: "The region list contains a definition of every region that can be targeted by one or more DVB Services in the Service List.",
 					})
 			})
 		}
@@ -3517,6 +3668,8 @@ export default class ServiceListCheck {
 				message: "direct satelite tuning not provided for some service instances",
 				key: "inconsistant sat direct",
 				clause: "A177r8 clause 5.2.12.4",
+				description:
+					"For Instant Setup and Direct Tuning of DVB-S/S2/S2X services, the tuning metadata elements shall be provided according to table 8a, and their use shall be consistent for all satellite service instances that are part of a Service List.",
 			})
 			if (documentInfo.directSatScan.provisionedInstances.length != 0)
 				errs.addError({
@@ -3526,6 +3679,8 @@ export default class ServiceListCheck {
 					key: "inconsistant sat direct",
 					multiElementError: documentInfo.directSatScan.provisionedInstances,
 					clause: "A177r8 clause 5.2.12.4",
+					description:
+						"For Instant Setup and Direct Tuning of DVB-S/S2/S2X services, the tuning metadata elements shall be provided according to table 8a, and their use shall be consistent for all satellite service instances that are part of a Service List.",
 				})
 
 			if (documentInfo.directSatScan.unprovisionedInstances.length != 0)
@@ -3536,6 +3691,8 @@ export default class ServiceListCheck {
 					key: "inconsistant sat direct",
 					multiElementError: documentInfo.directSatScan.unprovisionedInstances,
 					clause: "A177r8 clause 5.2.12.4",
+					description:
+						"For Instant Setup and Direct Tuning of DVB-S/S2/S2X services, the tuning metadata elements shall be provided according to table 8a, and their use shall be consistent for all satellite service instances that are part of a Service List.",
 				})
 		}
 		// the image variants that a market requires (issue #153)
