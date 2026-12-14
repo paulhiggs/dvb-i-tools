@@ -147,7 +147,7 @@ function validateImageRelatedMaterial(
 					fragment: MediaUri,
 					key: "invalid format",
 					description: "at least one image shall be provided with the Media Type image/jpeg or image/png for compatibility purposes",
-					clause: "A177 clause 6.10.13",
+					clause: "A177r8 clause 6.10.13, table 59",
 				})
 			if (StillPictureFormat && ((isJPEGmime(MediaUri_contentType) && !isJPEG) || (isPNGmime(MediaUri_contentType) && !isPNG))) {
 				errs.addError({

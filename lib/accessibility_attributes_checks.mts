@@ -172,7 +172,7 @@ const checkLanguageAttributes = (elem: XmlElement, childName: string, errs: Erro
 		if (child.attrAnyNs(tva.a_purpose))
 			errs.errorDescription({
 				code: `${errCode}-${errNum}`,
-				clause: "A177 table 56 (clause 6.10.10)",
+				clause: "A177r8 clause 6.10.10, table 56",
 				description: "The @purpose attribute shall not be used when signalling the audio language of an accessibility feature.",
 			})
 	})
@@ -397,7 +397,7 @@ export default function CheckAccessibilityAttributes(AccessibilityAttributes: Xm
 							fragment: child,
 							message: `${tva.e_AppInformation.elementize()} must be provided for application defined subtitles`,
 							key: keys.k_Accessibility,
-							clause: "A177 clause 4.5.2.3",
+							clause: "A177r8 clause 4.5.2.3",
 							description: `When the SubtitlesAttributes.Carriage element is set to "Application Subtitles" and/or the SubtitlesAttributes.Coding element is set to "Application - defined Subtitle Format", the SubtitlesAttributes.AppInformation should be defined, as subtitle availability depends on whether the application is supported by the DVB - I client.`,
 						})
 					}

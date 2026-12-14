@@ -249,6 +249,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 			errs.addError({
 				type: WARNING,
 				code: `${errCode}-11`,
+				clause: "A177r8 clause 5.5.30, table 37h",
 				fragment: Report,
 				message: `${dvbi.a_obfuscateURL.attribute()}="true" is only relevant when '${CMCD_keys.request_url}' is specified in ${dvbi.a_enabledKeys.attribute()}`,
 				key: error_key,
@@ -355,6 +356,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 				errs.addError({
 					type: WARNING,
 					code: `${errCode}b`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `${dvbi.a_eventURL.attribute(dvbi.e_Report)} is not used in request reporting mode`,
 					fragment: Report,
 					key: error_key,
@@ -363,6 +365,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 				errs.addError({
 					type: WARNING,
 					code: `${errCode}c`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `${dvbi.a_batchSize.attribute(dvbi.e_Report)} is not applicable in request reporting mode`,
 					fragment: Report,
 					key: error_key,
@@ -371,6 +374,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 				errs.addError({
 					type: WARNING,
 					code: `${errCode}d`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `${dvbi.a_eventTypes.attribute(dvbi.e_Report)} is not applicable in request reporting mode`,
 					fragment: Report,
 					key: error_key,
@@ -394,6 +398,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 			} else
 				errs.addError({
 					code: `${errCode}f`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `${dvbi.a_eventURL.attribute()} must be specified for event reporting mode`,
 					fragment: Report,
 					key: error_key,
@@ -412,6 +417,7 @@ function ValidateKeys(Report: XmlElement, CMCDversion: number, errs: ErrorList, 
 	if (!contentId && keys.includes(CMCD_keys.content_id))
 		errs.addError({
 			code: `${errCode}a`,
+			clause: "A177r8 clause 5.5.30, table 37h",
 			message: `${dvbi.a_contentId.attribute()} must be specified when ${dvbi.a_enabledKeys.attribute()} contains '${CMCD_keys.content_id}'`,
 			fragment: Report,
 			key: error_key,
@@ -428,6 +434,7 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 			if (objectType.length != 0 && !CMCD_OBJECT_TYPES.includes(objectType))
 				errs.addError({
 					code: `${errCode}a`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `invalid object type ${objectType.quote()} specified in ${dvbi.a_objectTypes.attribute()}`,
 					fragment: Report,
 					key: error_key,
@@ -442,6 +449,7 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 			if (eventType.length != 0 && !CMCD_EVENT_TYPES.includes(eventType))
 				errs.addError({
 					code: `${errCode}b`,
+					clause: "A177r8 clause 5.5.30, table 37h",
 					message: `invalid event type ${eventType.quote()} specified in ${dvbi.a_eventTypes.attribute()}`,
 					fragment: Report,
 					key: error_key,
@@ -487,6 +495,7 @@ function ValidateCMCDv1Element(CMCDelem: XmlElement, counts: CountsAccumulator, 
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-31`,
+						clause: "A177r8 clause 5.5.30, table 37h",
 						message: `${dvbi.a_contentId.attribute()} is specified but key '${CMCD_keys.content_id}' not requested for reporting`,
 						fragment: Report,
 						key: error_key,
@@ -544,7 +553,7 @@ function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: Error
 				message: `Only a single ${dvbi.e_CMCD} element with ${dvbi.a_CMCDversion.attribute()}=${CMCDversion} is permitted`,
 				line: CMCDelem.line,
 				key: error_key,
-				clause: "A177 table 32",
+				clause: "A177r8 clause 5.5.18.6, table 32",
 				description: "Only a single CMCD element for each CMCDversion is permited.",
 			})
 		counts.version[CMCDversion - 1]++
@@ -573,6 +582,7 @@ function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: Error
 		errs.addError({
 			type: WARNING,
 			code: "CD021",
+			clause: "A177r8 clause 5.5.30, table 37h",
 			message: `${dvbi.a_contentId.attribute()} is specified but key '${CMCD_keys.content_id}' not requested for reporting`,
 			fragment: CMCDelem,
 			key: error_key,

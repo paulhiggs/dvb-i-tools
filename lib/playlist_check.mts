@@ -91,7 +91,7 @@ export default class PlaylistCheck {
 				message: `Root element is not ${dvbi.e_Playlist.elementize()}`,
 				line: PL.root.line,
 				key: keys.k_XSDValidation,
-				clause: "A177 clause 5.7.1",
+				clause: "A177r8 clause 5.7.1",
 				description: `the root element of the play list XML instance document must be ${dvbi.e_Playlist.elementize()}`,
 			})
 			return
@@ -103,7 +103,7 @@ export default class PlaylistCheck {
 				message: `namespace is not provided for ${dvbi.e_Playlist.elementize()}`,
 				line: PL.root.line,
 				key: keys.k_XSDValidation,
-				clause: "A177 clause 5.4.1",
+				clause: "A177r8 clause 5.4.1",
 				description: `the namespace for ${dvbi.e_Playlist.elementize()} is required to ensure appropriate syntax and semantic checking`,
 			})
 			return

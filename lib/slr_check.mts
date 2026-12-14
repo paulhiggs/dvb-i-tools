@@ -94,7 +94,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 						message: CStermUsage(appType_clean, "ApplicationType", true),
 						fragment: ApplicationType,
 						key: `invalid application type`,
-						clause: "A177 Table 12h",
+						clause: "A177r8 clause 5.3.6.8, table 12h",
 						description: "Values shall be taken from the LinkedApplicationCS.",
 					})
 				}
@@ -107,7 +107,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 						message: `${Application_contentType.quote()} is not a valid application type`,
 						fragment: ApplicationType,
 						key: `invalid ${tva.a_contentType.attribute(dvbisld.e_ApplicationType)}`,
-						clause: "A177 Table 12i",
+						clause: "A177r8 clause 5.3.6.9, table 12i",
 						description: "The MIME type of the application or application signalling, as defined in clause 5.2.3, table 7.",
 					})
 				if (Application_contentType == dvbi.XML_AIT_CONTENT_TYPE) {
@@ -120,12 +120,13 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 								message: `${dvbisld.a_xmlAitApplicationType.attribute()} must contain the MIME type of the signalled application`,
 								fragment: ApplicationType,
 								key: "invalid format",
-								clause: "A177 clause 5.2.4.1",
+								clause: "A177r8 clause 5.2.4.1",
 								description: "Other MIME type values may also be signalled for applications specific to the DVB-I client or the underlying platform.",
 							})
 						else if (!DvbIApplicationTypes.includes(xmlAitApplicationType))
 							errs.addError({
 								code: `${errCode}f`,
+								clause: "A177r8 clause 5.2.4.1",
 								type: WARNING,
 								message: `non-standard application type (${xmlAitApplicationType}) specified`,
 								fragment: ApplicationType,
@@ -137,7 +138,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 							message: `${dvbisld.a_xmlAitApplicationType.attribute()} must be specified when ${dvbisld.a_contentType.attribute()}=${dvbi.XML_AIT_CONTENT_TYPE.quote()}`,
 							fragment: ApplicationType,
 							key: `missing ${dvbisld.a_xmlAitApplicationType.attribute(dvbisld.e_ApplicationType)}`,
-							clause: "A177 Table 12h",
+							clause: "A177r8 clause 5.3.6.8, table 12h",
 							description: `If @contentType=${dvbi.XML_AIT_CONTENT_TYPE.quote()}, the ${dvbisld.a_xmlAitApplicationType} attribute shall be included ...`,
 						})
 				}
@@ -230,7 +231,7 @@ export default class ServiceListRegistryCheck {
 					key: "invalid genre",
 					message: `invalid ${tva.a_href.attribute()} value ${genreValue.quote()} for ${tva.e_Genre.elementize()}`,
 					fragment: Genre,
-					clause: "A177 Table 12",
+					clause: "A177r8 clause 5.3.5, table 12",
 					description: "The genre of the contents available for the service list",
 				})
 		})
@@ -263,7 +264,7 @@ export default class ServiceListRegistryCheck {
 				fragment: HowRelated,
 				message: `Value of ${tva.e_HowRelated.elementize()} does not specify a Service List Logo`,
 				key: keys.k_InvalidHRef,
-				clause: "A177 Table 12 and clause 5.2.6.1",
+				clause: "A177r8 clause 5.3.5, table 12 and clause 5.2.6.1",
 				description: "Additional material related to the service. Use to signal the following: Service list logos",
 			})
 		checkValidLogos(RelatedMaterial, "Service List Registry", documentInfo, errs, `${errCode}-7`, "serviceListLogo")
@@ -327,7 +328,7 @@ export default class ServiceListRegistryCheck {
 						message: `${dvbisld.e_ServiceListURI} elements without ${dvbisld.a_standardVersion.attribute()} must be listed before versioned URIs`,
 						fragment: ListURI,
 						key: "improper semantics",
-						clause: "A177 Table 12",
+						clause: "A177r8 clause 5.3.5, table 12",
 						description: "A ServiceListURI without the @standardVersion attribute should be specified first, for compatibility with any client that does not support versioning",
 					})
 				}
@@ -343,7 +344,7 @@ export default class ServiceListRegistryCheck {
 									message: `values specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} should be in increasing order`,
 									fragment: ListURI,
 									key: "wrong order",
-									clause: "A177 Table 12",
+									clause: "A177r8 clause 5.3.5, table 12",
 								})
 							lowest_version = versionFound
 						}
@@ -353,7 +354,7 @@ export default class ServiceListRegistryCheck {
 							message: `value specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} is not a valid specification version URN`,
 							fragment: ListURI,
 							key: "invalid specifiction URN",
-							clause: "A177 Table 1c",
+							clause: "A177r8 clause 4.6.1.1, table 1c",
 						})
 				}
 			}
@@ -370,7 +371,7 @@ export default class ServiceListRegistryCheck {
 						message: `${dvbisld.a_contentType.attribute()} should be ${dvbi.CONTENT_TYPE_SERVCE_LIST.quote()} for A177r6 and below`,
 						fragment: ListURI,
 						key: "invalid value",
-						clause: "A177 Table 12",
+						clause: "A177r8 clause 5.3.5, table 12",
 						description: _bad_content_type_description,
 					})
 				}
@@ -381,7 +382,7 @@ export default class ServiceListRegistryCheck {
 						message: `${dvbisld.a_contentType.attribute()} should be ${XMLdocumentType.quote()} for A177r7 and above`,
 						fragment: ListURI,
 						key: "invalid value",
-						clause: "A177 Table 12",
+						clause: "A177r8 clause 5.3.5, table 12",
 						description: _bad_content_type_description,
 					})
 				}
@@ -393,7 +394,7 @@ export default class ServiceListRegistryCheck {
 					message: `${dvbisld.a_contentType.attribute()} must be ${dvbi.XML_APP.quote()} for A177r7 and above`,
 					fragment: ListURI,
 					key: "invalid value",
-					clause: "A177 Table 12",
+					clause: "A177r8 clause 5.3.5, table 12",
 					description:
 						"For ServiceListURI elements specified for Version less than or equal to relase 6 (see table 1c) the @contentType attribute shall be application/vnd.dvb.dvbisl+xml otherwise it should be application/xml",
 				})
@@ -455,7 +456,7 @@ export default class ServiceListRegistryCheck {
 				message: `${ServiceListId.content.quote()} is not a valid service list identifier`,
 				fragment: ServiceListId,
 				key: keys.k_InvalidTag,
-				clause: "A177 Table 12 and clause 5.2.2",
+				clause: "A177r8 clause 5.3.5, table 12 and clause 5.2.2",
 				description: "service list identifier should be a tag: URI according to IETF RFC 4151",
 			})
 	}
@@ -497,7 +498,7 @@ export default class ServiceListRegistryCheck {
 				message: `Root element is not ${dvbisld.e_ServiceListEntryPoints.elementize()}`,
 				line: SLR.root.line,
 				key: keys.k_XSDValidation,
-				clause: "A177 clause 5.3.1",
+				clause: "A177r8 clause 5.3.1",
 				description: `the root element of the service list registry XML instance document must be ${dvbisld.e_ServiceListEntryPoints.elementize()}`,
 			})
 			return
@@ -508,7 +509,7 @@ export default class ServiceListRegistryCheck {
 				message: `namespace is not provided for ${dvbisld.e_ServiceListEntryPoints.elementize()}`,
 				line: SLR.root.line,
 				key: keys.k_XSDValidation,
-				clause: "A177 clause 5.3.1",
+				clause: "A177r8 clause 5.3.1",
 				description: `the namespace for ${dvbisld.e_ServiceListEntryPoints.elementize()} is required to ensure appropriate syntax and semantic checking`,
 			})
 			return

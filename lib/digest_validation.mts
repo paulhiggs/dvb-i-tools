@@ -49,6 +49,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 					if (!dvbi.ALLOWED_DIGESTS.includes(result.groups.algorithm))
 						errs.addError({
 							code: `${errCode}a`,
+							clause: "A177r8 clause 7.5.2",
 							message: `invalid digest algorithm specified (${result.groups.algorithm})`,
 							fragment: element,
 							key: `invalid ${tva.a_integrity.attribute()}`,
@@ -60,6 +61,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 								if (digests.sha1 != result.groups.digest)
 									errs.addError({
 										code: `${errCode}c`,
+										clause: "A177r8 clause 7.5.1",
 										message: `incorrect digest specified for "${result.groups.algorithm}"`,
 										fragment: element,
 										key: keys.k_InvalidDigest,
@@ -69,6 +71,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 								if (digests.sha256 != result.groups.digest)
 									errs.addError({
 										code: `${errCode}d`,
+										clause: "A177r8 clause 7.5.1",
 										message: `incorrect digest specified for "${result.groups.algorithm}"`,
 										fragment: element,
 										key: keys.k_InvalidDigest,
@@ -78,6 +81,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 								errs.addError({
 									type: WARNING,
 									code: `${errCode}e`,
+									clause: "A177r8 clause 7.5.2",
 									message: `digest not calculated/compared for "result.groups.algorithm"`,
 									fragment: element,
 								})
@@ -93,7 +97,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 					message: "digest with inline image provides no meaningful security protection",
 					fragment: element,
 					key: `unnecessary ${tva.a_integrity.attribute()}`,
-					clause: "A177 clause 7.5.3",
+					clause: "A177r8 clause 7.5.3",
 					description: "There is limited merit in including the content digest and inline images in the same document.",
 				})
 
@@ -101,6 +105,7 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 				errs.addError({
 					type: INFORMATION,
 					code: `${errCode}${isDataURI(element.content) ? "i" : "u"}`,
+					clause: "A177r8 clause 7.5.1",
 					message: `${isDataURI(element.content) ? "inline " : ""}resource${isDataURI(element.content) ? "" : ` at "${element.content}"`} could not be retrieved`,
 					key: "unavailable resource",
 				})
