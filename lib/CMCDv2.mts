@@ -452,12 +452,17 @@ function ValidateAttributes(Report: XmlElement, CMCDversion: number, counts: Cou
 
 	if (reporting_mode && supported_CMCD_versions.includes(CMCDversion) && HasProperty(counts, reportingMode(reporting_mode))) {
 		counts[reportingMode(reporting_mode)][CMCDversion - 1]++
-		if (counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion - 1] > 1)
+		// the request mode report is the CMCD data attached to the requests for the media segments and manifests (CTA-5004-B clause 2.1),
+		// so a second one would contradict the first. Reported on each extra request mode <Report>, not on the reports after it
+		if (reporting_mode == CMCD_MODE_REQUEST && counts[reportingMode(CMCD_MODE_REQUEST)][CMCDversion - 1] > 1)
 			errs.addError({
 				code: `${errCode}c`,
 				message: "only a single reporting configuration for Request Mode can be specified",
-				fragment: Report.parent as XmlElement,
+				fragment: Report,
 				key: error_key,
+				clause: CMCDversion == 1 ? "A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2" : "A177r8 clause 5.5.30, table 37h and CTA-5004-B clause 2.1",
+				description:
+					"The request mode report is sent with the requests for the media segments and manifests, to the server that provides them, so there can only be one: a second would contradict it.",
 			})
 	}
 }
