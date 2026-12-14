@@ -651,6 +651,12 @@ A service list registry response is likewise checked against its query (issue #1
 
 Without the URL, `REQ001` lists `REQ010` (for a response with offerings) and `REQ011` (for one with inline images).
 
+The URL of a service list is checked for the DVB-I standard version it signals, `https://<base_URL>/v<standard_version>/servicelist` (issue #232, A177r8 clause 4.6.1.2), when it is an `http(s)` URL. This is the last path segment of the form `v` and digits:
+- `REQ013` the version is not that of the namespace of the service list (table 1c: `v6` is A177r6, `v7` A177r7, `v8` A177r8)
+- `REQ014` the service list has `StandardVersion` elements, and none is the version of the URL
+- `REQ015` (information) the URL has no version, so a client may handle the service list as compatible with A177r6
+- `REQ016` (warning) the version is not one of table 1c
+
 On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
 
 The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.
