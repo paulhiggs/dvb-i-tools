@@ -235,6 +235,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-03`,
+						clause: "CTA-5004-B clause 4.1 item 5",
 						message: `custom CMCD key ${key.quote()} in use`,
 						fragment: Report,
 						key: error_key,
@@ -242,7 +243,7 @@ function checkCMCDkeys(Report: XmlElement, version: number, errs: ErrorList, err
 			} else
 				errs.addError({
 					code: `${errCode}-04`,
-					clause: ctaKeyTable,
+					clause: `${ctaKeyTable}${version == 1 ? "" : " and clause 4.1 item 5"}`,
 					message: `${key.quote()} is not a reserved CMCDv${version} key or the correct format for a custom key`,
 					fragment: Report,
 					key: error_key,
@@ -355,7 +356,7 @@ function ValidateReportType(Report: XmlElement, errs: ErrorList, errCode: string
 					fragment: Report,
 					key: error_key,
 					description: "The client attaches CMCD data to each media object request, using either query arguments or request headers.",
-					clause: "CTA-5004-A clause 2.1",
+					clause: "CTA-5004-B clause 2.1",
 				})
 			if (Report.attrAnyNs(dvbi.a_eventURL))
 				errs.addError({
@@ -567,6 +568,7 @@ function check_CMCD(CMCDelem: XmlElement, counts: CountsAccumulator, errs: Error
 		// shouldn't happen as the value space is constrained in the schema
 		errs.addError({
 			code: "CD002",
+			clause: "A177r8 clause 5.5.30, table 37h",
 			message: `Only CMCD version${list_versions(supported_CMCD_versions)} supported, got (${CMCDversion})`,
 			fragment: CMCDelem,
 			key: error_key,
