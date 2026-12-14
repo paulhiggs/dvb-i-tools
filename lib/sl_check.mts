@@ -2208,6 +2208,23 @@ export default class ServiceListCheck {
 
 		checkTerrestrialBroadcastOnly(ServiceInstance, thisServiceId, errs)
 
+		// the DVB Triplet of a DVB-T/C/S service instance: ONID and TSID are wildcards when they are not given, so either or both
+		// should be given with the SID for the instance to be matched reliably (A177r8 clause 5.2.1, issue #236)
+		ServiceInstance.forEachNamedChildElement([dvbi.e_DVBTDeliveryParameters, dvbi.e_DVBSDeliveryParameters, dvbi.e_DVBCDeliveryParameters], (DeliveryParameters) => {
+			const DVBTriplet = DeliveryParameters.getAnyNs(dvbi.e_DVBTriplet)
+			if (DVBTriplet && DVBTriplet.attrAnyNs(dvbi.a_serviceId) && !DVBTriplet.attrAnyNs(dvbi.a_origNetId) && !DVBTriplet.attrAnyNs(dvbi.a_tsId))
+				errs.addError({
+					type: WARNING,
+					code: "SI184",
+					message: `${dvbi.e_DVBTriplet.elementize()} of ${DeliveryParameters.name.elementize()} in service ${thisServiceId.quote()} has neither ${dvbi.a_origNetId.attribute()} nor ${dvbi.a_tsId.attribute()}`,
+					fragment: DVBTriplet,
+					key: "service instance matching",
+					clause: "A177r8 clause 5.2.1",
+					description:
+						"ONID and TSID are interpreted as wildcards when no value is specified. Either one or both of these attributes should be provided together with the SID to ensure the Service Instance can be matched reliably with a DVB-T/C/S service. Matching may not be valid if both are omitted.",
+				})
+		})
+
 		// <ServiceInstance><DVBTDeliveryParameters>
 		const DVBTDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_DVBTDeliveryParameters)
 		if (DVBTDeliveryParameters) {
