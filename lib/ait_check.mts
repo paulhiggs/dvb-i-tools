@@ -38,7 +38,7 @@ import { checkInControlAit, latestPermittedRevision, marketSummary } from "./mar
 import { LoadMarkets } from "./markets.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 import { nestedTraversal, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
-import { checkSignedLocation, retrieveResource } from "./resource_checks.mts"
+import { checkSignedLocation, retrieveResource, SECURE_SIGNATURE_CLAUSE, SECURE_SIGNATURE_DESCRIPTION, SIGNATURE_POLICY_CLAUSE } from "./resource_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
@@ -290,6 +290,7 @@ export default class XmlAitCheck {
 				message: `${policyId.quote()} is not defined in the service list that refers to this XML AIT`,
 				fragment: location,
 				key: keys.k_SignaturePolicies,
+				clause: SIGNATURE_POLICY_CLAUSE,
 			})
 		// the policy of the referring service list, when it defines it: the response of each launch location is checked against
 		// it (A177r8 clause 7.6.2.1: a signature policy applied to a URL validates the signature in the HTTP response headers)
@@ -306,6 +307,8 @@ export default class XmlAitCheck {
 					message: `signature validation is only applicable to secure (https) connections, but the launch location is ${launch.href.quote()}`,
 					fragment: location,
 					key: keys.k_SignaturePolicies,
+					clause: SECURE_SIGNATURE_CLAUSE,
+					description: SECURE_SIGNATURE_DESCRIPTION,
 				})
 			if (policy) checkSignedLocation(launch.href, location, policy, errs)
 		})

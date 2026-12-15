@@ -190,9 +190,6 @@ const synopsisToShortError = (ElementName: string, label: string, length: number
 const singleLengthLangError = (ElementName: string, length: string, lang: string): string =>
 	`only a single ${ElementName.elementize()} is permitted per length (${length}) and language (${lang})`
 
-const requiredSynopsisError = (ElementName: string, length: string): string =>
-	`a ${ElementName.elementize()} element with ${tva.a_length.attribute()}=${length.quote()} is required`
-
 // HDR DMI terms are in the 2.3 series
 const isHDRDMISystem = (CSterm: string): boolean => CSterm.substring(CSterm.lastIndexOf(":") + 1).startsWith("2.3.")
 
@@ -784,6 +781,8 @@ export default class ServiceListCheck {
 					message: `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
+					clause: "IETF RFC 3986 section 2",
+					description: "A URI is made of a limited set of ASCII characters: any other character is percent-encoded.",
 				})
 			if (!isHTTPURL(MediaUri.content))
 				errs.addError({
@@ -791,6 +790,7 @@ export default class ServiceListCheck {
 					message: `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
+					clause: "A177r8 clause 5.2.3.1, table 7",
 				})
 			if (AppType == dvbi.APP_SERVICE_PROVIDER && MediaUri_contentType && MediaUri_contentType != dvbi.XML_AIT_CONTENT_TYPE)
 				errs.addError({
@@ -1204,29 +1204,15 @@ export default class ServiceListCheck {
 	 *
 	 * @param {XmlElement} Element            the element whose children should be checked
 	 * @param {string}     ElementName        the name of the child element to be checked
-	 * @param {string[]}      requiredLengths    @length attributes that are required to be present
-	 * @param {string[]}      optionalLengths    @length attributes that can optionally be present
+	 * @param {string[]}   permittedLengths   @length attributes that can be present
 	 * @param {string}     parentLanguage	    the xml:lang of the parent element
 	 * @param {ErrorList}  errs               errors found in validaton
 	 * @param {string}     errCode            error code prefix to be used in reports
 	 */
-	/*private*/ #ValidateSynopsisType(
-		Element: XmlElement,
-		ElementName: string,
-		requiredLengths: string[],
-		optionalLengths: string[],
-		parentLanguage: string,
-		errs: ErrorList,
-		errCode: string
-	) {
+	/*private*/ #ValidateSynopsisType(Element: XmlElement, ElementName: string, permittedLengths: string[], parentLanguage: string, errs: ErrorList, errCode: string) {
 		// the descriptions of a Service or a TestService, which has the same type (issue #235)
 		if (!parameterCheck("ValidateSynopsisType", Element, [dvbi.e_Service, dvbi.e_TestService], errs, `${errCode}-a`)) return
 
-		let hasBrief = false,
-			hasShort = false,
-			hasMedium = false,
-			hasLong = false,
-			hasExtended = false
 		const briefLangs = new Set<string>(),
 			shortLangs = new Set<string>(),
 			mediumLangs = new Set<string>(),
@@ -1239,7 +1225,7 @@ export default class ServiceListCheck {
 
 			if (synopsisLength) {
 				const cleanSynopsisLength = unEntity(ste.content).length // replace ENTITY strings with a generic character
-				if (requiredLengths.includes(synopsisLength) || optionalLengths.includes(synopsisLength)) {
+				if (permittedLengths.includes(synopsisLength)) {
 					switch (synopsisLength) {
 						case tva.SYNOPSIS_BRIEF_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_BRIEF_LENGTH)
@@ -1251,7 +1237,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasBrief = true
 							break
 						case tva.SYNOPSIS_SHORT_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_SHORT_LENGTH)
@@ -1263,7 +1248,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasShort = true
 							break
 						case tva.SYNOPSIS_MEDIUM_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_MEDIUM_LENGTH)
@@ -1276,7 +1260,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasMedium = true
 							break
 						case tva.SYNOPSIS_LONG_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_LONG_LENGTH)
@@ -1288,7 +1271,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasLong = true
 							break
 						case tva.SYNOPSIS_EXTENDED_LABEL:
 							if (cleanSynopsisLength < tva.SYNOPSIS_EXTENDED_MIN_LENGTH)
@@ -1300,7 +1282,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasExtended = true
 							break
 					}
 				} else
@@ -1309,6 +1290,8 @@ export default class ServiceListCheck {
 						message: `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted in ${ElementName.elementize()}`,
 						fragment: ste,
 						key: ERROR_KEY,
+						clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+						description: "TV-Anytime: a synopsis is brief, short, medium, long or extended.",
 					})
 			}
 
@@ -1371,42 +1354,6 @@ export default class ServiceListCheck {
 						break
 				}
 		})
-
-		if (requiredLengths.includes(tva.SYNOPSIS_BRIEF_LABEL) && !hasBrief)
-			errs.addError({
-				code: `${errCode}-31`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_SHORT_LABEL) && !hasShort)
-			errs.addError({
-				code: `${errCode}-32`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_MEDIUM_LABEL) && !hasMedium)
-			errs.addError({
-				code: `${errCode}-33`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
-			errs.addError({
-				code: `${errCode}-34`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_EXTENDED_LABEL) && !hasExtended)
-			errs.addError({
-				code: `${errCode}-35`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
 	}
 
 	/**
@@ -2645,7 +2592,6 @@ export default class ServiceListCheck {
 		this.#ValidateSynopsisType(
 			service,
 			dvbi.e_ServiceDescription,
-			[],
 			[tva.SYNOPSIS_BRIEF_LABEL, tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_EXTENDED_LABEL],
 			"***",
 			errs,

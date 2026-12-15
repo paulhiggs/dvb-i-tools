@@ -3929,13 +3929,6 @@ export default class ContentGuideCheck {
 							fragment: node,
 						})
 					break
-				/*
-				case dvbi.HTML5_APP:
-				case dvbi.XHTML_APP:
-					if (!isHTTPURL(node.content))
-						errs.addError({code:`${errCode}-3`, message:`${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node});		
-					break;
-				*/
 			}
 		} else
 			errs.addError({
