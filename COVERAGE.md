@@ -34,9 +34,9 @@ Three limits apply:
 |---|---|
 | A177r8 clauses | 473 |
 | A177r8 clauses with a shall or should statement | 198 |
-| A177r8 clauses that a finding cites | 103 |
-| A177r8 clauses with a shall or should statement that no finding cites | 120 |
-| Places in the code that report a finding about a document (`addError()` calls) | 539 |
+| A177r8 clauses that a finding cites | 104 |
+| A177r8 clauses with a shall or should statement that no finding cites | 119 |
+| Places in the code that report a finding about a document (`addError()` calls) | 541 |
 | Of these, places that cite no specification | 129 |
 | Of these, places that the testsuite does not reach | 208 |
 
@@ -309,7 +309,7 @@ Three limits apply:
 | 6.1 | Introduction |  |  |  |  | `SL201`, `SL202` | Cited | |
 | 6.2 | Access and query language |  |  |  |  |  | No requirement | |
 | 6.2.1 | Introduction |  |  |  |  |  | No requirement | |
-| 6.2.2 | URL format | 9 |  |  |  |  | **Not cited** | |
+| 6.2.2 | URL format | 9 |  |  |  | `URL001`, `URL002` | Cited | |
 | 6.2.3 | HTTP request headers |  |  |  |  |  | No requirement | |
 | 6.2.4 | HTTP responses |  |  |  |  |  | No requirement | |
 | 6.3 | Regionalization |  |  |  |  |  | No requirement | |
@@ -1063,52 +1063,52 @@ Every place in the code that reports a finding about a document, with the codes 
 | `AIT029` | information | A177r8 clause 5.2.3.1 | [ait_check.mts:451](lib/ait_check.mts#L451) | yes |
 | `AIT030` | error |  | [ait_check.mts:631](lib/ait_check.mts#L631) | **no** |
 | `AIT031` | error |  | [ait_check.mts:633](lib/ait_check.mts#L633) | yes |
-| `AR011` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:549](lib/sl_check.mts#L549) | yes |
-| `AR012` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:561](lib/sl_check.mts#L561) | yes |
-| `AR013` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:578](lib/sl_check.mts#L578) | **no** |
-| `AR020` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:606](lib/sl_check.mts#L606) | **no** |
-| `AR021` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:589](lib/sl_check.mts#L589) | **no** |
-| `AR031` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:617](lib/sl_check.mts#L617) | yes |
-| `AR032` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:508](lib/sl_check.mts#L508) | yes |
-| `AR033` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:532](lib/sl_check.mts#L532) | yes |
-| `AR034` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:523](lib/sl_check.mts#L523) | yes |
+| `AR011` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:550](lib/sl_check.mts#L550) | yes |
+| `AR012` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:562](lib/sl_check.mts#L562) | yes |
+| `AR013` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:579](lib/sl_check.mts#L579) | **no** |
+| `AR020` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:607](lib/sl_check.mts#L607) | **no** |
+| `AR021` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:590](lib/sl_check.mts#L590) | **no** |
+| `AR031` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:618](lib/sl_check.mts#L618) | yes |
+| `AR032` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:509](lib/sl_check.mts#L509) | yes |
+| `AR033` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:533](lib/sl_check.mts#L533) | yes |
+| `AR034` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:524](lib/sl_check.mts#L524) | yes |
 | `AR041-1`, `SI010-1`, `SL020-1`, `SL021-1` | error | A177r8 clause 5.2.10 | [multilingual_element.mts:64](lib/multilingual_element.mts#L64) | yes |
 | `AR041-2`, `SI010-2`, `SL020-2`, `SL021-2`, `SL070-1-2`, `SL070-2-2`, `SL080-1-2`, `SL080-2-2` and 2 more | error | A177r8 clause 5.2.10 | [multilingual_element.mts:78](lib/multilingual_element.mts#L78) | yes |
 | `AR041-4-100b`, `BD011-2-2-100b`, `BD012-2-2-100b`, `BD014-50-4-100b`, `CG005-2-100b`, `PI010-2-100b`, `PI103-2-100b`, `SI010-4-100b` and 16 more | warning | A184 clause 4.14 | [IANA_languages.mts:363](lib/IANA_languages.mts#L363) | yes |
-| `AR051` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:632](lib/sl_check.mts#L632) | yes |
-| `AV007` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3359](lib/cg_check.mts#L3359) | **no** |
-| `AV012` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3377](lib/cg_check.mts#L3377) | **no** |
-| `AV014` | error | A177r8 clause 6.11.3, table 67 | [cg_check.mts:3395](lib/cg_check.mts#L3395) | **no** |
-| `AV016` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3414](lib/cg_check.mts#L3414) | yes |
-| `AV020` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3429](lib/cg_check.mts#L3429) | yes |
-| `AV042` | error | A177r8 clause 6.10.9, table 55 | [cg_check.mts:3464](lib/cg_check.mts#L3464) | **no** |
+| `AR051` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:633](lib/sl_check.mts#L633) | yes |
+| `AV007` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3360](lib/cg_check.mts#L3360) | **no** |
+| `AV012` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3378](lib/cg_check.mts#L3378) | **no** |
+| `AV014` | error | A177r8 clause 6.11.3, table 67 | [cg_check.mts:3396](lib/cg_check.mts#L3396) | **no** |
+| `AV016` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3415](lib/cg_check.mts#L3415) | yes |
+| `AV020` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3430](lib/cg_check.mts#L3430) | yes |
+| `AV042` | error | A177r8 clause 6.10.9, table 55 | [cg_check.mts:3465](lib/cg_check.mts#L3465) | **no** |
 | `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR003-1`, `SI112-51-1` | error |  | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes |
 | `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | error | A177r8 clause 4.5.2.3 | [accessibility_attributes_checks.mts:150](lib/accessibility_attributes_checks.mts#L150) | yes |
 | `AV051-53a`, `AV051-54a`, `SI112-53a`, `SI112-54a` | warning | A177r8 clause 4.5.2.1 (DVB Bugzilla 3421) | [accessibility_attributes_checks.mts:160](lib/accessibility_attributes_checks.mts#L160) | yes |
 | `AV051-74` | warning |  | [accessibility_attributes_checks.mts:479](lib/accessibility_attributes_checks.mts#L479) | yes |
-| `BD001` | error |  | [cg_check.mts:1624](lib/cg_check.mts#L1624) | yes |
-| `BD011-12`, `BD091-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:1514](lib/cg_check.mts#L1514) | yes |
-| `BD012-14`, `BD092-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:539](lib/cg_check.mts#L539) | yes |
-| `BD012-16` | error | A177r8 clause 6.10.5 | [cg_check.mts:553](lib/cg_check.mts#L553) | yes |
-| `BD012-17` | error | A177r8 clause 6.10.5 | [cg_check.mts:564](lib/cg_check.mts#L564) | yes |
-| `BD012-20` | error | A177r8 clause 6.10.5 | [cg_check.mts:598](lib/cg_check.mts#L598) | yes |
-| `BD013-1` | error | A177r8 clause 6.10.5 | [cg_check.mts:698](lib/cg_check.mts#L698) | yes |
-| `BD013-2` | error | A177r8 clause 6.10.5 | [cg_check.mts:709](lib/cg_check.mts#L709) | yes |
-| `BD014-5` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:783](lib/cg_check.mts#L783) | yes |
-| `BD014-23`, `BD025-23`, `BD033-23` | warning | A177r8 clause 6.10.15, table 61 | [cg_check.mts:856](lib/cg_check.mts#L856) | yes |
-| `BD014-24` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:868](lib/cg_check.mts#L868) | yes |
+| `BD001` | error |  | [cg_check.mts:1625](lib/cg_check.mts#L1625) | yes |
+| `BD011-12`, `BD091-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:1515](lib/cg_check.mts#L1515) | yes |
+| `BD012-14`, `BD092-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:540](lib/cg_check.mts#L540) | yes |
+| `BD012-16` | error | A177r8 clause 6.10.5 | [cg_check.mts:554](lib/cg_check.mts#L554) | yes |
+| `BD012-17` | error | A177r8 clause 6.10.5 | [cg_check.mts:565](lib/cg_check.mts#L565) | yes |
+| `BD012-20` | error | A177r8 clause 6.10.5 | [cg_check.mts:599](lib/cg_check.mts#L599) | yes |
+| `BD013-1` | error | A177r8 clause 6.10.5 | [cg_check.mts:699](lib/cg_check.mts#L699) | yes |
+| `BD013-2` | error | A177r8 clause 6.10.5 | [cg_check.mts:710](lib/cg_check.mts#L710) | yes |
+| `BD014-5` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:784](lib/cg_check.mts#L784) | yes |
+| `BD014-23`, `BD025-23`, `BD033-23` | warning | A177r8 clause 6.10.15, table 61 | [cg_check.mts:857](lib/cg_check.mts#L857) | yes |
+| `BD014-24` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:869](lib/cg_check.mts#L869) | yes |
 | `BD014-30-1`, `GIB041-1`, `VID052-1`, `VP002-1` | error |  | [schema_checks.mts:63](lib/schema_checks.mts#L63) | yes |
-| `BD014-31` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:885](lib/cg_check.mts#L885) | yes |
-| `BD014-50-2` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:746](lib/cg_check.mts#L746) | yes |
-| `BD014-60`, `BD025-60` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:912](lib/cg_check.mts#L912) | yes |
-| `BD021-15` | error | A177r8 clause 6.10.5 | [cg_check.mts:1542](lib/cg_check.mts#L1542) | yes |
-| `BD027-11` | warning | A177r8 clause 6.10.5 | [cg_check.mts:1580](lib/cg_check.mts#L1580) | yes |
-| `BD027-21` | warning | A177r8 clause 6.10.5 | [cg_check.mts:1593](lib/cg_check.mts#L1593) | yes |
-| `BD091-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:1504](lib/cg_check.mts#L1504) | yes |
-| `BD093-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:661](lib/cg_check.mts#L661) | yes |
-| `BE012`, `SE012` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4243](lib/cg_check.mts#L4243) | yes |
-| `BE021` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4259](lib/cg_check.mts#L4259) | yes |
-| `BE999`, `GIB051` | warning |  | [cg_check.mts:460](lib/cg_check.mts#L460) | yes |
+| `BD014-31` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:886](lib/cg_check.mts#L886) | yes |
+| `BD014-50-2` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:747](lib/cg_check.mts#L747) | yes |
+| `BD014-60`, `BD025-60` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:913](lib/cg_check.mts#L913) | yes |
+| `BD021-15` | error | A177r8 clause 6.10.5 | [cg_check.mts:1543](lib/cg_check.mts#L1543) | yes |
+| `BD027-11` | warning | A177r8 clause 6.10.5 | [cg_check.mts:1581](lib/cg_check.mts#L1581) | yes |
+| `BD027-21` | warning | A177r8 clause 6.10.5 | [cg_check.mts:1594](lib/cg_check.mts#L1594) | yes |
+| `BD091-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:1505](lib/cg_check.mts#L1505) | yes |
+| `BD093-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:662](lib/cg_check.mts#L662) | yes |
+| `BE012`, `SE012` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4244](lib/cg_check.mts#L4244) | yes |
+| `BE021` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4260](lib/cg_check.mts#L4260) | yes |
+| `BE999`, `GIB051` | warning |  | [cg_check.mts:461](lib/cg_check.mts#L461) | yes |
 | `CD001` | error | A177r8 clause 5.5.18.6, table 32 | [CMCDv2.mts:571](lib/CMCDv2.mts#L571) | **no** |
 | `CD002` | error | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:582](lib/CMCDv2.mts#L582) | **no** |
 | `CD011-23-18` | error | CTA-5004 table 1 | [CMCDv2.mts:330](lib/CMCDv2.mts#L330) | yes |
@@ -1122,54 +1122,54 @@ Every place in the code that reports a finding about a document, with the codes 
 | `CD012-27a` | error | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:444](lib/CMCDv2.mts#L444) | yes |
 | `CD012-27b` | error | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:460](lib/CMCDv2.mts#L460) | yes |
 | `CD021` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:604](lib/CMCDv2.mts#L604) | yes |
-| `CG002` | error |  | [cg_check.mts:4668](lib/cg_check.mts#L4668) | yes |
-| `CG004` | error |  | [cg_check.mts:4687](lib/cg_check.mts#L4687) | yes |
+| `CG002` | error |  | [cg_check.mts:4669](lib/cg_check.mts#L4669) | yes |
+| `CG004` | error |  | [cg_check.mts:4688](lib/cg_check.mts#L4688) | yes |
 | `CG005-1` | error | A177r8 clause 5.2.10 | [multilingual_element.mts:114](lib/multilingual_element.mts#L114) | yes |
 | `CG005-2-100a`, `SL012a`, `SL064-100a`, `SL245-100a` | error | IETF BCP 47 clause 2.1 | [IANA_languages.mts:354](lib/IANA_languages.mts#L354) | yes |
-| `CG006` | error |  | [cg_check.mts:4701](lib/cg_check.mts#L4701) | yes |
+| `CG006` | error |  | [cg_check.mts:4702](lib/cg_check.mts#L4702) | yes |
 | `CG011-10`, `PLT010-10` | information |  | [schema_checks.mts:186](lib/schema_checks.mts#L186) | yes |
 | `CG021` | warning |  |  | yes |
-| `GI011` | error | A177r8 clause 6.10.17 | [cg_check.mts:2901](lib/cg_check.mts#L2901) | yes |
-| `GI014` | error | A177r8 clause 6.10.17 | [cg_check.mts:2918](lib/cg_check.mts#L2918) | **no** |
-| `GI022` | error | A177r8 clause 6.10.17 | [cg_check.mts:2910](lib/cg_check.mts#L2910) | yes |
-| `GI043` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2236](lib/cg_check.mts#L2236) | yes |
-| `GI111` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:2972](lib/cg_check.mts#L2972) | **no** |
-| `GI112` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:2983](lib/cg_check.mts#L2983) | yes |
-| `GI113` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:3002](lib/cg_check.mts#L3002) | yes |
-| `GI114` | error | A177r8 clause 6.7.3 | [cg_check.mts:3014](lib/cg_check.mts#L3014) | **no** |
+| `GI011` | error | A177r8 clause 6.10.17 | [cg_check.mts:2902](lib/cg_check.mts#L2902) | yes |
+| `GI014` | error | A177r8 clause 6.10.17 | [cg_check.mts:2919](lib/cg_check.mts#L2919) | **no** |
+| `GI022` | error | A177r8 clause 6.10.17 | [cg_check.mts:2911](lib/cg_check.mts#L2911) | yes |
+| `GI043` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2237](lib/cg_check.mts#L2237) | yes |
+| `GI111` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:2973](lib/cg_check.mts#L2973) | **no** |
+| `GI112` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:2984](lib/cg_check.mts#L2984) | yes |
+| `GI113` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | [cg_check.mts:3003](lib/cg_check.mts#L3003) | yes |
+| `GI114` | error | A177r8 clause 6.7.3 | [cg_check.mts:3015](lib/cg_check.mts#L3015) | **no** |
 | `GIB011-3`, `GIB031-3`, `SL150-22-4-3`, `VID052-3` | information |  | [schema_checks.mts:89](lib/schema_checks.mts#L89) | yes |
-| `GIB013` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2130](lib/cg_check.mts#L2130) | yes |
-| `GIB023` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2171](lib/cg_check.mts#L2171) | yes |
-| `GIB042` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2224](lib/cg_check.mts#L2224) | yes |
-| `GIB045` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2247](lib/cg_check.mts#L2247) | yes |
-| `GIB046` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2255](lib/cg_check.mts#L2255) | **no** |
-| `GIC112` | error | A177r8 clause 6.8.4.3 | [cg_check.mts:3070](lib/cg_check.mts#L3070) | **no** |
-| `GIC113` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3113](lib/cg_check.mts#L3113) | yes |
-| `GIC115` | error | A177r8 clause 6.8.4.3 | [cg_check.mts:3083](lib/cg_check.mts#L3083) | **no** |
-| `GIC116` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3144](lib/cg_check.mts#L3144) | yes |
-| `GIC117`, `GIC118` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3155](lib/cg_check.mts#L3155) | yes |
-| `GIM001` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2331](lib/cg_check.mts#L2331) | **no** |
-| `GIM004-1` | error |  | [cg_check.mts:101](lib/cg_check.mts#L101) | yes |
-| `GIM012` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2360](lib/cg_check.mts#L2360) | **no** |
-| `GIM013` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2369](lib/cg_check.mts#L2369) | **no** |
-| `GIM014` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2377](lib/cg_check.mts#L2377) | **no** |
-| `GIS011` | error | A177r8 clause 6.10.17.3, table 64 | [cg_check.mts:2287](lib/cg_check.mts#L2287) | **no** |
-| `GIS015` | error | A177r8 clause 6.10.17.3, table 64 | [cg_check.mts:2299](lib/cg_check.mts#L2299) | **no** |
+| `GIB013` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2131](lib/cg_check.mts#L2131) | yes |
+| `GIB023` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2172](lib/cg_check.mts#L2172) | yes |
+| `GIB042` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2225](lib/cg_check.mts#L2225) | yes |
+| `GIB045` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2248](lib/cg_check.mts#L2248) | yes |
+| `GIB046` | error | A177r8 clause 6.10.17.2, table 63 | [cg_check.mts:2256](lib/cg_check.mts#L2256) | **no** |
+| `GIC112` | error | A177r8 clause 6.8.4.3 | [cg_check.mts:3071](lib/cg_check.mts#L3071) | **no** |
+| `GIC113` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3114](lib/cg_check.mts#L3114) | yes |
+| `GIC115` | error | A177r8 clause 6.8.4.3 | [cg_check.mts:3084](lib/cg_check.mts#L3084) | **no** |
+| `GIC116` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3145](lib/cg_check.mts#L3145) | yes |
+| `GIC117`, `GIC118` | error | A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:3156](lib/cg_check.mts#L3156) | yes |
+| `GIM001` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2332](lib/cg_check.mts#L2332) | **no** |
+| `GIM004-1` | error |  | [cg_check.mts:102](lib/cg_check.mts#L102) | yes |
+| `GIM012` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2361](lib/cg_check.mts#L2361) | **no** |
+| `GIM013` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2370](lib/cg_check.mts#L2370) | **no** |
+| `GIM014` | error | A177r8 clause 6.10.17.4, table 65 | [cg_check.mts:2378](lib/cg_check.mts#L2378) | **no** |
+| `GIS011` | error | A177r8 clause 6.10.17.3, table 64 | [cg_check.mts:2288](lib/cg_check.mts#L2288) | **no** |
+| `GIS015` | error | A177r8 clause 6.10.17.3, table 64 | [cg_check.mts:2300](lib/cg_check.mts#L2300) | **no** |
 | `I1` | information |  |  | yes |
-| `ID009` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3665](lib/cg_check.mts#L3665) | **no** |
-| `ID012` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3688](lib/cg_check.mts#L3688) | **no** |
-| `ID014` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3700](lib/cg_check.mts#L3700) | **no** |
-| `ID015-1` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3711](lib/cg_check.mts#L3711) | **no** |
-| `ID017` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3742](lib/cg_check.mts#L3742) | yes |
-| `ID018` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3734](lib/cg_check.mts#L3734) | yes |
-| `ID033` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3768](lib/cg_check.mts#L3768) | **no** |
-| `ID050` | error | A177r8 clause 6.10.16 | [cg_check.mts:3798](lib/cg_check.mts#L3798) | yes |
-| `ID051` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3809](lib/cg_check.mts#L3809) | yes |
-| `ID061` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3843](lib/cg_check.mts#L3843) | yes |
-| `ID061` | error |  | [cg_check.mts:3843](lib/cg_check.mts#L3843) | yes |
-| `ID062` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes |
-| `ID062` | error |  | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes |
-| `ID063` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3847](lib/cg_check.mts#L3847) | yes |
+| `ID009` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3666](lib/cg_check.mts#L3666) | **no** |
+| `ID012` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3689](lib/cg_check.mts#L3689) | **no** |
+| `ID014` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3701](lib/cg_check.mts#L3701) | **no** |
+| `ID015-1` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3712](lib/cg_check.mts#L3712) | **no** |
+| `ID017` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3743](lib/cg_check.mts#L3743) | yes |
+| `ID018` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3735](lib/cg_check.mts#L3735) | yes |
+| `ID033` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3769](lib/cg_check.mts#L3769) | **no** |
+| `ID050` | error | A177r8 clause 6.10.16 | [cg_check.mts:3799](lib/cg_check.mts#L3799) | yes |
+| `ID051` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3810](lib/cg_check.mts#L3810) | yes |
+| `ID061` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes |
+| `ID061` | error |  | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes |
+| `ID062` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3845](lib/cg_check.mts#L3845) | yes |
+| `ID062` | error |  | [cg_check.mts:3845](lib/cg_check.mts#L3845) | yes |
+| `ID063` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3848](lib/cg_check.mts#L3848) | yes |
 | `IMG001` | error |  | [image_checks.mts:221](lib/image_checks.mts#L221) | yes |
 | `IMG002` | error |  | [image_checks.mts:222](lib/image_checks.mts#L222) | yes |
 | `IMG003` | warning |  | [image_checks.mts:236](lib/image_checks.mts#L236) | yes |
@@ -1185,19 +1185,19 @@ Every place in the code that reports a finding about a document, with the codes 
 | `IMG022` | information |  | [image_validator.mts:210](lib/image_validator.mts#L210) | yes |
 | `IMG023` | information |  | [image_validator.mts:149](lib/image_validator.mts#L149) | yes |
 | `IMG024` | warning |  | [market_checks.mts:165](lib/market_checks.mts#L165) | yes |
-| `IMV001` | error | A177r8 clause 5.2.8.2.1 | [cg_check.mts:4919](lib/cg_check.mts#L4919) | yes |
+| `IMV001` | error | A177r8 clause 5.2.8.2.1 | [cg_check.mts:4922](lib/cg_check.mts#L4922) | yes |
 | `IMV002` | information | A177r8 clause 5.2.8.2.1 | [image_variants.mts:81](lib/image_variants.mts#L81) | yes |
 | `IMV003` | information | A177r8 clause 5.2.8.2.1 | [image_variants.mts:255](lib/image_variants.mts#L255) | yes |
 | `IMV004` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:173](lib/image_variants.mts#L173) | yes |
 | `IMV005` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:183](lib/image_variants.mts#L183) | yes |
 | `IMV006`, `IMV007`, `IMV008`, `IMV009` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:223](lib/image_variants.mts#L223) | yes |
-| `IMV010` | warning | A177r8 clause 5.2.8.2.1 | [sl_check.mts:3164](lib/sl_check.mts#L3164) | yes |
+| `IMV010` | warning | A177r8 clause 5.2.8.2.1 | [sl_check.mts:3166](lib/sl_check.mts#L3166) | yes |
 | `JWS001`, `JWS003`, `JWS005`, `JWS007` | error | A177r8 clause 7.6.2.1<br>A177r8 clause 7.7.1.2<br>A177r8 table 77d | [jws_checks.mts:149](lib/jws_checks.mts#L149) | yes |
-| `MB021` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1386](lib/cg_check.mts#L1386) | **no** |
-| `MB022` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1394](lib/cg_check.mts#L1394) | **no** |
-| `MB023` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1402](lib/cg_check.mts#L1402) | **no** |
-| `MC013` | error | A177r8 clause 6.10.5.6, table 46a | [cg_check.mts:1435](lib/cg_check.mts#L1435) | yes |
-| `MC023` | error | A177r8 clause 6.10.5.6, table 46a | [cg_check.mts:1461](lib/cg_check.mts#L1461) | yes |
+| `MB021` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1387](lib/cg_check.mts#L1387) | **no** |
+| `MB022` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1395](lib/cg_check.mts#L1395) | **no** |
+| `MB023` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1403](lib/cg_check.mts#L1403) | **no** |
+| `MC013` | error | A177r8 clause 6.10.5.6, table 46a | [cg_check.mts:1436](lib/cg_check.mts#L1436) | yes |
+| `MC023` | error | A177r8 clause 6.10.5.6, table 46a | [cg_check.mts:1462](lib/cg_check.mts#L1462) | yes |
 | `MKT001` | error |  | [market_checks.mts:66](lib/market_checks.mts#L66) | yes |
 | `MKT001` | error |  | [market_checks.mts:89](lib/market_checks.mts#L89) | yes |
 | `MKT002` | error |  | [market_checks.mts:305](lib/market_checks.mts#L305) | yes |
@@ -1210,29 +1210,29 @@ Every place in the code that reports a finding about a document, with the codes 
 | `MKT008`, `MKT009`, `MKT011`, `MKT012` | error |  | [market_checks.mts:380](lib/market_checks.mts#L380) | yes |
 | `MKT010` | error |  | [market_checks.mts:434](lib/market_checks.mts#L434) | yes |
 | `MKT013` | error |  | [market_checks.mts:453](lib/market_checks.mts#L453) | yes |
-| `MKT014` | error |  | [sl_check.mts:3100](lib/sl_check.mts#L3100) | yes |
-| `MKT015` | error |  | [sl_check.mts:3085](lib/sl_check.mts#L3085) | yes |
+| `MKT014` | error |  | [sl_check.mts:3102](lib/sl_check.mts#L3102) | yes |
+| `MKT015` | error |  | [sl_check.mts:3087](lib/sl_check.mts#L3087) | yes |
 | `MKT015-10`, `SL001-10` | fatal |  | [schema_checks.mts:324](lib/schema_checks.mts#L324) | yes |
-| `MKT016` | error |  | [sl_check.mts:3126](lib/sl_check.mts#L3126) | yes |
+| `MKT016` | error |  | [sl_check.mts:3128](lib/sl_check.mts#L3128) | yes |
 | `MKT017` | warning |  | [market_checks.mts:257](lib/market_checks.mts#L257) | yes |
 | `MKT018` | warning |  | [market_checks.mts:279](lib/market_checks.mts#L279) | yes |
-| `NN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3266](lib/cg_check.mts#L3266) | **no** |
-| `NN003` | error |  | [cg_check.mts:3286](lib/cg_check.mts#L3286) | **no** |
-| `OD004` | error |  | [cg_check.mts:3991](lib/cg_check.mts#L3991) | **no** |
-| `OD010` | error | A177r8 clause 6.10.8 | [cg_check.mts:4009](lib/cg_check.mts#L4009) | **no** |
-| `OD011` | error | A177r8 clause 6.10.8 | [cg_check.mts:4018](lib/cg_check.mts#L4018) | yes |
+| `NN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3267](lib/cg_check.mts#L3267) | **no** |
+| `NN003` | error |  | [cg_check.mts:3287](lib/cg_check.mts#L3287) | **no** |
+| `OD004` | error |  | [cg_check.mts:3992](lib/cg_check.mts#L3992) | **no** |
+| `OD010` | error | A177r8 clause 6.10.8 | [cg_check.mts:4010](lib/cg_check.mts#L4010) | **no** |
+| `OD011` | error | A177r8 clause 6.10.8 | [cg_check.mts:4019](lib/cg_check.mts#L4019) | yes |
 | `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1` | information |  | [resource_checks.mts:156](lib/resource_checks.mts#L156) | yes |
-| `OD062` | error | A177r8 clause 6.10.8 | [cg_check.mts:4071](lib/cg_check.mts#L4071) | yes |
-| `OD070` | error | A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4095](lib/cg_check.mts#L4095) | **no** |
-| `PI012` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1900](lib/cg_check.mts#L1900) | **no** |
+| `OD062` | error | A177r8 clause 6.10.8 | [cg_check.mts:4072](lib/cg_check.mts#L4072) | yes |
+| `OD070` | error | A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4096](lib/cg_check.mts#L4096) | **no** |
+| `PI012` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1901](lib/cg_check.mts#L1901) | **no** |
 | `PI021-2` | error |  | [schema_checks.mts:78](lib/schema_checks.mts#L78) | yes |
-| `PI022` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1936](lib/cg_check.mts#L1936) | yes |
-| `PI032` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1950](lib/cg_check.mts#L1950) | **no** |
-| `PI043` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1978](lib/cg_check.mts#L1978) | **no** |
-| `PI044` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1989](lib/cg_check.mts#L1989) | yes |
-| `PI046` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:2012](lib/cg_check.mts#L2012) | **no** |
-| `PI101` | error |  | [cg_check.mts:2057](lib/cg_check.mts#L2057) | yes |
-| `PI110` | error |  | [cg_check.mts:2077](lib/cg_check.mts#L2077) | **no** |
+| `PI022` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1937](lib/cg_check.mts#L1937) | yes |
+| `PI032` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1951](lib/cg_check.mts#L1951) | **no** |
+| `PI043` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1979](lib/cg_check.mts#L1979) | **no** |
+| `PI044` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:1990](lib/cg_check.mts#L1990) | yes |
+| `PI046` | error | A177r8 clause 6.10.4, table 41 | [cg_check.mts:2013](lib/cg_check.mts#L2013) | **no** |
+| `PI101` | error |  | [cg_check.mts:2058](lib/cg_check.mts#L2058) | yes |
+| `PI110` | error |  | [cg_check.mts:2078](lib/cg_check.mts#L2078) | **no** |
 | `PL003` | error | A177r8 clause 5.4.1 | [playlist_check.mts:101](lib/playlist_check.mts#L101) | **no** |
 | `PL004` | error | A177r8 clause 5.7.1 | [playlist_check.mts:89](lib/playlist_check.mts#L89) | yes |
 | `PL005:a` | error |  | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes |
@@ -1240,18 +1240,18 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PL012` | error |  | [playlist_check.mts:139](lib/playlist_check.mts#L139) | yes |
 | `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2` and 3 more | warning |  | [resource_checks.mts:168](lib/resource_checks.mts#L168) | yes |
 | `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SR082-37-3` | warning |  | [resource_checks.mts:177](lib/resource_checks.mts#L177) | yes |
-| `PLT020` | error |  | [cg_check.mts:4586](lib/cg_check.mts#L4586) | **no** |
-| `PLT021` | error |  | [cg_check.mts:4598](lib/cg_check.mts#L4598) | **no** |
-| `PLT022` | error |  | [cg_check.mts:4620](lib/cg_check.mts#L4620) | yes |
-| `PLT023` | error | A177r8 clause 6.6.2 | [cg_check.mts:4608](lib/cg_check.mts#L4608) | **no** |
-| `PT015` | error | A177r8 clause 6.6.2 | [cg_check.mts:4552](lib/cg_check.mts#L4552) | **no** |
+| `PLT020` | error |  | [cg_check.mts:4587](lib/cg_check.mts#L4587) | **no** |
+| `PLT021` | error |  | [cg_check.mts:4599](lib/cg_check.mts#L4599) | **no** |
+| `PLT022` | error |  | [cg_check.mts:4621](lib/cg_check.mts#L4621) | yes |
+| `PLT023` | error | A177r8 clause 6.6.2 | [cg_check.mts:4609](lib/cg_check.mts#L4609) | **no** |
+| `PT015` | error | A177r8 clause 6.6.2 | [cg_check.mts:4553](lib/cg_check.mts#L4553) | **no** |
 | `REQ001` | information |  | [request_checks.mts:37](lib/request_checks.mts#L37) | yes |
-| `REQ002` | warning |  | [cg_check.mts:2477](lib/cg_check.mts#L2477) | yes |
-| `REQ003`, `REQ004`, `REQ005`, `REQ006`, `REQ007`, `REQ008`, `REQ009` | error | A177r8 clause 6.5.2.1<br>A177r8 clause 6.5.2.2, 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.3.2, 6.8.3.3<br>A177r8 clause 6.8.4.2<br>A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:2518](lib/cg_check.mts#L2518) | yes |
-| `REQ010` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:652](lib/slr_check.mts#L652) | yes |
-| `REQ010` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:665](lib/slr_check.mts#L665) | yes |
-| `REQ011` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:679](lib/slr_check.mts#L679) | yes |
-| `REQ012` | warning | A177r8bis clause 5.1.3.2 | [slr_check.mts:639](lib/slr_check.mts#L639) | yes |
+| `REQ002` | warning |  | [cg_check.mts:2478](lib/cg_check.mts#L2478) | yes |
+| `REQ003`, `REQ004`, `REQ005`, `REQ006`, `REQ007`, `REQ008`, `REQ009` | error | A177r8 clause 6.5.2.1<br>A177r8 clause 6.5.2.2, 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.3.2, 6.8.3.3<br>A177r8 clause 6.8.4.2<br>A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:2519](lib/cg_check.mts#L2519) | yes |
+| `REQ010` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:656](lib/slr_check.mts#L656) | yes |
+| `REQ010` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:669](lib/slr_check.mts#L669) | yes |
+| `REQ011` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:683](lib/slr_check.mts#L683) | yes |
+| `REQ012` | warning | A177r8bis clause 5.1.3.2 | [slr_check.mts:643](lib/slr_check.mts#L643) | yes |
 | `REQ013` | error | A177r8 clause 4.6.1.1, 4.6.1.2 | [standard_version.mts:97](lib/standard_version.mts#L97) | yes |
 | `REQ014` | error | A177r8 clause 4.6.1.2, 4.6.1.3 | [standard_version.mts:110](lib/standard_version.mts#L110) | yes |
 | `REQ015` | information | A177r8 clause 4.6.1.2 | [standard_version.mts:69](lib/standard_version.mts#L69) | yes |
@@ -1263,225 +1263,227 @@ Every place in the code that reports a finding about a document, with the codes 
 | `RMPSI001-25c`, `SL040-10-6c` | error | A177r8 clause 7.5.1 | [digest_validation.mts:63](lib/digest_validation.mts#L63) | yes |
 | `RMPSI001-25h` | warning | A177r8 clause 7.5.3 | [digest_validation.mts:101](lib/digest_validation.mts#L101) | yes |
 | `RMPSI001-28` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:182](lib/related_material_checks.mts#L182) | yes |
-| `RR003` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3528](lib/cg_check.mts#L3528) | yes |
-| `RR004` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3551](lib/cg_check.mts#L3551) | yes |
-| `RR005` | error | A177r8 clause 5.2.4.3, 6.5.5.3 | [cg_check.mts:3561](lib/cg_check.mts#L3561) | yes |
+| `RR003` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3529](lib/cg_check.mts#L3529) | yes |
+| `RR004` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3552](lib/cg_check.mts#L3552) | yes |
+| `RR005` | error | A177r8 clause 5.2.4.3, 6.5.5.3 | [cg_check.mts:3562](lib/cg_check.mts#L3562) | yes |
 | `RSP001` | error | A177r8 clause 5.1.2 | [request_checks.mts:80](lib/request_checks.mts#L80) | yes |
 | `RSP002` | warning | A177r8 clause 5.5.7, table 20 | [request_checks.mts:130](lib/request_checks.mts#L130) | yes |
 | `RSP003` | warning | A177r8 clause 5.1.3.2 | [request_checks.mts:105](lib/request_checks.mts#L105) | yes |
 | `RSP004` | warning | A177r8 clause 5.2.7.2 | [request_checks.mts:155](lib/request_checks.mts#L155) | yes |
-| `SA003` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:766](lib/sl_check.mts#L766) | **no** |
-| `SA004` | error |  | [sl_check.mts:783](lib/sl_check.mts#L783) | **no** |
-| `SA005` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:803](lib/sl_check.mts#L803) | **no** |
-| `SA006` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:790](lib/sl_check.mts#L790) | **no** |
-| `SA014` | error |  | [sl_check.mts:776](lib/sl_check.mts#L776) | **no** |
+| `SA003` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:767](lib/sl_check.mts#L767) | **no** |
+| `SA004` | error |  | [sl_check.mts:784](lib/sl_check.mts#L784) | **no** |
+| `SA005` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:804](lib/sl_check.mts#L804) | **no** |
+| `SA006` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:791](lib/sl_check.mts#L791) | **no** |
+| `SA014` | error |  | [sl_check.mts:777](lib/sl_check.mts#L777) | **no** |
 | `SA015d`, `SI025d`, `SL040-10-6d` | error | A177r8 clause 7.5.1 | [digest_validation.mts:75](lib/digest_validation.mts#L75) | yes |
-| `SA040` | information | A177r8 clause 5.2.3.1 | [sl_check.mts:679](lib/sl_check.mts#L679) | yes |
-| `SA041` | error | A177r8 clause D.7 | [sl_check.mts:670](lib/sl_check.mts#L670) | yes |
-| `SA042` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:660](lib/sl_check.mts#L660) | yes |
-| `SA044` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:720](lib/sl_check.mts#L720) | yes |
-| `SA045` | warning | A177r8 clause 5.2.3.1 | [sl_check.mts:735](lib/sl_check.mts#L735) | yes |
-| `SE005` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4161](lib/cg_check.mts#L4161) | yes |
-| `SE005` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4179](lib/cg_check.mts#L4179) | yes |
-| `SE041` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4302](lib/cg_check.mts#L4302) | yes |
-| `SE042` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4310](lib/cg_check.mts#L4310) | yes |
-| `SE043` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4339](lib/cg_check.mts#L4339) | yes |
-| `SI011` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:1475](lib/sl_check.mts#L1475) | **no** |
-| `SI012` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:1489](lib/sl_check.mts#L1489) | **no** |
-| `SI020-35` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:971](lib/sl_check.mts#L971) | yes |
-| `SI021` | error |  | [sl_check.mts:1582](lib/sl_check.mts#L1582) | yes |
-| `SI022` | warning | A177r8 clause 5.2.3.2.2 | [sl_check.mts:1514](lib/sl_check.mts#L1514) | yes |
-| `SI023` | error | A177r8 clause 5.2.3.1, table 7a | [sl_check.mts:1525](lib/sl_check.mts#L1525) | **no** |
-| `SI024` | error | A177r8 clause 5.2.3.1, table 7a, note 3 | [sl_check.mts:1544](lib/sl_check.mts#L1544) | yes |
-| `SI027` | error | A177r8 clause 5.2.3.2.4 | [sl_check.mts:1568](lib/sl_check.mts#L1568) | yes |
-| `SI032` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1617](lib/sl_check.mts#L1617) | **no** |
-| `SI033` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1628](lib/sl_check.mts#L1628) | **no** |
-| `SI034` | warning | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1640](lib/sl_check.mts#L1640) | **no** |
-| `SI042` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1675](lib/sl_check.mts#L1675) | **no** |
-| `SI043` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1665](lib/sl_check.mts#L1665) | **no** |
-| `SI044` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1686](lib/sl_check.mts#L1686) | **no** |
-| `SI045` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1696](lib/sl_check.mts#L1696) | **no** |
-| `SI046` | warning | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1705](lib/sl_check.mts#L1705) | **no** |
-| `SI052` | error | A177r8 clause 6.10.10, table 56 | [sl_check.mts:1742](lib/sl_check.mts#L1742) | **no** |
-| `SI053` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:1770](lib/sl_check.mts#L1770) | **no** |
-| `SI054` | error | A177r8 clause 6.11.3, table 67 | [sl_check.mts:1790](lib/sl_check.mts#L1790) | **no** |
-| `SI055` | error | A177r8 clause 6.10.10, table 56 | [sl_check.mts:1755](lib/sl_check.mts#L1755) | **no** |
-| `SI061` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1809](lib/sl_check.mts#L1809) | **no** |
-| `SI072` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1841](lib/sl_check.mts#L1841) | **no** |
-| `SI082` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1852](lib/sl_check.mts#L1852) | **no** |
-| `SI084` | error | A177r8 clause 5.5.24, table 37a | [sl_check.mts:1863](lib/sl_check.mts#L1863) | **no** |
-| `SI091` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1886](lib/sl_check.mts#L1886) | **no** |
-| `SI092` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1898](lib/sl_check.mts#L1898) | **no** |
-| `SI093` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1908](lib/sl_check.mts#L1908) | **no** |
-| `SI124` | error | A177r8 clause 5.5.15, table 26 | [sl_check.mts:1961](lib/sl_check.mts#L1961) | **no** |
-| `SI125` | error | A177r8 clause 5.5.15, table 26 | [sl_check.mts:1984](lib/sl_check.mts#L1984) | **no** |
-| `SI130` | error | A177r8 clause 5.1.5 | [sl_check.mts:2012](lib/sl_check.mts#L2012) | **no** |
-| `SI131` | warning | A177r8 clause 5.1.5 | [sl_check.mts:2023](lib/sl_check.mts#L2023) | **no** |
-| `SI153` | error |  | [sl_check.mts:2052](lib/sl_check.mts#L2052) | yes |
-| `SI156` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2069](lib/sl_check.mts#L2069) | **no** |
-| `SI157a` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2084](lib/sl_check.mts#L2084) | yes |
-| `SI157b` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2092](lib/sl_check.mts#L2092) | yes |
-| `SI158` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2106](lib/sl_check.mts#L2106) | **no** |
-| `SI159` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2122](lib/sl_check.mts#L2122) | **no** |
-| `SI160` | warning |  | [sl_check.mts:2134](lib/sl_check.mts#L2134) | yes |
-| `SI161` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2137](lib/sl_check.mts#L2137) | **no** |
-| `SI165` | warning | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2150](lib/sl_check.mts#L2150) | yes |
-| `SI173` | error | A177r8 clause 5.2.7.2 | [sl_check.mts:2169](lib/sl_check.mts#L2169) | yes |
-| `SI174` | error | A177r8 clause 5.5.18.6, table 32 | [sl_check.mts:2181](lib/sl_check.mts#L2181) | yes |
+| `SA040` | information | A177r8 clause 5.2.3.1 | [sl_check.mts:680](lib/sl_check.mts#L680) | yes |
+| `SA041` | error | A177r8 clause D.7 | [sl_check.mts:671](lib/sl_check.mts#L671) | yes |
+| `SA042` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:661](lib/sl_check.mts#L661) | yes |
+| `SA044` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:721](lib/sl_check.mts#L721) | yes |
+| `SA045` | warning | A177r8 clause 5.2.3.1 | [sl_check.mts:736](lib/sl_check.mts#L736) | yes |
+| `SE005` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4162](lib/cg_check.mts#L4162) | yes |
+| `SE005` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4180](lib/cg_check.mts#L4180) | yes |
+| `SE041` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4303](lib/cg_check.mts#L4303) | yes |
+| `SE042` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4311](lib/cg_check.mts#L4311) | yes |
+| `SE043` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4340](lib/cg_check.mts#L4340) | yes |
+| `SI011` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:1477](lib/sl_check.mts#L1477) | **no** |
+| `SI012` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:1491](lib/sl_check.mts#L1491) | **no** |
+| `SI020-35` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:972](lib/sl_check.mts#L972) | yes |
+| `SI021` | error |  | [sl_check.mts:1584](lib/sl_check.mts#L1584) | yes |
+| `SI022` | warning | A177r8 clause 5.2.3.2.2 | [sl_check.mts:1516](lib/sl_check.mts#L1516) | yes |
+| `SI023` | error | A177r8 clause 5.2.3.1, table 7a | [sl_check.mts:1527](lib/sl_check.mts#L1527) | **no** |
+| `SI024` | error | A177r8 clause 5.2.3.1, table 7a, note 3 | [sl_check.mts:1546](lib/sl_check.mts#L1546) | yes |
+| `SI027` | error | A177r8 clause 5.2.3.2.4 | [sl_check.mts:1570](lib/sl_check.mts#L1570) | yes |
+| `SI032` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1619](lib/sl_check.mts#L1619) | **no** |
+| `SI033` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1630](lib/sl_check.mts#L1630) | **no** |
+| `SI034` | warning | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1642](lib/sl_check.mts#L1642) | **no** |
+| `SI042` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1677](lib/sl_check.mts#L1677) | **no** |
+| `SI043` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1667](lib/sl_check.mts#L1667) | **no** |
+| `SI044` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1688](lib/sl_check.mts#L1688) | **no** |
+| `SI045` | error | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1698](lib/sl_check.mts#L1698) | **no** |
+| `SI046` | warning | A177r8 clause 5.5.20, table 35 | [sl_check.mts:1707](lib/sl_check.mts#L1707) | **no** |
+| `SI052` | error | A177r8 clause 6.10.10, table 56 | [sl_check.mts:1744](lib/sl_check.mts#L1744) | **no** |
+| `SI053` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:1772](lib/sl_check.mts#L1772) | **no** |
+| `SI054` | error | A177r8 clause 6.11.3, table 67 | [sl_check.mts:1792](lib/sl_check.mts#L1792) | **no** |
+| `SI055` | error | A177r8 clause 6.10.10, table 56 | [sl_check.mts:1757](lib/sl_check.mts#L1757) | **no** |
+| `SI061` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1811](lib/sl_check.mts#L1811) | **no** |
+| `SI072` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1843](lib/sl_check.mts#L1843) | **no** |
+| `SI082` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1854](lib/sl_check.mts#L1854) | **no** |
+| `SI084` | error | A177r8 clause 5.5.24, table 37a | [sl_check.mts:1865](lib/sl_check.mts#L1865) | **no** |
+| `SI091` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1888](lib/sl_check.mts#L1888) | **no** |
+| `SI092` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1900](lib/sl_check.mts#L1900) | **no** |
+| `SI093` | error | A177r8 clause 5.5.5, table 18 | [sl_check.mts:1910](lib/sl_check.mts#L1910) | **no** |
+| `SI124` | error | A177r8 clause 5.5.15, table 26 | [sl_check.mts:1963](lib/sl_check.mts#L1963) | **no** |
+| `SI125` | error | A177r8 clause 5.5.15, table 26 | [sl_check.mts:1986](lib/sl_check.mts#L1986) | **no** |
+| `SI130` | error | A177r8 clause 5.1.5 | [sl_check.mts:2014](lib/sl_check.mts#L2014) | **no** |
+| `SI131` | warning | A177r8 clause 5.1.5 | [sl_check.mts:2025](lib/sl_check.mts#L2025) | **no** |
+| `SI153` | error |  | [sl_check.mts:2054](lib/sl_check.mts#L2054) | yes |
+| `SI156` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2071](lib/sl_check.mts#L2071) | **no** |
+| `SI157a` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2086](lib/sl_check.mts#L2086) | yes |
+| `SI157b` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2094](lib/sl_check.mts#L2094) | yes |
+| `SI158` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2108](lib/sl_check.mts#L2108) | **no** |
+| `SI159` | error | A177r8 clause 5.5.4, table 17 | [sl_check.mts:2124](lib/sl_check.mts#L2124) | **no** |
+| `SI160` | warning |  | [sl_check.mts:2136](lib/sl_check.mts#L2136) | yes |
+| `SI161` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2139](lib/sl_check.mts#L2139) | **no** |
+| `SI165` | warning | A177r8 clause 5.5.4, table 16 | [sl_check.mts:2152](lib/sl_check.mts#L2152) | yes |
+| `SI173` | error | A177r8 clause 5.2.7.2 | [sl_check.mts:2171](lib/sl_check.mts#L2171) | yes |
+| `SI174` | error | A177r8 clause 5.5.18.6, table 32 | [sl_check.mts:2183](lib/sl_check.mts#L2183) | yes |
 | `SI179-2` | error | ETSI TS 102 796 annex O.4 | [extension_check.mts:49](lib/extension_check.mts#L49) | yes |
 | `SI179-100`, `SI237-100`, `SL211-100`, `SR082-40h-100`, `SR089-100` | warning |  | [extension_check.mts:70](lib/extension_check.mts#L70) | yes |
-| `SI182` | error | A177r8 clause 5.5.18.1, table 27 | [sl_check.mts:2234](lib/sl_check.mts#L2234) | **no** |
-| `SI183` | warning |  | [sl_check.mts:2243](lib/sl_check.mts#L2243) | yes |
-| `SI184` | warning | A177r8 clause 5.2.1 | [sl_check.mts:2216](lib/sl_check.mts#L2216) | yes |
-| `SI191` | error | A177r8 clause 5.5.18.3, table 29 | [sl_check.mts:2254](lib/sl_check.mts#L2254) | **no** |
-| `SI192` | warning |  | [sl_check.mts:2263](lib/sl_check.mts#L2263) | yes |
-| `SI193` | warning | A177r8 clause 5.5.18.3, table 29 | [sl_check.mts:2271](lib/sl_check.mts#L2271) | **no** |
-| `SI201a`, `SI201b`, `SI202a`, `SI202b`, `SI203a`, `SI203b` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:199](lib/sl_check.mts#L199) | yes |
-| `SI204a`, `SI204b`, `SI204c`, `SI204k`, `SI204l`, `SI204m` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:211](lib/sl_check.mts#L211) | yes |
-| `SI205` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:2325](lib/sl_check.mts#L2325) | yes |
-| `SI206` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:2336](lib/sl_check.mts#L2336) | yes |
+| `SI182` | error | A177r8 clause 5.5.18.1, table 27 | [sl_check.mts:2236](lib/sl_check.mts#L2236) | **no** |
+| `SI183` | warning |  | [sl_check.mts:2245](lib/sl_check.mts#L2245) | yes |
+| `SI184` | warning | A177r8 clause 5.2.1 | [sl_check.mts:2218](lib/sl_check.mts#L2218) | yes |
+| `SI191` | error | A177r8 clause 5.5.18.3, table 29 | [sl_check.mts:2256](lib/sl_check.mts#L2256) | **no** |
+| `SI192` | warning |  | [sl_check.mts:2265](lib/sl_check.mts#L2265) | yes |
+| `SI193` | warning | A177r8 clause 5.5.18.3, table 29 | [sl_check.mts:2273](lib/sl_check.mts#L2273) | **no** |
+| `SI201a`, `SI201b`, `SI202a`, `SI202b`, `SI203a`, `SI203b` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:200](lib/sl_check.mts#L200) | yes |
+| `SI204a`, `SI204b`, `SI204c`, `SI204k`, `SI204l`, `SI204m` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:212](lib/sl_check.mts#L212) | yes |
+| `SI205` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:2327](lib/sl_check.mts#L2327) | yes |
+| `SI206` | error | A177r8 clause 5.5.18.2, table 28 | [sl_check.mts:2338](lib/sl_check.mts#L2338) | yes |
 | `SI237-1`, `SR082-40h-1` | error | A179r2 clause 9.2.2, 9.3.2 | [extension_check.mts:37](lib/extension_check.mts#L37) | yes |
-| `SL003` | error | A177r8 clause 5.4.1 | [sl_check.mts:3212](lib/sl_check.mts#L3212) | yes |
-| `SL004` | error | A177r8 clause 5.5.1 | [sl_check.mts:3200](lib/sl_check.mts#L3200) | yes |
+| `SL003` | error | A177r8 clause 5.4.1 | [sl_check.mts:3214](lib/sl_check.mts#L3214) | yes |
+| `SL004` | error | A177r8 clause 5.5.1 | [sl_check.mts:3202](lib/sl_check.mts#L3202) | yes |
 | `SL005:a` | error |  | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes |
-| `SL010` | error |  | [sl_check.mts:3239](lib/sl_check.mts#L3239) | yes |
-| `SL016` | error | A177r8 clause 5.2.2 | [sl_check.mts:3266](lib/sl_check.mts#L3266) | yes |
-| `SL017` | error | A177r8 clause 4.6.1.1 | [sl_check.mts:3278](lib/sl_check.mts#L3278) | yes |
-| `SL025-10a` | warning |  | [slr_check.mts:54](lib/slr_check.mts#L54) | yes |
-| `SL025-10b` | warning |  | [slr_check.mts:88](lib/slr_check.mts#L88) | yes |
-| `SL025-10c` | error | A177r8 clause 5.3.6.8, table 12h | [slr_check.mts:97](lib/slr_check.mts#L97) | yes |
-| `SL025-10d` | error | A177r8 clause 5.3.6.9, table 12i | [slr_check.mts:110](lib/slr_check.mts#L110) | yes |
-| `SL025-10f` | warning | A177r8 clause 5.2.4.1 | [slr_check.mts:132](lib/slr_check.mts#L132) | yes |
-| `SL025-10g` | error | A177r8 clause 5.3.6.8, table 12h | [slr_check.mts:142](lib/slr_check.mts#L142) | yes |
-| `SL025-10i`, `SR082-40i` | warning | A177r8 clause 5.3.6.5 | [slr_check.mts:62](lib/slr_check.mts#L62) | yes |
-| `SL025-10j`, `SR082-40j` | warning | A177r8 clause 5.3.6.5 | [slr_check.mts:75](lib/slr_check.mts#L75) | yes |
-| `SL025-30` | warning | A177r8 clause 5.5.31, table 37j | [sl_check.mts:2986](lib/sl_check.mts#L2986) | yes |
-| `SL032` | error | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3313](lib/sl_check.mts#L3313) | yes |
-| `SL040-11` | error |  | [sl_check.mts:934](lib/sl_check.mts#L934) | yes |
-| `SL051` | error |  | [sl_check.mts:3344](lib/sl_check.mts#L3344) | yes |
-| `SL052` | error | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3346](lib/sl_check.mts#L3346) | yes |
-| `SL053` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3357](lib/sl_check.mts#L3357) | yes |
+| `SL010` | error |  | [sl_check.mts:3243](lib/sl_check.mts#L3243) | yes |
+| `SL016` | error | A177r8 clause 5.2.2 | [sl_check.mts:3270](lib/sl_check.mts#L3270) | yes |
+| `SL017` | error | A177r8 clause 4.6.1.1 | [sl_check.mts:3282](lib/sl_check.mts#L3282) | yes |
+| `SL025-10a` | warning |  | [slr_check.mts:55](lib/slr_check.mts#L55) | yes |
+| `SL025-10b` | warning |  | [slr_check.mts:89](lib/slr_check.mts#L89) | yes |
+| `SL025-10c` | error | A177r8 clause 5.3.6.8, table 12h | [slr_check.mts:98](lib/slr_check.mts#L98) | yes |
+| `SL025-10d` | error | A177r8 clause 5.3.6.9, table 12i | [slr_check.mts:111](lib/slr_check.mts#L111) | yes |
+| `SL025-10f` | warning | A177r8 clause 5.2.4.1 | [slr_check.mts:133](lib/slr_check.mts#L133) | yes |
+| `SL025-10g` | error | A177r8 clause 5.3.6.8, table 12h | [slr_check.mts:143](lib/slr_check.mts#L143) | yes |
+| `SL025-10i`, `SR082-40i` | warning | A177r8 clause 5.3.6.5 | [slr_check.mts:63](lib/slr_check.mts#L63) | yes |
+| `SL025-10j`, `SR082-40j` | warning | A177r8 clause 5.3.6.5 | [slr_check.mts:76](lib/slr_check.mts#L76) | yes |
+| `SL025-30` | warning | A177r8 clause 5.5.31, table 37j | [sl_check.mts:2988](lib/sl_check.mts#L2988) | yes |
+| `SL032` | error | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3317](lib/sl_check.mts#L3317) | yes |
+| `SL040-11` | error |  | [sl_check.mts:935](lib/sl_check.mts#L935) | yes |
+| `SL051` | error |  | [sl_check.mts:3348](lib/sl_check.mts#L3348) | yes |
+| `SL052` | error | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3350](lib/sl_check.mts#L3350) | yes |
+| `SL053` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3361](lib/sl_check.mts#L3361) | yes |
 | `SL060-01` | error | A177r8 clause 7.6.2.3, table 77d | [signature_policies.mts:62](lib/signature_policies.mts#L62) | yes |
-| `SL063` | error | A177r8 clause 5.5.25, table 37b | [sl_check.mts:3376](lib/sl_check.mts#L3376) | yes |
-| `SL070-14a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL070-16a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL070-18b`, `SL080-18b` | warning | A177r8 clause 5.5.7, table 20 | [sl_check.mts:1115](lib/sl_check.mts#L1115) | yes |
-| `SL070-20a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL071` | error | A177r8 clause 5.5.7, table 20 | [sl_check.mts:3403](lib/sl_check.mts#L3403) | yes |
+| `SL063` | error | A177r8 clause 5.5.25, table 37b | [sl_check.mts:3380](lib/sl_check.mts#L3380) | yes |
+| `SL070-14a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL070-16a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL070-18b`, `SL080-18b` | warning | A177r8 clause 5.5.7, table 20 | [sl_check.mts:1116](lib/sl_check.mts#L1116) | yes |
+| `SL070-20a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL071` | error | A177r8 clause 5.5.7, table 20 | [sl_check.mts:3407](lib/sl_check.mts#L3407) | yes |
 | `SL080-3-41-5`, `SL150-22-5` | warning | A177r8 clause 5.2.6 | [related_material_checks.mts:249](lib/related_material_checks.mts#L249) | yes |
 | `SL080-3-41-7`, `SL150-22-7` | error | A177r8 clause 5.2.6 | [related_material_checks.mts:269](lib/related_material_checks.mts#L269) | yes |
-| `SL080-3-42` | error |  | [sl_check.mts:1002](lib/sl_check.mts#L1002) | yes |
-| `SL080-14a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL080-16a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL080-20a` | error |  | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes |
-| `SL110` | error | A177r8 clause 5.2.2 | [sl_check.mts:2461](lib/sl_check.mts#L2461) | yes |
-| `SL111` | error | A177r8 clause 5.1.4 | [sl_check.mts:2470](lib/sl_check.mts#L2470) | yes |
-| `SL130` | error |  | [sl_check.mts:2487](lib/sl_check.mts#L2487) | yes |
-| `SL131` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2502](lib/sl_check.mts#L2502) | yes |
-| `SL132` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:2490](lib/sl_check.mts#L2490) | yes |
-| `SL161` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2535](lib/sl_check.mts#L2535) | yes |
-| `SL162` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2546](lib/sl_check.mts#L2546) | yes |
-| `SL164` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2561](lib/sl_check.mts#L2561) | yes |
-| `SL170-10` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1237](lib/sl_check.mts#L1237) | yes |
-| `SL170-11` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1249](lib/sl_check.mts#L1249) | yes |
-| `SL170-12` | error |  | [sl_check.mts:1261](lib/sl_check.mts#L1261) | yes |
-| `SL170-13` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1271](lib/sl_check.mts#L1271) | yes |
-| `SL170-14` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1283](lib/sl_check.mts#L1283) | yes |
-| `SL170-15` | error |  | [sl_check.mts:1295](lib/sl_check.mts#L1295) | yes |
-| `SL170-21` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1307](lib/sl_check.mts#L1307) | yes |
-| `SL170-22` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1318](lib/sl_check.mts#L1318) | yes |
-| `SL170-23` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1329](lib/sl_check.mts#L1329) | yes |
-| `SL170-24` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1340](lib/sl_check.mts#L1340) | yes |
-| `SL170-25` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1351](lib/sl_check.mts#L1351) | yes |
-| `SL180` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2587](lib/sl_check.mts#L2587) | yes |
-| `SL190-3-42` | error |  | [sl_check.mts:1002](lib/sl_check.mts#L1002) | yes |
-| `SL200` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2604](lib/sl_check.mts#L2604) | yes |
-| `SL201`, `SL202` | warning | A177r8 clause 6.1 | [sl_check.mts:1068](lib/sl_check.mts#L1068) | yes |
+| `SL080-3-42` | error |  | [sl_check.mts:1003](lib/sl_check.mts#L1003) | yes |
+| `SL080-14a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL080-16a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL080-20a` | error |  | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes |
+| `SL110` | error | A177r8 clause 5.2.2 | [sl_check.mts:2463](lib/sl_check.mts#L2463) | yes |
+| `SL111` | error | A177r8 clause 5.1.4 | [sl_check.mts:2472](lib/sl_check.mts#L2472) | yes |
+| `SL130` | error |  | [sl_check.mts:2489](lib/sl_check.mts#L2489) | yes |
+| `SL131` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2504](lib/sl_check.mts#L2504) | yes |
+| `SL132` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:2492](lib/sl_check.mts#L2492) | yes |
+| `SL161` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2537](lib/sl_check.mts#L2537) | yes |
+| `SL162` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2548](lib/sl_check.mts#L2548) | yes |
+| `SL164` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2563](lib/sl_check.mts#L2563) | yes |
+| `SL170-10` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1239](lib/sl_check.mts#L1239) | yes |
+| `SL170-11` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1251](lib/sl_check.mts#L1251) | yes |
+| `SL170-12` | error |  | [sl_check.mts:1263](lib/sl_check.mts#L1263) | yes |
+| `SL170-13` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1273](lib/sl_check.mts#L1273) | yes |
+| `SL170-14` | error | ETSI TS 102 822-3-1 clause 6.3.4 | [sl_check.mts:1285](lib/sl_check.mts#L1285) | yes |
+| `SL170-15` | error |  | [sl_check.mts:1297](lib/sl_check.mts#L1297) | yes |
+| `SL170-21` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1309](lib/sl_check.mts#L1309) | yes |
+| `SL170-22` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1320](lib/sl_check.mts#L1320) | yes |
+| `SL170-23` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1331](lib/sl_check.mts#L1331) | yes |
+| `SL170-24` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1342](lib/sl_check.mts#L1342) | yes |
+| `SL170-25` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:1353](lib/sl_check.mts#L1353) | yes |
+| `SL180` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2589](lib/sl_check.mts#L2589) | yes |
+| `SL190-3-42` | error |  | [sl_check.mts:1003](lib/sl_check.mts#L1003) | yes |
+| `SL200` | error | A177r8 clause 5.5.2, table 15 | [sl_check.mts:2606](lib/sl_check.mts#L2606) | yes |
+| `SL201`, `SL202` | warning | A177r8 clause 6.1 | [sl_check.mts:1069](lib/sl_check.mts#L1069) | yes |
 | `SL211-3` | error | A177r8 annex G.2.2 | [extension_check.mts:59](lib/extension_check.mts#L59) | yes |
-| `SL221` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2730](lib/sl_check.mts#L2730) | **no** |
-| `SL222` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2739](lib/sl_check.mts#L2739) | **no** |
-| `SL224a` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2757](lib/sl_check.mts#L2757) | **no** |
-| `SL224b` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2767](lib/sl_check.mts#L2767) | **no** |
-| `SL225a` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2790](lib/sl_check.mts#L2790) | yes |
-| `SL225b` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2801](lib/sl_check.mts#L2801) | yes |
-| `SL225c` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2813](lib/sl_check.mts#L2813) | yes |
-| `SL227` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2830](lib/sl_check.mts#L2830) | yes |
-| `SL230` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2849](lib/sl_check.mts#L2849) | yes |
-| `SL231` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2867](lib/sl_check.mts#L2867) | yes |
-| `SL232` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2881](lib/sl_check.mts#L2881) | yes |
-| `SL233` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2898](lib/sl_check.mts#L2898) | **no** |
-| `SL234` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2914](lib/sl_check.mts#L2914) | yes |
-| `SL241` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3508](lib/sl_check.mts#L3508) | yes |
-| `SL242` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:3518](lib/sl_check.mts#L3518) | yes |
-| `SL243` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3530](lib/sl_check.mts#L3530) | yes |
-| `SL244` | warning |  | [sl_check.mts:3546](lib/sl_check.mts#L3546) | yes |
-| `SL247` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3558](lib/sl_check.mts#L3558) | **no** |
-| `SL248` | error | A177r8 clause 5.1.5 | [sl_check.mts:3570](lib/sl_check.mts#L3570) | yes |
-| `SL251` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2940](lib/sl_check.mts#L2940) | yes |
-| `SL251` | error | A177r8 clause 5.1.5 | [sl_check.mts:3591](lib/sl_check.mts#L3591) | **no** |
-| `SL252` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2950](lib/sl_check.mts#L2950) | yes |
-| `SL253` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2961](lib/sl_check.mts#L2961) | yes |
-| `SL262` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3621](lib/sl_check.mts#L3621) | yes |
-| `SL263` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3639](lib/sl_check.mts#L3639) | yes |
-| `SL264` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3632](lib/sl_check.mts#L3632) | yes |
-| `SL265` | error | A177r8 clause 5.5.29, table 37g | [sl_check.mts:3671](lib/sl_check.mts#L3671) | **no** |
-| `SL266` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3661](lib/sl_check.mts#L3661) | yes |
-| `SL267` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3665](lib/sl_check.mts#L3665) | yes |
-| `SL268` | error | A177r8 clause 5.5.29, table 37g | [sl_check.mts:3684](lib/sl_check.mts#L3684) | **no** |
-| `SL270` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:3461](lib/sl_check.mts#L3461) | **no** |
-| `SL271` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:3482](lib/sl_check.mts#L3482) | **no** |
-| `SL281` | warning | A177r8 clause 5.6.2.1 | [sl_check.mts:3700](lib/sl_check.mts#L3700) | yes |
-| `SL282` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3715](lib/sl_check.mts#L3715) | yes |
-| `SL283-1` | warning | A177r8 clause 5.2.12.4 | [sl_check.mts:3728](lib/sl_check.mts#L3728) | **no** |
-| `SL283-2` | information | A177r8 clause 5.2.12.4 | [sl_check.mts:3738](lib/sl_check.mts#L3738) | **no** |
-| `SL283-3` | information | A177r8 clause 5.2.12.4 | [sl_check.mts:3750](lib/sl_check.mts#L3750) | **no** |
+| `SL221` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2732](lib/sl_check.mts#L2732) | **no** |
+| `SL222` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2741](lib/sl_check.mts#L2741) | **no** |
+| `SL224a` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2759](lib/sl_check.mts#L2759) | **no** |
+| `SL224b` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2769](lib/sl_check.mts#L2769) | **no** |
+| `SL225a` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2792](lib/sl_check.mts#L2792) | yes |
+| `SL225b` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2803](lib/sl_check.mts#L2803) | yes |
+| `SL225c` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2815](lib/sl_check.mts#L2815) | yes |
+| `SL227` | error | A177r8 clause 5.5.26, table 37c | [sl_check.mts:2832](lib/sl_check.mts#L2832) | yes |
+| `SL230` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2851](lib/sl_check.mts#L2851) | yes |
+| `SL231` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2869](lib/sl_check.mts#L2869) | yes |
+| `SL232` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2883](lib/sl_check.mts#L2883) | yes |
+| `SL233` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2900](lib/sl_check.mts#L2900) | **no** |
+| `SL234` | error | A177r8 clause 5.5.27, table 37e | [sl_check.mts:2916](lib/sl_check.mts#L2916) | yes |
+| `SL241` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3512](lib/sl_check.mts#L3512) | yes |
+| `SL242` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:3522](lib/sl_check.mts#L3522) | yes |
+| `SL243` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3534](lib/sl_check.mts#L3534) | yes |
+| `SL244` | warning |  | [sl_check.mts:3550](lib/sl_check.mts#L3550) | yes |
+| `SL247` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3562](lib/sl_check.mts#L3562) | **no** |
+| `SL248` | error | A177r8 clause 5.1.5 | [sl_check.mts:3574](lib/sl_check.mts#L3574) | yes |
+| `SL251` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2942](lib/sl_check.mts#L2942) | yes |
+| `SL251` | error | A177r8 clause 5.1.5 | [sl_check.mts:3595](lib/sl_check.mts#L3595) | **no** |
+| `SL252` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2952](lib/sl_check.mts#L2952) | yes |
+| `SL253` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2963](lib/sl_check.mts#L2963) | yes |
+| `SL262` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3625](lib/sl_check.mts#L3625) | yes |
+| `SL263` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3643](lib/sl_check.mts#L3643) | yes |
+| `SL264` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3636](lib/sl_check.mts#L3636) | yes |
+| `SL265` | error | A177r8 clause 5.5.29, table 37g | [sl_check.mts:3675](lib/sl_check.mts#L3675) | **no** |
+| `SL266` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3665](lib/sl_check.mts#L3665) | yes |
+| `SL267` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3669](lib/sl_check.mts#L3669) | yes |
+| `SL268` | error | A177r8 clause 5.5.29, table 37g | [sl_check.mts:3688](lib/sl_check.mts#L3688) | **no** |
+| `SL270` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:3465](lib/sl_check.mts#L3465) | **no** |
+| `SL271` | warning | A177r8 clause 5.5.2, table 15 | [sl_check.mts:3486](lib/sl_check.mts#L3486) | **no** |
+| `SL281` | warning | A177r8 clause 5.6.2.1 | [sl_check.mts:3704](lib/sl_check.mts#L3704) | yes |
+| `SL282` | warning | A177r8 clause 5.5.1, table 14 | [sl_check.mts:3719](lib/sl_check.mts#L3719) | yes |
+| `SL283-1` | warning | A177r8 clause 5.2.12.4 | [sl_check.mts:3732](lib/sl_check.mts#L3732) | **no** |
+| `SL283-2` | information | A177r8 clause 5.2.12.4 | [sl_check.mts:3742](lib/sl_check.mts#L3742) | **no** |
+| `SL283-3` | information | A177r8 clause 5.2.12.4 | [sl_check.mts:3754](lib/sl_check.mts#L3754) | **no** |
 | `SLO001` | error | A177r8 clause 5.3.5, table 12 | [offering_checks.mts:61](lib/offering_checks.mts#L61) | yes |
 | `SLO002` | error | A177r8 clause 5.3.5, table 12 | [offering_checks.mts:78](lib/offering_checks.mts#L78) | yes |
 | `SLO003` | error | A177r8 clause 4.6.1.1, 4.6.1.4, 5.3.5 | [offering_checks.mts:91](lib/offering_checks.mts#L91) | yes |
-| `SR003` | error | A177r8 clause 5.3.1 | [slr_check.mts:511](lib/slr_check.mts#L511) | **no** |
-| `SR005` | error | A177r8 clause 5.3.1 | [slr_check.mts:522](lib/slr_check.mts#L522) | **no** |
+| `SR003` | error | A177r8 clause 5.3.1 | [slr_check.mts:513](lib/slr_check.mts#L513) | **no** |
+| `SR005` | error | A177r8 clause 5.3.1 | [slr_check.mts:524](lib/slr_check.mts#L524) | **no** |
 | `SR005:a` | error |  | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes |
-| `SR010` | error |  | [slr_check.mts:542](lib/slr_check.mts#L542) | **no** |
+| `SR010` | error |  | [slr_check.mts:546](lib/slr_check.mts#L546) | **no** |
 | `SR051-20-11` | error |  | [schema_checks.mts:194](lib/schema_checks.mts#L194) | yes |
-| `SR082-34` | warning | A177r8 clause 5.3.5, table 12 | [slr_check.mts:380](lib/slr_check.mts#L380) | yes |
-| `SR082-40a` | warning |  | [slr_check.mts:54](lib/slr_check.mts#L54) | yes |
-| `SR082-70` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.2 | [slr_check.mts:469](lib/slr_check.mts#L469) | yes |
+| `SR082-34` | warning | A177r8 clause 5.3.5, table 12 | [slr_check.mts:381](lib/slr_check.mts#L381) | yes |
+| `SR082-40a` | warning |  | [slr_check.mts:55](lib/slr_check.mts#L55) | yes |
+| `SR082-70` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.2 | [slr_check.mts:471](lib/slr_check.mts#L471) | yes |
 | `SR090-1` | error | A179r2 clause 7.2, table 2 | [dvbhb_checks.mts:46](lib/dvbhb_checks.mts#L46) | yes |
 | `SR090-2` | error | A179r2 clause 7.2, table 2 | [dvbhb_checks.mts:60](lib/dvbhb_checks.mts#L60) | yes |
 | `SR090-3` | warning | A179r2 clause 7.2, table 2 | [dvbhb_checks.mts:74](lib/dvbhb_checks.mts#L74) | yes |
 | `T001` | error | A177r8 clause 5.2.2<br>A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51<br>CTA-5004-B table 1 |  | yes |
-| `TA003` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1298](lib/cg_check.mts#L1298) | **no** |
-| `TA011` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1322](lib/cg_check.mts#L1322) | **no** |
+| `TA003` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1299](lib/cg_check.mts#L1299) | **no** |
+| `TA011` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1323](lib/cg_check.mts#L1323) | **no** |
 | `TLS001`, `TLS002`, `TLS003`, `TLS004` | error | A177r8 table 77d | [tls_checks.mts:112](lib/tls_checks.mts#L112) | yes |
-| `TRAV002` | warning |  | [cg_check.mts:4873](lib/cg_check.mts#L4873) | yes |
-| `TRAV003` | warning |  | [cg_check.mts:4893](lib/cg_check.mts#L4893) | yes |
-| `TRAV003` | warning |  | [sl_check.mts:3810](lib/sl_check.mts#L3810) | yes |
+| `TRAV002` | warning |  | [cg_check.mts:4876](lib/cg_check.mts#L4876) | yes |
+| `TRAV003` | warning |  | [cg_check.mts:4896](lib/cg_check.mts#L4896) | yes |
+| `TRAV003` | warning |  | [sl_check.mts:3814](lib/sl_check.mts#L3814) | yes |
 | `TRAV004` | information |  | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes |
-| `VCG001` | error |  | [cg_check.mts:4905](lib/cg_check.mts#L4905) | yes |
-| `VCG002` | error |  | [cg_check.mts:4919](lib/cg_check.mts#L4919) | yes |
-| `VNN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3235](lib/cg_check.mts#L3235) | **no** |
-| `VNN002` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3243](lib/cg_check.mts#L3243) | **no** |
-| `VNN101` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3193](lib/cg_check.mts#L3193) | **no** |
-| `VNN102` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3202](lib/cg_check.mts#L3202) | **no** |
-| `VP001` | error |  | [cg_check.mts:1164](lib/cg_check.mts#L1164) | yes |
-| `VP010` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1195](lib/cg_check.mts#L1195) | yes |
-| `VP011`, `VP012`, `VP013`, `VP014` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1146](lib/cg_check.mts#L1146) | yes |
-| `VP011` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1186](lib/cg_check.mts#L1186) | yes |
-| `VP020` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1215](lib/cg_check.mts#L1215) | yes |
-| `VP021` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1225](lib/cg_check.mts#L1225) | yes |
-| `VP022` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1234](lib/cg_check.mts#L1234) | yes |
-| `VP030` | error | A177r8 clause 6.9 | [cg_check.mts:2817](lib/cg_check.mts#L2817) | yes |
-| `VP031` | error | A177r8 clause 6.9 | [cg_check.mts:2790](lib/cg_check.mts#L2790) | yes |
+| `URL001` | warning | A177r8 clause 6.2.2 | [url_length.mts:39](lib/url_length.mts#L39) | yes |
+| `URL002` | warning | A177r8 clause 6.2.2 | [url_length.mts:61](lib/url_length.mts#L61) | yes |
+| `VCG001` | error |  | [cg_check.mts:4908](lib/cg_check.mts#L4908) | yes |
+| `VCG002` | error |  | [cg_check.mts:4922](lib/cg_check.mts#L4922) | yes |
+| `VNN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3236](lib/cg_check.mts#L3236) | **no** |
+| `VNN002` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3244](lib/cg_check.mts#L3244) | **no** |
+| `VNN101` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3194](lib/cg_check.mts#L3194) | **no** |
+| `VNN102` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3203](lib/cg_check.mts#L3203) | **no** |
+| `VP001` | error |  | [cg_check.mts:1165](lib/cg_check.mts#L1165) | yes |
+| `VP010` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1196](lib/cg_check.mts#L1196) | yes |
+| `VP011`, `VP012`, `VP013`, `VP014` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1147](lib/cg_check.mts#L1147) | yes |
+| `VP011` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1187](lib/cg_check.mts#L1187) | yes |
+| `VP020` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1216](lib/cg_check.mts#L1216) | yes |
+| `VP021` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1226](lib/cg_check.mts#L1226) | yes |
+| `VP022` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1235](lib/cg_check.mts#L1235) | yes |
+| `VP030` | error | A177r8 clause 6.9 | [cg_check.mts:2818](lib/cg_check.mts#L2818) | yes |
+| `VP031` | error | A177r8 clause 6.9 | [cg_check.mts:2791](lib/cg_check.mts#L2791) | yes |
 | `VPL001` | error |  | [playlist_check.mts:178](lib/playlist_check.mts#L178) | **no** |
 | `VPL002` | error |  | [playlist_check.mts:181](lib/playlist_check.mts#L181) | yes |
-| `VS012` | error | A177r8 clause 6.10.6, table 50 | [cg_check.mts:4476](lib/cg_check.mts#L4476) | yes |
-| `VSL001` | error |  | [sl_check.mts:3822](lib/sl_check.mts#L3822) | **no** |
-| `errCode` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:947](lib/cg_check.mts#L947) | **no** |
-| `errCode` | error | A177r8 clause 5.2.10 | [sl_check.mts:1176](lib/sl_check.mts#L1176) | **no** |
-| `instanceServiceID == "dflt" ? ${prefix}031 : ${prefix}032` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4275](lib/cg_check.mts#L4275) | **no** |
+| `VS012` | error | A177r8 clause 6.10.6, table 50 | [cg_check.mts:4477](lib/cg_check.mts#L4477) | yes |
+| `VSL001` | error |  | [sl_check.mts:3826](lib/sl_check.mts#L3826) | **no** |
+| `errCode` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:948](lib/cg_check.mts#L948) | **no** |
+| `errCode` | error | A177r8 clause 5.2.10 | [sl_check.mts:1178](lib/sl_check.mts#L1178) | **no** |
+| `instanceServiceID == "dflt" ? ${prefix}031 : ${prefix}032` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4276](lib/cg_check.mts#L4276) | **no** |
 | `limited.code` | warning |  | [ait_check.mts:605](lib/ait_check.mts#L605) | **no** |
 | `limited.code` | warning |  | [playlist_check.mts:165](lib/playlist_check.mts#L165) | **no** |
-| `limited.code` | warning |  | [sl_check.mts:3791](lib/sl_check.mts#L3791) | **no** |
+| `limited.code` | warning |  | [sl_check.mts:3795](lib/sl_check.mts#L3795) | **no** |
 | `refused.code` | warning |  | [ait_check.mts:625](lib/ait_check.mts#L625) | **no** |
 | `refused.code` | warning |  | [playlist_check.mts:173](lib/playlist_check.mts#L173) | **no** |
 | `${errCode}${isDataURI(element.content) ? "i" : "u"}` | information | A177r8 clause 7.5.1 | [digest_validation.mts:112](lib/digest_validation.mts#L112) | **no** |
@@ -1493,87 +1495,87 @@ Every place in the code that reports a finding about a document, with the codes 
 | `${errCode}-${errNum}d` | error | set at run time: `accessibilityClause(elem)` | [accessibility_attributes_checks.mts:242](lib/accessibility_attributes_checks.mts#L242) | **no** |
 | `${errCode}-${errNum}e` | error | ETSI TS 102 822-3-1 clause 6.3.5 and ISO/IEC 15938-5 clause B.2.6 | [accessibility_attributes_checks.mts:253](lib/accessibility_attributes_checks.mts#L253) | **no** |
 | `${errCode}-${errNum}f` | error | set at run time: `accessibilityClause(elem)` | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | **no** |
-| `${errCode}-${suffix}d` | warning | A177r8 clause 5.5.7, table 20 | [sl_check.mts:1131](lib/sl_check.mts#L1131) | **no** |
+| `${errCode}-${suffix}d` | warning | A177r8 clause 5.5.7, table 20 | [sl_check.mts:1133](lib/sl_check.mts#L1133) | **no** |
 | `${errCode}-01` | error | CTA-5004 table 1<br>CTA-5004-B table 1 | [CMCDv2.mts:216](lib/CMCDv2.mts#L216) | **no** |
-| `${errCode}-1` | error | A177r8 clause 6.10.8 | [cg_check.mts:3870](lib/cg_check.mts#L3870) | **no** |
-| `${errCode}-1` | error | A177r8 clause 5.5.18.5, table 31 | [sl_check.mts:265](lib/sl_check.mts#L265) | **no** |
-| `${errCode}-2` | error |  | [cg_check.mts:107](lib/cg_check.mts#L107) | **no** |
-| `${errCode}-2` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3600](lib/cg_check.mts#L3600) | **no** |
-| `${errCode}-2` | error | A177r8 clause 6.10.8 | [cg_check.mts:3887](lib/cg_check.mts#L3887) | **no** |
+| `${errCode}-1` | error | A177r8 clause 6.10.8 | [cg_check.mts:3871](lib/cg_check.mts#L3871) | **no** |
+| `${errCode}-1` | error | A177r8 clause 5.5.18.5, table 31 | [sl_check.mts:266](lib/sl_check.mts#L266) | **no** |
+| `${errCode}-2` | error |  | [cg_check.mts:108](lib/cg_check.mts#L108) | **no** |
+| `${errCode}-2` | error | A177r8 clause 6.10.16, table 62 | [cg_check.mts:3601](lib/cg_check.mts#L3601) | **no** |
+| `${errCode}-2` | error | A177r8 clause 6.10.8 | [cg_check.mts:3888](lib/cg_check.mts#L3888) | **no** |
 | `${errCode}-2` | error |  | [schema_checks.mts:161](lib/schema_checks.mts#L161) | **no** |
 | `${errCode}-2` | fatal |  | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | [signature_policies.mts:45](lib/signature_policies.mts#L45) | **no** |
-| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | [sl_check.mts:909](lib/sl_check.mts#L909) | **no** |
-| `${errCode}-2` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:235](lib/slr_check.mts#L235) | **no** |
-| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | [slr_check.mts:258](lib/slr_check.mts#L258) | **no** |
-| `${errCode}-3` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:756](lib/cg_check.mts#L756) | **no** |
-| `${errCode}-3` | error |  | [cg_check.mts:3900](lib/cg_check.mts#L3900) | **no** |
+| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | [sl_check.mts:910](lib/sl_check.mts#L910) | **no** |
+| `${errCode}-2` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:236](lib/slr_check.mts#L236) | **no** |
+| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | [slr_check.mts:259](lib/slr_check.mts#L259) | **no** |
+| `${errCode}-3` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:757](lib/cg_check.mts#L757) | **no** |
+| `${errCode}-3` | error |  | [cg_check.mts:3901](lib/cg_check.mts#L3901) | **no** |
 | `${errCode}-3` | error | A177r8 clause 5.2.10 | [multilingual_element.mts:88](lib/multilingual_element.mts#L88) | **no** |
 | `${errCode}-04` | error | CTA-5004 table 1 and clause 3.2 item 4<br>CTA-5004-B table 1 and clause 4.1 item 5 | [CMCDv2.mts:250](lib/CMCDv2.mts#L250) | **no** |
-| `${errCode}-4` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:974](lib/cg_check.mts#L974) | **no** |
-| `${errCode}-4` | error | A177r8 clause 6.10.8 | [cg_check.mts:3905](lib/cg_check.mts#L3905) | **no** |
-| `${errCode}-5` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:983](lib/cg_check.mts#L983) | **no** |
-| `${errCode}-6` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1002](lib/cg_check.mts#L1002) | **no** |
-| `${errCode}-6` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.6.1 | [slr_check.mts:271](lib/slr_check.mts#L271) | **no** |
-| `${errCode}-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:503](lib/cg_check.mts#L503) | **no** |
-| `${errCode}-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:640](lib/cg_check.mts#L640) | **no** |
-| `${errCode}-11` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:800](lib/cg_check.mts#L800) | **no** |
+| `${errCode}-4` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:975](lib/cg_check.mts#L975) | **no** |
+| `${errCode}-4` | error | A177r8 clause 6.10.8 | [cg_check.mts:3906](lib/cg_check.mts#L3906) | **no** |
+| `${errCode}-5` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:984](lib/cg_check.mts#L984) | **no** |
+| `${errCode}-6` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1003](lib/cg_check.mts#L1003) | **no** |
+| `${errCode}-6` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.6.1 | [slr_check.mts:272](lib/slr_check.mts#L272) | **no** |
+| `${errCode}-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:504](lib/cg_check.mts#L504) | **no** |
+| `${errCode}-11` | error | A177r8 clause 6.10.5 | [cg_check.mts:641](lib/cg_check.mts#L641) | **no** |
+| `${errCode}-11` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:801](lib/cg_check.mts#L801) | **no** |
 | `${errCode}-11` | fatal |  | [schema_checks.mts:330](lib/schema_checks.mts#L330) | **no** |
 | `${errCode}-12` | error | A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2 | [CMCDv2.mts:494](lib/CMCDv2.mts#L494) | **no** |
-| `${errCode}-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:515](lib/cg_check.mts#L515) | **no** |
-| `${errCode}-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:649](lib/cg_check.mts#L649) | **no** |
-| `${errCode}-12` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:816](lib/cg_check.mts#L816) | **no** |
+| `${errCode}-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:516](lib/cg_check.mts#L516) | **no** |
+| `${errCode}-12` | error | A177r8 clause 6.10.5 | [cg_check.mts:650](lib/cg_check.mts#L650) | **no** |
+| `${errCode}-12` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:817](lib/cg_check.mts#L817) | **no** |
 | `${errCode}-12` | fatal |  | [schema_checks.mts:336](lib/schema_checks.mts#L336) | **no** |
-| `${errCode}-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:527](lib/cg_check.mts#L527) | **no** |
-| `${errCode}-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:1525](lib/cg_check.mts#L1525) | **no** |
-| `${errCode}-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:672](lib/cg_check.mts#L672) | **no** |
-| `${errCode}-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:1533](lib/cg_check.mts#L1533) | **no** |
-| `${errCode}-16` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1108](lib/cg_check.mts#L1108) | **no** |
-| `${errCode}-16` | error | A177r8 clause 6.10.5 | [cg_check.mts:1555](lib/cg_check.mts#L1555) | **no** |
-| `${errCode}-18` | error | A177r8 clause 6.10.5 | [cg_check.mts:575](lib/cg_check.mts#L575) | **no** |
-| `${errCode}-19` | error | A177r8 clause 6.10.5 | [cg_check.mts:589](lib/cg_check.mts#L589) | **no** |
+| `${errCode}-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:528](lib/cg_check.mts#L528) | **no** |
+| `${errCode}-13` | error | A177r8 clause 6.10.5 | [cg_check.mts:1526](lib/cg_check.mts#L1526) | **no** |
+| `${errCode}-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:673](lib/cg_check.mts#L673) | **no** |
+| `${errCode}-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:1534](lib/cg_check.mts#L1534) | **no** |
+| `${errCode}-16` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1109](lib/cg_check.mts#L1109) | **no** |
+| `${errCode}-16` | error | A177r8 clause 6.10.5 | [cg_check.mts:1556](lib/cg_check.mts#L1556) | **no** |
+| `${errCode}-18` | error | A177r8 clause 6.10.5 | [cg_check.mts:576](lib/cg_check.mts#L576) | **no** |
+| `${errCode}-19` | error | A177r8 clause 6.10.5 | [cg_check.mts:590](lib/cg_check.mts#L590) | **no** |
 | `${errCode}-21` | error | CTA-5004-B clause 2.2 | [CMCDv2.mts:274](lib/CMCDv2.mts#L274) | **no** |
-| `${errCode}-21` | error | A177r8 clause 6.10.5 | [cg_check.mts:607](lib/cg_check.mts#L607) | **no** |
-| `${errCode}-21` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:830](lib/cg_check.mts#L830) | **no** |
-| `${errCode}-21` | error |  | [sl_check.mts:941](lib/sl_check.mts#L941) | **no** |
+| `${errCode}-21` | error | A177r8 clause 6.10.5 | [cg_check.mts:608](lib/cg_check.mts#L608) | **no** |
+| `${errCode}-21` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:831](lib/cg_check.mts#L831) | **no** |
+| `${errCode}-21` | error |  | [sl_check.mts:942](lib/sl_check.mts#L942) | **no** |
 | `${errCode}-22` | error | CTA-5004-B clause 2.2 | [CMCDv2.mts:283](lib/CMCDv2.mts#L283) | **no** |
-| `${errCode}-22` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:847](lib/cg_check.mts#L847) | **no** |
+| `${errCode}-22` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:848](lib/cg_check.mts#L848) | **no** |
 | `${errCode}-23` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:144](lib/related_material_checks.mts#L144) | **no** |
 | `${errCode}-24` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:153](lib/related_material_checks.mts#L153) | **no** |
-| `${errCode}-31` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1048](lib/cg_check.mts#L1048) | **no** |
-| `${errCode}-31` | error |  | [sl_check.mts:961](lib/sl_check.mts#L961) | **no** |
-| `${errCode}-31` | error |  | [sl_check.mts:1364](lib/sl_check.mts#L1364) | **no** |
-| `${errCode}-31` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:335](lib/slr_check.mts#L335) | **no** |
-| `${errCode}-32` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:894](lib/cg_check.mts#L894) | **no** |
-| `${errCode}-32` | error |  | [sl_check.mts:1371](lib/sl_check.mts#L1371) | **no** |
-| `${errCode}-32` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:351](lib/slr_check.mts#L351) | **no** |
-| `${errCode}-33` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:980](lib/sl_check.mts#L980) | **no** |
-| `${errCode}-33` | error |  | [sl_check.mts:1378](lib/sl_check.mts#L1378) | **no** |
-| `${errCode}-33` | error | A177r8 clause 4.6.1.1, table 1c | [slr_check.mts:363](lib/slr_check.mts#L363) | **no** |
-| `${errCode}-34` | error |  | [sl_check.mts:1385](lib/sl_check.mts#L1385) | **no** |
-| `${errCode}-34` | warning | A177r8 clause 5.3.5, table 12 | [slr_check.mts:391](lib/slr_check.mts#L391) | **no** |
-| `${errCode}-35` | error |  | [sl_check.mts:1392](lib/sl_check.mts#L1392) | **no** |
-| `${errCode}-35` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:404](lib/slr_check.mts#L404) | **no** |
-| `${errCode}-50` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:449](lib/slr_check.mts#L449) | **no** |
-| `${errCode}-51` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1062](lib/cg_check.mts#L1062) | **no** |
-| `${errCode}-52` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1071](lib/cg_check.mts#L1071) | **no** |
-| `${errCode}-53` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1080](lib/cg_check.mts#L1080) | **no** |
-| `${errCode}-54` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1089](lib/cg_check.mts#L1089) | **no** |
-| `${errCode}-55` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1098](lib/cg_check.mts#L1098) | **no** |
+| `${errCode}-31` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1049](lib/cg_check.mts#L1049) | **no** |
+| `${errCode}-31` | error |  | [sl_check.mts:962](lib/sl_check.mts#L962) | **no** |
+| `${errCode}-31` | error |  | [sl_check.mts:1366](lib/sl_check.mts#L1366) | **no** |
+| `${errCode}-31` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:336](lib/slr_check.mts#L336) | **no** |
+| `${errCode}-32` | error | A177r8 clause 6.10.15, table 61 | [cg_check.mts:895](lib/cg_check.mts#L895) | **no** |
+| `${errCode}-32` | error |  | [sl_check.mts:1373](lib/sl_check.mts#L1373) | **no** |
+| `${errCode}-32` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:352](lib/slr_check.mts#L352) | **no** |
+| `${errCode}-33` | error | A177r8 clause 5.5.4, table 16 | [sl_check.mts:981](lib/sl_check.mts#L981) | **no** |
+| `${errCode}-33` | error |  | [sl_check.mts:1380](lib/sl_check.mts#L1380) | **no** |
+| `${errCode}-33` | error | A177r8 clause 4.6.1.1, table 1c | [slr_check.mts:364](lib/slr_check.mts#L364) | **no** |
+| `${errCode}-34` | error |  | [sl_check.mts:1387](lib/sl_check.mts#L1387) | **no** |
+| `${errCode}-34` | warning | A177r8 clause 5.3.5, table 12 | [slr_check.mts:392](lib/slr_check.mts#L392) | **no** |
+| `${errCode}-35` | error |  | [sl_check.mts:1394](lib/sl_check.mts#L1394) | **no** |
+| `${errCode}-35` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:405](lib/slr_check.mts#L405) | **no** |
+| `${errCode}-50` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:451](lib/slr_check.mts#L451) | **no** |
+| `${errCode}-51` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1063](lib/cg_check.mts#L1063) | **no** |
+| `${errCode}-52` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1072](lib/cg_check.mts#L1072) | **no** |
+| `${errCode}-53` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1081](lib/cg_check.mts#L1081) | **no** |
+| `${errCode}-54` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1090](lib/cg_check.mts#L1090) | **no** |
+| `${errCode}-55` | error | A177r8 clause 6.10.14, table 60 | [cg_check.mts:1099](lib/cg_check.mts#L1099) | **no** |
 | `${errCode}-59` | error | A177r8 clause 4.5.2.3 | [accessibility_attributes_checks.mts:428](lib/accessibility_attributes_checks.mts#L428) | **no** |
 | `${errCode}a` | error | CTA-5004 clause 2<br>CTA-5004-B clause 2.1 | [CMCDv2.mts:345](lib/CMCDv2.mts#L345) | **no** |
-| `${errCode}a` | error | A177r8 annex K.2.1 | [sl_check.mts:287](lib/sl_check.mts#L287) | **no** |
+| `${errCode}a` | error | A177r8 annex K.2.1 | [sl_check.mts:288](lib/sl_check.mts#L288) | **no** |
 | `${errCode}b` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:357](lib/CMCDv2.mts#L357) | **no** |
 | `${errCode}c` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:368](lib/CMCDv2.mts#L368) | **no** |
 | `${errCode}d` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:379](lib/CMCDv2.mts#L379) | **no** |
 | `${errCode}e` | error | CTA-5004-B clause 2.2 | [CMCDv2.mts:393](lib/CMCDv2.mts#L393) | **no** |
 | `${errCode}e` | warning | A177r8 clause 7.5.2 | [digest_validation.mts:86](lib/digest_validation.mts#L86) | **no** |
-| `${errCode}e` | error | A177r8 clause 5.2.4.1 | [slr_check.mts:123](lib/slr_check.mts#L123) | **no** |
+| `${errCode}e` | error | A177r8 clause 5.2.4.1 | [slr_check.mts:124](lib/slr_check.mts#L124) | **no** |
 | `${errCode}f` | error | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:406](lib/CMCDv2.mts#L406) | **no** |
-| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4170](lib/cg_check.mts#L4170) | **no** |
-| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4187](lib/cg_check.mts#L4187) | **no** |
-| `${prefix}049` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4357](lib/cg_check.mts#L4357) | **no** |
-| `${prefix}051` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4370](lib/cg_check.mts#L4370) | **no** |
+| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4171](lib/cg_check.mts#L4171) | **no** |
+| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4188](lib/cg_check.mts#L4188) | **no** |
+| `${prefix}049` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4358](lib/cg_check.mts#L4358) | **no** |
+| `${prefix}051` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4371](lib/cg_check.mts#L4371) | **no** |
 
 ## Codes not attributed to a specification clause
 
@@ -1597,19 +1599,19 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `AIT031` | error | `error retrieving the XML AIT ${url.quote()} - ${outcome.status} ${outcome.statusText}` | [ait_check.mts:633](lib/ait_check.mts#L633) | yes | |
 | `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR003-1`, `SI112-51-1` | error | `Mandatory element ${child.name.elementize()} not specified in ${thisElem}` | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes | |
 | `AV051-74` | warning | `For open signing, same video format shoud be used for ${tva.e_VideoAttributes.elementize()} and ${tva.e_Signi | [accessibility_attributes_checks.mts:479](lib/accessibility_attributes_checks.mts#L479) | yes | |
-| `BD001` | error | <BasicDescription> element not specified for <GroupInformation> | [cg_check.mts:1624](lib/cg_check.mts#L1624) | yes | |
+| `BD001` | error | <BasicDescription> element not specified for <GroupInformation> | [cg_check.mts:1625](lib/cg_check.mts#L1625) | yes | |
 | `BD014-30-1`, `GIB041-1`, `VID052-1`, `VP002-1` | error | `${attributeName.attribute(`${qualifiedName}`)} is a required attribute` | [schema_checks.mts:63](lib/schema_checks.mts#L63) | yes | |
-| `BE999`, `GIB051` | warning | `${tva.a_serviceIDRef.attribute(elem.name)} ${svcID.quote()} is not a TAG URI` | [cg_check.mts:460](lib/cg_check.mts#L460) | yes | |
-| `CG002` | error | `Root element is not ${tva.e_TVAMain.elementize()}` | [cg_check.mts:4668](lib/cg_check.mts#L4668) | yes | |
-| `CG004` | error | `unrecognised namespace ${(CG.root as XmlElement).documentNamespace()} for ${tva.e_TVAMain.elementize()}` | [cg_check.mts:4687](lib/cg_check.mts#L4687) | yes | |
-| `CG006` | error | `No ${tva.e_ProgramDescription.elementize()} element specified.` | [cg_check.mts:4701](lib/cg_check.mts#L4701) | yes | |
+| `BE999`, `GIB051` | warning | `${tva.a_serviceIDRef.attribute(elem.name)} ${svcID.quote()} is not a TAG URI` | [cg_check.mts:461](lib/cg_check.mts#L461) | yes | |
+| `CG002` | error | `Root element is not ${tva.e_TVAMain.elementize()}` | [cg_check.mts:4669](lib/cg_check.mts#L4669) | yes | |
+| `CG004` | error | `unrecognised namespace ${(CG.root as XmlElement).documentNamespace()} for ${tva.e_TVAMain.elementize()}` | [cg_check.mts:4688](lib/cg_check.mts#L4688) | yes | |
+| `CG006` | error | `No ${tva.e_ProgramDescription.elementize()} element specified.` | [cg_check.mts:4702](lib/cg_check.mts#L4702) | yes | |
 | `CG011-10`, `PLT010-10` | information | `Element ${childName.elementize()} in ${thisElem} is not included in DVB-I` | [schema_checks.mts:186](lib/schema_checks.mts#L186) | yes | |
 | `CG021` | warning | w |  | yes | |
 | `GIB011-3`, `GIB031-3`, `SL150-22-4-3`, `VID052-3` | information | `${attribute.attribute()} is profiled out of ${checkElement.name.elementize()}` | [schema_checks.mts:89](lib/schema_checks.mts#L89) | yes | |
-| `GIM004-1` | error | `${attrName.attribute(`${elem.parent?.name}.${elem.name}`)} must be ${allowed.join(" or ")}` | [cg_check.mts:101](lib/cg_check.mts#L101) | yes | |
+| `GIM004-1` | error | `${attrName.attribute(`${elem.parent?.name}.${elem.name}`)} must be ${allowed.join(" or ")}` | [cg_check.mts:102](lib/cg_check.mts#L102) | yes | |
 | `I1` | information | i |  | yes | |
-| `ID061` | error | restart <Genre> is only permitted for the current ("now") program | [cg_check.mts:3843](lib/cg_check.mts#L3843) | yes | |
-| `ID062` | error | restart <RelatedMaterial> is only permitted for the current ("now") program | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes | |
+| `ID061` | error | restart <Genre> is only permitted for the current ("now") program | [cg_check.mts:3844](lib/cg_check.mts#L3844) | yes | |
+| `ID062` | error | restart <RelatedMaterial> is only permitted for the current ("now") program | [cg_check.mts:3845](lib/cg_check.mts#L3845) | yes | |
 | `IMG001` | error | `${where} could not be retrieved: ${original.error}`, fragment: MediaUri, key: IMAGE_KEY | [image_checks.mts:221](lib/image_checks.mts#L221) | yes | |
 | `IMG002` | error | `${where} could not be retrieved: ${original.status} ${original.statusText}`, fragment: MediaUri, key: IMAGE_K | [image_checks.mts:222](lib/image_checks.mts#L222) | yes | |
 | `IMG003` | warning | `${where} is served with Content-Type ${original.contentType.quote()}, but ${tva.a_contentType.attribute(tva.e | [image_checks.mts:236](lib/image_checks.mts#L236) | yes | |
@@ -1633,87 +1635,87 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `MKT008`, `MKT009`, `MKT011`, `MKT012` | error | `service ${thisServiceId.quote()} has no ${missing}, which the market ${currentRequest().market} requires` | [market_checks.mts:380](lib/market_checks.mts#L380) | yes | |
 | `MKT010` | error | `a ${dvbi.e_ServiceInstance.elementize()}${priority ? ` (priority ${priority})` : ""} of service ${thisService | [market_checks.mts:434](lib/market_checks.mts#L434) | yes | |
 | `MKT013` | error | `the ${dvbi.e_LCNTable.elementize()}${regions.length > 0 ? ` for ${regions.join(", ")}` : ""} has no ${dvbi.e_ | [market_checks.mts:453](lib/market_checks.mts#L453) | yes | |
-| `MKT014` | error | `service ${id.quote()} has a service logo, but none in the image variant ${variant.quote()}${inVariant.has(id) | [sl_check.mts:3100](lib/sl_check.mts#L3100) | yes | |
-| `MKT015` | error | `the service list requested with the image variant ${variant.quote()} (${url}) ${reason}, but the market ${mar | [sl_check.mts:3085](lib/sl_check.mts#L3085) | yes | |
+| `MKT014` | error | `service ${id.quote()} has a service logo, but none in the image variant ${variant.quote()}${inVariant.has(id) | [sl_check.mts:3102](lib/sl_check.mts#L3102) | yes | |
+| `MKT015` | error | `the service list requested with the image variant ${variant.quote()} (${url}) ${reason}, but the market ${mar | [sl_check.mts:3087](lib/sl_check.mts#L3087) | yes | |
 | `MKT015-10`, `SL001-10` | fatal | `XML format failed: ${formatterReason(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:324](lib/schema_checks.mts#L324) | yes | |
-| `MKT016` | error | `the service logo ${logo} of service ${id.quote()} in the image variant ${variant.quote()} could not be retrie | [sl_check.mts:3126](lib/sl_check.mts#L3126) | yes | |
+| `MKT016` | error | `the service logo ${logo} of service ${id.quote()} in the image variant ${variant.quote()} could not be retrie | [sl_check.mts:3128](lib/sl_check.mts#L3128) | yes | |
 | `MKT017` | warning | `the DVB-T ${dvbi.a_origNetId.attribute(dvbi.e_DVBTriplet)} is ${id} (${hexId(id)}), but the market ${currentR | [market_checks.mts:257](lib/market_checks.mts#L257) | yes | |
 | `MKT018` | warning | `a ${dvbi.e_ServiceInstance.elementize()} of service ${thisServiceId.quote()} has ${name.elementize()}, but th | [market_checks.mts:279](lib/market_checks.mts#L279) | yes | |
-| `NN003` | error | `${tva.e_GroupInformation.elementize()} not processed for this request type` | [cg_check.mts:3286](lib/cg_check.mts#L3286) | **no** | |
-| `OD004` | error | `requestType=${requestType} is not valid for ${OnDemandProgram.name}` | [cg_check.mts:3991](lib/cg_check.mts#L3991) | **no** | |
+| `NN003` | error | `${tva.e_GroupInformation.elementize()} not processed for this request type` | [cg_check.mts:3287](lib/cg_check.mts#L3287) | **no** | |
+| `OD004` | error | `requestType=${requestType} is not valid for ${OnDemandProgram.name}` | [cg_check.mts:3992](lib/cg_check.mts#L3992) | **no** | |
 | `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1` | information | "document type does not define signature policies, and was not reached from a service list that does. ID check | [resource_checks.mts:156](lib/resource_checks.mts#L156) | yes | |
 | `PI021-2` | error | `${attribute.name.attribute()} is not permitted in ${qualifiedName}` | [schema_checks.mts:78](lib/schema_checks.mts#L78) | yes | |
-| `PI101` | error | `${tva.e_ProgramInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}, line: | [cg_check.mts:2057](lib/cg_check.mts#L2057) | yes | |
-| `PI110` | error | `number of items (${cnt}) in the ${tva.e_ProgramInformationTable.elementize()} does not match ${tva.a_numOfIte | [cg_check.mts:2077](lib/cg_check.mts#L2077) | **no** | |
+| `PI101` | error | `${tva.e_ProgramInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}, line: | [cg_check.mts:2058](lib/cg_check.mts#L2058) | yes | |
+| `PI110` | error | `number of items (${cnt}) in the ${tva.e_ProgramInformationTable.elementize()} does not match ${tva.a_numOfIte | [cg_check.mts:2078](lib/cg_check.mts#L2078) | **no** | |
 | `PL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `PL010` | error | `Unsupported namespace ${ns.quote()}` | [playlist_check.mts:125](lib/playlist_check.mts#L125) | **no** | |
 | `PL012` | error | invalid URL "not a URL" value specified for <PlaylistEntry> | [playlist_check.mts:139](lib/playlist_check.mts#L139) | yes | |
 | `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2` and 3 more | warning | `${policyId.quote()} is not defined in ${inherited ? "the service list that refers to this document" : "this d | [resource_checks.mts:168](lib/resource_checks.mts#L168) | yes | |
 | `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SR082-37-3` | warning | "Signature validation is only applicable to secure (https) connections" | [resource_checks.mts:177](lib/resource_checks.mts#L177) | yes | |
-| `PLT020` | error | `A ${tva.e_Schedule.elementize()} element with ${tva.a_serviceIDRef.attribute()}=${thisServiceIdRef.quote()} i | [cg_check.mts:4586](lib/cg_check.mts#L4586) | **no** | |
-| `PLT021` | error | `number of items (${cntODP + cntBE + cntSE}) in the ${tva.e_ProgramLocationTable.elementize()} does not match  | [cg_check.mts:4598](lib/cg_check.mts#L4598) | **no** | |
-| `PLT022` | error | `CRID ${programCRID.quote()} specified in ${tva.e_ProgramInformationTable.elementize()} is not specified in ${ | [cg_check.mts:4620](lib/cg_check.mts#L4620) | yes | |
+| `PLT020` | error | `A ${tva.e_Schedule.elementize()} element with ${tva.a_serviceIDRef.attribute()}=${thisServiceIdRef.quote()} i | [cg_check.mts:4587](lib/cg_check.mts#L4587) | **no** | |
+| `PLT021` | error | `number of items (${cntODP + cntBE + cntSE}) in the ${tva.e_ProgramLocationTable.elementize()} does not match  | [cg_check.mts:4599](lib/cg_check.mts#L4599) | **no** | |
+| `PLT022` | error | `CRID ${programCRID.quote()} specified in ${tva.e_ProgramInformationTable.elementize()} is not specified in ${ | [cg_check.mts:4621](lib/cg_check.mts#L4621) | yes | |
 | `REQ001` | information | `the URL that this document was requested with is not known (it was sent without url=, or uploaded without Req | [request_checks.mts:37](lib/request_checks.mts#L37) | yes | |
-| `REQ002` | warning | `the request type ${requestType.quote()} does not match the URL that the document was requested with (${docume | [cg_check.mts:2477](lib/cg_check.mts#L2477) | yes | |
+| `REQ002` | warning | `the request type ${requestType.quote()} does not match the URL that the document was requested with (${docume | [cg_check.mts:2478](lib/cg_check.mts#L2478) | yes | |
 | `RMME001-10`, `RMPSI001-10` | error | `${tva.a_href.attribute(tva.e_HowRelated)}=${hrHref.quote()} is not valid for this use` | [related_material_checks.mts:95](lib/related_material_checks.mts#L95) | yes | |
-| `SA004` | error | `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}` | [sl_check.mts:783](lib/sl_check.mts#L783) | **no** | |
-| `SA014` | error | `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}` | [sl_check.mts:776](lib/sl_check.mts#L776) | **no** | |
-| `SI021` | error | "only a single service control application can be signalled in a service instance" | [sl_check.mts:1582](lib/sl_check.mts#L1582) | yes | |
-| `SI153` | error | DVB-C delivery parameters not specified for service instance in service "tag:dvb.org,2026:dvb-t:1" | [sl_check.mts:2052](lib/sl_check.mts#L2052) | yes | |
-| `SI160` | warning | Element <SourceType> in <ServiceInstance> is deprecated since A177r1 | [sl_check.mts:2134](lib/sl_check.mts#L2134) | yes | |
+| `SA004` | error | `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}` | [sl_check.mts:784](lib/sl_check.mts#L784) | **no** | |
+| `SA014` | error | `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}` | [sl_check.mts:777](lib/sl_check.mts#L777) | **no** | |
+| `SI021` | error | "only a single service control application can be signalled in a service instance" | [sl_check.mts:1584](lib/sl_check.mts#L1584) | yes | |
+| `SI153` | error | DVB-C delivery parameters not specified for service instance in service "tag:dvb.org,2026:dvb-t:1" | [sl_check.mts:2054](lib/sl_check.mts#L2054) | yes | |
+| `SI160` | warning | Element <SourceType> in <ServiceInstance> is deprecated since A177r1 | [sl_check.mts:2136](lib/sl_check.mts#L2136) | yes | |
 | `SI179-100`, `SI237-100`, `SL211-100`, `SR082-40h-100`, `SR089-100` | warning | `extension ${extn_extensionName.quote()} is not known to this tool` | [extension_check.mts:70](lib/extension_check.mts#L70) | yes | |
-| `SI183` | warning | Element <TargetCountry> in <DVBTDeliveryParameters> is deprecated since A177r6 | [sl_check.mts:2243](lib/sl_check.mts#L2243) | yes | |
-| `SI192` | warning | Element <TargetCountry> in <DVBCDeliveryParameters> is deprecated since A177r6 | [sl_check.mts:2263](lib/sl_check.mts#L2263) | yes | |
+| `SI183` | warning | Element <TargetCountry> in <DVBTDeliveryParameters> is deprecated since A177r6 | [sl_check.mts:2245](lib/sl_check.mts#L2245) | yes | |
+| `SI192` | warning | Element <TargetCountry> in <DVBCDeliveryParameters> is deprecated since A177r6 | [sl_check.mts:2265](lib/sl_check.mts#L2265) | yes | |
 | `SL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
-| `SL010` | error | `Unsupported namespace ${ns.quote()}.` | [sl_check.mts:3239](lib/sl_check.mts#L3239) | yes | |
-| `SL025-10a` | warning | Attribute DVBTDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:54](lib/slr_check.mts#L54) | yes | |
-| `SL025-10b` | warning | Attribute DVBSDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:88](lib/slr_check.mts#L88) | yes | |
-| `SL040-11` | error | invalid @href="urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.1" specified for <RelatedMaterial> in service li | [sl_check.mts:934](lib/sl_check.mts#L934) | yes | |
-| `SL051` | error | service list has an unspecified <TargetRegion> "London" | [sl_check.mts:3344](lib/sl_check.mts#L3344) | yes | |
-| `SL070-14a` | error | invalid URL "https:somewhere" value specified for <ScheduleInfoEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL070-16a` | error | invalid URL "Not Here" value specified for <ProgramInfoEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL070-20a` | error | invalid URL "urn:somewhere" value specified for <MoreEpisodesEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL080-3-42` | error | invalid @href="urn:dvb:metadata:cs:HowRelatedCS:2021:1001.2" specified for <RelatedMaterial> in ServiceList.Co | [sl_check.mts:1002](lib/sl_check.mts#L1002) | yes | |
-| `SL080-14a` | error | invalid URL "~~SERVER~~/backend/schedule.php" value specified for <ScheduleInfoEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL080-16a` | error | invalid URL "~~SERVER~~/backend/program_information.php" value specified for <ProgramInfoEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL080-20a` | error | invalid URL "~~SERVER~~/backend/more_episodes.php" value specified for <MoreEpisodesEndpoint> | [sl_check.mts:1112](lib/sl_check.mts#L1112) | yes | |
-| `SL130` | error | service "tag:dvb.org,2025-05:svc1" has an unspecified <TargetRegion> "London" | [sl_check.mts:2487](lib/sl_check.mts#L2487) | yes | |
-| `SL170-12` | error | synopsisLengthError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH) | [sl_check.mts:1261](lib/sl_check.mts#L1261) | yes | |
-| `SL170-15` | error | `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted in ${ElementName.elementize()}` | [sl_check.mts:1295](lib/sl_check.mts#L1295) | yes | |
-| `SL190-3-42` | error | invalid @href="urn:dvb:metadata:cs:HowRelatedCS:2021:1001.2" specified for <RelatedMaterial> in <ContentGuideS | [sl_check.mts:1002](lib/sl_check.mts#L1002) | yes | |
-| `SL244` | warning | Element <SubscriptionPackage> in <LCNTable> is deprecated since A177r5 | [sl_check.mts:3546](lib/sl_check.mts#L3546) | yes | |
+| `SL010` | error | `Unsupported namespace ${ns.quote()}.` | [sl_check.mts:3243](lib/sl_check.mts#L3243) | yes | |
+| `SL025-10a` | warning | Attribute DVBTDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:55](lib/slr_check.mts#L55) | yes | |
+| `SL025-10b` | warning | Attribute DVBSDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:89](lib/slr_check.mts#L89) | yes | |
+| `SL040-11` | error | invalid @href="urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.1" specified for <RelatedMaterial> in service li | [sl_check.mts:935](lib/sl_check.mts#L935) | yes | |
+| `SL051` | error | service list has an unspecified <TargetRegion> "London" | [sl_check.mts:3348](lib/sl_check.mts#L3348) | yes | |
+| `SL070-14a` | error | invalid URL "https:somewhere" value specified for <ScheduleInfoEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL070-16a` | error | invalid URL "Not Here" value specified for <ProgramInfoEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL070-20a` | error | invalid URL "urn:somewhere" value specified for <MoreEpisodesEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL080-3-42` | error | invalid @href="urn:dvb:metadata:cs:HowRelatedCS:2021:1001.2" specified for <RelatedMaterial> in ServiceList.Co | [sl_check.mts:1003](lib/sl_check.mts#L1003) | yes | |
+| `SL080-14a` | error | invalid URL "~~SERVER~~/backend/schedule.php" value specified for <ScheduleInfoEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL080-16a` | error | invalid URL "~~SERVER~~/backend/program_information.php" value specified for <ProgramInfoEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL080-20a` | error | invalid URL "~~SERVER~~/backend/more_episodes.php" value specified for <MoreEpisodesEndpoint> | [sl_check.mts:1113](lib/sl_check.mts#L1113) | yes | |
+| `SL130` | error | service "tag:dvb.org,2025-05:svc1" has an unspecified <TargetRegion> "London" | [sl_check.mts:2489](lib/sl_check.mts#L2489) | yes | |
+| `SL170-12` | error | synopsisLengthError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH) | [sl_check.mts:1263](lib/sl_check.mts#L1263) | yes | |
+| `SL170-15` | error | `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted in ${ElementName.elementize()}` | [sl_check.mts:1297](lib/sl_check.mts#L1297) | yes | |
+| `SL190-3-42` | error | invalid @href="urn:dvb:metadata:cs:HowRelatedCS:2021:1001.2" specified for <RelatedMaterial> in <ContentGuideS | [sl_check.mts:1003](lib/sl_check.mts#L1003) | yes | |
+| `SL244` | warning | Element <SubscriptionPackage> in <LCNTable> is deprecated since A177r5 | [sl_check.mts:3550](lib/sl_check.mts#L3550) | yes | |
 | `SR005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
-| `SR010` | error | `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}` | [slr_check.mts:542](lib/slr_check.mts#L542) | **no** | |
+| `SR010` | error | `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}` | [slr_check.mts:546](lib/slr_check.mts#L546) | **no** | |
 | `SR051-20-11` | error | `Element ${childName.elementize()} is not permitted in ${thisElem}`, key: "element not allowed" | [schema_checks.mts:194](lib/schema_checks.mts#L194) | yes | |
-| `SR082-40a` | warning | Attribute DVBTDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:54](lib/slr_check.mts#L54) | yes | |
-| `TRAV002` | warning | limited.message | [cg_check.mts:4873](lib/cg_check.mts#L4873) | yes | |
-| `TRAV003` | warning | refused.message | [cg_check.mts:4893](lib/cg_check.mts#L4893) | yes | |
-| `TRAV003` | warning | refused.message | [sl_check.mts:3810](lib/sl_check.mts#L3810) | yes | |
+| `SR082-40a` | warning | Attribute DVBTDelivery@originalNetworkID is deprecated since A177r6 | [slr_check.mts:55](lib/slr_check.mts#L55) | yes | |
+| `TRAV002` | warning | limited.message | [cg_check.mts:4876](lib/cg_check.mts#L4876) | yes | |
+| `TRAV003` | warning | refused.message | [cg_check.mts:4896](lib/cg_check.mts#L4896) | yes | |
+| `TRAV003` | warning | refused.message | [sl_check.mts:3814](lib/sl_check.mts#L3814) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
-| `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4905](lib/cg_check.mts#L4905) | yes | |
-| `VCG002` | error | error with "http://127.0.0.1:57758/schedule" - 404 Not Found | [cg_check.mts:4919](lib/cg_check.mts#L4919) | yes | |
-| `VP001` | error | <HowRelated> element not specified for <RelatedMaterial> in More Episodes | [cg_check.mts:1164](lib/cg_check.mts#L1164) | yes | |
+| `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4908](lib/cg_check.mts#L4908) | yes | |
+| `VCG002` | error | error with "http://127.0.0.1:45251/schedule" - 404 Not Found | [cg_check.mts:4922](lib/cg_check.mts#L4922) | yes | |
+| `VP001` | error | <HowRelated> element not specified for <RelatedMaterial> in More Episodes | [cg_check.mts:1165](lib/cg_check.mts#L1165) | yes | |
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:178](lib/playlist_check.mts#L178) | **no** | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:181](lib/playlist_check.mts#L181) | yes | |
-| `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3822](lib/sl_check.mts#L3822) | **no** | |
+| `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3826](lib/sl_check.mts#L3826) | **no** | |
 | `limited.code` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:605](lib/ait_check.mts#L605) | **no** | |
 | `limited.code` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:165](lib/playlist_check.mts#L165) | **no** | |
-| `limited.code` | warning | limited.message | [sl_check.mts:3791](lib/sl_check.mts#L3791) | **no** | |
+| `limited.code` | warning | limited.message | [sl_check.mts:3795](lib/sl_check.mts#L3795) | **no** | |
 | `refused.code` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:625](lib/ait_check.mts#L625) | **no** | |
 | `refused.code` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:173](lib/playlist_check.mts#L173) | **no** | |
-| `${errCode}-2` | error | `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}` | [cg_check.mts:107](lib/cg_check.mts#L107) | **no** | |
+| `${errCode}-2` | error | `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}` | [cg_check.mts:108](lib/cg_check.mts#L108) | **no** | |
 | `${errCode}-2` | error | `Cardinality of ${child.name.elementize()} in ${thisElem} is not in the range ${min}..${max == Infinity ? "unb | [schema_checks.mts:161](lib/schema_checks.mts#L161) | **no** | |
 | `${errCode}-2` | fatal | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** | |
-| `${errCode}-3` | error | `${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node | [cg_check.mts:3900](lib/cg_check.mts#L3900) | **no** | |
+| `${errCode}-3` | error | `${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node | [cg_check.mts:3901](lib/cg_check.mts#L3901) | **no** | |
 | `${errCode}-11` | fatal | `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:330](lib/schema_checks.mts#L330) | **no** | |
 | `${errCode}-12` | fatal | "XML document is empty", key: keys.k_MalformedXML | [schema_checks.mts:336](lib/schema_checks.mts#L336) | **no** | |
-| `${errCode}-21` | error | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:941](lib/sl_check.mts#L941) | **no** | |
-| `${errCode}-31` | error | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:961](lib/sl_check.mts#L961) | **no** | |
-| `${errCode}-31` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL) | [sl_check.mts:1364](lib/sl_check.mts#L1364) | **no** | |
-| `${errCode}-32` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL) | [sl_check.mts:1371](lib/sl_check.mts#L1371) | **no** | |
-| `${errCode}-33` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL) | [sl_check.mts:1378](lib/sl_check.mts#L1378) | **no** | |
-| `${errCode}-34` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL) | [sl_check.mts:1385](lib/sl_check.mts#L1385) | **no** | |
-| `${errCode}-35` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL) | [sl_check.mts:1392](lib/sl_check.mts#L1392) | **no** | |
+| `${errCode}-21` | error | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:942](lib/sl_check.mts#L942) | **no** | |
+| `${errCode}-31` | error | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:962](lib/sl_check.mts#L962) | **no** | |
+| `${errCode}-31` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL) | [sl_check.mts:1366](lib/sl_check.mts#L1366) | **no** | |
+| `${errCode}-32` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL) | [sl_check.mts:1373](lib/sl_check.mts#L1373) | **no** | |
+| `${errCode}-33` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL) | [sl_check.mts:1380](lib/sl_check.mts#L1380) | **no** | |
+| `${errCode}-34` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL) | [sl_check.mts:1387](lib/sl_check.mts#L1387) | **no** | |
+| `${errCode}-35` | error | requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL) | [sl_check.mts:1394](lib/sl_check.mts#L1394) | **no** | |
 
 ## Findings that the testsuite does not raise
 
@@ -1723,120 +1725,120 @@ These places in the code report a finding that no test document causes, so the f
 |---|---|---|---|---|---|
 | `AIT006b` | warning |  | `the XML AIT schema ${version.namespace.quote()} is in draft state` | [ait_check.mts:328](lib/ait_check.mts#L328) | |
 | `AIT030` | error |  | `cannot retrieve the XML AIT ${url.quote()}, error=${outcome.error}`, fragment: Location, key: keys.k_Traversa | [ait_check.mts:631](lib/ait_check.mts#L631) | |
-| `AR013` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:578](lib/sl_check.mts#L578) | |
-| `AR020` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:606](lib/sl_check.mts#L606) | |
-| `AR021` | error | A177r8 clause 5.6.2.1, table 38 | `Duplicate ${dvbi.a_regionID.attribute()} ${displayRegionID}` | [sl_check.mts:589](lib/sl_check.mts#L589) | |
-| `AV007` | error | A177r8 clause 6.10.10, table 56 | CStermUsage(Coding_val, `${tva.e_AudioAttributes}.${tva.e_Coding}`, true) | [cg_check.mts:3359](lib/cg_check.mts#L3359) | |
-| `AV012` | error | A177r8 clause 6.10.10, table 56 | `${tva.e_AudioAttributes}.${tva.e_MixType} is not valid` | [cg_check.mts:3377](lib/cg_check.mts#L3377) | |
-| `AV014` | error | A177r8 clause 6.11.3, table 67 | `${tva.a_purpose.attribute(tva.e_AudioLanguage)} is not valid` | [cg_check.mts:3395](lib/cg_check.mts#L3395) | |
-| `AV042` | error | A177r8 clause 6.10.9, table 55 | `${tva.a_href.attribute(`${tva.e_CaptioningAttributes}.${tva.e_Coding}`)} is not valid - should be DVB (bitmap | [cg_check.mts:3464](lib/cg_check.mts#L3464) | |
+| `AR013` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:579](lib/sl_check.mts#L579) | |
+| `AR020` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:607](lib/sl_check.mts#L607) | |
+| `AR021` | error | A177r8 clause 5.6.2.1, table 38 | `Duplicate ${dvbi.a_regionID.attribute()} ${displayRegionID}` | [sl_check.mts:590](lib/sl_check.mts#L590) | |
+| `AV007` | error | A177r8 clause 6.10.10, table 56 | CStermUsage(Coding_val, `${tva.e_AudioAttributes}.${tva.e_Coding}`, true) | [cg_check.mts:3360](lib/cg_check.mts#L3360) | |
+| `AV012` | error | A177r8 clause 6.10.10, table 56 | `${tva.e_AudioAttributes}.${tva.e_MixType} is not valid` | [cg_check.mts:3378](lib/cg_check.mts#L3378) | |
+| `AV014` | error | A177r8 clause 6.11.3, table 67 | `${tva.a_purpose.attribute(tva.e_AudioLanguage)} is not valid` | [cg_check.mts:3396](lib/cg_check.mts#L3396) | |
+| `AV042` | error | A177r8 clause 6.10.9, table 55 | `${tva.a_href.attribute(`${tva.e_CaptioningAttributes}.${tva.e_Coding}`)} is not valid - should be DVB (bitmap | [cg_check.mts:3465](lib/cg_check.mts#L3465) | |
 | `CD001` | error | A177r8 clause 5.5.18.6, table 32 | `Only a single ${dvbi.e_CMCD} element with ${dvbi.a_CMCDversion.attribute()}=${CMCDversion} is permitted` | [CMCDv2.mts:571](lib/CMCDv2.mts#L571) | |
 | `CD002` | error | A177r8 clause 5.5.30, table 37h | `Only CMCD version${list_versions(supported_CMCD_versions)} supported, got (${CMCDversion})` | [CMCDv2.mts:582](lib/CMCDv2.mts#L582) | |
-| `GI014` | error | A177r8 clause 6.10.17 | `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}` | [cg_check.mts:2918](lib/cg_check.mts#L2918) | |
-| `GI111` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | `only a single ${CATEGORY_GROUP_NAME} can be present in ${tva.e_GroupInformationTable.elementize()}` | [cg_check.mts:2972](lib/cg_check.mts#L2972) | |
-| `GI114` | error | A177r8 clause 6.7.3 | `only one ${tva.e_GroupInformation.elementize()} element is premitted for this request type` | [cg_check.mts:3014](lib/cg_check.mts#L3014) | |
-| `GIB046` | error | A177r8 clause 6.10.17.2, table 63 | `${GroupInformation.name} requires a ${tva.e_MemberOf.elementize()} element referring to the ${CATEGORY_GROUP_ | [cg_check.mts:2255](lib/cg_check.mts#L2255) | |
-| `GIC112` | error | A177r8 clause 6.8.4.3 | `only a single Contents group (a ${tva.e_GroupInformation} without a ${tva.e_MemberOf} child element) can be p | [cg_check.mts:3070](lib/cg_check.mts#L3070) | |
-| `GIC115` | error | A177r8 clause 6.8.4.3 | `a Contents group (a ${tva.e_GroupInformation} element without a ${tva.e_MemberOf} child element) must be spec | [cg_check.mts:3083](lib/cg_check.mts#L3083) | |
-| `GIM001` | error | A177r8 clause 6.10.17.4, table 65 | `${CATEGORY_GROUP_NAME} should not be specified for this request type` | [cg_check.mts:2331](lib/cg_check.mts#L2331) | |
-| `GIM012` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.e_GroupType}@xsi:${tva.a_type} must be ${tva.t_ProgramGroupTypeType.quote()}` | [cg_check.mts:2360](lib/cg_check.mts#L2360) | |
-| `GIM013` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.a_value.attribute(tva.e_GroupType)} must be ${tva.v_otherCollection.quote()}` | [cg_check.mts:2369](lib/cg_check.mts#L2369) | |
-| `GIM014` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}` | [cg_check.mts:2377](lib/cg_check.mts#L2377) | |
-| `GIS011` | error | A177r8 clause 6.10.17.3, table 64 | `${tva.a_groupId.attribute(GroupInformation.name)} value ${groupId.quote()} is not valid for this request type | [cg_check.mts:2287](lib/cg_check.mts#L2287) | |
-| `GIS015` | error | A177r8 clause 6.10.17.3, table 64 | `${tva.a_numOfItems.attribute(GroupInformation.name)} is required for this request type` | [cg_check.mts:2299](lib/cg_check.mts#L2299) | |
-| `ID009` | error | A177r8 clause 6.10.16, table 62 | `${tva.a_serviceInstanceID.attribute()} should not be empty is specified` | [cg_check.mts:3665](lib/cg_check.mts#L3665) | |
-| `ID012` | error | A177r8 clause 6.10.16, table 62 | `first ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability i | [cg_check.mts:3688](lib/cg_check.mts#L3688) | |
-| `ID014` | error | A177r8 clause 6.10.16, table 62 | `second ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability  | [cg_check.mts:3700](lib/cg_check.mts#L3700) | |
-| `ID015-1` | error | A177r8 clause 6.10.16, table 62 | `${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} elements must indicate different availabilities` | [cg_check.mts:3711](lib/cg_check.mts#L3711) | |
-| `ID033` | error | A177r8 clause 6.10.16, table 62 | `invalid ${tva.e_SignLanguage.elementize()} ${SignLanguage.content.quote()} in ${InstanceDescription.name.elem | [cg_check.mts:3768](lib/cg_check.mts#L3768) | |
-| `MB021` | error | A177r8 clause 6.10.5.6, table 46 | `a ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT must be specified for a Box S | [cg_check.mts:1386](lib/cg_check.mts#L1386) | |
-| `MB022` | error | A177r8 clause 6.10.5.6, table 46 | `only one ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT can be specified for a | [cg_check.mts:1394](lib/cg_check.mts#L1394) | |
-| `MB023` | error | A177r8 clause 6.10.5.6, table 46 | `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specifie | [cg_check.mts:1402](lib/cg_check.mts#L1402) | |
-| `NN001` | error | A177r8 clause 6.5.4.4 | `${tva.e_GroupInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}` | [cg_check.mts:3266](lib/cg_check.mts#L3266) | |
-| `NN003` | error |  | `${tva.e_GroupInformation.elementize()} not processed for this request type` | [cg_check.mts:3286](lib/cg_check.mts#L3286) | |
-| `OD004` | error |  | `requestType=${requestType} is not valid for ${OnDemandProgram.name}` | [cg_check.mts:3991](lib/cg_check.mts#L3991) | |
-| `OD010` | error | A177r8 clause 6.10.8 | `${tva.a_crid.attribute(`${OnDemandProgram.name}.${tva.e_Program}`)} is not a CRID URI` | [cg_check.mts:4009](lib/cg_check.mts#L4009) | |
-| `OD070` | error | A177r8 clause 6.10.8.2, table 52 | `${OnDemandProgram.name}.${tva.e_DeliveryMode} must be ${tva.DELIVERY_MODE_STREAMING.quote()}` | [cg_check.mts:4095](lib/cg_check.mts#L4095) | |
-| `PI012` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_programId.attribute(ProgramInformation.name)}=${programCRID.quote()} is already used` | [cg_check.mts:1900](lib/cg_check.mts#L1900) | |
-| `PI032` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_crid.attribute( | [cg_check.mts:1950](lib/cg_check.mts#L1950) | |
-| `PI043` | error | A177r8 clause 6.10.4, table 41 | `${attribute(`xsi:${tva.a_type}`)} must be ${tva.t_MemberOfType.quote()} for ${ProgramInformation.name}.${tva. | [cg_check.mts:1978](lib/cg_check.mts#L1978) | |
-| `PI046` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_index.attribute(tva.e_MemberOf)}=${index} is in use by another ${ProgramInformation.name} element` | [cg_check.mts:2012](lib/cg_check.mts#L2012) | |
-| `PI110` | error |  | `number of items (${cnt}) in the ${tva.e_ProgramInformationTable.elementize()} does not match ${tva.a_numOfIte | [cg_check.mts:2077](lib/cg_check.mts#L2077) | |
+| `GI014` | error | A177r8 clause 6.10.17 | `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}` | [cg_check.mts:2919](lib/cg_check.mts#L2919) | |
+| `GI111` | error | A177r8 clause 6.8.2.3, 6.8.3.3 | `only a single ${CATEGORY_GROUP_NAME} can be present in ${tva.e_GroupInformationTable.elementize()}` | [cg_check.mts:2973](lib/cg_check.mts#L2973) | |
+| `GI114` | error | A177r8 clause 6.7.3 | `only one ${tva.e_GroupInformation.elementize()} element is premitted for this request type` | [cg_check.mts:3015](lib/cg_check.mts#L3015) | |
+| `GIB046` | error | A177r8 clause 6.10.17.2, table 63 | `${GroupInformation.name} requires a ${tva.e_MemberOf.elementize()} element referring to the ${CATEGORY_GROUP_ | [cg_check.mts:2256](lib/cg_check.mts#L2256) | |
+| `GIC112` | error | A177r8 clause 6.8.4.3 | `only a single Contents group (a ${tva.e_GroupInformation} without a ${tva.e_MemberOf} child element) can be p | [cg_check.mts:3071](lib/cg_check.mts#L3071) | |
+| `GIC115` | error | A177r8 clause 6.8.4.3 | `a Contents group (a ${tva.e_GroupInformation} element without a ${tva.e_MemberOf} child element) must be spec | [cg_check.mts:3084](lib/cg_check.mts#L3084) | |
+| `GIM001` | error | A177r8 clause 6.10.17.4, table 65 | `${CATEGORY_GROUP_NAME} should not be specified for this request type` | [cg_check.mts:2332](lib/cg_check.mts#L2332) | |
+| `GIM012` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.e_GroupType}@xsi:${tva.a_type} must be ${tva.t_ProgramGroupTypeType.quote()}` | [cg_check.mts:2361](lib/cg_check.mts#L2361) | |
+| `GIM013` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.a_value.attribute(tva.e_GroupType)} must be ${tva.v_otherCollection.quote()}` | [cg_check.mts:2370](lib/cg_check.mts#L2370) | |
+| `GIM014` | error | A177r8 clause 6.10.17.4, table 65 | `${tva.e_GroupType.elementize()} is required in ${GroupInformation.name.elementize()}` | [cg_check.mts:2378](lib/cg_check.mts#L2378) | |
+| `GIS011` | error | A177r8 clause 6.10.17.3, table 64 | `${tva.a_groupId.attribute(GroupInformation.name)} value ${groupId.quote()} is not valid for this request type | [cg_check.mts:2288](lib/cg_check.mts#L2288) | |
+| `GIS015` | error | A177r8 clause 6.10.17.3, table 64 | `${tva.a_numOfItems.attribute(GroupInformation.name)} is required for this request type` | [cg_check.mts:2300](lib/cg_check.mts#L2300) | |
+| `ID009` | error | A177r8 clause 6.10.16, table 62 | `${tva.a_serviceInstanceID.attribute()} should not be empty is specified` | [cg_check.mts:3666](lib/cg_check.mts#L3666) | |
+| `ID012` | error | A177r8 clause 6.10.16, table 62 | `first ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability i | [cg_check.mts:3689](lib/cg_check.mts#L3689) | |
+| `ID014` | error | A177r8 clause 6.10.16, table 62 | `second ${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} must contain a media or fepg availability  | [cg_check.mts:3701](lib/cg_check.mts#L3701) | |
+| `ID015-1` | error | A177r8 clause 6.10.16, table 62 | `${elementize(`${InstanceDescription.name}.${tva.e_Genre}`)} elements must indicate different availabilities` | [cg_check.mts:3712](lib/cg_check.mts#L3712) | |
+| `ID033` | error | A177r8 clause 6.10.16, table 62 | `invalid ${tva.e_SignLanguage.elementize()} ${SignLanguage.content.quote()} in ${InstanceDescription.name.elem | [cg_check.mts:3769](lib/cg_check.mts#L3769) | |
+| `MB021` | error | A177r8 clause 6.10.5.6, table 46 | `a ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT must be specified for a Box S | [cg_check.mts:1387](lib/cg_check.mts#L1387) | |
+| `MB022` | error | A177r8 clause 6.10.5.6, table 46 | `only one ${tva.e_RelatedMaterial.elementize()} element signalling the Template XML AIT can be specified for a | [cg_check.mts:1395](lib/cg_check.mts#L1395) | |
+| `MB023` | error | A177r8 clause 6.10.5.6, table 46 | `only one ${tva.e_RelatedMaterial.elementize()} element signalling the promotional still image can be specifie | [cg_check.mts:1403](lib/cg_check.mts#L1403) | |
+| `NN001` | error | A177r8 clause 6.5.4.4 | `${tva.e_GroupInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}` | [cg_check.mts:3267](lib/cg_check.mts#L3267) | |
+| `NN003` | error |  | `${tva.e_GroupInformation.elementize()} not processed for this request type` | [cg_check.mts:3287](lib/cg_check.mts#L3287) | |
+| `OD004` | error |  | `requestType=${requestType} is not valid for ${OnDemandProgram.name}` | [cg_check.mts:3992](lib/cg_check.mts#L3992) | |
+| `OD010` | error | A177r8 clause 6.10.8 | `${tva.a_crid.attribute(`${OnDemandProgram.name}.${tva.e_Program}`)} is not a CRID URI` | [cg_check.mts:4010](lib/cg_check.mts#L4010) | |
+| `OD070` | error | A177r8 clause 6.10.8.2, table 52 | `${OnDemandProgram.name}.${tva.e_DeliveryMode} must be ${tva.DELIVERY_MODE_STREAMING.quote()}` | [cg_check.mts:4096](lib/cg_check.mts#L4096) | |
+| `PI012` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_programId.attribute(ProgramInformation.name)}=${programCRID.quote()} is already used` | [cg_check.mts:1901](lib/cg_check.mts#L1901) | |
+| `PI032` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_crid.attribute( | [cg_check.mts:1951](lib/cg_check.mts#L1951) | |
+| `PI043` | error | A177r8 clause 6.10.4, table 41 | `${attribute(`xsi:${tva.a_type}`)} must be ${tva.t_MemberOfType.quote()} for ${ProgramInformation.name}.${tva. | [cg_check.mts:1979](lib/cg_check.mts#L1979) | |
+| `PI046` | error | A177r8 clause 6.10.4, table 41 | `${tva.a_index.attribute(tva.e_MemberOf)}=${index} is in use by another ${ProgramInformation.name} element` | [cg_check.mts:2013](lib/cg_check.mts#L2013) | |
+| `PI110` | error |  | `number of items (${cnt}) in the ${tva.e_ProgramInformationTable.elementize()} does not match ${tva.a_numOfIte | [cg_check.mts:2078](lib/cg_check.mts#L2078) | |
 | `PL003` | error | A177r8 clause 5.4.1 | `namespace is not provided for ${dvbi.e_Playlist.elementize()}` | [playlist_check.mts:101](lib/playlist_check.mts#L101) | |
 | `PL010` | error |  | `Unsupported namespace ${ns.quote()}` | [playlist_check.mts:125](lib/playlist_check.mts#L125) | |
-| `PLT020` | error |  | `A ${tva.e_Schedule.elementize()} element with ${tva.a_serviceIDRef.attribute()}=${thisServiceIdRef.quote()} i | [cg_check.mts:4586](lib/cg_check.mts#L4586) | |
-| `PLT021` | error |  | `number of items (${cntODP + cntBE + cntSE}) in the ${tva.e_ProgramLocationTable.elementize()} does not match  | [cg_check.mts:4598](lib/cg_check.mts#L4598) | |
-| `PLT023` | error | A177r8 clause 6.6.2 | `The ${tva.e_ProgramLocationTable.elementize()} may only contain a single OnDemandProgram element representing | [cg_check.mts:4608](lib/cg_check.mts#L4608) | |
-| `PT015` | error | A177r8 clause 6.6.2 | `The ${tva.e_ProgramLocationTable.elementize()} may not contain both ${tva.e_Schedule.elementize()} and ${tva. | [cg_check.mts:4552](lib/cg_check.mts#L4552) | |
-| `SA003` | error | A177r8 clause 5.2.3.1, table 7 | `${tva.a_contentType.attribute()} ${MediaUri_contentType.quote()} is not supported application type for ${tva. | [sl_check.mts:766](lib/sl_check.mts#L766) | |
-| `SA004` | error |  | `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}` | [sl_check.mts:783](lib/sl_check.mts#L783) | |
-| `SA005` | error | A177r8 clause 5.2.3.1 | `${tva.e_MediaUri.elementize()} not specified for application ${tva.e_MediaLocator.elementize()} in ${Location | [sl_check.mts:803](lib/sl_check.mts#L803) | |
-| `SA006` | error | A177r8 clause 5.2.3.1, table 7 | `invalid application type ${MediaUri_contentType.quote()} for Serivce Provider Application (only XMLAIT allowe | [sl_check.mts:790](lib/sl_check.mts#L790) | |
-| `SA014` | error |  | `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}` | [sl_check.mts:776](lib/sl_check.mts#L776) | |
-| `SI011` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.a_priority.attribute(dvbi.e_ServiceInstance)} should not be negative` | [sl_check.mts:1475](lib/sl_check.mts#L1475) | |
-| `SI012` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.a_id.attribute()} should not be empty if specified` | [sl_check.mts:1489](lib/sl_check.mts#L1489) | |
-| `SI023` | error | A177r8 clause 5.2.3.1, table 7a | "Service Provider app not permitted for Service Instance" | [sl_check.mts:1525](lib/sl_check.mts#L1525) | |
-| `SI032` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_CASystemId.elementize()} value (${CASystemID_value}) must me expressed in decimal or hexadecimal` | [sl_check.mts:1617](lib/sl_check.mts#L1617) | |
-| `SI033` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_CASystemId.elementize()} value "${CASystemID_value}" is not found in ${CA_SYSTEM_ID_REGISTRY}` | [sl_check.mts:1628](lib/sl_check.mts#L1628) | |
-| `SI034` | warning | A177r8 clause 5.5.20, table 35 | `format of ${dvbi.e_CASystemId.elementize()} should be "0xHHHH"` | [sl_check.mts:1640](lib/sl_check.mts#L1640) | |
-| `SI042` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_DRMSystemId.elementize()} value (${DRMSystemID_value}) is not found in ${DASH_IF_Content_Protection_ | [sl_check.mts:1675](lib/sl_check.mts#L1675) | |
-| `SI043` | error | A177r8 clause 5.5.20, table 35 | "specified UUID is not in the correct format" | [sl_check.mts:1665](lib/sl_check.mts#L1665) | |
-| `SI044` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.a_LAURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_LAurl}) is not a valid URL` | [sl_check.mts:1686](lib/sl_check.mts#L1686) | |
-| `SI045` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_Certificateurl}) is not a valid U | [sl_check.mts:1696](lib/sl_check.mts#L1696) | |
-| `SI046` | warning | A177r8 clause 5.5.20, table 35 | `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} is specified without a corresponding ${dvbi.a_LAURL.at | [sl_check.mts:1705](lib/sl_check.mts#L1705) | |
-| `SI052` | error | A177r8 clause 6.10.10, table 56 | `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) -only leaf nodes are used from the CS` | [sl_check.mts:1742](lib/sl_check.mts#L1742) | |
-| `SI053` | warning | A177r8 clause 5.5.1, table 14 | `audio language ${child.content.quote()} is not defined in ${dvbi.e_LanguageList.elementize()}` | [sl_check.mts:1770](lib/sl_check.mts#L1770) | |
-| `SI054` | error | A177r8 clause 6.11.3, table 67 | `the value ${AudioLanguage_purpose.quote()} is not permitted for ${tva.a_purpose.attribute(tva.e_AudioLanguage | [sl_check.mts:1790](lib/sl_check.mts#L1790) | |
-| `SI055` | error | A177r8 clause 6.10.10, table 56 | `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) all nodes in the CS are used` | [sl_check.mts:1755](lib/sl_check.mts#L1755) | |
-| `SI061` | error | A177r8 clause 5.5.5, table 18 | CStermUsage(conf_href, dvbi.a_href.attribute(dvbi.e_AudioConformancePoint), true) | [sl_check.mts:1809](lib/sl_check.mts#L1809) | |
-| `SI072` | error | A177r8 clause 5.5.5, table 18 | `invalid ${dvbi.a_href.attribute(tva.e_Coding)} (${child_href}). All nodes in the CS are used` | [sl_check.mts:1841](lib/sl_check.mts#L1841) | |
-| `SI082` | error | A177r8 clause 5.5.5, table 18 | `invalid ${dvbi.a_href.attribute(tva.e_PictureFormat)} value (${child_href}). All nodes in the CS are used` | [sl_check.mts:1852](lib/sl_check.mts#L1852) | |
-| `SI084` | error | A177r8 clause 5.5.24, table 37a | CStermUsage(child_href, dvbi.a_href.attribute(dvbi.e_Colorimetry), true) | [sl_check.mts:1863](lib/sl_check.mts#L1863) | |
-| `SI091` | error | A177r8 clause 5.5.5, table 18 | CStermUsage(conformanceVal, dvbi.a_href.attribute(dvbi.e_VideoConformancePoint), true) | [sl_check.mts:1886](lib/sl_check.mts#L1886) | |
-| `SI092` | error | A177r8 clause 5.5.5, table 18 | "only a single conformance point for the codec can be specified" | [sl_check.mts:1898](lib/sl_check.mts#L1898) | |
-| `SI093` | error | A177r8 clause 5.5.5, table 18 | `duplicated value for ${dvbi.e_VideoConformancePoint.elementize()}` | [sl_check.mts:1908](lib/sl_check.mts#L1908) | |
-| `SI124` | error | A177r8 clause 5.5.15, table 26 | `invalid availability period for service ${thisServiceId.quote()}. ${fr} > ${to}` | [sl_check.mts:1961](lib/sl_check.mts#L1961) | |
-| `SI125` | error | A177r8 clause 5.5.15, table 26 | `invalid availability interval for service ${thisServiceId.quote()}. ${startTime} > ${endTime}` | [sl_check.mts:1984](lib/sl_check.mts#L1984) | |
-| `SI130` | error | A177r8 clause 5.1.5 | `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()} with language ${pkg_lang.qu | [sl_check.mts:2012](lib/sl_check.mts#L2012) | |
-| `SI131` | warning | A177r8 clause 5.1.5 | `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()}" with language ${pkg_lang.q | [sl_check.mts:2023](lib/sl_check.mts#L2023) | |
-| `SI156` | error | A177r8 clause 5.5.4, table 17 | `Delivery parameters are not permitted for Application service instance in Service ${thisServiceId.quote()}` | [sl_check.mts:2069](lib/sl_check.mts#L2069) | |
-| `SI158` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.e_SourceType.elementize()} ${SourceType.content.quote()} is not valid in Service ${thisServiceId.quote | [sl_check.mts:2106](lib/sl_check.mts#L2106) | |
-| `SI159` | error | A177r8 clause 5.5.4, table 17 | `${dvbi.e_OtherDeliveryParameters.elementize()} must be specified with user-defined ${dvbi.e_SourceType} ${Sou | [sl_check.mts:2122](lib/sl_check.mts#L2122) | |
-| `SI161` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.e_SourceType.elementize()} not specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisSe | [sl_check.mts:2137](lib/sl_check.mts#L2137) | |
-| `SI182` | error | A177r8 clause 5.5.18.1, table 27 | InvalidCountryCode(DVBTtargetCountry.content, "DVB-T", `service ${thisServiceId.quote()}`) | [sl_check.mts:2234](lib/sl_check.mts#L2234) | |
-| `SI191` | error | A177r8 clause 5.5.18.3, table 29 | InvalidCountryCode(DVBCtargetCountry.content, "DVB-C", `service ${thisServiceId.quote()}`) | [sl_check.mts:2254](lib/sl_check.mts#L2254) | |
-| `SI193` | warning | A177r8 clause 5.5.18.3, table 29 | `duplicated Network ID value "${NetworkID.content}"` | [sl_check.mts:2271](lib/sl_check.mts#L2271) | |
-| `SL221` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_reference.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_R | [sl_check.mts:2730](lib/sl_check.mts#L2730) | |
-| `SL222` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_offset.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_REFE | [sl_check.mts:2739](lib/sl_check.mts#L2739) | |
-| `SL224a` | error | A177r8 clause 5.5.26, table 37c | `${NVOD_reference.quote()} is not a TAG URI` | [sl_check.mts:2757](lib/sl_check.mts#L2757) | |
-| `SL224b` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_reference.attribute(NVOD.name)} contains non-ASCII characters` | [sl_check.mts:2767](lib/sl_check.mts#L2767) | |
-| `SL233` | error | A177r8 clause 5.5.27, table 37e | `duplicate ${dvbi.e_Prominence.elementize()} ${country.length \|\| region.length \|\| ranking.length ? "for" : ""} | [sl_check.mts:2898](lib/sl_check.mts#L2898) | |
-| `SL247` | error | A177r8 clause 5.5.12, table 25 | `duplicated ${dvbi.e_SubscriptionPackage.elementize()}` | [sl_check.mts:3558](lib/sl_check.mts#L3558) | |
-| `SL251` | error | A177r8 clause 5.1.5 | `combination of ${displayRegion} and ${displayPackage} already used` | [sl_check.mts:3591](lib/sl_check.mts#L3591) | |
-| `SL265` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceType.attribute(dvbi.e_LCNRange)} (${serviceType})` | [sl_check.mts:3671](lib/sl_check.mts#L3671) | |
-| `SL268` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceGenre.attribute(dvbi.e_LCNRange)} (${serviceGenre})` | [sl_check.mts:3684](lib/sl_check.mts#L3684) | |
-| `SL270` | warning | A177r8 clause 5.5.2, table 15 | `${dvbi.e_ContentGuideServiceRef.elementize()} is self` | [sl_check.mts:3461](lib/sl_check.mts#L3461) | |
-| `SL271` | warning | A177r8 clause 5.5.2, table 15 | `${dvbi.e_ContentGuideServiceRef.elementize()} is self` | [sl_check.mts:3482](lib/sl_check.mts#L3482) | |
-| `SL283-1` | warning | A177r8 clause 5.2.12.4 | "direct satelite tuning not provided for some service instances" | [sl_check.mts:3728](lib/sl_check.mts#L3728) | |
-| `SL283-2` | information | A177r8 clause 5.2.12.4 | "service instances with direct satelite tuning provided" | [sl_check.mts:3738](lib/sl_check.mts#L3738) | |
-| `SL283-3` | information | A177r8 clause 5.2.12.4 | "service instances with direct satelite tuning not provided" | [sl_check.mts:3750](lib/sl_check.mts#L3750) | |
-| `SR003` | error | A177r8 clause 5.3.1 | `Root element is not ${dvbisld.e_ServiceListEntryPoints.elementize()}` | [slr_check.mts:511](lib/slr_check.mts#L511) | |
-| `SR005` | error | A177r8 clause 5.3.1 | `namespace is not provided for ${dvbisld.e_ServiceListEntryPoints.elementize()}` | [slr_check.mts:522](lib/slr_check.mts#L522) | |
-| `SR010` | error |  | `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}` | [slr_check.mts:542](lib/slr_check.mts#L542) | |
-| `TA003` | error | A177r8 clause 6.10.5.6, table 46 | `${tva.a_href.attribute(tva.e_HowRelated)}=${HowRelated_href.quote()} does not designate a Template AIT` | [cg_check.mts:1298](lib/cg_check.mts#L1298) | |
-| `TA011` | error | A177r8 clause 6.10.5.6, table 46 | `invalid ${tva.a_contentType.attribute()}=${contentType.quote()} specified for ${RelatedMaterial.name.elementi | [cg_check.mts:1322](lib/cg_check.mts#L1322) | |
-| `VNN001` | error | A177r8 clause 6.5.4.4 | `only a single ${GroupInformation_groupId.quote()} structural CRID is premitted in this request` | [cg_check.mts:3235](lib/cg_check.mts#L3235) | |
-| `VNN002` | error | A177r8 clause 6.5.4.4 | `${tva.e_GroupInformation.elementize()} for ${GroupInformation_groupId.quote()} is not permitted for this requ | [cg_check.mts:3243](lib/cg_check.mts#L3243) | |
-| `VNN101` | error | A177r8 clause 6.5.4.4 | `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be > 0 for ${grp.quote()}` | [cg_check.mts:3193](lib/cg_check.mts#L3193) | |
-| `VNN102` | error | A177r8 clause 6.5.4.4 | `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be <= ${numAllowed} for ${grp.quote()}` | [cg_check.mts:3202](lib/cg_check.mts#L3202) | |
+| `PLT020` | error |  | `A ${tva.e_Schedule.elementize()} element with ${tva.a_serviceIDRef.attribute()}=${thisServiceIdRef.quote()} i | [cg_check.mts:4587](lib/cg_check.mts#L4587) | |
+| `PLT021` | error |  | `number of items (${cntODP + cntBE + cntSE}) in the ${tva.e_ProgramLocationTable.elementize()} does not match  | [cg_check.mts:4599](lib/cg_check.mts#L4599) | |
+| `PLT023` | error | A177r8 clause 6.6.2 | `The ${tva.e_ProgramLocationTable.elementize()} may only contain a single OnDemandProgram element representing | [cg_check.mts:4609](lib/cg_check.mts#L4609) | |
+| `PT015` | error | A177r8 clause 6.6.2 | `The ${tva.e_ProgramLocationTable.elementize()} may not contain both ${tva.e_Schedule.elementize()} and ${tva. | [cg_check.mts:4553](lib/cg_check.mts#L4553) | |
+| `SA003` | error | A177r8 clause 5.2.3.1, table 7 | `${tva.a_contentType.attribute()} ${MediaUri_contentType.quote()} is not supported application type for ${tva. | [sl_check.mts:767](lib/sl_check.mts#L767) | |
+| `SA004` | error |  | `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}` | [sl_check.mts:784](lib/sl_check.mts#L784) | |
+| `SA005` | error | A177r8 clause 5.2.3.1 | `${tva.e_MediaUri.elementize()} not specified for application ${tva.e_MediaLocator.elementize()} in ${Location | [sl_check.mts:804](lib/sl_check.mts#L804) | |
+| `SA006` | error | A177r8 clause 5.2.3.1, table 7 | `invalid application type ${MediaUri_contentType.quote()} for Serivce Provider Application (only XMLAIT allowe | [sl_check.mts:791](lib/sl_check.mts#L791) | |
+| `SA014` | error |  | `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}` | [sl_check.mts:777](lib/sl_check.mts#L777) | |
+| `SI011` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.a_priority.attribute(dvbi.e_ServiceInstance)} should not be negative` | [sl_check.mts:1477](lib/sl_check.mts#L1477) | |
+| `SI012` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.a_id.attribute()} should not be empty if specified` | [sl_check.mts:1491](lib/sl_check.mts#L1491) | |
+| `SI023` | error | A177r8 clause 5.2.3.1, table 7a | "Service Provider app not permitted for Service Instance" | [sl_check.mts:1527](lib/sl_check.mts#L1527) | |
+| `SI032` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_CASystemId.elementize()} value (${CASystemID_value}) must me expressed in decimal or hexadecimal` | [sl_check.mts:1619](lib/sl_check.mts#L1619) | |
+| `SI033` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_CASystemId.elementize()} value "${CASystemID_value}" is not found in ${CA_SYSTEM_ID_REGISTRY}` | [sl_check.mts:1630](lib/sl_check.mts#L1630) | |
+| `SI034` | warning | A177r8 clause 5.5.20, table 35 | `format of ${dvbi.e_CASystemId.elementize()} should be "0xHHHH"` | [sl_check.mts:1642](lib/sl_check.mts#L1642) | |
+| `SI042` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.e_DRMSystemId.elementize()} value (${DRMSystemID_value}) is not found in ${DASH_IF_Content_Protection_ | [sl_check.mts:1677](lib/sl_check.mts#L1677) | |
+| `SI043` | error | A177r8 clause 5.5.20, table 35 | "specified UUID is not in the correct format" | [sl_check.mts:1667](lib/sl_check.mts#L1667) | |
+| `SI044` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.a_LAURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_LAurl}) is not a valid URL` | [sl_check.mts:1688](lib/sl_check.mts#L1688) | |
+| `SI045` | error | A177r8 clause 5.5.20, table 35 | `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} value (${DRMSystemID_Certificateurl}) is not a valid U | [sl_check.mts:1698](lib/sl_check.mts#L1698) | |
+| `SI046` | warning | A177r8 clause 5.5.20, table 35 | `${dvbi.a_certificateURL.attribute(dvbi.e_DRMSystemId)} is specified without a corresponding ${dvbi.a_LAURL.at | [sl_check.mts:1707](lib/sl_check.mts#L1707) | |
+| `SI052` | error | A177r8 clause 6.10.10, table 56 | `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) -only leaf nodes are used from the CS` | [sl_check.mts:1744](lib/sl_check.mts#L1744) | |
+| `SI053` | warning | A177r8 clause 5.5.1, table 14 | `audio language ${child.content.quote()} is not defined in ${dvbi.e_LanguageList.elementize()}` | [sl_check.mts:1772](lib/sl_check.mts#L1772) | |
+| `SI054` | error | A177r8 clause 6.11.3, table 67 | `the value ${AudioLanguage_purpose.quote()} is not permitted for ${tva.a_purpose.attribute(tva.e_AudioLanguage | [sl_check.mts:1792](lib/sl_check.mts#L1792) | |
+| `SI055` | error | A177r8 clause 6.10.10, table 56 | `invalid ${dvbi.a_href.attribute(child.name)} value (${child_href}) all nodes in the CS are used` | [sl_check.mts:1757](lib/sl_check.mts#L1757) | |
+| `SI061` | error | A177r8 clause 5.5.5, table 18 | CStermUsage(conf_href, dvbi.a_href.attribute(dvbi.e_AudioConformancePoint), true) | [sl_check.mts:1811](lib/sl_check.mts#L1811) | |
+| `SI072` | error | A177r8 clause 5.5.5, table 18 | `invalid ${dvbi.a_href.attribute(tva.e_Coding)} (${child_href}). All nodes in the CS are used` | [sl_check.mts:1843](lib/sl_check.mts#L1843) | |
+| `SI082` | error | A177r8 clause 5.5.5, table 18 | `invalid ${dvbi.a_href.attribute(tva.e_PictureFormat)} value (${child_href}). All nodes in the CS are used` | [sl_check.mts:1854](lib/sl_check.mts#L1854) | |
+| `SI084` | error | A177r8 clause 5.5.24, table 37a | CStermUsage(child_href, dvbi.a_href.attribute(dvbi.e_Colorimetry), true) | [sl_check.mts:1865](lib/sl_check.mts#L1865) | |
+| `SI091` | error | A177r8 clause 5.5.5, table 18 | CStermUsage(conformanceVal, dvbi.a_href.attribute(dvbi.e_VideoConformancePoint), true) | [sl_check.mts:1888](lib/sl_check.mts#L1888) | |
+| `SI092` | error | A177r8 clause 5.5.5, table 18 | "only a single conformance point for the codec can be specified" | [sl_check.mts:1900](lib/sl_check.mts#L1900) | |
+| `SI093` | error | A177r8 clause 5.5.5, table 18 | `duplicated value for ${dvbi.e_VideoConformancePoint.elementize()}` | [sl_check.mts:1910](lib/sl_check.mts#L1910) | |
+| `SI124` | error | A177r8 clause 5.5.15, table 26 | `invalid availability period for service ${thisServiceId.quote()}. ${fr} > ${to}` | [sl_check.mts:1963](lib/sl_check.mts#L1963) | |
+| `SI125` | error | A177r8 clause 5.5.15, table 26 | `invalid availability interval for service ${thisServiceId.quote()}. ${startTime} > ${endTime}` | [sl_check.mts:1986](lib/sl_check.mts#L1986) | |
+| `SI130` | error | A177r8 clause 5.1.5 | `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()} with language ${pkg_lang.qu | [sl_check.mts:2014](lib/sl_check.mts#L2014) | |
+| `SI131` | warning | A177r8 clause 5.1.5 | `${dvbi.e_SubscriptionPackage.elementize()} ${SubscriptionPackage.content.quote()}" with language ${pkg_lang.q | [sl_check.mts:2025](lib/sl_check.mts#L2025) | |
+| `SI156` | error | A177r8 clause 5.5.4, table 17 | `Delivery parameters are not permitted for Application service instance in Service ${thisServiceId.quote()}` | [sl_check.mts:2071](lib/sl_check.mts#L2071) | |
+| `SI158` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.e_SourceType.elementize()} ${SourceType.content.quote()} is not valid in Service ${thisServiceId.quote | [sl_check.mts:2108](lib/sl_check.mts#L2108) | |
+| `SI159` | error | A177r8 clause 5.5.4, table 17 | `${dvbi.e_OtherDeliveryParameters.elementize()} must be specified with user-defined ${dvbi.e_SourceType} ${Sou | [sl_check.mts:2124](lib/sl_check.mts#L2124) | |
+| `SI161` | error | A177r8 clause 5.5.4, table 16 | `${dvbi.e_SourceType.elementize()} not specified in ${dvbi.e_ServiceInstance.elementize()} of service ${thisSe | [sl_check.mts:2139](lib/sl_check.mts#L2139) | |
+| `SI182` | error | A177r8 clause 5.5.18.1, table 27 | InvalidCountryCode(DVBTtargetCountry.content, "DVB-T", `service ${thisServiceId.quote()}`) | [sl_check.mts:2236](lib/sl_check.mts#L2236) | |
+| `SI191` | error | A177r8 clause 5.5.18.3, table 29 | InvalidCountryCode(DVBCtargetCountry.content, "DVB-C", `service ${thisServiceId.quote()}`) | [sl_check.mts:2256](lib/sl_check.mts#L2256) | |
+| `SI193` | warning | A177r8 clause 5.5.18.3, table 29 | `duplicated Network ID value "${NetworkID.content}"` | [sl_check.mts:2273](lib/sl_check.mts#L2273) | |
+| `SL221` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_reference.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_R | [sl_check.mts:2732](lib/sl_check.mts#L2732) | |
+| `SL222` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_offset.attribute()} is not permitted for ${dvbi.a_mode.attribute(dvbi.e_NVOD)}=${dvbi.NVOD_MODE_REFE | [sl_check.mts:2741](lib/sl_check.mts#L2741) | |
+| `SL224a` | error | A177r8 clause 5.5.26, table 37c | `${NVOD_reference.quote()} is not a TAG URI` | [sl_check.mts:2759](lib/sl_check.mts#L2759) | |
+| `SL224b` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_reference.attribute(NVOD.name)} contains non-ASCII characters` | [sl_check.mts:2769](lib/sl_check.mts#L2769) | |
+| `SL233` | error | A177r8 clause 5.5.27, table 37e | `duplicate ${dvbi.e_Prominence.elementize()} ${country.length \|\| region.length \|\| ranking.length ? "for" : ""} | [sl_check.mts:2900](lib/sl_check.mts#L2900) | |
+| `SL247` | error | A177r8 clause 5.5.12, table 25 | `duplicated ${dvbi.e_SubscriptionPackage.elementize()}` | [sl_check.mts:3562](lib/sl_check.mts#L3562) | |
+| `SL251` | error | A177r8 clause 5.1.5 | `combination of ${displayRegion} and ${displayPackage} already used` | [sl_check.mts:3595](lib/sl_check.mts#L3595) | |
+| `SL265` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceType.attribute(dvbi.e_LCNRange)} (${serviceType})` | [sl_check.mts:3675](lib/sl_check.mts#L3675) | |
+| `SL268` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceGenre.attribute(dvbi.e_LCNRange)} (${serviceGenre})` | [sl_check.mts:3688](lib/sl_check.mts#L3688) | |
+| `SL270` | warning | A177r8 clause 5.5.2, table 15 | `${dvbi.e_ContentGuideServiceRef.elementize()} is self` | [sl_check.mts:3465](lib/sl_check.mts#L3465) | |
+| `SL271` | warning | A177r8 clause 5.5.2, table 15 | `${dvbi.e_ContentGuideServiceRef.elementize()} is self` | [sl_check.mts:3486](lib/sl_check.mts#L3486) | |
+| `SL283-1` | warning | A177r8 clause 5.2.12.4 | "direct satelite tuning not provided for some service instances" | [sl_check.mts:3732](lib/sl_check.mts#L3732) | |
+| `SL283-2` | information | A177r8 clause 5.2.12.4 | "service instances with direct satelite tuning provided" | [sl_check.mts:3742](lib/sl_check.mts#L3742) | |
+| `SL283-3` | information | A177r8 clause 5.2.12.4 | "service instances with direct satelite tuning not provided" | [sl_check.mts:3754](lib/sl_check.mts#L3754) | |
+| `SR003` | error | A177r8 clause 5.3.1 | `Root element is not ${dvbisld.e_ServiceListEntryPoints.elementize()}` | [slr_check.mts:513](lib/slr_check.mts#L513) | |
+| `SR005` | error | A177r8 clause 5.3.1 | `namespace is not provided for ${dvbisld.e_ServiceListEntryPoints.elementize()}` | [slr_check.mts:524](lib/slr_check.mts#L524) | |
+| `SR010` | error |  | `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}` | [slr_check.mts:546](lib/slr_check.mts#L546) | |
+| `TA003` | error | A177r8 clause 6.10.5.6, table 46 | `${tva.a_href.attribute(tva.e_HowRelated)}=${HowRelated_href.quote()} does not designate a Template AIT` | [cg_check.mts:1299](lib/cg_check.mts#L1299) | |
+| `TA011` | error | A177r8 clause 6.10.5.6, table 46 | `invalid ${tva.a_contentType.attribute()}=${contentType.quote()} specified for ${RelatedMaterial.name.elementi | [cg_check.mts:1323](lib/cg_check.mts#L1323) | |
+| `VNN001` | error | A177r8 clause 6.5.4.4 | `only a single ${GroupInformation_groupId.quote()} structural CRID is premitted in this request` | [cg_check.mts:3236](lib/cg_check.mts#L3236) | |
+| `VNN002` | error | A177r8 clause 6.5.4.4 | `${tva.e_GroupInformation.elementize()} for ${GroupInformation_groupId.quote()} is not permitted for this requ | [cg_check.mts:3244](lib/cg_check.mts#L3244) | |
+| `VNN101` | error | A177r8 clause 6.5.4.4 | `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be > 0 for ${grp.quote()}` | [cg_check.mts:3194](lib/cg_check.mts#L3194) | |
+| `VNN102` | error | A177r8 clause 6.5.4.4 | `${tva.a_numOfItems.attribute(tva.e_GroupInformation)} must be <= ${numAllowed} for ${grp.quote()}` | [cg_check.mts:3203](lib/cg_check.mts#L3203) | |
 | `VPL001` | error |  | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:178](lib/playlist_check.mts#L178) | |
-| `VSL001` | error |  | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3822](lib/sl_check.mts#L3822) | |
-| `errCode` | error | A177r8 clause 6.10.14, table 60 | `${elem.name.elementize()} in ${elem.parent?.name.elementize()} is longer than ${dvbi.MAX_NAME_PART_LENGTH} ch | [cg_check.mts:947](lib/cg_check.mts#L947) | |
-| `errCode` | error | A177r8 clause 5.2.10 | `${tva.a_lang.attribute()} is required for ${node.name.quote()}` | [sl_check.mts:1176](lib/sl_check.mts#L1176) | |
-| `instanceServiceID == "dflt" ? ${prefix}031 : ${prefix}032` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | instanceServiceID == "dflt" ? "Default instance description is already specified" : `Instance description for  | [cg_check.mts:4275](lib/cg_check.mts#L4275) | |
+| `VSL001` | error |  | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3826](lib/sl_check.mts#L3826) | |
+| `errCode` | error | A177r8 clause 6.10.14, table 60 | `${elem.name.elementize()} in ${elem.parent?.name.elementize()} is longer than ${dvbi.MAX_NAME_PART_LENGTH} ch | [cg_check.mts:948](lib/cg_check.mts#L948) | |
+| `errCode` | error | A177r8 clause 5.2.10 | `${tva.a_lang.attribute()} is required for ${node.name.quote()}` | [sl_check.mts:1178](lib/sl_check.mts#L1178) | |
+| `instanceServiceID == "dflt" ? ${prefix}031 : ${prefix}032` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | instanceServiceID == "dflt" ? "Default instance description is already specified" : `Instance description for  | [cg_check.mts:4276](lib/cg_check.mts#L4276) | |
 | `limited.code` | warning |  | limited.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:605](lib/ait_check.mts#L605) | |
 | `limited.code` | warning |  | limited.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:165](lib/playlist_check.mts#L165) | |
-| `limited.code` | warning |  | limited.message | [sl_check.mts:3791](lib/sl_check.mts#L3791) | |
+| `limited.code` | warning |  | limited.message | [sl_check.mts:3795](lib/sl_check.mts#L3795) | |
 | `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:625](lib/ait_check.mts#L625) | |
 | `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:173](lib/playlist_check.mts#L173) | |
 | `${errCode}${isDataURI(element.content) ? "i" : "u"}` | information | A177r8 clause 7.5.1 | `${isDataURI(element.content) ? "inline " : ""}resource${isDataURI(element.content) ? "" : ` at "${element.con | [digest_validation.mts:112](lib/digest_validation.mts#L112) | |
@@ -1848,87 +1850,87 @@ These places in the code report a finding that no test document causes, so the f
 | `${errCode}-${errNum}d` | error | set at run time: `accessibilityClause(elem)` | CStermUsage(href, `${elem.name.elementize()}${child.name.elementize()}${child2.name.elementize()}`, true) | [accessibility_attributes_checks.mts:242](lib/accessibility_attributes_checks.mts#L242) | |
 | `${errCode}-${errNum}e` | error | ETSI TS 102 822-3-1 clause 6.3.5 and ISO/IEC 15938-5 clause B.2.6 | `${href.quote()} is not valid for ${elem.name.elementize()}${child.name.elementize()}${child2.name.elementize( | [accessibility_attributes_checks.mts:253](lib/accessibility_attributes_checks.mts#L253) | |
 | `${errCode}-${errNum}f` | error | set at run time: `accessibilityClause(elem)` | `${tva.a_purpose.attribute(child2.name).quote()} is not permitted for ${elem.name.elementize()}${child.name.el | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | |
-| `${errCode}-${suffix}d` | warning | A177r8 clause 5.5.7, table 20 | `${dvbi.a_contentType.attribute(elementName).elementize()} should contain ${XMLdocumentType}` | [sl_check.mts:1131](lib/sl_check.mts#L1131) | |
+| `${errCode}-${suffix}d` | warning | A177r8 clause 5.5.7, table 20 | `${dvbi.a_contentType.attribute(elementName).elementize()} should contain ${XMLdocumentType}` | [sl_check.mts:1133](lib/sl_check.mts#L1133) | |
 | `${errCode}-01` | error | CTA-5004 table 1<br>CTA-5004-B table 1 | `${key.quote()} is not allowed for the specified reporting mode (${reportingMode(reporting_mode)})` | [CMCDv2.mts:216](lib/CMCDv2.mts#L216) | |
-| `${errCode}-1` | error | A177r8 clause 6.10.8 | `${tva.a_contentType.attribute()} attribute is required when signalling a player in ${node.name.elementize()}` | [cg_check.mts:3870](lib/cg_check.mts#L3870) | |
-| `${errCode}-1` | error | A177r8 clause 5.5.18.5, table 31 | `${dvbi.e_IPMulticastAddress.elementize()}${dvbi.e_CNAME.elementize()} is not a valid domain name for use as a | [sl_check.mts:265](lib/sl_check.mts#L265) | |
-| `${errCode}-2` | error |  | `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}` | [cg_check.mts:107](lib/cg_check.mts#L107) | |
-| `${errCode}-2` | error | A177r8 clause 6.10.16, table 62 | `${tva.a_type.attribute(`${genre.parent!.name}.${genre.name}`)} must contain ${tva.GENRE_TYPE_OTHER.quote()}` | [cg_check.mts:3600](lib/cg_check.mts#L3600) | |
-| `${errCode}-2` | error | A177r8 clause 6.10.8 | `${node.name.elementize()}=${node.content.quote()} is not a valid HTTP or HTTP URL` | [cg_check.mts:3887](lib/cg_check.mts#L3887) | |
+| `${errCode}-1` | error | A177r8 clause 6.10.8 | `${tva.a_contentType.attribute()} attribute is required when signalling a player in ${node.name.elementize()}` | [cg_check.mts:3871](lib/cg_check.mts#L3871) | |
+| `${errCode}-1` | error | A177r8 clause 5.5.18.5, table 31 | `${dvbi.e_IPMulticastAddress.elementize()}${dvbi.e_CNAME.elementize()} is not a valid domain name for use as a | [sl_check.mts:266](lib/sl_check.mts#L266) | |
+| `${errCode}-2` | error |  | `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}` | [cg_check.mts:108](lib/cg_check.mts#L108) | |
+| `${errCode}-2` | error | A177r8 clause 6.10.16, table 62 | `${tva.a_type.attribute(`${genre.parent!.name}.${genre.name}`)} must contain ${tva.GENRE_TYPE_OTHER.quote()}` | [cg_check.mts:3601](lib/cg_check.mts#L3601) | |
+| `${errCode}-2` | error | A177r8 clause 6.10.8 | `${node.name.elementize()}=${node.content.quote()} is not a valid HTTP or HTTP URL` | [cg_check.mts:3888](lib/cg_check.mts#L3888) | |
 | `${errCode}-2` | error |  | `Cardinality of ${child.name.elementize()} in ${thisElem} is not in the range ${min}..${max == Infinity ? "unb | [schema_checks.mts:161](lib/schema_checks.mts#L161) | |
 | `${errCode}-2` | fatal |  | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | `${Fingerprint_algorithm} is not a valid algorithm for ${dvbi.e_CAFingerprint.elementize()}` | [signature_policies.mts:45](lib/signature_policies.mts#L45) | |
-| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()} in ${Location}` | [sl_check.mts:909](lib/sl_check.mts#L909) | |
-| `${errCode}-2` | error | A177r8 clause 5.3.5, table 12 | `invalid ${tva.a_href.attribute()} value ${genreValue.quote()} for ${tva.e_Genre.elementize()}` | [slr_check.mts:235](lib/slr_check.mts#L235) | |
-| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()}` | [slr_check.mts:258](lib/slr_check.mts#L258) | |
-| `${errCode}-3` | error | A177r8 clause 6.10.15, table 61 | `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}` | [cg_check.mts:756](lib/cg_check.mts#L756) | |
-| `${errCode}-3` | error |  | `${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node | [cg_check.mts:3900](lib/cg_check.mts#L3900) | |
+| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()} in ${Location}` | [sl_check.mts:910](lib/sl_check.mts#L910) | |
+| `${errCode}-2` | error | A177r8 clause 5.3.5, table 12 | `invalid ${tva.a_href.attribute()} value ${genreValue.quote()} for ${tva.e_Genre.elementize()}` | [slr_check.mts:236](lib/slr_check.mts#L236) | |
+| `${errCode}-2` | error | A177r8 clause 6.10.13, table 59 | `${tva.e_HowRelated.elementize()} not specified for ${tva.e_RelatedMaterial.elementize()}` | [slr_check.mts:259](lib/slr_check.mts#L259) | |
+| `${errCode}-3` | error | A177r8 clause 6.10.15, table 61 | `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}` | [cg_check.mts:757](lib/cg_check.mts#L757) | |
+| `${errCode}-3` | error |  | `${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node | [cg_check.mts:3901](lib/cg_check.mts#L3901) | |
 | `${errCode}-3` | error | A177r8 clause 5.2.10 | `value must be specified for ${child.parent?.name.elementize()}${child.name.elementize()}` | [multilingual_element.mts:88](lib/multilingual_element.mts#L88) | |
 | `${errCode}-04` | error | CTA-5004 table 1 and clause 3.2 item 4<br>CTA-5004-B table 1 and clause 4.1 item 5 | `${key.quote()} is not a reserved CMCDv${version} key or the correct format for a custom key` | [CMCDv2.mts:250](lib/CMCDv2.mts#L250) | |
-| `${errCode}-4` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_GivenName.elementize()} is mandatory in ${elem.name.elementize()}` | [cg_check.mts:974](lib/cg_check.mts#L974) | |
-| `${errCode}-4` | error | A177r8 clause 6.10.8 | `${tva.a_contentType.attribute(node.name)}=${node_contentType.quote()} is not valid for a player` | [cg_check.mts:3905](lib/cg_check.mts#L3905) | |
-| `${errCode}-5` | error | A177r8 clause 6.10.14, table 60 | `only a single ${tva.e_FamilyName.elementize()} is permitted in ${elem.name.elementize()}` | [cg_check.mts:983](lib/cg_check.mts#L983) | |
-| `${errCode}-6` | error | A177r8 clause 6.10.14, table 60 | `${CreditsItemRole.quote()} is not valid for ${tva.a_role.attribute(tva.e_CreditsItem)}` | [cg_check.mts:1002](lib/cg_check.mts#L1002) | |
-| `${errCode}-6` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.6.1 | `Value of ${tva.e_HowRelated.elementize()} does not specify a Service List Logo` | [slr_check.mts:271](lib/slr_check.mts#L271) | |
-| `${errCode}-11` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH, _len) | [cg_check.mts:503](lib/cg_check.mts#L503) | |
-| `${errCode}-11` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute()}=${keywordType.quote()} not permitted for ${tva.e_Keyword.elementize()}` | [cg_check.mts:640](lib/cg_check.mts#L640) | |
-| `${errCode}-11` | error | A177r8 clause 6.10.15, table 61 | `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_MinimumAge.elementize()} can be speci | [cg_check.mts:800](lib/cg_check.mts#L800) | |
+| `${errCode}-4` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_GivenName.elementize()} is mandatory in ${elem.name.elementize()}` | [cg_check.mts:975](lib/cg_check.mts#L975) | |
+| `${errCode}-4` | error | A177r8 clause 6.10.8 | `${tva.a_contentType.attribute(node.name)}=${node_contentType.quote()} is not valid for a player` | [cg_check.mts:3906](lib/cg_check.mts#L3906) | |
+| `${errCode}-5` | error | A177r8 clause 6.10.14, table 60 | `only a single ${tva.e_FamilyName.elementize()} is permitted in ${elem.name.elementize()}` | [cg_check.mts:984](lib/cg_check.mts#L984) | |
+| `${errCode}-6` | error | A177r8 clause 6.10.14, table 60 | `${CreditsItemRole.quote()} is not valid for ${tva.a_role.attribute(tva.e_CreditsItem)}` | [cg_check.mts:1003](lib/cg_check.mts#L1003) | |
+| `${errCode}-6` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.6.1 | `Value of ${tva.e_HowRelated.elementize()} does not specify a Service List Logo` | [slr_check.mts:272](lib/slr_check.mts#L272) | |
+| `${errCode}-11` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH, _len) | [cg_check.mts:504](lib/cg_check.mts#L504) | |
+| `${errCode}-11` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute()}=${keywordType.quote()} not permitted for ${tva.e_Keyword.elementize()}` | [cg_check.mts:641](lib/cg_check.mts#L641) | |
+| `${errCode}-11` | error | A177r8 clause 6.10.15, table 61 | `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_MinimumAge.elementize()} can be speci | [cg_check.mts:801](lib/cg_check.mts#L801) | |
 | `${errCode}-11` | fatal |  | `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:330](lib/schema_checks.mts#L330) | |
 | `${errCode}-12` | error | A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2 | "This reporting type is not permitted in CMCDv1" | [CMCDv2.mts:494](lib/CMCDv2.mts#L494) | |
-| `${errCode}-12` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH, _len) | [cg_check.mts:515](lib/cg_check.mts#L515) | |
-| `${errCode}-12` | error | A177r8 clause 6.10.5 | `length of ${tva.e_Keyword.elementize()} is greater than ${dvbi.MAX_KEYWORD_LENGTH}` | [cg_check.mts:649](lib/cg_check.mts#L649) | |
-| `${errCode}-12` | error | A177r8 clause 6.10.15, table 61 | `value of ${tva.e_MinimumAge.elementize()} must be between 4 and 18 (to align with parental_rating_descriptor) | [cg_check.mts:816](lib/cg_check.mts#L816) | |
+| `${errCode}-12` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH, _len) | [cg_check.mts:516](lib/cg_check.mts#L516) | |
+| `${errCode}-12` | error | A177r8 clause 6.10.5 | `length of ${tva.e_Keyword.elementize()} is greater than ${dvbi.MAX_KEYWORD_LENGTH}` | [cg_check.mts:650](lib/cg_check.mts#L650) | |
+| `${errCode}-12` | error | A177r8 clause 6.10.15, table 61 | `value of ${tva.e_MinimumAge.elementize()} must be between 4 and 18 (to align with parental_rating_descriptor) | [cg_check.mts:817](lib/cg_check.mts#L817) | |
 | `${errCode}-12` | fatal |  | "XML document is empty", key: keys.k_MalformedXML | [schema_checks.mts:336](lib/schema_checks.mts#L336) | |
-| `${errCode}-13` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH, _len) | [cg_check.mts:527](lib/cg_check.mts#L527) | |
-| `${errCode}-13` | error | A177r8 clause 6.10.5 | `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYP | [cg_check.mts:1525](lib/cg_check.mts#L1525) | |
-| `${errCode}-14` | error | A177r8 clause 6.10.5 | `Less than ${minKeywords} ${tva.e_Keyword.elementize()} element${minKeywords > 1 ? "s" : ""} specified${ | [cg_check.mts:672](lib/cg_check.mts#L672) | |
-| `${errCode}-14` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} is not permitted for this ${BasicD | [cg_check.mts:1533](lib/cg_check.mts#L1533) | |
-| `${errCode}-16` | error | A177r8 clause 6.10.14, table 60 | `a maximum of ${dvbi.MAX_CREDITS_ITEMS} ${tva.e_CreditsItem.elementize()} elements are permitted in ${tva.e_Cr | [cg_check.mts:1108](lib/cg_check.mts#L1108) | |
-| `${errCode}-16` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} specified without ${tva.a_type.attribute()}=$ | [cg_check.mts:1555](lib/cg_check.mts#L1555) | |
-| `${errCode}-18` | error | A177r8 clause 6.10.5 | singleLengthLangError(synopsisLength, synopsisLang) | [cg_check.mts:575](lib/cg_check.mts#L575) | |
-| `${errCode}-19` | error | A177r8 clause 6.10.5 | requiredSynopsisError(tva.SYNOPSIS_SHORT_LABEL) | [cg_check.mts:589](lib/cg_check.mts#L589) | |
+| `${errCode}-13` | error | A177r8 clause 6.10.5 | synopsisLengthError(tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH, _len) | [cg_check.mts:528](lib/cg_check.mts#L528) | |
+| `${errCode}-13` | error | A177r8 clause 6.10.5 | `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYP | [cg_check.mts:1526](lib/cg_check.mts#L1526) | |
+| `${errCode}-14` | error | A177r8 clause 6.10.5 | `Less than ${minKeywords} ${tva.e_Keyword.elementize()} element${minKeywords > 1 ? "s" : ""} specified${ | [cg_check.mts:673](lib/cg_check.mts#L673) | |
+| `${errCode}-14` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} is not permitted for this ${BasicD | [cg_check.mts:1534](lib/cg_check.mts#L1534) | |
+| `${errCode}-16` | error | A177r8 clause 6.10.14, table 60 | `a maximum of ${dvbi.MAX_CREDITS_ITEMS} ${tva.e_CreditsItem.elementize()} elements are permitted in ${tva.e_Cr | [cg_check.mts:1109](lib/cg_check.mts#L1109) | |
+| `${errCode}-16` | error | A177r8 clause 6.10.5 | `${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} specified without ${tva.a_type.attribute()}=$ | [cg_check.mts:1556](lib/cg_check.mts#L1556) | |
+| `${errCode}-18` | error | A177r8 clause 6.10.5 | singleLengthLangError(synopsisLength, synopsisLang) | [cg_check.mts:576](lib/cg_check.mts#L576) | |
+| `${errCode}-19` | error | A177r8 clause 6.10.5 | requiredSynopsisError(tva.SYNOPSIS_SHORT_LABEL) | [cg_check.mts:590](lib/cg_check.mts#L590) | |
 | `${errCode}-21` | error | CTA-5004-B clause 2.2 | `the key ${CMCD_keys.timestamp.quote()} is required to be specified for ${reportingMode(reporting_mode)} repor | [CMCDv2.mts:274](lib/CMCDv2.mts#L274) | |
-| `${errCode}-21` | error | A177r8 clause 6.10.5 | requiredSynopsisError(tva.SYNOPSIS_LONG_LABEL) | [cg_check.mts:607](lib/cg_check.mts#L607) | |
-| `${errCode}-21` | error | A177r8 clause 6.10.15, table 61 | `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_ParentalRating.elementize()} can be s | [cg_check.mts:830](lib/cg_check.mts#L830) | |
-| `${errCode}-21` | error |  | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:941](lib/sl_check.mts#L941) | |
+| `${errCode}-21` | error | A177r8 clause 6.10.5 | requiredSynopsisError(tva.SYNOPSIS_LONG_LABEL) | [cg_check.mts:608](lib/cg_check.mts#L608) | |
+| `${errCode}-21` | error | A177r8 clause 6.10.15, table 61 | `only a single ${tva.e_ParentalGuidance.elementize()} containing ${tva.e_ParentalRating.elementize()} can be s | [cg_check.mts:831](lib/cg_check.mts#L831) | |
+| `${errCode}-21` | error |  | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:942](lib/sl_check.mts#L942) | |
 | `${errCode}-22` | error | CTA-5004-B clause 2.2 | `${reportingMode(reporting_mode)} mode report will include ${CMCD_keys.event.quote()} - it is not specified he | [CMCDv2.mts:283](lib/CMCDv2.mts#L283) | |
-| `${errCode}-22` | error | A177r8 clause 6.10.15, table 61 | `invalid rating term ${rating.quote()}` | [cg_check.mts:847](lib/cg_check.mts#L847) | |
+| `${errCode}-22` | error | A177r8 clause 6.10.15, table 61 | `invalid rating term ${rating.quote()}` | [cg_check.mts:848](lib/cg_check.mts#L848) | |
 | `${errCode}-23` | error | A177r8 clause 6.10.13, table 59 | `invalid ${tva.a_contentType.attribute(tva.e_MediaLocator)}=${MediaUri_contentType.quote()} specified for ${Re | [related_material_checks.mts:144](lib/related_material_checks.mts#L144) | |
 | `${errCode}-24` | error | A177r8 clause 6.10.13, table 59 | `conflicting media types in ${tva.e_StillPictureFormat.elementize()} and ${tva.e_MediaUri.elementize()} for ${ | [related_material_checks.mts:153](lib/related_material_checks.mts#L153) | |
-| `${errCode}-31` | error | A177r8 clause 6.10.14, table 60 | `length of ${tva.e_OrganizationName.elementize()} in ${tva.e_CreditsItem.elementize()} exceeds ${dvbi.MAX_ORGA | [cg_check.mts:1048](lib/cg_check.mts#L1048) | |
-| `${errCode}-31` | error |  | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:961](lib/sl_check.mts#L961) | |
-| `${errCode}-31` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL) | [sl_check.mts:1364](lib/sl_check.mts#L1364) | |
-| `${errCode}-31` | error | A177r8 clause 5.3.5, table 12 | `${dvbisld.e_ServiceListURI} elements without ${dvbisld.a_standardVersion.attribute()} must be listed before v | [slr_check.mts:335](lib/slr_check.mts#L335) | |
-| `${errCode}-32` | error | A177r8 clause 6.10.15, table 61 | `length of ${tva.e_ExplanatoryText.elementize()} cannot exceed ${dvbi.MAX_EXPLANATORY_TEXT_LENGTH} characters` | [cg_check.mts:894](lib/cg_check.mts#L894) | |
-| `${errCode}-32` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL) | [sl_check.mts:1371](lib/sl_check.mts#L1371) | |
-| `${errCode}-32` | error | A177r8 clause 5.3.5, table 12 | `values specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} should be in increasing | [slr_check.mts:351](lib/slr_check.mts#L351) | |
-| `${errCode}-33` | error | A177r8 clause 5.5.4, table 16 | "Service Banner is not permitted in a Service Instance" | [sl_check.mts:980](lib/sl_check.mts#L980) | |
-| `${errCode}-33` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL) | [sl_check.mts:1378](lib/sl_check.mts#L1378) | |
-| `${errCode}-33` | error | A177r8 clause 4.6.1.1, table 1c | `value specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} is not a valid specifica | [slr_check.mts:363](lib/slr_check.mts#L363) | |
-| `${errCode}-34` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL) | [sl_check.mts:1385](lib/sl_check.mts#L1385) | |
-| `${errCode}-34` | warning | A177r8 clause 5.3.5, table 12 | `${dvbisld.a_contentType.attribute()} should be ${XMLdocumentType.quote()} for A177r7 and above` | [slr_check.mts:391](lib/slr_check.mts#L391) | |
-| `${errCode}-35` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL) | [sl_check.mts:1392](lib/sl_check.mts#L1392) | |
-| `${errCode}-35` | error | A177r8 clause 5.3.5, table 12 | `${dvbisld.a_contentType.attribute()} must be ${dvbi.XML_APP.quote()} for A177r7 and above` | [slr_check.mts:404](lib/slr_check.mts#L404) | |
-| `${errCode}-50` | error | A177r8 clause 5.3.5, table 12 | InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()) | [slr_check.mts:449](lib/slr_check.mts#L449) | |
-| `${errCode}-51` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_PersonName, tva.e_CreditsItem) | [cg_check.mts:1062](lib/cg_check.mts#L1062) | |
-| `${errCode}-52` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_Character, tva.e_CreditsItem) | [cg_check.mts:1071](lib/cg_check.mts#L1071) | |
-| `${errCode}-53` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_OrganizationName, tva.e_CreditsItem) | [cg_check.mts:1080](lib/cg_check.mts#L1080) | |
-| `${errCode}-54` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_Character.elementize()} in ${tva.e_CreditsItem.elementize()} requires ${tva.e_PersonName.elementize() | [cg_check.mts:1089](lib/cg_check.mts#L1089) | |
-| `${errCode}-55` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_OrganizationName.elementize()} can only be present when ${tva.e_PersonName.elementize()} and ${tva.e_ | [cg_check.mts:1098](lib/cg_check.mts#L1098) | |
+| `${errCode}-31` | error | A177r8 clause 6.10.14, table 60 | `length of ${tva.e_OrganizationName.elementize()} in ${tva.e_CreditsItem.elementize()} exceeds ${dvbi.MAX_ORGA | [cg_check.mts:1049](lib/cg_check.mts#L1049) | |
+| `${errCode}-31` | error |  | `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}` | [sl_check.mts:962](lib/sl_check.mts#L962) | |
+| `${errCode}-31` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL) | [sl_check.mts:1366](lib/sl_check.mts#L1366) | |
+| `${errCode}-31` | error | A177r8 clause 5.3.5, table 12 | `${dvbisld.e_ServiceListURI} elements without ${dvbisld.a_standardVersion.attribute()} must be listed before v | [slr_check.mts:336](lib/slr_check.mts#L336) | |
+| `${errCode}-32` | error | A177r8 clause 6.10.15, table 61 | `length of ${tva.e_ExplanatoryText.elementize()} cannot exceed ${dvbi.MAX_EXPLANATORY_TEXT_LENGTH} characters` | [cg_check.mts:895](lib/cg_check.mts#L895) | |
+| `${errCode}-32` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL) | [sl_check.mts:1373](lib/sl_check.mts#L1373) | |
+| `${errCode}-32` | error | A177r8 clause 5.3.5, table 12 | `values specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} should be in increasing | [slr_check.mts:352](lib/slr_check.mts#L352) | |
+| `${errCode}-33` | error | A177r8 clause 5.5.4, table 16 | "Service Banner is not permitted in a Service Instance" | [sl_check.mts:981](lib/sl_check.mts#L981) | |
+| `${errCode}-33` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL) | [sl_check.mts:1380](lib/sl_check.mts#L1380) | |
+| `${errCode}-33` | error | A177r8 clause 4.6.1.1, table 1c | `value specified for ${dvbisld.a_standardVersion.attribute(dvbisld.e_ServiceListURI)} is not a valid specifica | [slr_check.mts:364](lib/slr_check.mts#L364) | |
+| `${errCode}-34` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL) | [sl_check.mts:1387](lib/sl_check.mts#L1387) | |
+| `${errCode}-34` | warning | A177r8 clause 5.3.5, table 12 | `${dvbisld.a_contentType.attribute()} should be ${XMLdocumentType.quote()} for A177r7 and above` | [slr_check.mts:392](lib/slr_check.mts#L392) | |
+| `${errCode}-35` | error |  | requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL) | [sl_check.mts:1394](lib/sl_check.mts#L1394) | |
+| `${errCode}-35` | error | A177r8 clause 5.3.5, table 12 | `${dvbisld.a_contentType.attribute()} must be ${dvbi.XML_APP.quote()} for A177r7 and above` | [slr_check.mts:405](lib/slr_check.mts#L405) | |
+| `${errCode}-50` | error | A177r8 clause 5.3.5, table 12 | InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()) | [slr_check.mts:451](lib/slr_check.mts#L451) | |
+| `${errCode}-51` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_PersonName, tva.e_CreditsItem) | [cg_check.mts:1063](lib/cg_check.mts#L1063) | |
+| `${errCode}-52` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_Character, tva.e_CreditsItem) | [cg_check.mts:1072](lib/cg_check.mts#L1072) | |
+| `${errCode}-53` | error | A177r8 clause 6.10.14, table 60 | singleElementError(tva.e_OrganizationName, tva.e_CreditsItem) | [cg_check.mts:1081](lib/cg_check.mts#L1081) | |
+| `${errCode}-54` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_Character.elementize()} in ${tva.e_CreditsItem.elementize()} requires ${tva.e_PersonName.elementize() | [cg_check.mts:1090](lib/cg_check.mts#L1090) | |
+| `${errCode}-55` | error | A177r8 clause 6.10.14, table 60 | `${tva.e_OrganizationName.elementize()} can only be present when ${tva.e_PersonName.elementize()} and ${tva.e_ | [cg_check.mts:1099](lib/cg_check.mts#L1099) | |
 | `${errCode}-59` | error | A177r8 clause 4.5.2.3 | `${tva.e_AppInformation.elementize()} must be provided for application defined subtitles` | [accessibility_attributes_checks.mts:428](lib/accessibility_attributes_checks.mts#L428) | |
 | `${errCode}a` | error | CTA-5004 clause 2<br>CTA-5004-B clause 2.1 | `only request header and query parameter methods are permitted for request based reporting` | [CMCDv2.mts:345](lib/CMCDv2.mts#L345) | |
-| `${errCode}a` | error | A177r8 annex K.2.1 | "The <service_url> specified is not a valid HTTP URL" | [sl_check.mts:287](lib/sl_check.mts#L287) | |
+| `${errCode}a` | error | A177r8 annex K.2.1 | "The <service_url> specified is not a valid HTTP URL" | [sl_check.mts:288](lib/sl_check.mts#L288) | |
 | `${errCode}b` | warning | A177r8 clause 5.5.30, table 37h | `${dvbi.a_eventURL.attribute(dvbi.e_Report)} is not used in request reporting mode` | [CMCDv2.mts:357](lib/CMCDv2.mts#L357) | |
 | `${errCode}c` | warning | A177r8 clause 5.5.30, table 37h | `${dvbi.a_batchSize.attribute(dvbi.e_Report)} is not applicable in request reporting mode` | [CMCDv2.mts:368](lib/CMCDv2.mts#L368) | |
 | `${errCode}d` | warning | A177r8 clause 5.5.30, table 37h | `${dvbi.a_eventTypes.attribute(dvbi.e_Report)} is not applicable in request reporting mode` | [CMCDv2.mts:379](lib/CMCDv2.mts#L379) | |
 | `${errCode}e` | error | CTA-5004-B clause 2.2 | `only the body reporting method is permitted for evenet based reporting` | [CMCDv2.mts:393](lib/CMCDv2.mts#L393) | |
 | `${errCode}e` | warning | A177r8 clause 7.5.2 | `digest not calculated/compared for "result.groups.algorithm"` | [digest_validation.mts:86](lib/digest_validation.mts#L86) | |
-| `${errCode}e` | error | A177r8 clause 5.2.4.1 | `${dvbisld.a_xmlAitApplicationType.attribute()} must contain the MIME type of the signalled application` | [slr_check.mts:123](lib/slr_check.mts#L123) | |
+| `${errCode}e` | error | A177r8 clause 5.2.4.1 | `${dvbisld.a_xmlAitApplicationType.attribute()} must contain the MIME type of the signalled application` | [slr_check.mts:124](lib/slr_check.mts#L124) | |
 | `${errCode}f` | error | A177r8 clause 5.5.30, table 37h | `${dvbi.a_eventURL.attribute()} must be specified for event reporting mode` | [CMCDv2.mts:406](lib/CMCDv2.mts#L406) | |
-| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4170](lib/cg_check.mts#L4170) | |
-| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4187](lib/cg_check.mts#L4187) | |
-| `${prefix}049` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `${tva.e_PublishedStartTime.elementize()} is not expressed in UTC format (${pstElem.content})` | [cg_check.mts:4357](lib/cg_check.mts#L4357) | |
-| `${prefix}051` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `${tva.e_ActualStartTime.elementize()} is not expressed in UTC format (${astElem.content})` | [cg_check.mts:4370](lib/cg_check.mts#L4370) | |
+| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4171](lib/cg_check.mts#L4171) | |
+| `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4188](lib/cg_check.mts#L4188) | |
+| `${prefix}049` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `${tva.e_PublishedStartTime.elementize()} is not expressed in UTC format (${pstElem.content})` | [cg_check.mts:4358](lib/cg_check.mts#L4358) | |
+| `${prefix}051` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `${tva.e_ActualStartTime.elementize()} is not expressed in UTC format (${astElem.content})` | [cg_check.mts:4371](lib/cg_check.mts#L4371) | |
 
 ## Market findings
 
