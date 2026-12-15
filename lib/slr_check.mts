@@ -24,6 +24,7 @@ import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, r
 import { checkConnection } from "./tls_checks.mts"
 import { dvbhb } from "./DVB-HB_definitions.mts"
 import { checkHBServiceListEntryPoints } from "./dvbhb_checks.mts"
+import { offeringValues } from "./offering_checks.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
 import document_logger from "./logger.mts"
@@ -423,7 +424,8 @@ export default class ServiceListRegistryCheck {
 					// with the image variant of the validation (issue #153)
 					const slURL = withImageVariant(URI.content.trim())
 					const sl_errs = nestedTraversal(errs, slURL, "SL", "Nested Service List")
-					if (sl_errs) this.#service_list_validator.validateServiceList(URI, slURL, sl_errs)
+					// with the values of the offering it is compared with (issue #233)
+					if (sl_errs) this.#service_list_validator.validateServiceList(URI, slURL, sl_errs, offeringValues(Offering, ListURI))
 				}
 			}
 		})
