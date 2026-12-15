@@ -29,6 +29,7 @@ const PaginationPrefix: string = `${FVC_CSmetadata}:HowRelatedCS:2015-12:paginat
 
 const DVB_SOURCE_PREFIX: string = `${DVB_metadata}:source`
 const LINKED_APLICATION_CS: string = `${DVB_CSmetadata}:LinkedApplicationCS:2019`
+const SERVICE_TYPE_CS: string = `${DVB_CSmetadata}:ServiceTypeCS:2019`
 
 const DVB_HowRelatedCS: string = `${DVB_CSmetadata}:HowRelatedCS`,
 	DVB_RELATED_CS_v1: string = `${DVB_HowRelatedCS}:2019`,
@@ -184,6 +185,12 @@ export const dvbi = new (class {
 	APP_IN_CONTROL: string = `${LINKED_APLICATION_CS}:1.2`
 	APP_OUTSIDE_AVAILABILITY: string = `${LINKED_APLICATION_CS}:2`
 	APP_SERVICE_PROVIDER: string = `${LINKED_APLICATION_CS}:3`
+
+	// A177r8 clause D.4 (ServiceTypeCS): the types of service that have at least one service instance (table 15, note 3)
+	SERVICE_TYPE_LINEAR: string = `${SERVICE_TYPE_CS}:linear`
+	SERVICE_TYPE_LINEAR_RADIO: string = `${SERVICE_TYPE_CS}:linear-radio`
+	SERVICE_TYPE_ONDEMAND: string = `${SERVICE_TYPE_CS}:ondemand`
+	SERVICE_TYPE_ONDEMAND_RADIO: string = `${SERVICE_TYPE_CS}:ondemand-radio`
 
 	// A177r7
 	APP_IN_SERIES: string = `${LINKED_APLICATION_CS}:1.3`
