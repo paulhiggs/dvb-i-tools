@@ -45,7 +45,8 @@ const CaptionCodingFormatCS: string = `${TVA_CSmetadata}:CaptionCodingFormatCS:2
 	AudioPurposeCS: string = `${TVA_CSmetadata}:AudioPurposeCS:2007`,
 	MediaAvailabilityCS: string = `${FVC_CSmetadata}:MediaAvailabilityCS:2014-07`,
 	ForwardEPGAvailabilityCS: string = `${FVC_CSmetadata}:FEPGAvailabilityCS:2014-10`,
-	RestartAvailabilityCS: string = `${FVC_CSmetadata}:RestartAvailabilityCS:2018`
+	RestartAvailabilityCS: string = `${FVC_CSmetadata}:RestartAvailabilityCS:2018`,
+	MoreEpisodesAvailabilityCS: string = `${FVC_CSmetadata}:MoreEpisodesAvailabilityCS:2019-06`
 
 export const XMLdocumentType: string = "application/xml"
 
@@ -156,6 +157,10 @@ export const dvbi = new (class {
 	RESTART_AVAILABLE: string = `${RestartAvailabilityCS}:restart_available`
 	RESTART_CHECK: string = `${RestartAvailabilityCS}:restart_check`
 	RESTART_PENDING: string = `${RestartAvailabilityCS}:restart_pending`
+
+	// A177 6.11.13 - More Episodes available genre
+	ONDEMAND_AVAILABLE: string = `${MoreEpisodesAvailabilityCS}:ondemand_available`
+	ONDEMAND_UNAVAILABLE: string = `${MoreEpisodesAvailabilityCS}:ondemand_unavailable`
 
 	// A177 7.3.1
 	BANNER_OUTSIDE_AVAILABILITY_v1: string = `${DVB_RELATED_CS_v1}:${OUTSIDE_AVAILABILITY_TERM}`

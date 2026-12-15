@@ -2566,7 +2566,27 @@ export default class ServiceListCheck {
 				})
 
 			const Genre_value = ServiceGenre.attrAnyNsValueOr(dvbi.a_href)
-			if (Genre_value && !this.#allowedGenres.has(Genre_value))
+			if (Genre_value == dvbi.ONDEMAND_AVAILABLE || Genre_value == dvbi.ONDEMAND_UNAVAILABLE) {
+				// the More Episodes available genre (A177r8 clause 6.11.13, table 77), profiled from Freeview Play. Since A177r3,
+				// DVB-I signals the on demand playback of previously aired programmes with Service@replayAvailable (DVB Bug 2962)
+				if (SL_SchemaVersion(service.documentNamespace()) >= slVersions.r3) {
+					const replayAvailable = ["true", "1"].includes(service.attrAnyNsValueOr(dvbi.a_replayAvailable, "false")!.trim())
+					const available = Genre_value == dvbi.ONDEMAND_AVAILABLE
+					errs.addError({
+						type: available == replayAvailable ? INFORMATION : WARNING,
+						code: "SL163",
+						message:
+							available == replayAvailable
+								? `${dvbi.e_ServiceGenre.elementize()} ${Genre_value.quote()} of service ${thisServiceId.quote()} is also signalled by ${dvbi.a_replayAvailable.attribute(service.name)}`
+								: `${dvbi.e_ServiceGenre.elementize()} ${Genre_value.quote()} of service ${thisServiceId.quote()} does not agree with ${dvbi.a_replayAvailable.attribute(service.name)}${service.attrAnyNs(dvbi.a_replayAvailable) ? "" : " (false when it is not given)"}`,
+						fragment: ServiceGenre,
+						key: available == replayAvailable ? "more episodes genre" : "more episodes genre disagrees",
+						clause: "A177r8 clause 5.5.2, table 15 and clause 6.11.13, table 77",
+						description:
+							"A ServiceGenre may indicate whether more on-demand episodes are available, from the MoreEpisodesAvailabilityCS of Freeview Play. DVB-I signals that the service provides on demand playback of one or more previously aired programs with @replayAvailable, which is false when it is not given.",
+					})
+				}
+			} else if (Genre_value && !this.#allowedGenres.has(Genre_value))
 				errs.addError({
 					code: "SL162",
 					message: `service ${thisServiceId.quote()} has an invalid ${dvbi.a_href.attribute(dvbi.e_ServiceGenre)} value ${Genre_value.quote()} (must be content genre)`,
