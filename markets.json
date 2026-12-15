@@ -199,6 +199,24 @@
 				"page": 78,
 				"description": "For the time being, DVB-I applies only in conjunction with terrestrial delivery. A DVB-I profile for satellite is left for further study (clause 7.4.1.2)."
 			},
+			"SL264": {
+				"reference": "book",
+				"clause": "clause 7.2.2.3.4: Logical Channel Descriptor, Table 17",
+				"page": 67,
+				"description": "An LCN@channelNumber is a logical_channel_number of 1 to 999: 0 is a service not suitable for selection by the user, and 1000 to 1023 are not usable."
+			},
+			"SL266": {
+				"reference": "book",
+				"clause": "clause 7.2.2.3.4: Logical Channel Descriptor, Table 17",
+				"page": 67,
+				"description": "An LCNRange@start is a logical_channel_number of 1 to 999: 0 is a service not suitable for selection by the user, and 1000 to 1023 are not usable."
+			},
+			"SL267": {
+				"reference": "book",
+				"clause": "clause 7.2.2.3.4: Logical Channel Descriptor, Table 17",
+				"page": 67,
+				"description": "An LCNRange@end is a logical_channel_number of 1 to 999: 0 is a service not suitable for selection by the user, and 1000 to 1023 are not usable."
+			},
 			"IMG024": {
 				"reference": "book",
 				"clause": "clause 7.3: Linear IP services",

@@ -54,7 +54,7 @@ import {
 import CheckAccessibilityAttributes from "./accessibility_attributes_checks.mts"
 import { DASH_IF_Content_Protection_List, UUID_type, CA_SYSTEM_ID_REGISTRY, KnownDRMScheme, KnownCASystemID } from "./identifiers.mts"
 import { CheckDelivery } from "./slr_check.mts"
-import { LoadMarkets } from "./markets.mts"
+import { LoadMarkets, MARKET_DEFAULTS } from "./markets.mts"
 import {
 	checkLCNRangeRequired,
 	checkDirectTuning,
@@ -66,6 +66,7 @@ import {
 	checkServiceLogoRequired,
 	checkServiceRequirements,
 	checkTerrestrialBroadcastOnly,
+	marketRule,
 	marketSummary,
 	newestPermitted,
 	refusedRevision,
@@ -2596,11 +2597,13 @@ export default class ServiceListCheck {
 
 		// a linear or on-demand service has at least one service instance (A177r8 clause 5.5.2, table 15, note 3, from DVB Bug
 		// 3244, issue #235). A service without ServiceType contains linear television. The rule is in A177r8: a service of an
-		// earlier revision without a service instance is a warning
+		// earlier revision without a service instance is a warning. A market that requires a service instance in every service
+		// reports MKT012 instead, an error for every service type and revision
 		const serviceType = ServiceType?.attrAnyNsValueOr(dvbi.a_href)?.trim() ?? dvbi.SERVICE_TYPE_LINEAR
 		if (
 			[dvbi.SERVICE_TYPE_LINEAR, dvbi.SERVICE_TYPE_LINEAR_RADIO, dvbi.SERVICE_TYPE_ONDEMAND, dvbi.SERVICE_TYPE_ONDEMAND_RADIO].includes(serviceType) &&
-			!service.hasChild(dvbi.e_ServiceInstance)
+			!service.hasChild(dvbi.e_ServiceInstance) &&
+			!marketRule("serviceInstanceRequired")
 		)
 			errs.addError({
 				...(SL_SchemaVersion(service.documentNamespace()) >= slVersions.r8 ? {} : { type: WARNING }),
@@ -3651,13 +3654,15 @@ export default class ServiceListCheck {
 
 				// the range of channel numbers: A177's (1..9999), or the market's (issue #119)
 				const { min: MIN_LCN, max: MAX_LCN } = currentMarket(SL_SchemaVersion(LCNTable.documentNamespace())).parameters.lcn
+				// a range of the market's own has the description and reference of the market's findings (#242), else those of A177
+				const marketRange = MIN_LCN != MARKET_DEFAULTS.parameters.lcn.min || MAX_LCN != MARKET_DEFAULTS.parameters.lcn.max
 				const OutOfRangeChannelNumber = (code: string, frag: XmlElement, chanNum: number): ReportedErrorType => ({
 					code: code,
-					message: `Channel number must be in the range ${MIN_LCN}..${MAX_LCN}, found ${chanNum}`,
+					message: `Channel number must be in the range ${MIN_LCN}..${MAX_LCN}${marketRange ? ` of the market ${currentRequest().market}` : ""}, found ${chanNum}`,
 					key: "invalid value",
 					fragment: frag,
 					clause: "A177r8 clause 5.5.10, table 23",
-					description: `${dvbi.a_channelNumber.attribute()} has the same semantics as logical_channel_number in ciplus_service_descriptor`,
+					...(marketRange ? {} : { description: `${dvbi.a_channelNumber.attribute()} has the same semantics as logical_channel_number in ciplus_service_descriptor` }),
 				})
 
 				// <LCNTable><LCN>
