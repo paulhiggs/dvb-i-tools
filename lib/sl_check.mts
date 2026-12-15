@@ -115,6 +115,7 @@ import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlI
 import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
 import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
+import { checkUrlStandardVersion } from "./standard_version.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
 
 /**
@@ -3208,6 +3209,8 @@ export default class ServiceListCheck {
 		checkImageVariantRevision(SL_SchemaVersion(ns), SL.root, errs)
 		// the Content-Type of the response it came in, when it has one (issue #172)
 		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs)
+		// the DVB-I standard version in the URL it was requested with, when it is known (issue #232)
+		checkUrlStandardVersion(options.documentUrl, SL.root, SL_SchemaVersion(ns), errs)
 		const documentInfo = new FoundDocumentItems(true) // collection of things we learn when parsing the service list
 
 		if (!this.#doSchemaVerification(SL as XmlDocument, errs, "SL005", request.report_schema_version)) {
