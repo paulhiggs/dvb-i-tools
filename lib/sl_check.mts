@@ -54,7 +54,7 @@ import {
 import CheckAccessibilityAttributes from "./accessibility_attributes_checks.mts"
 import { DASH_IF_Content_Protection_List, UUID_type, CA_SYSTEM_ID_REGISTRY, KnownDRMScheme, KnownCASystemID } from "./identifiers.mts"
 import { CheckDelivery } from "./slr_check.mts"
-import { LoadMarkets } from "./markets.mts"
+import { LoadMarkets, MARKET_DEFAULTS } from "./markets.mts"
 import {
 	checkLCNRangeRequired,
 	checkDirectTuning,
@@ -66,6 +66,7 @@ import {
 	checkServiceLogoRequired,
 	checkServiceRequirements,
 	checkTerrestrialBroadcastOnly,
+	marketRule,
 	marketSummary,
 	newestPermitted,
 	refusedRevision,
@@ -190,11 +191,12 @@ const synopsisToShortError = (ElementName: string, label: string, length: number
 const singleLengthLangError = (ElementName: string, length: string, lang: string): string =>
 	`only a single ${ElementName.elementize()} is permitted per length (${length}) and language (${lang})`
 
-const requiredSynopsisError = (ElementName: string, length: string): string =>
-	`a ${ElementName.elementize()} element with ${tva.a_length.attribute()}=${length.quote()} is required`
-
 // HDR DMI terms are in the 2.3 series
 const isHDRDMISystem = (CSterm: string): boolean => CSterm.substring(CSterm.lastIndexOf(":") + 1).startsWith("2.3.")
+
+// a content finished image (HowRelatedCS term 1000.2) was added in A177r1: the HowRelatedCS of A177r0 does not have it
+const CONTENT_FINISHED_R0_CLAUSE = "A177r0 clause 7.3.1"
+const CONTENT_FINISHED_R0_DESCRIPTION = "The HowRelatedCS of A177r0 defines the terms 1000.1, 1001.1, 1001.2 and 1002.1. The content finished image (1000.2) was added in A177r1."
 
 const ZuluIfNeeded = (dt: string): string => (dt.endsWith("Z") || dt.lastIndexOf("+") > 12 || dt.lastIndexOf("-") > 12 ? dt : `${dt}Z`)
 
@@ -784,6 +786,8 @@ export default class ServiceListCheck {
 					message: `URL ${MediaUri.content.quote()} contains non-ASCII characters in ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
+					clause: "IETF RFC 3986 section 2",
+					description: "A URI is made of a limited set of ASCII characters: any other character is percent-encoded.",
 				})
 			if (!isHTTPURL(MediaUri.content))
 				errs.addError({
@@ -791,6 +795,7 @@ export default class ServiceListCheck {
 					message: `invalid URL ${MediaUri.content.quote()} specified for ${MediaUri.name.elementize()}`,
 					fragment: MediaUri,
 					key: "invalid resource URL",
+					clause: "A177r8 clause 5.2.3.1, table 7",
 				})
 			if (AppType == dvbi.APP_SERVICE_PROVIDER && MediaUri_contentType && MediaUri_contentType != dvbi.XML_AIT_CONTENT_TYPE)
 				errs.addError({
@@ -949,8 +954,10 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
+							clause: CONTENT_FINISHED_R0_CLAUSE,
+							description: CONTENT_FINISHED_R0_DESCRIPTION,
 						})
-					if (validOutScheduleHours(HowRelated) || validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated) || validServiceBanner(HowRelated)) {
+					else if (validOutScheduleHours(HowRelated) || validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated) || validServiceBanner(HowRelated)) {
 						rc = HowRelated_href
 						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-22`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined)
 					} else if (this.#validServiceApplication(HowRelated, SL_SchemaVersion(documentNamespace))) {
@@ -969,6 +976,8 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
+							clause: CONTENT_FINISHED_R0_CLAUSE,
+							description: CONTENT_FINISHED_R0_DESCRIPTION,
 						})
 					else if (validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated)) {
 						rc = HowRelated_href
@@ -1204,29 +1213,15 @@ export default class ServiceListCheck {
 	 *
 	 * @param {XmlElement} Element            the element whose children should be checked
 	 * @param {string}     ElementName        the name of the child element to be checked
-	 * @param {string[]}      requiredLengths    @length attributes that are required to be present
-	 * @param {string[]}      optionalLengths    @length attributes that can optionally be present
+	 * @param {string[]}   permittedLengths   @length attributes that can be present
 	 * @param {string}     parentLanguage	    the xml:lang of the parent element
 	 * @param {ErrorList}  errs               errors found in validaton
 	 * @param {string}     errCode            error code prefix to be used in reports
 	 */
-	/*private*/ #ValidateSynopsisType(
-		Element: XmlElement,
-		ElementName: string,
-		requiredLengths: string[],
-		optionalLengths: string[],
-		parentLanguage: string,
-		errs: ErrorList,
-		errCode: string
-	) {
+	/*private*/ #ValidateSynopsisType(Element: XmlElement, ElementName: string, permittedLengths: string[], parentLanguage: string, errs: ErrorList, errCode: string) {
 		// the descriptions of a Service or a TestService, which has the same type (issue #235)
 		if (!parameterCheck("ValidateSynopsisType", Element, [dvbi.e_Service, dvbi.e_TestService], errs, `${errCode}-a`)) return
 
-		let hasBrief = false,
-			hasShort = false,
-			hasMedium = false,
-			hasLong = false,
-			hasExtended = false
 		const briefLangs = new Set<string>(),
 			shortLangs = new Set<string>(),
 			mediumLangs = new Set<string>(),
@@ -1239,7 +1234,7 @@ export default class ServiceListCheck {
 
 			if (synopsisLength) {
 				const cleanSynopsisLength = unEntity(ste.content).length // replace ENTITY strings with a generic character
-				if (requiredLengths.includes(synopsisLength) || optionalLengths.includes(synopsisLength)) {
+				if (permittedLengths.includes(synopsisLength)) {
 					switch (synopsisLength) {
 						case tva.SYNOPSIS_BRIEF_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_BRIEF_LENGTH)
@@ -1251,7 +1246,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasBrief = true
 							break
 						case tva.SYNOPSIS_SHORT_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_SHORT_LENGTH)
@@ -1263,7 +1257,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasShort = true
 							break
 						case tva.SYNOPSIS_MEDIUM_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_MEDIUM_LENGTH)
@@ -1276,7 +1269,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasMedium = true
 							break
 						case tva.SYNOPSIS_LONG_LABEL:
 							if (cleanSynopsisLength > tva.SYNOPSIS_LONG_LENGTH)
@@ -1288,7 +1280,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasLong = true
 							break
 						case tva.SYNOPSIS_EXTENDED_LABEL:
 							if (cleanSynopsisLength < tva.SYNOPSIS_EXTENDED_MIN_LENGTH)
@@ -1300,7 +1291,6 @@ export default class ServiceListCheck {
 									fragment: ste,
 									key: ERROR_KEY,
 								})
-							hasExtended = true
 							break
 					}
 				} else
@@ -1309,6 +1299,8 @@ export default class ServiceListCheck {
 						message: `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted in ${ElementName.elementize()}`,
 						fragment: ste,
 						key: ERROR_KEY,
+						clause: "ETSI TS 102 822-3-1 clause 6.3.4",
+						description: "TV-Anytime: a synopsis is brief, short, medium, long or extended.",
 					})
 			}
 
@@ -1371,42 +1363,6 @@ export default class ServiceListCheck {
 						break
 				}
 		})
-
-		if (requiredLengths.includes(tva.SYNOPSIS_BRIEF_LABEL) && !hasBrief)
-			errs.addError({
-				code: `${errCode}-31`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_BRIEF_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_SHORT_LABEL) && !hasShort)
-			errs.addError({
-				code: `${errCode}-32`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_SHORT_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_MEDIUM_LABEL) && !hasMedium)
-			errs.addError({
-				code: `${errCode}-33`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
-			errs.addError({
-				code: `${errCode}-34`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_LONG_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
-		if (requiredLengths.includes(tva.SYNOPSIS_EXTENDED_LABEL) && !hasExtended)
-			errs.addError({
-				code: `${errCode}-35`,
-				message: requiredSynopsisError(ElementName, tva.SYNOPSIS_EXTENDED_LABEL),
-				fragment: Element,
-				key: ERROR_KEY,
-			})
 	}
 
 	/**
@@ -1589,15 +1545,32 @@ export default class ServiceListCheck {
 
 		// from A177r8, several are allowed for different MediaUri@contentType and @deviceType (clause 5.2.3.1, #132)
 		if (SL_SchemaVersion(documentNamespace) >= slVersions.r8) this.#checkLinkedApplications(ServiceInstance, `service instance of ${thisServiceId.quote()}`, errs)
-		else if (controlApps.length > 1)
-			controlApps.forEach((app) => {
-				errs.addError({
-					code: "SI021",
-					message: "only a single service control application can be signalled in a service instance",
-					fragment: app,
-					key: "multi apps",
-				})
+		else {
+			// before A177r8, at most one for each MediaUri@contentType (A177r1 and A177r2 clause 5.2.3, #132)
+			const byContentType = new Map<string, XmlElement[]>()
+			controlApps.forEach((app) =>
+				app.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) =>
+					MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
+						const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
+						if (contentType) byContentType.set(contentType, [...(byContentType.get(contentType) ?? []), app])
+					})
+				)
+			)
+			byContentType.forEach((apps, contentType) => {
+				if (apps.length > 1)
+					apps.forEach((app) =>
+						errs.addError({
+							code: "SI021",
+							message: `only a single service control application can be signalled in a service instance for ${tva.a_contentType.attribute(tva.e_MediaUri)} ${contentType.quote()}`,
+							fragment: app,
+							key: "multi apps",
+							clause: "A177r2 clause 5.2.3",
+							description:
+								"For a particular MediaURI@contentType, there shall be at most one RelatedMaterial element referencing an application with a HowRelated@href attribute set to urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.1 or urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.2.",
+						})
+					)
 			})
+		}
 
 		// <ServiceInstance><ContentProtection>
 		ServiceInstance.forEachNamedChildElement(dvbi.e_ContentProtection, (ContentProtection) => {
@@ -2491,12 +2464,15 @@ export default class ServiceListCheck {
 		if (uID) {
 			thisServiceId = uID.content
 			if (!validServiceIdentifier(thisServiceId))
+				// a tag: URI is suitable, but any registered URI scheme that ensures global uniqueness may be used (A177r8 clause 5.2.2)
 				errs.addError({
+					type: WARNING,
 					code: "SL110",
-					message: `${thisServiceId.quote()} is not a valid service identifier`,
+					message: `the service identifier ${thisServiceId.quote()} is not a tag: URI`,
 					fragment: uID,
 					key: keys.k_InvalidTag,
-					description: "service identifier should be a tag: URI according to IETF RFC 4151",
+					description:
+						'Service identifiers shall use a registered URI scheme that allows independent allocation and ensures global uniqueness. Suitable URI schemes include the "tag" URI scheme as defined in IETF RFC 4151.',
 					clause: "A177r8 clause 5.2.2",
 				})
 			if (DuplicatedValue(documentInfo.knownServices, thisServiceId))
@@ -2624,11 +2600,13 @@ export default class ServiceListCheck {
 
 		// a linear or on-demand service has at least one service instance (A177r8 clause 5.5.2, table 15, note 3, from DVB Bug
 		// 3244, issue #235). A service without ServiceType contains linear television. The rule is in A177r8: a service of an
-		// earlier revision without a service instance is a warning
+		// earlier revision without a service instance is a warning. A market that requires a service instance in every service
+		// reports MKT012 instead, an error for every service type and revision
 		const serviceType = ServiceType?.attrAnyNsValueOr(dvbi.a_href)?.trim() ?? dvbi.SERVICE_TYPE_LINEAR
 		if (
 			[dvbi.SERVICE_TYPE_LINEAR, dvbi.SERVICE_TYPE_LINEAR_RADIO, dvbi.SERVICE_TYPE_ONDEMAND, dvbi.SERVICE_TYPE_ONDEMAND_RADIO].includes(serviceType) &&
-			!service.hasChild(dvbi.e_ServiceInstance)
+			!service.hasChild(dvbi.e_ServiceInstance) &&
+			!marketRule("serviceInstanceRequired")
 		)
 			errs.addError({
 				...(SL_SchemaVersion(service.documentNamespace()) >= slVersions.r8 ? {} : { type: WARNING }),
@@ -2645,7 +2623,6 @@ export default class ServiceListCheck {
 		this.#ValidateSynopsisType(
 			service,
 			dvbi.e_ServiceDescription,
-			[],
 			[tva.SYNOPSIS_BRIEF_LABEL, tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_EXTENDED_LABEL],
 			"***",
 			errs,
@@ -3680,13 +3657,15 @@ export default class ServiceListCheck {
 
 				// the range of channel numbers: A177's (1..9999), or the market's (issue #119)
 				const { min: MIN_LCN, max: MAX_LCN } = currentMarket(SL_SchemaVersion(LCNTable.documentNamespace())).parameters.lcn
+				// a range of the market's own has the description and reference of the market's findings (#242), else those of A177
+				const marketRange = MIN_LCN != MARKET_DEFAULTS.parameters.lcn.min || MAX_LCN != MARKET_DEFAULTS.parameters.lcn.max
 				const OutOfRangeChannelNumber = (code: string, frag: XmlElement, chanNum: number): ReportedErrorType => ({
 					code: code,
-					message: `Channel number must be in the range ${MIN_LCN}..${MAX_LCN}, found ${chanNum}`,
+					message: `Channel number must be in the range ${MIN_LCN}..${MAX_LCN}${marketRange ? ` of the market ${currentRequest().market}` : ""}, found ${chanNum}`,
 					key: "invalid value",
 					fragment: frag,
 					clause: "A177r8 clause 5.5.10, table 23",
-					description: `${dvbi.a_channelNumber.attribute()} has the same semantics as logical_channel_number in ciplus_service_descriptor`,
+					...(marketRange ? {} : { description: `${dvbi.a_channelNumber.attribute()} has the same semantics as logical_channel_number in ciplus_service_descriptor` }),
 				})
 
 				// <LCNTable><LCN>

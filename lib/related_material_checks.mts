@@ -97,6 +97,7 @@ function validateImageRelatedMaterial(
 			message: `${tva.a_href.attribute(tva.e_HowRelated)}=${hrHref.quote()} is not valid for this use`,
 			fragment: HowRelated,
 			key: keys.k_InvalidHRef,
+			clause: "A177r8 clause 6.10.13, table 59",
 		})
 		return
 	}
@@ -106,7 +107,7 @@ function validateImageRelatedMaterial(
 		StillPictureFormat: XmlElement | undefined = undefined
 	if (Format) {
 		checkTopElementsAndCardinality(Format, [{ name: tva.e_StillPictureFormat }], tvaEC.Format, false, errs, `${errCode}-11`)
-		errs.errorDescription({ code: `${errCode}-11`, description: "Only the StillPictureFormat sub-element is permitted.", clause: "A177 Table 59" })
+		errs.errorDescription({ code: `${errCode}-11`, description: "Only the StillPictureFormat sub-element is permitted.", clause: "A177r8 clause 6.10.13, table 59" })
 		;(Format as XmlElement).forEachNamedChildElement(tva.e_StillPictureFormat, (StillPicture) => {
 			StillPictureFormat = StillPicture
 			checkAttributes(StillPicture, [tva.a_horizontalSize, tva.a_verticalSize, tva.a_href], [], tvaEA.StillPictureFormat, errs, `${errCode}-12`)

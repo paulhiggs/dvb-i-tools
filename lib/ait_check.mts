@@ -38,7 +38,7 @@ import { checkInControlAit, latestPermittedRevision, marketSummary } from "./mar
 import { LoadMarkets } from "./markets.mts"
 import type { ValidationOptions } from "./safe_fetch.mts"
 import { nestedTraversal, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
-import { checkSignedLocation, retrieveResource } from "./resource_checks.mts"
+import { checkSignedLocation, retrieveResource, SECURE_SIGNATURE_CLAUSE, SECURE_SIGNATURE_DESCRIPTION, SIGNATURE_POLICY_CLAUSE } from "./resource_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
@@ -63,6 +63,9 @@ export type AIT_Reference = {
 const NAMED_APPLICATIONS = [dvbi.APP_SERVICE_PROVIDER, dvbi.APP_LIST_INSTALLATION, dvbi.APP_WITHDRAW_AGREEMENT, dvbi.APP_RENEW_AGREEMENT]
 
 const AIT_KEY = "XML AIT"
+// the XML AIT schema is that of ETSI TS 102 809, whose current namespace A177r8 uses in its example (clause 5.2.14)
+const AIT_SCHEMA_CLAUSE = "ETSI TS 102 809 clause 5.4, and A177r8 clause 5.2.14"
+const AIT_SCHEMA_DESCRIPTION = 'The XML AIT is defined by ETSI TS 102 809. A177r8 uses its current schema, "urn:dvb:mhp:2026".'
 
 type AITSchemaVersion = {
 	namespace: string
@@ -290,6 +293,7 @@ export default class XmlAitCheck {
 				message: `${policyId.quote()} is not defined in the service list that refers to this XML AIT`,
 				fragment: location,
 				key: keys.k_SignaturePolicies,
+				clause: SIGNATURE_POLICY_CLAUSE,
 			})
 		// the policy of the referring service list, when it defines it: the response of each launch location is checked against
 		// it (A177r8 clause 7.6.2.1: a signature policy applied to a URL validates the signature in the HTTP response headers)
@@ -306,6 +310,8 @@ export default class XmlAitCheck {
 					message: `signature validation is only applicable to secure (https) connections, but the launch location is ${launch.href.quote()}`,
 					fragment: location,
 					key: keys.k_SignaturePolicies,
+					clause: SECURE_SIGNATURE_CLAUSE,
+					description: SECURE_SIGNATURE_DESCRIPTION,
 				})
 			if (policy) checkSignedLocation(launch.href, location, policy, errs)
 		})
@@ -323,6 +329,8 @@ export default class XmlAitCheck {
 				message: `the XML AIT uses the old schema ${version.namespace.quote()}${current ? `, which is replaced by ${current.namespace.quote()}` : ""}`,
 				line: root.line,
 				key: "schema version",
+				clause: AIT_SCHEMA_CLAUSE,
+				description: AIT_SCHEMA_DESCRIPTION,
 			})
 		if (version.status & StandardStatus.DRAFT)
 			errs.addError({
@@ -331,6 +339,8 @@ export default class XmlAitCheck {
 				message: `the XML AIT schema ${version.namespace.quote()} is in draft state`,
 				line: root.line,
 				key: "schema version",
+				clause: AIT_SCHEMA_CLAUSE,
+				description: AIT_SCHEMA_DESCRIPTION,
 			})
 	}
 

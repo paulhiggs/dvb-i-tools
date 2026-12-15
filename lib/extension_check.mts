@@ -73,6 +73,9 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 				key: "unknown extension",
 				fragment: extn,
 				message: `extension ${extn_extensionName.quote()} is not known to this tool`,
+				clause: "A177r8 clause 5.2.9.2, and clause 5.5.23, table 37",
+				description:
+					"Third parties define extensions by deriving from ExtensionBaseType, identified by @extensionName. The contents of an extension that this tool does not know are not checked.",
 			})
 	}
 }

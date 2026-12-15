@@ -141,6 +141,15 @@ export function retrieveResource(
  * @param {string}     errCode              error code prefix for reporting
  * @returns {SignaturePolicy | undefined} the policy the element refers to, if it is defined
  */
+// the signature policies that a @verificationPolicy can refer to are those of the service list or registry response, which
+// also apply to the documents and data it refers to (A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14)
+export const SIGNATURE_POLICY_CLAUSE = "A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14"
+// A177 does not say that a signed resource is retrieved with HTTPS, but SubjectConstraint names the hosts that may provide
+// it, which only the certificate of a secure connection identifies
+export const SECURE_SIGNATURE_CLAUSE = "A177r8 clause 7.6.2.3, table 77d"
+export const SECURE_SIGNATURE_DESCRIPTION =
+	"the <SubjectConstraint> of a signature policy names the hosts that may provide the document or data, which is only known from the certificate of a secure (https) connection"
+
 export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: FoundDocumentItems, errs: ErrorList, errCode: string): SignaturePolicy | undefined {
 	if (!element) {
 		errs.addError({ type: APPLICATION, code: "VSP000", message: "ValidateAnySignaturePolicy() called with element==null" })
@@ -171,6 +180,7 @@ export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: Fo
 			message: `${policyId.quote()} is not defined in ${inherited ? "the service list that refers to this document" : "this document"}`,
 			fragment: element,
 			key: keys.k_SignaturePolicies,
+			clause: SIGNATURE_POLICY_CLAUSE,
 		})
 
 	if (!isHTTSPURL(element.content.trim()))
@@ -180,6 +190,8 @@ export function ValidateAnySignaturePolicy(element: XmlElement, documentInfo: Fo
 			message: "Signature validation is only applicable to secure (https) connections",
 			fragment: element,
 			key: keys.k_SignaturePolicies,
+			clause: SECURE_SIGNATURE_CLAUSE,
+			description: SECURE_SIGNATURE_DESCRIPTION,
 		})
 	return policy
 }

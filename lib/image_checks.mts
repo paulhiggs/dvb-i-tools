@@ -182,6 +182,7 @@ export function checkImagePixels(
 			fragment: MediaUri,
 			key: IMAGE_KEY,
 			description: "The image data, not only its header, shall be a readable image.",
+			clause: RESPONSE_CLAUSE,
 		})
 		return
 	}
@@ -239,6 +240,8 @@ export function reportImage(
 			message: `${where} is served with Content-Type ${original.contentType.quote()}, but ${tva.a_contentType.attribute(tva.e_MediaUri)} is ${contentType.quote()}`,
 			fragment: MediaUri,
 			key: IMAGE_KEY,
+			clause: RESPONSE_CLAUSE,
+			description: "The format of the image shall be the one specified in MediaUri@contentType.",
 		})
 	const readable = checkImageProperties(original.image!, contentType, where, MediaUri, errs, kind)
 	if (original.pixels) checkImagePixels(original.pixels, where, MediaUri, errs)

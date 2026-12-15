@@ -367,6 +367,8 @@ const knownSites = new Set(statics.map((s) => s.site))
 for (const r of raised.values()) {
 	// raised from a place that the scan does not have, such as a helper that builds the finding
 	if ([...r.sites].some((s) => knownSites.has(s))) continue
+	// a finding made up by a test (testsuite/test-app.ts), which the validator does not report
+	if (![...r.sites].some((s) => s.startsWith("lib/"))) continue
 	findings.push({
 		codes: [r.code],
 		type: r.type,
@@ -399,7 +401,16 @@ function codesCell(codes: Iterable<string>, limit = 12) {
 	const shown = c.slice(0, limit).map(codeEsc).join(", ")
 	return c.length > limit ? `${shown} and ${c.length - limit} more` : shown
 }
-const refCell = (f: Finding) => (f.refs.length ? f.refs.map(esc).join("<br>") : f.expr ? `set at run time: \`${esc(f.expr)}\`` : "")
+type MarketReference = { id?: string; title?: string; url?: string }
+type Market = { id: string; name?: string; references?: MarketReference[]; findings?: Record<string, { reference?: string; clause?: string; page?: number | string }> }
+const markets: Market[] = JSON.parse(readFileSync(join(REPO, "markets.json"), "utf8"))
+const refLink = (r: MarketReference) => (r.url ? `[${r.title ?? ""}](${r.url})` : (r.title ?? ""))
+// the markets whose findings describe a code, with a clause of their own profile (#242)
+const marketsOf = new Map<string, string[]>()
+for (const mk of markets) for (const code of Object.keys(mk.findings ?? {})) marketsOf.set(code, [...(marketsOf.get(code) ?? []), mk.id])
+const marketCited = (f: Finding) => f.codes.every((c) => marketsOf.has(c))
+const marketCell = (f: Finding) => `the profile of ${[...new Set(f.codes.flatMap((c) => marketsOf.get(c)!))].sort().join(" and ")} ([Market findings](#market-findings))`
+const refCell = (f: Finding) => (f.refs.length ? f.refs.map(esc).join("<br>") : f.expr ? `set at run time: \`${esc(f.expr)}\`` : marketCited(f) ? marketCell(f) : "")
 const findingCodes = (f: Finding) => (f.raised ? codesCell(f.codes, 8) : codeEsc(f.codes[0]))
 const fkey = (a: Finding, b: Finding) => byNatural(a.codes[0].replace("${", "~"), b.codes[0].replace("${", "~"))
 const shortMsg = (f: Finding) => esc(f.msg.replace(/\s+/g, " ").slice(0, 110))
@@ -444,13 +455,15 @@ w()
 w(
 	"- A requirement can be checked without being cited. XSD validation and the element tables (`dvbiEC`, `dvbiEA`, `tvaEC`, `tvaEA`) check the structure that the schema and the field tables give, and their findings cite no clause. The **Schema** column marks the clauses that define a schema type or a fields table."
 )
-w("- A finding of a market cites the market's own profile (`markets.json`), not A177. These findings are listed in [Market findings](#market-findings).")
+w(
+	"- A finding of a market cites the market's own profile (`markets.json`), not A177. These findings are listed in [Market findings](#market-findings), and a code that the findings of a market describe is not listed as citing no specification."
+)
 w("- The shall and should counts are of the words in the clause's own text, its tables and notes included, and not of its subclauses.")
 w()
 
 const requirement = (c: Clause) => (c.shall || c.should) && !c.void
 const docFindings = findings.filter((f) => DOC_TYPES.has(f.type))
-const noRef = docFindings.filter((f) => !f.refs.length && !f.expr)
+const noRef = docFindings.filter((f) => !f.refs.length && !f.expr && !marketCited(f))
 const notRaised = docFindings.filter((f) => !f.raised)
 w("## Summary")
 w()
@@ -563,10 +576,6 @@ w("|---|---|---|---|---|---|")
 for (const f of [...notRaised].sort(fkey)) w(`| ${codeEsc(f.codes[0])} | ${f.type} | ${refCell(f)} | ${shortMsg(f)} | ${link(f.site)} | |`)
 w()
 
-type MarketReference = { id?: string; title?: string; url?: string }
-type Market = { id: string; name?: string; references?: MarketReference[]; findings?: Record<string, { reference?: string; clause?: string; page?: number | string }> }
-const markets: Market[] = JSON.parse(readFileSync(join(REPO, "markets.json"), "utf8"))
-const refLink = (r: MarketReference) => (r.url ? `[${r.title ?? ""}](${r.url})` : (r.title ?? ""))
 w("## Market findings")
 w()
 w(

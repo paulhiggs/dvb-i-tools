@@ -465,26 +465,21 @@ export default function CheckAccessibilityAttributes(AccessibilityAttributes: Xm
 				if (child.hasChild(tva.e_Coding)) {
 					if (!checkCS(child, tva.e_Coding, cs.VideoCodecCS, "required", errs, errCode, 73))
 						errs.errorDescription({ code: `${errCode}-73`, description: `value for ${tva.e_Coding.elementize()} is not taken from the VideoCodecCS` })
-					const AVparent = AccessibilityAttributes.parent
-					const Signing_closed = child.getAnyNs(tva.e_Closed)
-					const ClosedSigning = Signing_closed ? Signing_closed.content : "false"
-					if (AVparent && (AVparent as XmlElement).hasChild(tva.e_VideoAttributes) && ClosedSigning == "false") {
-						// Bugzilla 3387: warn if differnet coding values specified for video and burned in signer
-						const Signer_format = child.getAnyNs(tva.e_Coding)?.attrAnyNsValueOr(tva.a_href)
-						const Video_format = (AVparent as XmlElement).getAnyNs(tva.e_VideoAttributes)?.getAnyNs(tva.e_Coding)?.attrAnyNsValueOr(tva.a_href)
-						if (Signer_format && Video_format && Signer_format != Video_format) {
-							const frags = [child.getAnyNs(tva.e_Coding)]
-							const vidAttributes = (AVparent as XmlElement).getAnyNs(tva.e_VideoAttributes)
-							if (vidAttributes && vidAttributes.getAnyNs(tva.e_Coding)) frags.push(vidAttributes.getAnyNs(tva.e_Coding))
-							errs.addError({
-								type: WARNING,
-								code: `${errCode}-74`,
-								key: keys.k_Accessibility,
-								message: `For open signing, same video format shoud be used for ${tva.e_VideoAttributes.elementize()} and ${tva.e_SigningAttributes.elementize()}`,
-								fragments: frags as XmlElement[],
-							})
-						}
-					}
+					// Bugzilla 3387: the Coding of open (burned in) signing is that of the video, so it should be omitted from A177r8,
+					// which only requires it for closed signing. Before A177r8, Coding is set for all signing
+					// <Closed> is false when it is absent
+					const closed = ["true", "1"].includes(child.getAnyNs(tva.e_Closed)?.content.trim() ?? "false")
+					if (tvaRevision >= cgVersions.r3 && !closed)
+						errs.addError({
+							type: WARNING,
+							code: `${errCode}-74`,
+							key: keys.k_Accessibility,
+							message: `${tva.e_Coding.elementize()} should be omitted from ${tva.e_SigningAttributes.elementize()} for open (burned in) signing`,
+							fragment: child.getAnyNs(tva.e_Coding) ?? child,
+							clause: "A177r8 clause 4.5.2.2 (DVB Bugzilla 3387)",
+							description:
+								"When a track with closed signing is provided, the SigningAttributes.Coding element shall be set to the used video coding method. For open (burned in) signing, the Coding element should be omitted.",
+						})
 				}
 				checkSignLanguage(child, tva.e_SignLanguage, cs.KnownLanguages, errs, errCode, 75)
 				break

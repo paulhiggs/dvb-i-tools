@@ -495,6 +495,10 @@ export default class ContentGuideCheck {
 					key: keys.k_InvalidTag,
 					message: `${tva.a_serviceIDRef.attribute(elem.name)} ${svcID.quote()} is not a TAG URI`,
 					line: elem.line,
+					// the service identifier that it refers to is a TAG URI, as the service list checks (SL110)
+					clause: "A177r8 clause 5.2.2",
+					description:
+						"@serviceIDRef refers to the Service.UniqueIdentifier or Service.ContentGuideServiceRef of a service, whose identifier should be a tag: URI according to IETF RFC 4151.",
 				})
 			return svcID
 		}
@@ -3929,13 +3933,6 @@ export default class ContentGuideCheck {
 							fragment: node,
 						})
 					break
-				/*
-				case dvbi.HTML5_APP:
-				case dvbi.XHTML_APP:
-					if (!isHTTPURL(node.content))
-						errs.addError({code:`${errCode}-3`, message:`${node.name.elementize()}=${node.content.quote()} is not a valid URL`, key:"invalid URL", fragment:node});		
-					break;
-				*/
 			}
 		} else
 			errs.addError({
