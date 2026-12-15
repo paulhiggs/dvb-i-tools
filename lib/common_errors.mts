@@ -51,9 +51,11 @@ export const keys = new (class {
  * @param {XmlElement}  parentElement   The element which should contain the missingElement
  * @param {string}      schemaLocation  The location in the schema of the element
  * @param {string}      errCode         The error number to show in the log
+ * @param {string}      clause          The specification clause that requires the element
  */
-export const NoChildElement = (missingElement: string, parentElement: XmlElement, schemaLocation: string | undefined, errCode: string): ReportedErrorType => ({
+export const NoChildElement = (missingElement: string, parentElement: XmlElement, schemaLocation: string | undefined, errCode: string, clause: string): ReportedErrorType => ({
 	code: errCode,
+	clause,
 	message: `${missingElement} element not specified for ${parentElement.name.elementize()}${schemaLocation ? ` in ${schemaLocation}` : ""}`,
 	line: parentElement.line,
 	key: keys.k_MissingElement,
@@ -66,24 +68,28 @@ export const NoChildElement = (missingElement: string, parentElement: XmlElement
  * @param {XmlElement} element   The element containing the @href attribute
  * @param {string}     loc       The location of the element
  * @param {string}     errCode   The error number to show in the log
+ * @param {string}     clause    The specification clause that gives the permitted values
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const cg_InvalidHrefValue = (value: string, element: XmlElement, loc: string, errCode: string): ReportedErrorType => ({
+export const cg_InvalidHrefValue = (value: string, element: XmlElement, loc: string, errCode: string, clause: string): ReportedErrorType => ({
 	code: errCode,
+	clause,
 	message: `invalid ${tva.a_href.attribute()}=${value.quote()} specified for ${element.name.elementize()} in ${loc}`,
 	line: element.line,
 	key: keys.k_InvalidHRef,
 })
 
-export const sl_InvalidHrefValue = (value: string, element: XmlElement, src: string, loc: string, errCode: string): ReportedErrorType => ({
+export const sl_InvalidHrefValue = (value: string, element: XmlElement, src: string, loc: string, errCode: string, clause: string): ReportedErrorType => ({
 	code: errCode,
+	clause,
 	fragment: element,
 	message: `invalid ${dvbi.a_href.attribute()}=${value.quote()} specified for ${src} in ${loc}`,
 	key: keys.k_InvalidHRef,
 })
 
-export const InvalidURL = (value: string, element: XmlElement, src: string, errCode: string): ReportedErrorType => ({
+export const InvalidURL = (value: string, element: XmlElement, src: string, errCode: string, clause: string): ReportedErrorType => ({
 	code: errCode,
+	clause,
 	fragment: element,
 	message: `invalid URL ${value.quote()} value specified for ${src}`,
 	key: keys.k_InvalidURL,
@@ -95,11 +101,13 @@ export const InvalidURL = (value: string, element: XmlElement, src: string, errC
  * @param {XmlElement} what  the element that is deprecated
  * @param {string} since     the specification revision when the element was deprecated
  * @param {string} errCode   the error code for the error
+ * @param {string} clause    the specification clause that deprecates it
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const DeprecatedElement = (what: XmlElement, since: string, errCode: string): ReportedErrorType => ({
+export const DeprecatedElement = (what: XmlElement, since: string, errCode: string, clause: string): ReportedErrorType => ({
 	type: WARNING,
 	code: errCode,
+	clause,
 	fragment: what,
 	message: `Element ${what.name.elementize()} in ${what.parent?.name.elementize()} is deprecated since ${since}`,
 	key: keys.k_DeprecatedElement,
@@ -111,11 +119,13 @@ export const DeprecatedElement = (what: XmlElement, since: string, errCode: stri
  * @param {XmlAttribute} what  the attribute that is deprecated
  * @param {string} since       the specification revision when the attribute was deprecated
  * @param {string} errCode     the error code for the error
+ * @param {string} clause      the specification clause that deprecates it
  * @returns {ReportedErrorType} an error object to be passed to the logging function
  */
-export const DeprecatedAttribute = (what: XmlAttribute, since: string, errCode: string): ReportedErrorType => ({
+export const DeprecatedAttribute = (what: XmlAttribute, since: string, errCode: string, clause: string): ReportedErrorType => ({
 	type: WARNING,
 	code: errCode,
+	clause,
 	fragment: what.parent as XmlElement,
 	message: `Attribute ${what.name.attribute(what.parent?.name)} is deprecated since ${since}`,
 	key: keys.k_DeprecatedAttribute,

@@ -52,7 +52,8 @@ import type { StatsType } from "./globals.mts"
 export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision, ApplicationTypeCS: ClassificationScheme, errs: ErrorList, errCode: string) {
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBTDelivery, (DVBTDelivery) => {
 		const originalNetworkID = DVBTDelivery.attr(dvbisld.a_originalNetworkID)
-		if (originalNetworkID && SchemaVersion >= slVersions.r6) errs.addError(DeprecatedAttribute(originalNetworkID, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`))
+		if (originalNetworkID && SchemaVersion >= slVersions.r6)
+			errs.addError(DeprecatedAttribute(originalNetworkID, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}a`, "A177r8 clause 5.3.6.5, table 12e"))
 
 		// A177r8 clause 5.3.6.5: the original networks are signalled in <OriginalNetworkID> elements, in place of the deprecated
 		// @originalNetworkID (issue #229). The schemas of earlier revisions do not have the element
@@ -86,7 +87,7 @@ export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision,
 
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBSDelivery, (DVBSDelivery) => {
 		if (DVBSDelivery.attr(dvbisld.a_originalNetworkID) && SchemaVersion >= slVersions.r6)
-			errs.addError(DeprecatedAttribute(DVBSDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}b`))
+			errs.addError(DeprecatedAttribute(DVBSDelivery.attr(dvbisld.a_originalNetworkID)!, SLR_SchemaSpecVersion(slVersions.r6), `${errCode}b`, "A177r8 clause 5.3.6.7, table 12g"))
 	})
 
 	const ApplicationDelivery = Delivery.getAnyNs(dvbisld.e_ApplicationDelivery)
@@ -416,7 +417,7 @@ export default class ServiceListRegistryCheck {
 			// check <ServiceListURI><URI>
 			const URI = ListURI.getAnyNs(dvbisld.e_URI)
 			if (URI) {
-				if (!isHTTPURL(URI.content)) errs.addError(InvalidURL(URI.content, URI, dvbisld.e_URI.elementize(), `${errCode}-36`))
+				if (!isHTTPURL(URI.content)) errs.addError(InvalidURL(URI.content, URI, dvbisld.e_URI.elementize(), `${errCode}-36`, "A177r8 clause 5.3.7, table 12j"))
 				checkDocumentUrlLength(URI.content.trim(), URI, `the ${dvbisld.e_URI.elementize()} of ${dvbisld.e_ServiceListURI.elementize()}`, errs)
 				const policy = ValidateAnySignaturePolicy(URI, documentInfo, errs, `${errCode}-37`)
 				// the service list's server is checked against the policy even when the service list is not traversed into

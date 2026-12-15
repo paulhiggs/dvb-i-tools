@@ -1162,7 +1162,7 @@ export default class ContentGuideCheck {
 			countPaginationLast: XmlElement[] = []
 		BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
 			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
-			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, Location, "VP001"))
+			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, Location, "VP001", "A177r8 clause 6.9, table 40"))
 			else {
 				checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, "VP002")
 				const HowRelated_href = HowRelated.attrAnyNsValueOr(tva.a_href)
@@ -1288,7 +1288,7 @@ export default class ContentGuideCheck {
 		})
 
 		if (HowRelated == undefined) {
-			errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, Location, "TA001"))
+			errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, Location, "TA001", "A177r8 clause 6.10.5.6, table 46"))
 			return
 		}
 
@@ -1334,9 +1334,9 @@ export default class ContentGuideCheck {
 							})
 							if (contentType == dvbi.XML_AIT_CONTENT_TYPE) this.#validateReferencedAit(AuxiliaryURI, AIT_ROLE_TEMPLATE, errs)
 						})
-						if (!hasAuxiliaryURI) errs.addError(NoChildElement(tva.e_AuxiliaryURI.elementize(), locator, Location, "TA031"))
+						if (!hasAuxiliaryURI) errs.addError(NoChildElement(tva.e_AuxiliaryURI.elementize(), locator, Location, "TA031", "A177r8 clause 6.10.5.6, table 46"))
 					})
-				else errs.addError(NoChildElement(tva.e_MediaLocator.elementize(), RelatedMaterial, Location, "TA041"))
+				else errs.addError(NoChildElement(tva.e_MediaLocator.elementize(), RelatedMaterial, Location, "TA041", "A177r8 clause 6.10.5.6, table 46"))
 			}
 		}
 	}
@@ -1356,7 +1356,7 @@ export default class ContentGuideCheck {
 
 		BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
 			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
-			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, undefined, "MB009"))
+			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, undefined, "MB009", "A177r8 clause 6.10.5.6, table 46"))
 			else {
 				checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, "MB010")
 				const hrHref = HowRelated.attrAnyNsValueOr(tva.a_href)
@@ -1379,7 +1379,7 @@ export default class ContentGuideCheck {
 						ValidatePromotionalStillImage(RelatedMaterial, "Box Set List", new FoundDocumentItems(false), errs, "MB012")
 						break
 					default:
-						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set List`, "MB011"))
+						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set List`, "MB011", "A177r8 clause 6.10.5.6, table 46"))
 				}
 			}
 		})
@@ -1425,7 +1425,7 @@ export default class ContentGuideCheck {
 
 		BasicDescription.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
 			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
-			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, undefined, "MC009"))
+			if (!HowRelated) errs.addError(NoChildElement(tva.e_HowRelated.elementize(), RelatedMaterial, undefined, "MC009", "A177r8 clause 6.10.5.6, table 46a"))
 			else {
 				checkAttributes(HowRelated, [tva.a_href], [], tvaEA.HowRelated, errs, "MC010")
 				const hrHref = HowRelated.attrAnyNsValueOr(tva.a_href)
@@ -1454,7 +1454,7 @@ export default class ContentGuideCheck {
 						ValidatePromotionalStillImage(RelatedMaterial, "Box Set Contents", new FoundDocumentItems(false), errs, "MC012")
 						break
 					default:
-						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set Contents`, "MC011"))
+						errs.addError(cg_InvalidHrefValue(hrHref, HowRelated, `${tva.e_RelatedMaterial.elementize()} in Box Set Contents`, "MC011", "A177r8 clause 6.10.5.6, table 46a"))
 				}
 			}
 		})
@@ -1622,7 +1622,16 @@ export default class ContentGuideCheck {
 		const isParentGroup = categoryGroup ? parentElement.line == categoryGroup.line : null
 		const BasicDescription = parentElement.getAnyNs(tva.e_BasicDescription)
 		if (!BasicDescription) {
-			errs.addError(NoChildElement(tva.e_BasicDescription.elementize(), parentElement, undefined, "BD001"))
+			// BasicDescription is mandatory in a ProgramInformation (table 41) and in the GroupInformation of each request (tables 63 to 65)
+			const clause =
+				parentElement.name == tva.e_ProgramInformation
+					? "A177r8 clause 6.10.4, table 41"
+					: requestType == CG_REQUEST_SCHEDULE_NOWNEXT
+						? "A177r8 clause 6.10.17.3, table 64"
+						: requestType == CG_REQUEST_MORE_EPISODES
+							? "A177r8 clause 6.10.17.4, table 65"
+							: "A177r8 clause 6.10.17.2, table 63"
+			errs.addError(NoChildElement(tva.e_BasicDescription.elementize(), parentElement, undefined, "BD001", clause))
 			return
 		}
 
@@ -3840,7 +3849,14 @@ export default class ContentGuideCheck {
 						description:
 							"For future events, the DVB-I client shall not display the option to restart to the user, but the client should cache the information, ready for when the event becomes current.",
 					}
-				: { code, message: `restart ${element.elementize()} is only permitted for the current ("now") program`, fragment }
+				: {
+						code,
+						message: `restart ${element.elementize()} is only permitted for the current ("now") program`,
+						fragment,
+						clause: "A177r8 clause 6.5.5.3",
+						description:
+							"Restart is offered for a current on-air event. For past events, the DVB-I client shall ignore the restart availability and shall not display the option to restart to the user.",
+					}
 		if (!restartPermitted && restartGenre) errs.addError(restartFinding("ID061", tva.e_Genre, restartGenre))
 		if (!restartPermitted && restartRelatedMaterial) errs.addError(restartFinding("ID062", tva.e_RelatedMaterial, restartRelatedMaterial))
 

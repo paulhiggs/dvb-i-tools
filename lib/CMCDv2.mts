@@ -401,7 +401,7 @@ function ValidateReportType(Report: XmlElement, CMCDversion: number, errs: Error
 			// eslint-disable-next-line no-case-declarations
 			const Report_eventURL = Report.attrAnyNsValueOr(dvbi.a_eventURL)
 			if (Report_eventURL) {
-				if (!isHTTPURL(Report_eventURL)) errs.addError(InvalidURL(Report_eventURL, Report, dvbi.a_eventURL.attribute(), `${errCode}-2b`))
+				if (!isHTTPURL(Report_eventURL)) errs.addError(InvalidURL(Report_eventURL, Report, dvbi.a_eventURL.attribute(), `${errCode}-2b`, "A177r8 clause 5.5.30, table 37h"))
 			} else
 				errs.addError({
 					code: `${errCode}f`,

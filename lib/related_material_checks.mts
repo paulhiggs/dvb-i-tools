@@ -120,7 +120,15 @@ function validateImageRelatedMaterial(
 						isPNG = true
 						break
 					default:
-						errs.addError(cg_InvalidHrefValue(childHref, StillPicture, `${RelatedMaterial.name}.${tva.e_Format}.${tva.e_StillPictureFormat}`, `${errCode}-13`))
+						errs.addError(
+							cg_InvalidHrefValue(
+								childHref,
+								StillPicture,
+								`${RelatedMaterial.name}.${tva.e_Format}.${tva.e_StillPictureFormat}`,
+								`${errCode}-13`,
+								"A177r8 clause 6.10.13, table 59"
+							)
+						)
 				}
 		})
 	}
@@ -261,7 +269,8 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 
 			checkReferencedResource(MediaUri, documentInfo, errs, { digest: `${errCode}-6`, policy: `${errCode}-7` }, { contentType: MediaURI_contentType, kind })
 
-			if (!isHTTPURL(MediaUri.content) && !isInlineImage(MediaUri.content)) errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`))
+			if (!isHTTPURL(MediaUri.content) && !isInlineImage(MediaUri.content))
+				errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`, "A177r8 clause 5.2.6"))
 		})
 	})
 

@@ -147,9 +147,11 @@ const localizedSubscriptionPackage = (pkg: XmlElement, lang?: string): string =>
  * @param {string} loc         The location of the element
  * @param {string} errCode     The error code to be reported
  * @param {XmlElement} element The element using an undefined region if
+ * @param {string} clause      The specification clause of the TargetRegion
  */
-const UnspecifiedTargetRegion = (region: string, loc: string, errCode: string, element: XmlElement): ReportedErrorType => ({
+const UnspecifiedTargetRegion = (region: string, loc: string, errCode: string, element: XmlElement, clause: string): ReportedErrorType => ({
 	code: errCode,
+	clause,
 	message: `${loc} has an unspecified ${dvbi.e_TargetRegion.elementize()} ${region.quote()}`,
 	key: "target region",
 	fragment: element,
@@ -165,6 +167,8 @@ const UnspecifiedTargetRegion = (region: string, loc: string, errCode: string, e
  */
 const NoDeliveryParams = (source: string, serviceId: string, element: XmlElement, errCode: string): ReportedErrorType => ({
 	code: errCode,
+	clause: "A177r8 clause 5.5.4, table 17",
+	description: "The delivery parameters required for each SourceType of a service instance.",
 	message: `${source} delivery parameters not specified for service instance in service ${serviceId.quote()}`,
 	fragment: element,
 	key: "no delivery params",
@@ -933,7 +937,7 @@ export default class ServiceListCheck {
 						rc = HowRelated_href
 						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-11`))
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-11`, "A177r8 clause 5.5.1, table 14"))
 						errs.errorDescription(RMErrorDescription(`${errCode}-11`, dvbi.e_ServiceList, 14))
 					}
 					break
@@ -953,7 +957,7 @@ export default class ServiceListCheck {
 						rc = HowRelated_href
 						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-24`))
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-24`, "A177r8 clause 5.5.2, table 15"))
 						errs.errorDescription(RMErrorDescription(`${errCode}-24`, dvbi.e_Service, 15))
 					}
 					break
@@ -991,7 +995,7 @@ export default class ServiceListCheck {
 						rc = HowRelated_href
 						MediaLocators.forEach((locator) => this.#checkSignalledApplication(locator, Location, rc, documentInfo, errs))
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-34`))
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-34`, "A177r8 clause 5.5.4, table 16"))
 						errs.errorDescription(RMErrorDescription(`${errCode}-34`, dvbi.e_ServiceInstance, 16))
 					}
 					break
@@ -1001,7 +1005,7 @@ export default class ServiceListCheck {
 						rc = HowRelated_href
 						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-41`, "contentGuideSourceLogo")
 					} else {
-						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-42`))
+						errs.addError(sl_InvalidHrefValue(HowRelated_href, HowRelated, tva.e_RelatedMaterial.elementize(), Location, `${errCode}-42`, "A177r8 clause 5.5.7, table 20"))
 						errs.errorDescription(RMErrorDescription(`${errCode}-42`, dvbi.e_ContentGuideSource, 20))
 					}
 					break
@@ -1111,7 +1115,8 @@ export default class ServiceListCheck {
 			if (!ep) return
 			const epURL = ep.getAnyNs(dvbi.e_URI)
 			if (epURL) {
-				if (!MustEndWithSlash && !isHTTPURL(epURL.content)) errs.addError(InvalidURL(epURL.content, ep, elementName.elementize(), `${errCode}-${suffix}a`))
+				if (!MustEndWithSlash && !isHTTPURL(epURL.content))
+					errs.addError(InvalidURL(epURL.content, ep, elementName.elementize(), `${errCode}-${suffix}a`, "A177r8 clause 5.5.7, table 20"))
 
 				if (MustEndWithSlash && !isHTTPPathURL(epURL.content))
 					errs.addError({
@@ -1810,7 +1815,8 @@ export default class ServiceListCheck {
 			})
 			// Check @href of ContentAttributes/AudioConformancePoints
 			ContentAttributes.forEachNamedChildElement(dvbi.e_AudioConformancePoint, (conf) => {
-				if (SL_SchemaVersion(documentNamespace) > slVersions.r4) errs.addError(DeprecatedElement(conf, SL_SchemaSpecVersion(slVersions.r4), "SI062"))
+				if (SL_SchemaVersion(documentNamespace) > slVersions.r4)
+					errs.addError(DeprecatedElement(conf, SL_SchemaSpecVersion(slVersions.r4), "SI062", "A177r8 clause 5.5.5, table 18"))
 				const conf_href = conf.attrAnyNsValueOr(dvbi.a_href)
 				if (conf_href && !this.#allowedAudioConformancePoints.isLeaf(conf_href))
 					errs.addError({
@@ -2138,7 +2144,8 @@ export default class ServiceListCheck {
 							break
 					}
 			}
-			if (v1Params && SL_SchemaVersion(documentNamespace) >= slVersions.r1) errs.addError(DeprecatedElement(SourceType, SL_SchemaSpecVersion(slVersions.r1), "SI160"))
+			if (v1Params && SL_SchemaVersion(documentNamespace) >= slVersions.r1)
+				errs.addError(DeprecatedElement(SourceType, SL_SchemaSpecVersion(slVersions.r1), "SI160", "A177r8 clause 5.5.4, table 16"))
 		} else {
 			if (SL_SchemaVersion(documentNamespace) == slVersions.r0)
 				errs.addError({
@@ -2264,7 +2271,8 @@ export default class ServiceListCheck {
 						description:
 							"TargetCountry is the country where the broadcast service is delivered. Its use is deprecated, as receivers depend on the ONID to determine the provenance of a terrestrial broadcast signal.",
 					})
-				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183"))
+				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6)
+					errs.addError(DeprecatedElement(DVBTtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI183", "A177r8 clause 5.5.18.1, table 27"))
 			}
 			checkOriginalNetworkId(DVBTDeliveryParameters, errs)
 		}
@@ -2284,7 +2292,8 @@ export default class ServiceListCheck {
 						description:
 							"TargetCountry is the country identifier where the broadcast service is delivered. Its use is deprecated, as receivers depend on the Network ID to determine the provenance of a cable broadcast signal.",
 					})
-				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6) errs.addError(DeprecatedElement(DVBCtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI192"))
+				if (SL_SchemaVersion(documentNamespace) >= slVersions.r6)
+					errs.addError(DeprecatedElement(DVBCtargetCountry, SL_SchemaSpecVersion(slVersions.r6), "SI192", "A177r8 clause 5.5.18.3, table 29"))
 			}
 			if (SL_SchemaVersion(documentNamespace) >= slVersions.r7) {
 				// prior to A177r7 only a single value for <DVBCDeliveryParameters><NetworkID> was specified
@@ -2395,7 +2404,7 @@ export default class ServiceListCheck {
 		const RTSPDeliveryParameters = ServiceInstance.getAnyNs(dvbi.e_RTSPDeliveryParameters)
 		if (RTSPDeliveryParameters) {
 			const RTSPURL = RTSPDeliveryParameters.getAnyNs(dvbi.e_RTSPURL)
-			if (RTSPURL && !isRTSPURL(RTSPURL.content)) errs.addError(InvalidURL(RTSPURL.content, RTSPURL, dvbi.e_RTSPURL.elementize(), "SI223"))
+			if (RTSPURL && !isRTSPURL(RTSPURL.content)) errs.addError(InvalidURL(RTSPURL.content, RTSPURL, dvbi.e_RTSPURL.elementize(), "SI223", "A177r8 clause 5.5.18.4, table 30"))
 		}
 
 		// <ServiceInstance><MulticastTSDeliveryParameters>
@@ -2508,7 +2517,8 @@ export default class ServiceListCheck {
 		const rBuf = new Set<string>()
 		service.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {
 			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content)
-			if (found == undefined) errs.addError(UnspecifiedTargetRegion(TargetRegion.content, `service ${thisServiceId.quote()}`, "SL130", TargetRegion))
+			if (found == undefined)
+				errs.addError(UnspecifiedTargetRegion(TargetRegion.content, `service ${thisServiceId.quote()}`, "SL130", TargetRegion, "A177r8 clause 5.5.2, table 15"))
 			else {
 				if (!found.selectable)
 					errs.addError({
@@ -3406,7 +3416,7 @@ export default class ServiceListCheck {
 		const rBuf = new Set<string>()
 		ServiceList.forEachNamedChildElement(dvbi.e_TargetRegion, (TargetRegion) => {
 			const found = documentInfo.knownRegionIDs.find((r) => r.region == TargetRegion.content)
-			if (found == undefined) errs.addError(UnspecifiedTargetRegion(TargetRegion.content, "service list", "SL051", TargetRegion))
+			if (found == undefined) errs.addError(UnspecifiedTargetRegion(TargetRegion.content, "service list", "SL051", TargetRegion, "A177r8 clause 5.5.1, table 14"))
 			else if (!found.selectable)
 				errs.addError({
 					code: "SL052",
@@ -3608,7 +3618,7 @@ export default class ServiceListCheck {
 				LCNTable.forEachNamedChildElement(dvbi.e_SubscriptionPackage, (SubscriptionPackage) => {
 					let packageLanguage = undefined
 					if (SL_SchemaVersion(ns) >= slVersions.r5) {
-						errs.addError(DeprecatedElement(SubscriptionPackage, SL_SchemaSpecVersion(slVersions.r5), "SL244"))
+						errs.addError(DeprecatedElement(SubscriptionPackage, SL_SchemaSpecVersion(slVersions.r5), "SL244", "A177r8 clause 5.5.12, table 25"))
 					}
 					const SubscriptionPackage_lang = SubscriptionPackage.attrAnyNsValueOr(tva.a_lang)
 					if (SubscriptionPackage_lang) {

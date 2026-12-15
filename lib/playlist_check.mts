@@ -136,7 +136,8 @@ export default class PlaylistCheck {
 		// no @integrity, so the content digest check (PL013) only applies to one that the schema reports
 		const documentInfo = new FoundDocumentItems(false)
 		Playlist.forEachNamedChildElement(dvbi.e_PlaylistEntry, (PlaylistEntry) => {
-			if (!isHTTPURL(PlaylistEntry.content)) errs.addError(InvalidURL(PlaylistEntry.content, PlaylistEntry, dvbi.e_PlaylistEntry.elementize(), "PL012"))
+			if (!isHTTPURL(PlaylistEntry.content))
+				errs.addError(InvalidURL(PlaylistEntry.content, PlaylistEntry, dvbi.e_PlaylistEntry.elementize(), "PL012", "A177r8 clause 5.7.1, table 39"))
 			checkReferencedResource(PlaylistEntry, documentInfo, errs, { digest: "PL013", policy: "PL014" })
 		})
 
