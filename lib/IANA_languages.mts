@@ -347,17 +347,27 @@ export default class IANAlanguages {
 const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`)
 const isValidLangFormat = (lang: string): boolean => BCP47langaugetag_exp.test(lang)
 
-export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string, errLoc: number): boolean {
+/**
+ * check the format of a language code
+ *
+ * @param {string}    lang     the language code
+ * @param {ErrorList} errs     where findings are reported
+ * @param {string}    errCode  the error code prefix
+ * @param {number}    errLoc   the line of the element that holds the language
+ * @param {string}    what     what holds the language, such as "the <CaptionLanguage> value" (the default is an @xml:lang)
+ * @returns {boolean} true if the language code is a valid primary language subtag
+ */
+export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string, errLoc: number, what?: string): boolean {
 	// language format check
 	let valid = isValidLangFormat(lang)
 	if (!valid)
 		errs.addError({
 			code: `${errCode}a`,
 			clause: "IETF BCP 47 clause 2.1",
-			description: "The value of an @xml:lang attribute shall be a language code as defined by IETF RFC 5646, which has the syntax of the Language-Tag of IETF BCP 47.",
+			description: `The value of ${what ? "a language" : "an @xml:lang attribute"} shall be a language code as defined by IETF RFC 5646, which has the syntax of the Language-Tag of IETF BCP 47.`,
 			key: "invalid language format",
 			line: errLoc,
-			message: `xml:${tva.a_lang} value ${lang.quote()} does not match format for Language-Tag in BCP47`,
+			message: `${what ?? `xml:${tva.a_lang} value`} ${lang.quote()} does not match format for Language-Tag in BCP47`,
 		})
 	if (valid && lang.indexOf("-") != -1) {
 		errs.addError({
@@ -365,7 +375,7 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 			type: WARNING,
 			key: "invalid language format",
 			line: errLoc,
-			message: "Language code should only include the primary language subtag",
+			message: `${what ? `${what} ${lang.quote()}: language` : "Language"} code should only include the primary language subtag`,
 			clause: "A184 clause 4.14",
 			description: "Language codes should only include the primary language subtag as defined in IETF RFC 5646",
 		})

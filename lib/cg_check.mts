@@ -3427,7 +3427,7 @@ export default class ContentGuideCheck {
 						})
 				}
 
-				const validLanguage = checkLanguage(audioLang, AudioLanguage, errs, "AV015")
+				const validLanguage = checkLanguage(audioLang, AudioLanguage, errs, "AV015", `the ${AudioLanguage.name.elementize()} value`)
 				if (validLanguage && validPurpose) {
 					if (audioCounts[audioLang] === undefined) audioCounts[audioLang] = [AudioLanguage]
 					else audioCounts[audioLang].push(AudioLanguage)
@@ -3776,30 +3776,32 @@ export default class ContentGuideCheck {
 				break
 		}
 
-		// <CaptionLanguage> and <SignLanguage> are legacy fields of A177r1 (table 62), no longer in A177r8 (table 18, note 3)
-		const LEGACY_LANGUAGE_CLAUSE = "A177r1 clause 6.10.16, table 62"
-		// <CaptionLanguage>
-		const CaptionLanguage = InstanceDescription.getAnyNs(tva.e_CaptionLanguage)
-		if (CaptionLanguage) {
-			checkLanguage(CaptionLanguage.content, CaptionLanguage, errs, "ID021")
-			BooleanValue(CaptionLanguage, tva.a_closed, errs, "ID022", LEGACY_LANGUAGE_CLAUSE)
-		}
+		// <CaptionLanguage> and <SignLanguage> are legacy fields of A177r1 (table 62), no longer in A177r8 (table 18, note 3). From
+		// TV-Anytime 2024 (A177r6) they are reported as not included in DVB-I (ID001-10), and their values are not checked (#242)
+		if (CG_SchemaVersion(InstanceDescription.documentNamespace()) < cgVersions.r2) {
+			const LEGACY_LANGUAGE_CLAUSE = "A177r1 clause 6.10.16, table 62"
+			// <CaptionLanguage>
+			const CaptionLanguage = InstanceDescription.getAnyNs(tva.e_CaptionLanguage)
+			if (CaptionLanguage) {
+				checkLanguage(CaptionLanguage.content, CaptionLanguage, errs, "ID021", `the ${CaptionLanguage.name.elementize()} value`)
+				BooleanValue(CaptionLanguage, tva.a_closed, errs, "ID022", LEGACY_LANGUAGE_CLAUSE)
+			}
 
-		// <SignLanguage>
-		const SignLanguage = InstanceDescription.getAnyNs(tva.e_SignLanguage)
-		if (SignLanguage) {
-			checkLanguage(SignLanguage.content, SignLanguage, errs, "ID031")
-			FalseValue(SignLanguage, tva.a_closed, errs, "ID032", LEGACY_LANGUAGE_CLAUSE)
-			// check value is "sgn" according to ISO 639-2 or a sign language listed in ISO 639-3
-			if (SignLanguage.content != "sgn" && !this.#knownLanguages.isKnownSignLanguage(SignLanguage.content))
-				errs.addError({
-					code: "ID033",
-					clause: "A177r8 clause 6.10.16, table 62",
-					description:
-						"SigningAttributes.SignLanguage shall be set to a sign language listed in set 3 of ISO 639 (e.g. bfi for British Sign Language) or, if not applicable, to sgn according to set 2 of ISO 639.",
-					message: `invalid ${tva.e_SignLanguage.elementize()} ${SignLanguage.content.quote()} in ${InstanceDescription.name.elementize()}`,
-					fragment: SignLanguage,
-				})
+			// <SignLanguage>
+			const SignLanguage = InstanceDescription.getAnyNs(tva.e_SignLanguage)
+			if (SignLanguage) {
+				checkLanguage(SignLanguage.content, SignLanguage, errs, "ID031", `the ${SignLanguage.name.elementize()} value`)
+				FalseValue(SignLanguage, tva.a_closed, errs, "ID032", LEGACY_LANGUAGE_CLAUSE)
+				// check value is "sgn" according to ISO 639-2 or a sign language listed in ISO 639-3
+				if (SignLanguage.content != "sgn" && !this.#knownLanguages.isKnownSignLanguage(SignLanguage.content))
+					errs.addError({
+						code: "ID033",
+						clause: LEGACY_LANGUAGE_CLAUSE,
+						description: "The value of SignLanguage shall be set to sgn as defined in ISO 639-2 or the language of the sign language as defined in ISO 639-3.",
+						message: `invalid ${tva.e_SignLanguage.elementize()} ${SignLanguage.content.quote()} in ${InstanceDescription.name.elementize()}`,
+						fragment: SignLanguage,
+					})
+			}
 		}
 
 		// <AVAttributes>

@@ -26,10 +26,11 @@ export const NO_DOCUMENT_LANGUAGE: string = "**" // this should not be needed as
  * @param {XmlElement}    element   the element containing the language value
  * @param {ErrorList}     errs      the class where errors and warnings relating to the service list processing are stored
  * @param {string}        errCode   the error code to be reported
+ * @param {string}        what      what holds the language, when it is not an @xml:lang (e.g. "the <CaptionLanguage> value")
  * @returns {boolean} true if the specified language is valid
  */
-export function checkLanguage(lang: string, element: XmlElement, errs: ErrorList, errCode: string): boolean {
-	return ValidateLanguage(lang, errs, `${errCode}-100`, element.line)
+export function checkLanguage(lang: string, element: XmlElement, errs: ErrorList, errCode: string, what?: string): boolean {
+	return ValidateLanguage(lang, errs, `${errCode}-100`, element.line, what)
 }
 
 /**
