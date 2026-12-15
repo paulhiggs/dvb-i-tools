@@ -1214,7 +1214,8 @@ export default class ServiceListCheck {
 		errs: ErrorList,
 		errCode: string
 	) {
-		if (!parameterCheck("ValidateSynopsisType", Element, dvbi.e_Service, errs, `${errCode}-a`)) return
+		// the descriptions of a Service or a TestService, which has the same type (issue #235)
+		if (!parameterCheck("ValidateSynopsisType", Element, [dvbi.e_Service, dvbi.e_TestService], errs, `${errCode}-a`)) return
 
 		let hasBrief = false,
 			hasShort = false,
@@ -2590,6 +2591,25 @@ export default class ServiceListCheck {
 					description: "ServiceType identifies the representation of the service, selected from the values available in the ServiceTypeCS classification scheme (see clause D.4).",
 				})
 		}
+
+		// a linear or on-demand service has at least one service instance (A177r8 clause 5.5.2, table 15, note 3, from DVB Bug
+		// 3244, issue #235). A service without ServiceType contains linear television. The rule is in A177r8: a service of an
+		// earlier revision without a service instance is a warning
+		const serviceType = ServiceType?.attrAnyNsValueOr(dvbi.a_href)?.trim() ?? dvbi.SERVICE_TYPE_LINEAR
+		if (
+			[dvbi.SERVICE_TYPE_LINEAR, dvbi.SERVICE_TYPE_LINEAR_RADIO, dvbi.SERVICE_TYPE_ONDEMAND, dvbi.SERVICE_TYPE_ONDEMAND_RADIO].includes(serviceType) &&
+			!service.hasChild(dvbi.e_ServiceInstance)
+		)
+			errs.addError({
+				...(SL_SchemaVersion(service.documentNamespace()) >= slVersions.r8 ? {} : { type: WARNING }),
+				code: "SL165",
+				message: `${service.name.elementize()} ${thisServiceId.quote()} has no ${dvbi.e_ServiceInstance.elementize()}, but ${ServiceType ? `its ${dvbi.e_ServiceType.elementize()} is ${serviceType.split(":").pop()!.quote()}` : `it has no ${dvbi.e_ServiceType.elementize()}, so it contains linear television`}`,
+				fragment: ServiceType ?? service,
+				key: "no service instance",
+				clause: "A177r8 clause 5.5.2, table 15",
+				description:
+					'If ServiceType depicts "linear" or "linear-radio" or "ondemand" or "ondemand-radio" then there shall be at least one service instance present. A service without ServiceType contains linear television. If ServiceType depicts "data", "mosaic" or "other" and there is a linked application signalled at the service level then it is permitted for there to be no service instances present.',
+			})
 
 		// check <ServiceDescription>
 		this.#ValidateSynopsisType(
