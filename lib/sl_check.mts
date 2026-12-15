@@ -1263,6 +1263,9 @@ export default class ServiceListCheck {
 							if (cleanSynopsisLength > tva.SYNOPSIS_MEDIUM_LENGTH)
 								errs.addError({
 									code: `${errCode}-12`,
+									// TV-Anytime allows 210 characters, but A177 sets 250 for a medium synopsis (issue #242)
+									clause: "A177r8 clause 6.10.5.2, table 42",
+									description: "A177: the length of a medium synopsis shall not exceed 250 characters.",
 									message: synopsisLengthError(ElementName, tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH),
 									fragment: ste,
 									key: ERROR_KEY,
