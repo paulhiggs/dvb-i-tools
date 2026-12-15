@@ -547,6 +547,9 @@ export default class ServiceListRegistryCheck {
 			errs.addError({
 				code: "SR010",
 				message: `Unsupported namespace ${(SLR.root as XmlElement).documentNamespace().quote()}`,
+				clause: "A177r8 clause 4.6.1.1, table 1c, and annex A.2",
+				description:
+					"The XML namespaces used in a Service List and all metadata endpoints signalled within shall be consistent with the DVB-I standard version signalled for that Service List.",
 				key: keys.k_XSDValidation,
 			})
 			return

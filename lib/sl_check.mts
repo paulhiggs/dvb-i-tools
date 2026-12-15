@@ -3314,6 +3314,9 @@ export default class ServiceListCheck {
 			errs.addError({
 				code: "SL010",
 				message: `Unsupported namespace ${ns.quote()}.`,
+				clause: "A177r8 clause 4.6.1.1, table 1c, and annex A.1",
+				description:
+					"The XML namespaces used in a Service List and all metadata endpoints signalled within shall be consistent with the DVB-I standard version signalled for that Service List.",
 				key: keys.k_XSDValidation,
 				line: SL.root.line,
 			})

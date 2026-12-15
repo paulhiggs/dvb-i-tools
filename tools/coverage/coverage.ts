@@ -240,6 +240,10 @@ function clauseExpr(file: string, line: number): string {
  */
 function literalRefs(file: string, line: number, expr: string): string[] {
 	let e = expr
+	// a clause chosen by a function of the same file, such as responseClause(requestType): the literals of its body and of the
+	// constant tables it reads (#242)
+	const call = e.match(/^([A-Za-z_]\w*)\(/)
+	if (call) e = functionLiterals(file, call[1])
 	const named = e.match(/^[A-Za-z_]\w*$/)
 	if (named) {
 		const declaration = new RegExp(String.raw`\b(?:const|let|var)\s+${named[0]}\s*=|^\s*,?\s*${named[0]}\s*=\s*[^=]`)
@@ -249,6 +253,24 @@ function literalRefs(file: string, line: number, expr: string): string[] {
 		e = k >= 0 ? L[k].slice(L[k].search(new RegExp(String.raw`\b${named[0]}\s*=`))) : ""
 	}
 	return [...e.matchAll(/"([^"]*)"|`([^`]*)`/g)].map((m) => (m[1] ?? m[2].replace(/\$\{[^}]*\}/g, "…")).trim()).filter((s) => SPEC.test(s))
+}
+
+/** the text of the declaration of a function or of a constant table of a file, from its name to its closing brace */
+function declarationText(file: string, name: string): string {
+	const L = source(file)
+	const start = L.findIndex((t) => new RegExp(String.raw`^\s*(?:export\s+)?(?:const|function)\s+${name}\b`).test(t))
+	if (start < 0) return ""
+	if (!/[{[]\s*$/.test(L[start])) return L[start]
+	let end = start + 1
+	while (end < L.length && !/^[}\]]/.test(L[end])) end++
+	return L.slice(start, end + 1).join("\n")
+}
+
+/** the string literals of a function of a file, and of the constant tables (UPPER_CASE names) that it reads */
+function functionLiterals(file: string, name: string): string {
+	const body = declarationText(file, name)
+	const tables = [...new Set([...body.matchAll(/\b([A-Z][A-Z0-9_]{2,})\b/g)].map((m) => m[1]))].map((t) => declarationText(file, t))
+	return [body, ...tables].join("\n")
 }
 
 type Static = { site: string; file: string; line: number; code: string; type: string; clause: string; msg: string }
