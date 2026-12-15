@@ -91,9 +91,10 @@ import { LoadMarkets } from "./markets.mts"
  * @param {string[]} allowed    the set or permitted values
  * @param {ErrorList} errs      errors found in validaton
  * @param {string} errCode      the error number used as a prefix for reporting errors
+ * @param {string} clause       the specification clause that gives the permitted values
  * @param {boolean} isRequired  true if the specified attribute is required to be specified for the element
  */
-function AllowedValue(elem: XmlElement, attrName: string, allowed: string[], errs: ErrorList, errCode: string, isRequired: boolean = true): void {
+function AllowedValue(elem: XmlElement, attrName: string, allowed: string[], errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void {
 	if (!parameterCheck("AllowedValue", elem, null, errs, "AV000")) return
 
 	const attr_value = elem.attrAnyNsValueOr(attrName)
@@ -103,12 +104,14 @@ function AllowedValue(elem: XmlElement, attrName: string, allowed: string[], err
 				code: `${errCode}-1`,
 				message: `${attrName.attribute(`${elem.parent?.name}.${elem.name}`)} must be ${allowed.join(" or ")}`,
 				fragment: elem,
+				clause,
 			})
 	} else if (isRequired)
 		errs.addError({
 			code: `${errCode}-2`,
 			message: `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}`,
 			fragment: elem,
+			clause,
 		})
 }
 
@@ -119,10 +122,11 @@ function AllowedValue(elem: XmlElement, attrName: string, allowed: string[], err
  * @param {string}     attrName   the name of the attribute carrying the boolean value
  * @param {ErrorList}  errs       errors found in validaton
  * @param {string}     errCode    the error number used as a prefix for reporting errors
+ * @param {string}     clause     the specification clause that gives the permitted values
  * @param {boolean}    isRequired true if the specified attribute is required to be specified for the element
  */
-const BooleanValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["true", "false"], errs, errCode, isRequired)
+const BooleanValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
+	AllowedValue(elem, attrName, ["true", "false"], errs, errCode, clause, isRequired)
 
 /**
  * checks is the specified element (elem) has an attribute named attrName and that its value is "true"
@@ -131,10 +135,11 @@ const BooleanValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCo
  * @param {string}     attrName   the name of the attribute carrying the boolean value
  * @param {ErrorList}  errs       errors found in validaton
  * @param {string}     errCode    the error number used as a prefix for reporting errors
+ * @param {string}     clause     the specification clause that gives the permitted values
  * @param {boolean}    isRequired? true if the specified attribute is required to be specified for the element
  */
-const TrueValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["true"], errs, errCode, isRequired)
+const TrueValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
+	AllowedValue(elem, attrName, ["true"], errs, errCode, clause, isRequired)
 
 /**
  * checks is the specified element (elem) has an attribute named attrName and that its value is "false"
@@ -143,10 +148,11 @@ const TrueValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode:
  * @param {string}     attrName   the name of the attribute carrying the boolean value
  * @param {ErrorList}  errs       errors found in validaton
  * @param {string}     errCode    the error number used as a prefix for reporting errors
+ * @param {string}     clause     the specification clause that gives the permitted values
  * @param {boolean}    isRequired? true if the specified attribute is required to be specified for the element
  */
-const FalseValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["false"], errs, errCode, isRequired)
+const FalseValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
+	AllowedValue(elem, attrName, ["false"], errs, errCode, clause, isRequired)
 
 /**
  * @param {string} genre the value to check as being a restart availability genre
@@ -220,6 +226,31 @@ export const CG_REQUEST_MORE_EPISODES = "MoreEpisodes"
 export const CG_REQUEST_BS_CATEGORIES = "bsCategories"
 export const CG_REQUEST_BS_LISTS = "bsLists"
 export const CG_REQUEST_BS_CONTENTS = "bsContents"
+
+/** the clause of A177r8 that defines the request of each type */
+const REQUEST_CLAUSES: Record<string, string> = {
+	[CG_REQUEST_SCHEDULE_TIME]: "A177r8 clause 6.5.2",
+	[CG_REQUEST_SCHEDULE_NOWNEXT]: "A177r8 clause 6.5.3",
+	[CG_REQUEST_SCHEDULE_WINDOW]: "A177r8 clause 6.5.3",
+	[CG_REQUEST_PROGRAM]: "A177r8 clause 6.6.2",
+	[CG_REQUEST_MORE_EPISODES]: "A177r8 clause 6.7.2",
+	[CG_REQUEST_BS_CATEGORIES]: "A177r8 clause 6.8.2.2",
+	[CG_REQUEST_BS_LISTS]: "A177r8 clause 6.8.3.2",
+	[CG_REQUEST_BS_CONTENTS]: "A177r8 clause 6.8.4.2",
+}
+/** the clause of A177r8 that gives the tables of the response to each type of request */
+const RESPONSE_CLAUSES: Record<string, string> = {
+	[CG_REQUEST_SCHEDULE_TIME]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_SCHEDULE_NOWNEXT]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_SCHEDULE_WINDOW]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_PROGRAM]: "A177r8 clause 6.6.3",
+	[CG_REQUEST_MORE_EPISODES]: "A177r8 clause 6.7.3",
+	[CG_REQUEST_BS_CATEGORIES]: "A177r8 clause 6.8.2.3",
+	[CG_REQUEST_BS_LISTS]: "A177r8 clause 6.8.3.3",
+	[CG_REQUEST_BS_CONTENTS]: "A177r8 clause 6.8.4.3",
+}
+const requestClause = (requestType: string): string => REQUEST_CLAUSES[requestType] ?? "A177r8 clause 6.1"
+const responseClause = (requestType: string): string => RESPONSE_CLAUSES[requestType] ?? "A177r8 clause 6.10.1"
 
 export type CGRequestType = {
 	value: string
@@ -2048,7 +2079,6 @@ export default class ContentGuideCheck {
 	 *                      traverse              validate referenced DVB-I documents
 	 *                      progInfo_ep           URL to the detailed program information endpoint
 	 *                      grpInfo_ep            URL to the group information endpoint
-	 * @param {number}     o.childCount        the number of child elements to be present (to match GroupInformation@numOfItems)
 	 * @returns {string | null} the CRID of the currently airing program (that which is a member of the "now" structural crid)
 	 */
 	/* private */ #CheckProgramInformation(
@@ -2057,8 +2087,7 @@ export default class ContentGuideCheck {
 		groupCRIDs: CaseInsensitiveSet | null,
 		requestType: string,
 		errs: ErrorList,
-		options: CG_Validator_Options | undefined,
-		o: { childCount: number } | null = null
+		options: CG_Validator_Options | undefined
 	): string | null {
 		if (!parameterCheck("CheckProgramInformation", ProgramDescription, tva.e_ProgramDescription, errs, "CPI000")) return null
 
@@ -2066,32 +2095,22 @@ export default class ContentGuideCheck {
 		if (!ProgramInformationTable) {
 			errs.addError({
 				code: "PI101",
-				message: `${tva.e_ProgramInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}, line:ProgramDescription.line`,
+				message: `${tva.e_ProgramInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}`,
+				line: ProgramDescription.line,
+				clause: responseClause(requestType),
+				description: "A Content Guide Server shall return a well-formed XML document consisting of the tables given for the request.",
 			})
 			return null
 		}
 		checkAttributes(ProgramInformationTable, [], [tva.a_lang], tvaEA.ProgramInformationTable, errs, "PI102")
 		GetNodeLanguage(ProgramInformationTable, false, errs, "PI103")
 
-		let cnt = 0,
-			currentProgramCRID = null
+		let currentProgramCRID = null
 		const indexes: CaseInsensitiveSet = new CaseInsensitiveSet()
 		ProgramInformationTable.forEachNamedChildElement(tva.e_ProgramInformation, (ProgramInformation) => {
 			const t = this.#ValidateProgramInformation(ProgramInformation, programCRIDs, groupCRIDs, requestType, indexes, errs, options)
 			if (t) currentProgramCRID = t
-			cnt++
 		})
-
-		if (o && o.childCount != 0) {
-			if (o.childCount != cnt)
-				errs.addError({
-					code: "PI110",
-					message: `number of items (${cnt}) in the ${tva.e_ProgramInformationTable.elementize()} does not match ${tva.a_numOfItems.attribute(
-						tva.e_GroupInformation
-					)} specified in ${CATEGORY_GROUP_NAME} (${o.childCount})`,
-					line: ProgramInformationTable.line,
-				})
-		}
 		return currentProgramCRID
 	}
 
@@ -2304,7 +2323,7 @@ export default class ContentGuideCheck {
 				})
 
 		if ([CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_WINDOW].includes(requestType)) {
-			TrueValue(GroupInformation, tva.a_ordered, errs, "GIS013")
+			TrueValue(GroupInformation, tva.a_ordered, errs, "GIS013", "A177r8 clause 6.10.17.3, table 64")
 			if (!GroupInformation.attrAnyNs(tva.a_numOfItems))
 				errs.addError({
 					code: "GIS015",
@@ -2359,7 +2378,7 @@ export default class ContentGuideCheck {
 			else if (groupsFound) groupsFound.add(GroupInformation_groupId)
 		}
 
-		TrueValue(GroupInformation, tva.a_ordered, errs, "GIM004", false)
+		TrueValue(GroupInformation, tva.a_ordered, errs, "GIM004", "A177r8 clause 6.10.17.4, table 65", false)
 
 		const GroupType = GroupInformation.getAnyNs(tva.e_GroupType)
 		if (GroupType) {
@@ -2489,6 +2508,7 @@ export default class ContentGuideCheck {
 				code: "REQ002",
 				message: `the request type ${requestType.quote()} does not match the URL that the document was requested with (${documentUrl}): ${problem}`,
 				line: root.line,
+				clause: requestClause(requestType),
 				key: "request",
 				description:
 					"The request type is given with the document, as it cannot be relied on from the URL. A type that contradicts the URL may be the wrong one, and the document is checked against the rules of the type given",
@@ -2947,19 +2967,17 @@ export default class ContentGuideCheck {
 	 *                      traverse              validate referenced DVB-I documents
 	 *                      progInfo_ep           URL to the detailed program information endpoint
 	 *                      grpInfo_ep            URL to the group information endpoint
-	 * @param {number}     o.childCount        the value from the @numItems attribute of the "category group"
 	 */
 	/* private */ #CheckGroupInformation(
 		ProgramDescription: XmlElement,
 		requestType: string,
 		groupIds: CaseInsensitiveSet | null,
 		errs: ErrorList,
-		options: CG_Validator_Options | undefined,
-		o: { childCount: number } | null = null
+		options: CG_Validator_Options | undefined
 	): void {
 		if (!parameterCheck("CheckGroupInformation", ProgramDescription, tva.e_ProgramDescription, errs, "CGI000")) return
 		if (requestType == CG_REQUEST_BS_CONTENTS) {
-			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, options, o)
+			this.#CheckGroupInformationBoxsetContents(ProgramDescription, requestType, groupIds, errs, options)
 			return
 		}
 
@@ -3017,7 +3035,6 @@ export default class ContentGuideCheck {
 					line: cg.line,
 					key: "mismatch count",
 				})
-			if (o) o.childCount = numOfItems
 		}
 
 		if (requestType == CG_REQUEST_MORE_EPISODES && giCount > 1)
@@ -3041,16 +3058,13 @@ export default class ContentGuideCheck {
 	 * @param {CaseInsensitiveSet}   groupIds            buffer to recieve the group ids parsed (null if not needed)
 	 * @param {ErrorList}            errs                errors found in validaton
 	 * @param {CG_Validator_Options} options             the endpoints of the document
-	 * @param {number}               _o.childCount       the value from the @numItems attribute of the "category group" (not used)
 	 */
 	/* private */ #CheckGroupInformationBoxsetContents(
 		ProgramDescription: XmlElement,
 		requestType: string,
 		groupIds: CaseInsensitiveSet | null,
 		errs: ErrorList,
-		options: CG_Validator_Options | undefined,
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		_o: { childCount: number } | null
+		options: CG_Validator_Options | undefined
 	): void {
 		if (!parameterCheck("CheckGroupInformationBoxsetContents", ProgramDescription, tva.e_ProgramDescription, errs, "GIC000")) return
 
@@ -3294,6 +3308,7 @@ export default class ContentGuideCheck {
 					break
 				default:
 					errs.addError({
+						type: APPLICATION,
 						code: "NN003",
 						message: `${tva.e_GroupInformation.elementize()} not processed for this request type`,
 						line: GroupInformation.line,
@@ -3761,18 +3776,20 @@ export default class ContentGuideCheck {
 				break
 		}
 
+		// <CaptionLanguage> and <SignLanguage> are legacy fields of A177r1 (table 62), no longer in A177r8 (table 18, note 3)
+		const LEGACY_LANGUAGE_CLAUSE = "A177r1 clause 6.10.16, table 62"
 		// <CaptionLanguage>
 		const CaptionLanguage = InstanceDescription.getAnyNs(tva.e_CaptionLanguage)
 		if (CaptionLanguage) {
 			checkLanguage(CaptionLanguage.content, CaptionLanguage, errs, "ID021")
-			BooleanValue(CaptionLanguage, tva.a_closed, errs, "ID022")
+			BooleanValue(CaptionLanguage, tva.a_closed, errs, "ID022", LEGACY_LANGUAGE_CLAUSE)
 		}
 
 		// <SignLanguage>
 		const SignLanguage = InstanceDescription.getAnyNs(tva.e_SignLanguage)
 		if (SignLanguage) {
 			checkLanguage(SignLanguage.content, SignLanguage, errs, "ID031")
-			FalseValue(SignLanguage, tva.a_closed, errs, "ID032")
+			FalseValue(SignLanguage, tva.a_closed, errs, "ID032", LEGACY_LANGUAGE_CLAUSE)
 			// check value is "sgn" according to ISO 639-2 or a sign language listed in ISO 639-3
 			if (SignLanguage.content != "sgn" && !this.#knownLanguages.isKnownSignLanguage(SignLanguage.content))
 				errs.addError({
@@ -4006,6 +4023,7 @@ export default class ContentGuideCheck {
 				break
 			default:
 				errs.addError({
+					type: APPLICATION,
 					code: "OD004",
 					message: `requestType=${requestType} is not valid for ${OnDemandProgram.name}`,
 				})
@@ -4120,7 +4138,19 @@ export default class ContentGuideCheck {
 
 		// <Free>
 		const Free = OnDemandProgram.getAnyNs(tva.e_Free)
-		if (Free) TrueValue(Free, tva.a_value, errs, "OD080")
+		// <Free>@value "shall be true or false" (A177r8 tables 52 to 54, as in every revision before)
+		if (Free)
+			BooleanValue(
+				Free,
+				tva.a_value,
+				errs,
+				"OD080",
+				requestType == CG_REQUEST_MORE_EPISODES
+					? "A177r8 clause 6.10.8.3, table 53"
+					: requestType == CG_REQUEST_BS_CONTENTS
+						? "A177r8 clause 6.10.8.4, table 54"
+						: "A177r8 clause 6.10.8.2, table 52"
+			)
 	}
 
 	/**
@@ -4395,11 +4425,11 @@ export default class ContentGuideCheck {
 
 		// <FirstShowing>
 		const FirstShowing = Event.getAnyNs(tva.e_FirstShowing)
-		if (FirstShowing) BooleanValue(FirstShowing, tva.a_value, errs, `${prefix}061`)
+		if (FirstShowing) BooleanValue(FirstShowing, tva.a_value, errs, `${prefix}061`, eventClause)
 
 		// <Free>
 		const Free = Event.getAnyNs(tva.e_Free)
-		if (Free) BooleanValue(Free, tva.a_value, errs, `${prefix}071`)
+		if (Free) BooleanValue(Free, tva.a_value, errs, `${prefix}071`, eventClause)
 	}
 
 	/**
@@ -4511,15 +4541,13 @@ export default class ContentGuideCheck {
 	 * @param {string}     currentProgramCRID  CRID of the currently airing program
 	 * @param {string}     requestType         the type of content guide request being checked
 	 * @param {ErrorList}  errs                errors found in validaton
-	 * @param {number}    o.childCount        the number of child elements to be present (to match GroupInformation@numOfItems)
 	 */
 	/* private */ #CheckProgramLocation(
 		ProgramDescription: XmlElement,
 		programCRIDs: CaseInsensitiveSet,
 		currentProgramCRID: string | null,
 		requestType: string,
-		errs: ErrorList,
-		o: { childCount: number } | null = null
+		errs: ErrorList
 	): void {
 		if (!parameterCheck("CheckProgramLocation", ProgramDescription, tva.e_ProgramDescription, errs, "PLT000")) return
 
@@ -4580,8 +4608,7 @@ export default class ContentGuideCheck {
 		GetNodeLanguage(ProgramLocationTable, false, errs, "PLT018")
 
 		let cntODP = 0,
-			cntSE = 0,
-			cntBE = 0
+			cntSE = 0
 		const foundServiceIds = new Set<string>(),
 			plCRIDs: CaseInsensitiveSet = new CaseInsensitiveSet()
 
@@ -4593,7 +4620,6 @@ export default class ContentGuideCheck {
 					break
 				case tva.e_BroadcastEvent:
 					this.#ValidateBroadcastEvent(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs)
-					cntBE++
 					break
 				case tva.e_Schedule:
 					// eslint-disable-next-line no-case-declarations
@@ -4604,21 +4630,14 @@ export default class ContentGuideCheck {
 								code: "PLT020",
 								message: `A ${tva.e_Schedule.elementize()} element with ${tva.a_serviceIDRef.attribute()}=${thisServiceIdRef.quote()} is already specified`,
 								line: child.line,
+								clause: "A177r8 clauses 6.10.6 and 6.10.7",
+								description:
+									"The Schedule element provides an envelope for the ScheduleEvent elements associated with a single service, with a Schedule element per service in Schedule endpoint responses.",
 							})
 					cntSE++
 					break
 			}
 		})
-
-		if (o && o.childCount != 0) {
-			if (o.childCount != cntODP + cntBE + cntSE)
-				errs.addError({
-					code: "PLT021",
-					message: `number of items (${cntODP + cntBE + cntSE}) in the ${tva.e_ProgramLocationTable.elementize()} does not match ${tva.a_numOfItems.attribute(
-						tva.e_GroupInformation
-					)} specified in ${CATEGORY_GROUP_NAME} (${o.childCount})`,
-				})
-		}
 
 		if (requestType == CG_REQUEST_PROGRAM) {
 			if (cntODP > 1 || cntSE != 0)
@@ -4637,6 +4656,9 @@ export default class ContentGuideCheck {
 					errs.addError({
 						code: "PLT022",
 						message: `CRID ${programCRID.quote()} specified in ${tva.e_ProgramInformationTable.elementize()} is not specified in ${tva.e_ProgramLocationTable.elementize()}`,
+						clause: responseClause(requestType),
+						description:
+							"ProgramInformation@programId associates a ProgramInformation element with the ScheduleEvent, BroadcastEvent and OnDemandProgram elements of the ProgramLocationTable, whose Program@crid it matches.",
 					})
 			})
 	}
@@ -4685,6 +4707,8 @@ export default class ContentGuideCheck {
 			errs.addError({
 				code: "CG002",
 				message: `Root element is not ${tva.e_TVAMain.elementize()}`,
+				clause: "A177r8 clause 6.10.1",
+				description: "A content guide response is a TV-Anytime document (ETSI TS 102 822-3-1), whose top level element is TVAMain.",
 				key: keys.k_XSDValidation,
 			})
 			return
@@ -4704,6 +4728,9 @@ export default class ContentGuideCheck {
 			errs.addError({
 				code: "CG004",
 				message: `unrecognised namespace ${(CG.root as XmlElement).documentNamespace()} for ${tva.e_TVAMain.elementize()}`,
+				clause: "A177r8 clause 4.6.1.1, table 1c, and clause 6.10.1.1",
+				description:
+					"The XML namespaces used in a Service List and all metadata endpoints signalled within shall be consistent with the DVB-I standard version signalled for that Service List.",
 				key: keys.k_XSDValidation,
 			})
 			return
@@ -4718,14 +4745,15 @@ export default class ContentGuideCheck {
 			errs.addError({
 				code: "CG006",
 				message: `No ${tva.e_ProgramDescription.elementize()} element specified.`,
+				clause: "A177r8 clause 6.10.1.1, figure 18",
+				description: "The tables of a content guide response are in the ProgramDescription element of TVAMain.",
 				key: keys.k_XSDValidation,
 			})
 			return
 		}
 
 		const programCRIDs: CaseInsensitiveSet = new CaseInsensitiveSet(),
-			groupIds: CaseInsensitiveSet = new CaseInsensitiveSet(),
-			o = { childCount: 0 }
+			groupIds: CaseInsensitiveSet = new CaseInsensitiveSet()
 
 		switch (requestType) {
 			case CG_REQUEST_SCHEDULE_TIME:
@@ -4738,7 +4766,7 @@ export default class ContentGuideCheck {
 					errs,
 					"CG011"
 				)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options, undefined)
+				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_SCHEDULE_NOWNEXT:
@@ -4754,7 +4782,7 @@ export default class ContentGuideCheck {
 				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
 				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
-				const currentProgramCRIDnn = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options, undefined)
+				const currentProgramCRIDnn = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDnn, requestType, errs)
 				break
 			case CG_REQUEST_SCHEDULE_WINDOW:
@@ -4769,7 +4797,7 @@ export default class ContentGuideCheck {
 				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
 				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
-				const currentProgramCRIDsw = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options, undefined)
+				const currentProgramCRIDsw = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDsw, requestType, errs)
 				break
 			case CG_REQUEST_PROGRAM:
@@ -4782,7 +4810,7 @@ export default class ContentGuideCheck {
 					errs,
 					"CG041"
 				)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options, undefined)
+				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_MORE_EPISODES:
@@ -4796,19 +4824,19 @@ export default class ContentGuideCheck {
 					"CG051"
 				)
 				// with the endpoints, which the next page (A177 clause 6.9) is validated with
-				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options, o)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options, o)
-				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs, o)
+				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options)
+				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_BS_CATEGORIES:
 				// box set categories response (6.8.2.3) has <GroupInformationTable> element
 				checkTopElementsAndCardinality(ProgramDescription, [{ name: tva.e_GroupInformationTable }], tvaEC.ProgramDescription, false, errs, "CG061")
-				this.#CheckGroupInformation(ProgramDescription, requestType, null, errs, options, null)
+				this.#CheckGroupInformation(ProgramDescription, requestType, null, errs, options)
 				break
 			case CG_REQUEST_BS_LISTS:
 				// box set lists response (6.8.3.3) has <GroupInformationTable> element
 				checkTopElementsAndCardinality(ProgramDescription, [{ name: tva.e_GroupInformationTable }], tvaEC.ProgramDescription, false, errs, "CG071")
-				this.#CheckGroupInformation(ProgramDescription, requestType, null, errs, options, null)
+				this.#CheckGroupInformation(ProgramDescription, requestType, null, errs, options)
 				break
 			case CG_REQUEST_BS_CONTENTS:
 				// box set contents response (6.8.4.3) has <ProgramInformationTable>, <GroupInformationTable> and <ProgramLocationTable> elements
@@ -4827,9 +4855,9 @@ export default class ContentGuideCheck {
 						clause: "A177r8 clause 6.8.4.3",
 						description: `the required child elements of ${tva.e_ProgramDescription.elementize()} for Box Set Contents need to be provied`,
 					})
-				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options, o)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options, o)
-				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs, o)
+				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options)
+				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 		}
 		if (nextPage) this.#checkNextPageResults(ProgramDescription, requestType, errs)
