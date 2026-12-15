@@ -78,7 +78,7 @@ export function checkImageProperties(
 	kind?: MarketImageKind
 ): boolean {
 	const report = (code: string, message: string, type?: string, description?: string, clause = RESPONSE_CLAUSE) =>
-		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), ...(description ? { description, clause } : {}) })
+		errs.addError({ code, message, fragment: MediaUri, key: IMAGE_KEY, ...(type ? { type } : {}), clause, ...(description ? { description } : {}) })
 
 	if (image.problem || image.format == "unknown") {
 		report("IMG004", `${where} is not a readable image${image.problem ? `: ${image.problem}` : ""}`, undefined, "The referenced resource shall be a JPEG, PNG or WebP image.")
