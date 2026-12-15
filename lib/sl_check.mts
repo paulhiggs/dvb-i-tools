@@ -193,6 +193,10 @@ const singleLengthLangError = (ElementName: string, length: string, lang: string
 // HDR DMI terms are in the 2.3 series
 const isHDRDMISystem = (CSterm: string): boolean => CSterm.substring(CSterm.lastIndexOf(":") + 1).startsWith("2.3.")
 
+// a content finished image (HowRelatedCS term 1000.2) was added in A177r1: the HowRelatedCS of A177r0 does not have it
+const CONTENT_FINISHED_R0_CLAUSE = "A177r0 clause 7.3.1"
+const CONTENT_FINISHED_R0_DESCRIPTION = "The HowRelatedCS of A177r0 defines the terms 1000.1, 1001.1, 1001.2 and 1002.1. The content finished image (1000.2) was added in A177r1."
+
 const ZuluIfNeeded = (dt: string): string => (dt.endsWith("Z") || dt.lastIndexOf("+") > 12 || dt.lastIndexOf("-") > 12 ? dt : `${dt}Z`)
 
 const unzone = (time: string): string => (time.includes("Z") ? time.substring(0, time.indexOf("Z")) : time)
@@ -949,8 +953,10 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
+							clause: CONTENT_FINISHED_R0_CLAUSE,
+							description: CONTENT_FINISHED_R0_DESCRIPTION,
 						})
-					if (validOutScheduleHours(HowRelated) || validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated) || validServiceBanner(HowRelated)) {
+					else if (validOutScheduleHours(HowRelated) || validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated) || validServiceBanner(HowRelated)) {
 						rc = HowRelated_href
 						checkValidLogos(RelatedMaterial, Location, documentInfo, errs, `${errCode}-22`, validServiceLogo(HowRelated) ? "serviceLogo" : undefined)
 					} else if (this.#validServiceApplication(HowRelated, SL_SchemaVersion(documentNamespace))) {
@@ -969,6 +975,8 @@ export default class ServiceListCheck {
 							message: `${HowRelated_href.quote()} not permitted for ${documentNamespace.quote()} in ${Location}`,
 							key: "invalid CS value",
 							fragment: HowRelated,
+							clause: CONTENT_FINISHED_R0_CLAUSE,
+							description: CONTENT_FINISHED_R0_DESCRIPTION,
 						})
 					else if (validContentFinishedBanner(HowRelated) || validServiceLogo(HowRelated)) {
 						rc = HowRelated_href
@@ -1536,15 +1544,32 @@ export default class ServiceListCheck {
 
 		// from A177r8, several are allowed for different MediaUri@contentType and @deviceType (clause 5.2.3.1, #132)
 		if (SL_SchemaVersion(documentNamespace) >= slVersions.r8) this.#checkLinkedApplications(ServiceInstance, `service instance of ${thisServiceId.quote()}`, errs)
-		else if (controlApps.length > 1)
-			controlApps.forEach((app) => {
-				errs.addError({
-					code: "SI021",
-					message: "only a single service control application can be signalled in a service instance",
-					fragment: app,
-					key: "multi apps",
-				})
+		else {
+			// before A177r8, at most one for each MediaUri@contentType (A177r1 and A177r2 clause 5.2.3, #132)
+			const byContentType = new Map<string, XmlElement[]>()
+			controlApps.forEach((app) =>
+				app.forEachNamedChildElement(tva.e_MediaLocator, (MediaLocator) =>
+					MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
+						const contentType = MediaUri.attrAnyNsValueOr(tva.a_contentType)
+						if (contentType) byContentType.set(contentType, [...(byContentType.get(contentType) ?? []), app])
+					})
+				)
+			)
+			byContentType.forEach((apps, contentType) => {
+				if (apps.length > 1)
+					apps.forEach((app) =>
+						errs.addError({
+							code: "SI021",
+							message: `only a single service control application can be signalled in a service instance for ${tva.a_contentType.attribute(tva.e_MediaUri)} ${contentType.quote()}`,
+							fragment: app,
+							key: "multi apps",
+							clause: "A177r2 clause 5.2.3",
+							description:
+								"For a particular MediaURI@contentType, there shall be at most one RelatedMaterial element referencing an application with a HowRelated@href attribute set to urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.1 or urn:dvb:metadata:cs:LinkedApplicationCS:2019:1.2.",
+						})
+					)
 			})
+		}
 
 		// <ServiceInstance><ContentProtection>
 		ServiceInstance.forEachNamedChildElement(dvbi.e_ContentProtection, (ContentProtection) => {

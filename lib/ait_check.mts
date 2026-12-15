@@ -63,6 +63,9 @@ export type AIT_Reference = {
 const NAMED_APPLICATIONS = [dvbi.APP_SERVICE_PROVIDER, dvbi.APP_LIST_INSTALLATION, dvbi.APP_WITHDRAW_AGREEMENT, dvbi.APP_RENEW_AGREEMENT]
 
 const AIT_KEY = "XML AIT"
+// the XML AIT schema is that of ETSI TS 102 809, whose current namespace A177r8 uses in its example (clause 5.2.14)
+const AIT_SCHEMA_CLAUSE = "ETSI TS 102 809 clause 5.4, and A177r8 clause 5.2.14"
+const AIT_SCHEMA_DESCRIPTION = 'The XML AIT is defined by ETSI TS 102 809. A177r8 uses its current schema, "urn:dvb:mhp:2026".'
 
 type AITSchemaVersion = {
 	namespace: string
@@ -326,6 +329,8 @@ export default class XmlAitCheck {
 				message: `the XML AIT uses the old schema ${version.namespace.quote()}${current ? `, which is replaced by ${current.namespace.quote()}` : ""}`,
 				line: root.line,
 				key: "schema version",
+				clause: AIT_SCHEMA_CLAUSE,
+				description: AIT_SCHEMA_DESCRIPTION,
 			})
 		if (version.status & StandardStatus.DRAFT)
 			errs.addError({
@@ -334,6 +339,8 @@ export default class XmlAitCheck {
 				message: `the XML AIT schema ${version.namespace.quote()} is in draft state`,
 				line: root.line,
 				key: "schema version",
+				clause: AIT_SCHEMA_CLAUSE,
+				description: AIT_SCHEMA_DESCRIPTION,
 			})
 	}
 
