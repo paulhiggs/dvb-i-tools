@@ -2464,12 +2464,15 @@ export default class ServiceListCheck {
 		if (uID) {
 			thisServiceId = uID.content
 			if (!validServiceIdentifier(thisServiceId))
+				// a tag: URI is suitable, but any registered URI scheme that ensures global uniqueness may be used (A177r8 clause 5.2.2)
 				errs.addError({
+					type: WARNING,
 					code: "SL110",
-					message: `${thisServiceId.quote()} is not a valid service identifier`,
+					message: `the service identifier ${thisServiceId.quote()} is not a tag: URI`,
 					fragment: uID,
 					key: keys.k_InvalidTag,
-					description: "service identifier should be a tag: URI according to IETF RFC 4151",
+					description:
+						'Service identifiers shall use a registered URI scheme that allows independent allocation and ensures global uniqueness. Suitable URI schemes include the "tag" URI scheme as defined in IETF RFC 4151.',
 					clause: "A177r8 clause 5.2.2",
 				})
 			if (DuplicatedValue(documentInfo.knownServices, thisServiceId))
