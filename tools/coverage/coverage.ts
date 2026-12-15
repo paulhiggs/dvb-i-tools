@@ -337,17 +337,26 @@ function parseRefs(s: string): [string, string][] {
 	return out
 }
 
-type Finding = { codes: string[]; type: string; refs: string[]; expr: string; site: string; raised: boolean; msg: string }
+// perCode: the references of each code. Codes raised at one place with clauses given by their callers (such as AllowedValue())
+// each cite only their own (#242)
+type Finding = { codes: string[]; type: string; refs: string[]; perCode: Map<string, Set<string>>; expr: string; site: string; raised: boolean; msg: string }
 const findings: Finding[] = []
 for (const st of statics) {
 	const keys = [...(siteCodes.get(st.site) ?? [])].sort()
 	const refsOf = new Set<string>()
-	for (const k of keys) for (const c of raised.get(k)!.clauses) refsOf.add(c)
-	if (st.clause && !st.clause.startsWith("(")) for (const c of literalRefs(st.file, st.line, st.clause)) refsOf.add(c)
+	const literals = st.clause && !st.clause.startsWith("(") ? literalRefs(st.file, st.line, st.clause) : []
+	const perCode = new Map<string, Set<string>>()
+	for (const k of keys) {
+		const own = perCode.get(k.split("|")[0]) ?? perCode.set(k.split("|")[0], new Set()).get(k.split("|")[0])!
+		for (const c of [...raised.get(k)!.clauses, ...literals]) own.add(c)
+	}
+	if (!keys.length) perCode.set(st.code, new Set(literals))
+	for (const set of perCode.values()) for (const c of set) refsOf.add(c)
 	findings.push({
 		codes: keys.length ? keys.map((k) => k.split("|")[0]) : [st.code],
 		type: st.type,
 		refs: [...refsOf].sort(),
+		perCode,
 		expr: st.clause,
 		site: st.site,
 		raised: keys.length > 0,
@@ -358,11 +367,20 @@ const knownSites = new Set(statics.map((s) => s.site))
 for (const r of raised.values()) {
 	// raised from a place that the scan does not have, such as a helper that builds the finding
 	if ([...r.sites].some((s) => knownSites.has(s))) continue
-	findings.push({ codes: [r.code], type: r.type, refs: [...r.clauses].sort(), expr: "", site: [...r.sites].sort()[0] ?? "", raised: true, msg: r.message })
+	findings.push({
+		codes: [r.code],
+		type: r.type,
+		refs: [...r.clauses].sort(),
+		perCode: new Map([[r.code, new Set(r.clauses)]]),
+		expr: "",
+		site: [...r.sites].sort()[0] ?? "",
+		raised: true,
+		msg: r.message,
+	})
 }
 
 const cited = new Map<string, Set<string>>() // "<spec>|<clause>" -> codes
-for (const f of findings) for (const s of f.refs) for (const [spec, c] of parseRefs(s)) for (const code of f.codes) addTo(cited, sk(spec, c), code)
+for (const f of findings) for (const [code, set] of f.perCode) for (const s of set) for (const [spec, c] of parseRefs(s)) addTo(cited, sk(spec, c), code)
 
 // ---------------------------------------------------------------- output
 const natural = (s: string) => s.replace(/\d+/g, (d) => d.padStart(6, "0"))

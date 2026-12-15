@@ -1931,11 +1931,11 @@ export default class ServiceListCheck {
 
 			// Check ContentAttributes/CaptionLanguage
 			ContentAttributes.forEachNamedChildElement(tva.e_CaptionLanguage, (conf) => {
-				checkLanguage(conf.content, conf, errs, "SI101")
+				checkLanguage(conf.content, conf, errs, "SI101", `the ${conf.name.elementize()} value`)
 			})
 			// Check ContentAttributes/SignLanguage
 			ContentAttributes.forEachNamedChildElement(tva.e_SignLanguage, (conf) => {
-				checkLanguage(conf.content, conf, errs, "SI111")
+				checkLanguage(conf.content, conf, errs, "SI111", `the ${conf.name.elementize()} value`)
 			})
 
 			// Check ContentAttributes/AccessibilityAttributes
@@ -3383,7 +3383,7 @@ export default class ServiceListCheck {
 		const LanguageList = ServiceList.getAnyNs(dvbi.e_LanguageList)
 		if (LanguageList) {
 			LanguageList.forEachNamedChildElement(tva.e_Language, (Language) => {
-				checkLanguage(Language.content, Language, errs, "SL030")
+				checkLanguage(Language.content, Language, errs, "SL030", `the ${Language.name.elementize()} value`)
 				checkAttributes(Language, [], [], tvaEA.AudioLanguage, errs, "SL031")
 				const lang_lower = Language.content.toLowerCase()
 				const found = documentInfo.declaredAudioLanguages.find((el) => el.language == lang_lower)

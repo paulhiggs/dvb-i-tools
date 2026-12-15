@@ -197,7 +197,8 @@ function validateImageRelatedMaterial(
 			})
 	})
 	const MediaLocator_contentLanguage = (MediaLocator as XmlElement).attrAnyNsValueOr(dvbi.a_contentLanguage)
-	if (MediaLocator_contentLanguage) checkLanguage(MediaLocator_contentLanguage, MediaLocator, errs, `${errCode}-29`)
+	if (MediaLocator_contentLanguage)
+		checkLanguage(MediaLocator_contentLanguage, MediaLocator, errs, `${errCode}-29`, `${dvbi.a_contentLanguage.attribute(tva.e_MediaLocator)} value`)
 	if (!hasMediaURI)
 		errs.addError({
 			code: `${errCode}-29`,
@@ -247,7 +248,7 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 		checkAttributes(MediaLocator, [], [dvbi.a_contentLanguage, dvbi.a_verificationPolicy], dvbiEA.MediaLocator, errs, `${errCode}-2`)
 
 		const MediaLocator_language = MediaLocator.attrAnyNsValueOr(dvbi.a_contentLanguage)
-		if (MediaLocator_language) checkLanguage(MediaLocator_language, MediaLocator, errs, `${errCode}-3`)
+		if (MediaLocator_language) checkLanguage(MediaLocator_language, MediaLocator, errs, `${errCode}-3`, `${dvbi.a_contentLanguage.attribute(MediaLocator.name)} value`)
 		MediaLocator.forEachNamedChildElement(tva.e_MediaUri, (MediaUri) => {
 			// @integrity and @verificationPolicy are in TV-Anytime 2027, imported from A177r8. @deviceType is only for a linked application (#132)
 			checkAttributes(MediaUri, [tva.a_contentType], fromA177r8 ? [tva.a_integrity, tva.a_verificationPolicy] : [], tvaEA.MediaUri, errs, `${errCode}-4`)

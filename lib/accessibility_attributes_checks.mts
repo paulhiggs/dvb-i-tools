@@ -190,7 +190,7 @@ const checkSignLanguage = (elem: XmlElement, childName: string, cs: IANAlanguage
 
 const checkLanguageFmt = (elem: XmlElement, childName: string, errs: ErrorList, errCode: string, errNum: number | string): void => {
 	elem?.forEachNamedChildElement(childName, (child) => {
-		ValidateLanguage(child.content, errs, `${errCode}-${errNum}`, child.line)
+		ValidateLanguage(child.content, errs, `${errCode}-${errNum}`, child.line, `the ${child.name.elementize()} value`)
 	})
 }
 
