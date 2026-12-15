@@ -10,6 +10,7 @@
 
 import ErrorList from "./error_list.mts"
 import { currentObserver, recordTraversal, repeatedTraversal } from "./safe_fetch.mts"
+import { checkRequestUrlLength } from "./url_length.mts"
 
 /**
  * create the error list for a document to be traversed into, and add it to the results of the referencing document.
@@ -29,6 +30,8 @@ export function nestedTraversal(errs: ErrorList, url: string, type: string, desc
 	const nested = ErrorList.summaryOnly(url, type, description)
 	recordTraversal(url, nested, nextPage)
 	errs.addNested(nested)
+	// the URL is requested whatever its length, and a URL longer than A177 permits is reported (issue #237)
+	checkRequestUrlLength(url, nested)
 	currentObserver()?.requested?.(nested, errs)
 	return nested
 }

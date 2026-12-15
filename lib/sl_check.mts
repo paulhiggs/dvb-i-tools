@@ -116,6 +116,7 @@ import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
 import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import { checkUrlStandardVersion } from "./standard_version.mts"
+import { checkDocumentUrlLength, checkOutermostUrlLength } from "./url_length.mts"
 import { checkAgainstOffering } from "./offering_checks.mts"
 import type { ServiceListOfferingValues } from "./offering_checks.mts"
 import type { DayCoverage, DayState, ServiceCoverage } from "./schedule_coverage.mts"
@@ -1122,6 +1123,7 @@ export default class ServiceListCheck {
 						description:
 							"An endpoint is the scheme, authority and path syntax components of a URL, to which the client adds the path and query of its request, such as <GroupInfoEndpoint>categories?…, so the path ends with '/'.",
 					})
+				checkDocumentUrlLength(epURL.content.trim(), ep, elementName.elementize(), errs)
 				const policy = ValidateAnySignaturePolicy(epURL, documentInfo, errs, `${errCode}-${suffix}c`)
 				// the endpoint's server is checked against the policy even when the endpoint is not traversed into
 				if (policy) checkConnection(epURL, epURL.content.trim(), policy, errs)
@@ -3231,6 +3233,8 @@ export default class ServiceListCheck {
 		if (options.documentResponse) checkServiceListResponse(options.documentResponse, options.documentUrl, SL.root, errs)
 		// the DVB-I standard version in the URL it was requested with, when it is known (issue #232)
 		checkUrlStandardVersion(options.documentUrl, SL.root, SL_SchemaVersion(ns), errs)
+		// the length of the URL of the document given (issue #237)
+		checkOutermostUrlLength(options.documentUrl, SL.root, errs)
 		// the offering of the registry it was traversed from (issue #233)
 		if (options.offering) checkAgainstOffering(SL.root, options.offering, SL_SchemaVersion(ns), errs)
 		const documentInfo = new FoundDocumentItems(true) // collection of things we learn when parsing the service list

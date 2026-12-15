@@ -25,6 +25,7 @@ import { checkConnection } from "./tls_checks.mts"
 import { dvbhb } from "./DVB-HB_definitions.mts"
 import { checkHBServiceListEntryPoints } from "./dvbhb_checks.mts"
 import { offeringValues } from "./offering_checks.mts"
+import { checkDocumentUrlLength, checkOutermostUrlLength } from "./url_length.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
 import document_logger from "./logger.mts"
@@ -416,6 +417,7 @@ export default class ServiceListRegistryCheck {
 			const URI = ListURI.getAnyNs(dvbisld.e_URI)
 			if (URI) {
 				if (!isHTTPURL(URI.content)) errs.addError(InvalidURL(URI.content, URI, dvbisld.e_URI.elementize(), `${errCode}-36`))
+				checkDocumentUrlLength(URI.content.trim(), URI, `the ${dvbisld.e_URI.elementize()} of ${dvbisld.e_ServiceListURI.elementize()}`, errs)
 				const policy = ValidateAnySignaturePolicy(URI, documentInfo, errs, `${errCode}-37`)
 				// the service list's server is checked against the policy even when the service list is not traversed into
 				if (policy) checkConnection(URI, URI.content.trim(), policy, errs)
@@ -538,6 +540,8 @@ export default class ServiceListRegistryCheck {
 		checkImageVariantRevision(SLR_SchemaVersion(SLR.root.namespaceUri), SLR.root as XmlElement, errs)
 		// the Content-Type of the response it came in, when it has one (issue #172)
 		if (options.documentResponse) checkRegistryResponse(options.documentResponse, options.documentUrl, SLR.root as XmlElement, errs)
+		// the length of the URL of the document given (issue #237)
+		checkOutermostUrlLength(options.documentUrl, SLR.root as XmlElement, errs)
 		if (!this.#doSchemaVerification(SLR as XmlDocument, errs, "SR005", request.report_schema_version)) {
 			errs.addError({
 				code: "SR010",

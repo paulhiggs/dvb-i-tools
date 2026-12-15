@@ -662,6 +662,10 @@ A service list traversed from a registry response is compared with the `ServiceL
 - `SLO002` a `ServiceListName` of the offering is not a `Name` of the service list in the same language
 - `SLO003` the namespace of the service list is not of the A177 revision of the `ServiceListURI@standardVersion` it was requested with
 
+A web service URL of a Service List server or Content Guide server, with its parameters, has at most 2 048 characters (issue #237, A177r8 clause 6.2.2). A longer one is a warning, and the validator still requests it when it traverses:
+- `URL001` (warning) a URL in a document is longer: an endpoint of a `ContentGuideSource`, or the `URI` of a `ServiceListURI` in a registry response
+- `URL002` (warning) the URL a document was requested with is longer: the `url=` (or **Requested from**) of the document given, or a request the validator built when it traversed, such as a schedule request with its query, reported in the results of that document
+
 On the /check form, an uploaded file can likewise be given the URL it was requested from (**Requested from**, below the file), which is not retrieved either.
 
 The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.

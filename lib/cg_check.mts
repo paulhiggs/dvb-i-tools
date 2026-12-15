@@ -38,6 +38,7 @@ import { checkImageVariantRevision, paginationWithImageVariant, refusedImageVari
 import { boxSetFormat, FORMAT_GROUPED, FORMAT_PAGINATED, withBoxSetFormat } from "./box_set_format.mts"
 import type { BoxSetFormat } from "./box_set_format.mts"
 import type { ElementCardinalityType } from "./schema_checks.mts"
+import { checkOutermostUrlLength } from "./url_length.mts"
 import { checkLanguage, GetNodeLanguage, checkXMLLangs } from "./multilingual_element.mts"
 import document_logger from "./logger.mts"
 import { StandardStatus } from "./globals.mts"
@@ -4831,6 +4832,8 @@ export default class ContentGuideCheck {
 			notChecked.push(...this.#requestChecksNotMade(ProgramDescription, requestType))
 			reportNoRequest(notChecked, CG.root as XmlElement, errs)
 		} else {
+			// the length of the URL of the document given (issue #237)
+			checkOutermostUrlLength(documentUrl, CG.root as XmlElement, errs)
 			this.#checkTypeAgainstURL(requestType, documentUrl, CG.root as XmlElement, errs)
 			// the response against the parameters of its request (issue #173)
 			this.#checkAgainstRequest(ProgramDescription, requestType, documentUrl, errs)
