@@ -22,6 +22,8 @@ import { checkImageVariantRevision, withImageVariant } from "./image_variants.mt
 import { checkRegistryResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.mts"
 import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
 import { checkConnection } from "./tls_checks.mts"
+import { dvbhb } from "./DVB-HB_definitions.mts"
+import { checkHBServiceListEntryPoints } from "./dvbhb_checks.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
 import { ValidateLanguage } from "./IANA_languages.mts"
 import document_logger from "./logger.mts"
@@ -578,6 +580,8 @@ export default class ServiceListRegistryCheck {
 		//<ServiceListEntryPoints><Extension>
 		ServiceListRegistry.forEachNamedChildElement(dvbi.e_Extension, (Extension) => {
 			CheckExtension(Extension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, errs, "SR089")
+			// the description of a DVB-HB Local Server (A179r2 clause 9.2.2, issue #247)
+			if (Extension.attrAnyNsValueOr(dvbi.a_extensionName) == dvbhb.extensionName) checkHBServiceListEntryPoints(Extension, errs, "SR090")
 		})
 
 		// the response against the query it was requested with (issue #173): without the URL, the checks that apply are

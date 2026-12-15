@@ -13,6 +13,7 @@ import { dvbi } from "./DVB-I_definitions.mts"
 import { WARNING } from "./error_list.mts"
 import { parameterCheck } from "./utils.mts"
 import { hbbtv } from "./HbbTV_definitions.mts"
+import { dvbhb } from "./DVB-HB_definitions.mts"
 import ErrorList from "./error_list.mts"
 
 export const EXTENSION_LOCATION_SERVICE_LIST_REGISTRY: number = 101,
@@ -30,7 +31,7 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 
 	const where = (extension: string, location: string) => `${extension} extension only permitted in ${location}`
 	switch (extn_extensionName) {
-		case "DVB-HB":
+		case dvbhb.extensionName:
 			// DVB BlueBook A179r2 extends the DASHDeliveryParameters of a service instance (clause 9.3.2) and the ServiceListEntryPoints of a DVB-HB Local Server (clause 9.2.2)
 			if (extLoc != EXTENSION_LOCATION_DASH_INSTANCE && extLoc != EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS)
 				errs.addError({
@@ -62,7 +63,7 @@ export function CheckExtension(extn: XmlElement, extLoc: number, errs: ErrorList
 					key: keys.k_Extensibility,
 					clause: "A177r8 annex G.2.2",
 					description:
-						'The extension name "vnd.apple.mpegurl" indicates that the delivery parameters identify an HLS playlist, further confirmed by the MIME type "application/vnd.apple.mpegurl". Annex G (informative) defines it for the OtherDeliveryParameters of a service instance.',
+						'The extension name "vnd.apple.mpegurl" indicates that the delivery parameters identify an HLS playlist, further confirmed by the MIME type "application/vnd.apple.mpegurl". Annex G (informative) defines it for the OtherDeliveryParameters of a service instance, and it is also accepted in a service list registry response.',
 				})
 			break
 		default:

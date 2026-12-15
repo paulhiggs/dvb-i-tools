@@ -192,7 +192,7 @@ export const DVBI_ServiceListRegistrySchema: { [key: string]: DataLocation } = {
 	r5: { file: `${schemasPath}/dvbi_service_list_discovery_v1.5+hls.xsd` },
 	r6: { file: `${schemasPath}/dvbi_service_list_discovery_v1.6+hls.xsd` },
 	r7: { file: `${schemasPath}/dvbi_service_list_discovery_v1.7+hls.xsd` },
-	r8: { file: `${schemasPath}/dvbi_service_list_discovery_v1.8+hls.xsd` },
+	r8: { file: `${schemasPath}/dvbi_service_list_discovery_v1.8+hls+dvbhb.xsd` },
 }
 
 // the XML AIT schemas of ETSI TS 102 809, each in a folder of its own with the imports it expects (issue #134)
