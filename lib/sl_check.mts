@@ -116,6 +116,7 @@ import { checkImagePixels, inlineDataOf } from "./image_checks.mts"
 import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.mts"
 import type { DocumentResponse } from "./request_checks.mts"
 import { checkUrlStandardVersion } from "./standard_version.mts"
+import { checkManifestRatings, retrieveManifestRatings } from "./manifest_ratings.mts"
 import { checkDocumentUrlLength, checkOutermostUrlLength } from "./url_length.mts"
 import { checkAgainstOffering } from "./offering_checks.mts"
 import type { ServiceListOfferingValues } from "./offering_checks.mts"
@@ -2195,6 +2196,23 @@ export default class ServiceListCheck {
 						const playlistURL = uri.content.trim()
 						const plErrs = nestedTraversal(errs, playlistURL, PLAYLIST_TYPE, `Playlist of service ${thisServiceId}`)
 						if (plErrs) this.#playlistCheck.validatePlaylist(uri, playlistURL, uriContentType, plErrs)
+					}
+					// the parental ratings of the manifest, compared with the service (A177r5 and later, clause 4.4, issue #238). The manifest
+					// is retrieved, like a playlist, when the validation traverses
+					if (
+						uriContentType == dvbi.CONTENT_TYPE_DASH_MPD &&
+						SL_SchemaVersion(documentNamespace) >= slVersions.r5 &&
+						currentRequest().traverse &&
+						currentFetchPolicy().retrieveReferencedResources &&
+						isHTTPURL(uri.content)
+					) {
+						const manifestURL = uri.content.trim(),
+							validation = currentValidation(),
+							Service = ServiceInstance.parent as XmlElement
+						deferRetrieval(
+							() => retrieveManifestRatings(manifestURL, validation),
+							async (ratings) => checkManifestRatings(ratings, Service, uri, errs)
+						)
 					}
 				}
 			}

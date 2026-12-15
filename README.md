@@ -881,11 +881,19 @@ A client can ask for another page size with `page_size=<number>` or `page_size=a
 
 A playlist is requested by a plain GET of its URL: A177 defines no query parameters for it, and an `image_variant` does not apply. No rule depends on the request, so a POST needs no `url=`. A playlist given by URL has its `Content-Type` checked (`RSP004`, see [The response of a document](#the-response-of-a-document)).
 
-A service list validated with traversal (`traverse=true`) also validates the playlist of each DASH service instance whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml` (`application/xml` before A177r8), as a traversed document (issue #174). An MPD (`application/dash+xml`) is not retrieved.
+A service list validated with traversal (`traverse=true`) also validates the playlist of each DASH service instance whose `UriBasedLocation@contentType` is `application/vnd.dvb.dash-playlist+xml` (`application/xml` before A177r8), as a traversed document (issue #174). An MPD (`application/dash+xml`) is retrieved for its parental ratings (below), and is not validated.
 - `PL012` a `PlaylistEntry` is not an HTTP(S) URL
 - `PL014-1` (information) a `PlaylistEntry` has a `@verificationPolicy`, but the playlist was not reached from a service list, whose signature policies it names, so it is not checked
 - `PL014-2` (warning) the `@verificationPolicy` of a `PlaylistEntry` is not a signature policy of the service list that refers to the playlist; `PL014-3` (warning) a signature applies only to an https URL
 - `VPL001` the playlist cannot be retrieved; `VPL002` its request does not return a `2xx` status
+
+With traversal, the MPD of each DASH service instance of an A177r5 or later service list is also retrieved, once per validation, and the `Rating` descriptors of its Adaptation Sets (and their `ContentComponent`s, ISO/IEC 23009-1 clause 5.8.4.4) are compared with the `ParentalRating` of the service (issue #238, A177r8 clause 4.4). `ParentalRating` gives minimum ages, so it is compared with the DVB-DASH scheme `urn:dvb:iptv:rating:2014`, whose value is the minimum age encoded as in ETSI EN 300 468: the age less 3, so `12` is a minimum age of 15 (ETSI TS 103 285 clause 9.1.2.3):
+- `SI241` an Adaptation Set has a `Rating`, but the service has no `ParentalRating`
+- `SI242` (warning) a rating scheme other than `urn:dvb:iptv:rating:2014`, which `ParentalRating` cannot signal
+- `SI243` a `MinimumAge` (for its countries, or for all) is lower than the highest minimum age of the MPD
+- `SI244` (warning) the Adaptation Sets do not all signal the same rating schemes
+- `SI245` (warning) a value of `urn:dvb:iptv:rating:2014` that is not a minimum age (`1` to `15`), which is not compared
+- `SI246` (information) the MPD cannot be retrieved, or is not an MPD, so its ratings are not compared
 
 `@verificationPolicy` is allowed on a `PlaylistEntry` from A177r8bis (`dvbi-types:uriWithVerificationPolicy`). The A177r8 schema the validator uses does not allow it yet, so it is also reported as an XSD error (`PL005`).
 
