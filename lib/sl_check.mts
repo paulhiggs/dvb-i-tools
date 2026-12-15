@@ -228,7 +228,24 @@ const deliveryParameters = (instance: XmlElement): XmlElement | null =>
 	instance.getAnyNs(dvbi.e_DASHDeliveryParameters) ||
 	instance.getAnyNs(dvbi.e_SATIPDeliveryParameters) ||
 	instance.getAnyNs(dvbi.e_MulticastTSDeliveryParameters) ||
-	instance.getAnyNs(dvbi.e_RTSPDeliveryParameters)
+	instance.getAnyNs(dvbi.e_RTSPDeliveryParameters) ||
+	instance.getAnyNs(dvbi.e_IdentifierBasedDeliveryParameters) ||
+	instance.getAnyNs(dvbi.e_OtherDeliveryParameters)
+
+/**
+ * the first linked application of a type signalled in the <RelatedMaterial> elements of a service or service instance
+ *
+ * @param {XmlElement} node  the service or service instance
+ * @param {string}     href  the HowRelated@href of the application
+ * @returns {XmlElement | null} the <RelatedMaterial> element of the application, if there is one
+ */
+const linkedApplication = (node: XmlElement | null, href: string): XmlElement | null => {
+	let found: XmlElement | null = null
+	node?.forEachNamedChildElement(dvbi.e_RelatedMaterial, (RelatedMaterial) => {
+		if (!found && RelatedMaterial.getAnyNs(tva.e_HowRelated)?.attrAnyNsValueOr(tva.a_href) == href) found = RelatedMaterial
+	})
+	return found
+}
 
 /**
  * Verify the MulticastTSDeliveryParameters
@@ -1533,6 +1550,27 @@ export default class ServiceListCheck {
 				})
 			}
 		})
+		// an application in series with media is run before the media of the instance is presented, so the instance needs
+		// delivery parameters, unless an application controlling media presentation is also in scope, which runs after it
+		// (A177r7 and later, clause 5.2.3.2.4, issue #234)
+		const inSeries = linkedApplication(ServiceInstance, dvbi.APP_IN_SERIES)
+		if (
+			inSeries &&
+			SL_SchemaVersion(documentNamespace) >= slVersions.r7 &&
+			!deliveryParameters(ServiceInstance) &&
+			!linkedApplication(ServiceInstance, dvbi.APP_IN_CONTROL) &&
+			!linkedApplication(ServiceInstance.parent as XmlElement, dvbi.APP_IN_CONTROL)
+		)
+			errs.addError({
+				code: "SI027",
+				message: `service instance of ${thisServiceId.quote()} with an application in series with media has no delivery parameters, and no application controlling media presentation`,
+				fragment: inSeries,
+				key: "no delivery",
+				clause: "A177r8 clause 5.2.3.2.4",
+				description:
+					'Media presentation happens after an "Application in series with media" has run, so a service instance containing one shall include at least one delivery parameters element. Instead of the media, an "Application controlling media presentation" in scope for the same service instance can run once it has finished.',
+			})
+
 		// from A177r8, several are allowed for different MediaUri@contentType and @deviceType (clause 5.2.3.1, #132)
 		if (SL_SchemaVersion(documentNamespace) >= slVersions.r8) this.#checkLinkedApplications(ServiceInstance, `service instance of ${thisServiceId.quote()}`, errs)
 		else if (controlApps.length > 1)
