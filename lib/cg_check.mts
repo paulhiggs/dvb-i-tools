@@ -3689,14 +3689,14 @@ export default class ContentGuideCheck {
 		}
 
 		// @serviceInstanceId
-		const InstanceDescription_serviceInstanceID = InstanceDescription.attrAnyNsValueOr(tva.a_serviceInstanceID)
-		if (InstanceDescription_serviceInstanceID && InstanceDescription_serviceInstanceID.length == 0)
+		const InstanceDescription_serviceInstanceID = InstanceDescription.attrAnyNs(tva.a_serviceInstanceID)
+		if (InstanceDescription_serviceInstanceID && InstanceDescription_serviceInstanceID.value.trim().length == 0)
 			errs.addError({
 				code: "ID009",
 				clause: "A177r8 clause 6.10.16, table 62",
 				description:
 					"InstanceDescription@serviceInstanceID is the identifier of the service instance that this instance description is associated with. When omitted, the instance description should be applied to all service instances that do not have a corresponding InstanceDescription.",
-				message: `${tva.a_serviceInstanceID.attribute()} should not be empty is specified`,
+				message: `${tva.a_serviceInstanceID.attribute()} should not be empty if specified`,
 				line: InstanceDescription.line,
 				key: "empty ID",
 			})
@@ -4772,14 +4772,15 @@ export default class ContentGuideCheck {
 				// schedule response (6.5.4.1) has <ProgramLocationTable> and <ProgramInformationTable> elements
 				checkTopElementsAndCardinality(
 					ProgramDescription,
-					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable }],
+					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable, minOccurs: 0 }],
 					tvaEC.ProgramDescription,
 					false,
 					errs,
 					"CG021"
 				)
-				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
-				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
+				// the structural groups are in the <GroupInformationTable>: a missing one is reported by #CheckGroupInformationNowNext()
+				// (NN001, A177r8 clause 6.5.4.4), not here as well
+				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
 				const currentProgramCRIDnn = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDnn, requestType, errs)
@@ -4787,14 +4788,15 @@ export default class ContentGuideCheck {
 			case CG_REQUEST_SCHEDULE_WINDOW:
 				checkTopElementsAndCardinality(
 					ProgramDescription,
-					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable }],
+					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable, minOccurs: 0 }],
 					tvaEC.ProgramDescription,
 					false,
 					errs,
 					"CG031"
 				)
-				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
-				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
+				// the structural groups are in the <GroupInformationTable>: a missing one is reported by #CheckGroupInformationNowNext()
+				// (NN001, A177r8 clause 6.5.4.4), not here as well
+				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
 				const currentProgramCRIDsw = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDsw, requestType, errs)
