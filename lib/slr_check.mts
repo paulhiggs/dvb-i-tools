@@ -595,13 +595,13 @@ export default class ServiceListRegistryCheck {
 		})
 
 		// the response against the query it was requested with (issue #173): without the URL, the checks that apply are
-		// reported as not made (REQ001)
+		// recorded as not made (ErrorList.checksNotMade, #271)
 		if (options.documentUrl) this.#checkAgainstQuery(ServiceListRegistry, options.documentUrl, errs)
 		else {
 			const notChecked: string[] = []
 			if (ServiceListRegistry.hasChild(dvbisld.e_ProviderOffering)) notChecked.push("the offerings against the query of the request (REQ010)")
 			if (inlineImages(ServiceListRegistry).length > 0) notChecked.push("the inline images against the inlineImages of the request (REQ011)")
-			reportNoRequest(notChecked, ServiceListRegistry, errs)
+			reportNoRequest(notChecked, errs)
 		}
 
 		// perform the deferred network work before the document is disposed (at the end of this method)

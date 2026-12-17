@@ -2652,7 +2652,7 @@ export default class ContentGuideCheck {
 	}
 
 	/**
-	 * the checks of #checkAgainstRequest() that apply to a response, for REQ001 when its URL is not known: only those with
+	 * the checks of #checkAgainstRequest() that apply to a response, recorded as not made when its URL is not known: only those with
 	 * something in the response to check
 	 *
 	 * @param {XmlElement} ProgramDescription  the <ProgramDescription> of the response
@@ -4865,7 +4865,7 @@ export default class ContentGuideCheck {
 		// the number of results of a page (A177 clause 6.9)
 		this.#checkPageSize(ProgramDescription, requestType, errs, options, documentUrl)
 		// the request of the document (issue #163): without its URL, the checks that depend on it and apply to this document
-		// are reported as not made (REQ001); with it, the request type is compared with the URL (REQ002)
+		// are recorded as not made (ErrorList.checksNotMade, #271); with it, the request type is compared with the URL (REQ002)
 		if (!documentUrl) {
 			const notChecked: string[] = []
 			let groups = 0
@@ -4875,7 +4875,7 @@ export default class ContentGuideCheck {
 			const page = this.#pageResults(ProgramDescription, requestType)
 			if (page && page.results > dvbi.MAX_PAGE_RESULTS) notChecked.push(`the page_size of the request: the limit of ${dvbi.MAX_PAGE_RESULTS} results is applied (VP031)`)
 			notChecked.push(...this.#requestChecksNotMade(ProgramDescription, requestType))
-			reportNoRequest(notChecked, CG.root as XmlElement, errs)
+			reportNoRequest(notChecked, errs)
 		} else {
 			// the length of the URL of the document given (issue #237)
 			checkOutermostUrlLength(documentUrl, CG.root as XmlElement, errs)

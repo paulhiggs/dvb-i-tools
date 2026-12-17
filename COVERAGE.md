@@ -36,8 +36,8 @@ Three limits apply:
 | A177r8 clauses with a shall or should statement | 197 |
 | A177r8 clauses that a finding cites | 127 |
 | A177r8 clauses with a shall or should statement that no finding cites | 102 |
-| Places in the code that report a finding about a document (`addError()` calls) | 537 |
-| Of these, places that cite no specification | 42 |
+| Places in the code that report a finding about a document (`addError()` calls) | 536 |
+| Of these, places that cite no specification | 41 |
 | Of these, places that the testsuite does not reach | 67 |
 
 ## A177r8 clauses
@@ -1284,7 +1284,6 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PLT022` | error | A177r8 clause 6.10.1<br>A177r8 clause 6.5.4.1<br>A177r8 clause 6.6.3<br>A177r8 clause 6.7.3<br>A177r8 clause 6.8.2.3<br>A177r8 clause 6.8.3.3<br>A177r8 clause 6.8.4.3 | [cg_check.mts:4655](lib/cg_check.mts#L4655) | yes |
 | `PLT023` | error | A177r8 clause 6.6.2 | [cg_check.mts:4643](lib/cg_check.mts#L4643) | yes |
 | `PT015` | error | A177r8 clause 6.6.2 | [cg_check.mts:4596](lib/cg_check.mts#L4596) | yes |
-| `REQ001` | information |  | [request_checks.mts:37](lib/request_checks.mts#L37) | yes |
 | `REQ002` | warning | A177r8 clause 6.1<br>A177r8 clause 6.5.2<br>A177r8 clause 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.7.2<br>A177r8 clause 6.8.2.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.4.2 | [cg_check.mts:2510](lib/cg_check.mts#L2510) | yes |
 | `REQ003`, `REQ004`, `REQ005`, `REQ006`, `REQ007`, `REQ008`, `REQ009` | error | A177r8 clause 6.5.2.1<br>A177r8 clause 6.5.2.2, 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.3.2, 6.8.3.3<br>A177r8 clause 6.8.4.2<br>A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:2552](lib/cg_check.mts#L2552) | yes |
 | `REQ010` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:660](lib/slr_check.mts#L660) | yes |
@@ -1305,10 +1304,10 @@ Every place in the code that reports a finding about a document, with the codes 
 | `RR003` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3557](lib/cg_check.mts#L3557) | yes |
 | `RR004` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3580](lib/cg_check.mts#L3580) | yes |
 | `RR005` | error | A177r8 clause 5.2.4.3, 6.5.5.3 | [cg_check.mts:3590](lib/cg_check.mts#L3590) | yes |
-| `RSP001` | error | A177r8 clause 5.1.2 | [request_checks.mts:80](lib/request_checks.mts#L80) | yes |
-| `RSP002` | warning | A177r8 clause 5.5.7, table 20 | [request_checks.mts:130](lib/request_checks.mts#L130) | yes |
-| `RSP003` | warning | A177r8 clause 5.1.3.2 | [request_checks.mts:105](lib/request_checks.mts#L105) | yes |
-| `RSP004` | warning | A177r8 clause 5.2.7.2 | [request_checks.mts:155](lib/request_checks.mts#L155) | yes |
+| `RSP001` | error | A177r8 clause 5.1.2 | [request_checks.mts:72](lib/request_checks.mts#L72) | yes |
+| `RSP002` | warning | A177r8 clause 5.5.7, table 20 | [request_checks.mts:122](lib/request_checks.mts#L122) | yes |
+| `RSP003` | warning | A177r8 clause 5.1.3.2 | [request_checks.mts:97](lib/request_checks.mts#L97) | yes |
+| `RSP004` | warning | A177r8 clause 5.2.7.2 | [request_checks.mts:147](lib/request_checks.mts#L147) | yes |
 | `SA003` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:774](lib/sl_check.mts#L774) | yes |
 | `SA004` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:793](lib/sl_check.mts#L793) | yes |
 | `SA005` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:814](lib/sl_check.mts#L814) | yes |
@@ -1616,7 +1615,6 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1`, `TA022-1` | information | "document type does not define signature policies, and was not reached from a service list that does. ID check | [resource_checks.mts:165](lib/resource_checks.mts#L165) | yes | |
 | `PI021-2` | error | `${attribute.name.attribute()} is not permitted in ${qualifiedName}` | [schema_checks.mts:78](lib/schema_checks.mts#L78) | yes | |
 | `PL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
-| `REQ001` | information | `the URL that this document was requested with is not known (it was sent without url=, or uploaded without Req | [request_checks.mts:37](lib/request_checks.mts#L37) | yes | |
 | `SL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `SR005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `SR051-20-11` | error | `Element ${childName.elementize()} is not permitted in ${thisElem}`, key: "element not allowed" | [schema_checks.mts:194](lib/schema_checks.mts#L194) | yes | |
@@ -1625,7 +1623,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `TRAV003` | warning | refused.message | [sl_check.mts:3867](lib/sl_check.mts#L3867) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
 | `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4953](lib/cg_check.mts#L4953) | yes | |
-| `VCG002` | error | error with "http://127.0.0.1:35019/schedule" - 404 Not Found | [cg_check.mts:4967](lib/cg_check.mts#L4967) | yes | |
+| `VCG002` | error | error with "http://127.0.0.1:7659/schedule" - 404 Not Found | [cg_check.mts:4967](lib/cg_check.mts#L4967) | yes | |
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
 | `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3879](lib/sl_check.mts#L3879) | **no** | |

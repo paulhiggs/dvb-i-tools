@@ -68,7 +68,14 @@ What `url=` gives a `POST` (as it does a `GET`):
 - for a paginated content guide request, its `page_size` ([The size of a page](README.md#the-size-of-a-page))
 - for a service list, the URL that the image variants a market requires are requested from (`MKT014`)
 
-A `POST` without `url=` has no request, so none of these are known. When one of them applies to the document, its results say which checks were not made, with `REQ001` (information), e.g. for the grouped Box Set Contents example below sent without `url=`: "the URL that this document was requested with is not known (it was sent without url=, or uploaded without Requested from), so these checks, which depend on the request, were not made: the format of the Box Set Contents request, of which a paginated response has only one `<GroupInformation>` (GIC113); the box set and the type of the request (REQ007, REQ009)".
+A `POST` without `url=` has no request, so none of these are known. When one of them applies to the document, its results say which checks were not made, as `checksNotMade` (issue #271). This is not a finding, and is not counted. E.g. for the grouped Box Set Contents example below sent without `url=`:
+
+```json
+"checksNotMade": [
+	"the format of the Box Set Contents request, of which a paginated response has only one <GroupInformation> (GIC113)",
+	"the box set and the type of the request (REQ007, REQ009)"
+]
+```
 
 The `X-` headers that a `POST` used before (`X-market`, `X-images`, `X-traverse`, …) are deprecated, but still read when the query does not have the parameter. These two requests are the same:
 
@@ -322,6 +329,15 @@ curl -X POST -H "Content-Type: application/xml" --data-binary "@testsuite/test-0
      "<server>/validate_cg_json?type=bsContents&images=no&url=https%3A%2F%2Fcg.example.tv%2Fgroups%2Fcontents%3FgroupId%3Dg1%26page_size%3Dall"
 ```
 
+Without `url=`, the results say which checks were not made (issue #271):
+
+```json
+{
+	"fatals": 0, "errors": 1, "warnings": 0, "informationals": 0, "suppressed": 0, "...": "...",
+	"checksNotMade": ["the page_size of the request: the limit of 30 results is applied (VP031)", "the box set and the type of the request (REQ007, REQ009)"]
+}
+```
+
 ## Service list registry responses: `/validate_slr`
 
 ```sh
@@ -347,7 +363,7 @@ curl -G "<server>/validate_slr_json" \
        "<server>/validate_slr_json?images=no"
   ```
 
-  (The offerings of this test document have a signature policy, so the server of its service list is checked against it: the 1 error is that the server could not be reached.)
+  (The offerings of this test document have a signature policy, so the server of its service list is checked against it: the 1 error is that the server could not be reached.) Without `url=`, its offerings are not compared with a query, and the results say so: `"checksNotMade": ["the offerings against the query of the request (REQ010)"]`.
 
 ## Playlists: `/validate_pl`
 

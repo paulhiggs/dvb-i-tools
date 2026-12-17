@@ -185,6 +185,8 @@ export function jsonResult(errs: ErrorList, mode: ResultMode = "summary", option
 	if (errs.userAgent) result.userAgent = errs.userAgent
 	// the image variant of its requests (issue #153)
 	if (errs.imageVariant) result.imageVariant = errs.imageVariant
+	// the checks that depend on the request and were not made, without the URL of the document (issue #271)
+	if (errs.checksNotMade?.length) result.checksNotMade = errs.checksNotMade
 	// the coverage of the schedule of each service of a service list validated with traversal (issue #122)
 	if (errs.scheduleCoverage?.length) result.scheduleCoverage = errs.scheduleCoverage
 	// the details of each image that was checked (issue #203)

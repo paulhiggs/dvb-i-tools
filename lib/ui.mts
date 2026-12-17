@@ -223,6 +223,9 @@ a.chip:hover { text-decoration: underline; }
 .images .url { min-width: 16rem; }
 .ref { color: var(--muted); }
 .all-clear { border-radius: var(--radius); padding: 14px 16px; color: var(--ok); background: var(--ok-bg); font-weight: 500; }
+.not-made { margin-bottom: 12px; padding: 10px 16px; border-left: 3px solid var(--line); background: var(--sunken); border-radius: var(--radius); color: var(--muted); font-size: var(--step--1); }
+.not-made p, .not-made ul { margin: 0; }
+.not-made ul { padding-left: 1.4em; margin-top: 4px; }
 
 .listing-options { display: none; padding: 10px 18px; font-size: var(--step--1); border-bottom: 1px solid var(--line); }
 .listing-options label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -422,6 +425,9 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 			count > 0
 				? html`<a class="badge ${severityClass}" href="#${id}"><span class="n">${formatCount(count)}</span><span class="label">${label}</span></a>`
 				: html`<span class="badge zero ${severityClass}"><span class="n">0</span><span class="label">${label}</span></span>`
+		// the checks that depend on the request and were not made, as the URL of the document was not given (issue #271)
+		if (errs.checksNotMade?.length)
+			yield html`<div class="not-made" role="note"><p>The URL this document was requested with was not given (<code>url=</code>, or <b>Requested from</b> on this form), so these checks, which depend on the request, were not made:</p><ul>${errs.checksNotMade.map((c) => html`<li>${c}</li>`)}</ul></div>`
 		yield html`<div class="badges">${badge(errs.numFatals(), "fatals", "fatal", "s-fatal")}${badge(errs.numErrors(), "errors", "errors", "s-error")}${badge(errs.numWarnings(), "warnings", "warnings", "s-warn")}${badge(errs.numInformationals(), "informationals", "informational", "s-info")}${errs.numSuppressed() > 0 && badge(errs.numSuppressed(), "suppressed", "suppressed by the market", "s-supp")}</div>`
 
 		if (errs.numCountsFatal() > 0 || errs.numCountsErr() > 0 || errs.numCountsWarn() > 0 || errs.numCountsInfo() > 0) {
