@@ -24,6 +24,7 @@ import { Markets, schemaURL, schemasPath } from "./data_locations.mts"
 import { fetch_options } from "./globals.mts"
 import type { LoadOptions } from "./globals.mts"
 import { readmyfile } from "./utils.mts"
+import { FLAG_NAME, flagFileExists, flagsPath } from "./market_images.mts"
 import { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.mts"
 import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.mts"
 import type { UserAgentNames } from "./user_agent.mts"
@@ -152,6 +153,7 @@ export type Market = Readonly<{
 	id: string
 	name: string
 	description?: string // what the market is, in a sentence or two
+	flag?: string // the image that shows the market in the pages, a file of icon/flags without .svg (issue #265)
 	references?: readonly MarketReference[] // the documents the market's settings come from
 	notes?: readonly string[] // the considerations behind the settings, which the settings do not say themselves
 	findings: Readonly<Record<string, MarketFinding>> // what a code means for the market, and where its documents say so
@@ -207,7 +209,7 @@ const PARAMETER_CHECKS: { [P in keyof MarketParameters]: { [Q in keyof MarketPar
 }
 const SCHEMA_KINDS = ["serviceList", "serviceListRegistry"] as const
 
-const MARKET_KEYS = ["id", "name", "description", "references", "notes", "findings", "permitted", "revisions"],
+const MARKET_KEYS = ["id", "name", "description", "flag", "references", "notes", "findings", "permitted", "revisions"],
 	RANGE_KEYS = ["from", "to", "schemas", "parameters", "severity", "images", "rules"]
 
 // the value that asks for no market, the A177 baseline, in any case (issue #209). No market can have it as its id
@@ -281,6 +283,11 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			.forEach((k) => problems.push(`${where}: unknown property ${k.quote()}`))
 		if (typeof m.name != "string" || m.name.length == 0) problems.push(`${where}: name must be given`)
 		if (m.description != undefined && typeof m.description != "string") problems.push(`${where}: description must be text`)
+		// the flag that shows the market in the pages: a file of icon/flags (issue #265)
+		if (m.flag != undefined) {
+			if (typeof m.flag != "string" || !FLAG_NAME.test(m.flag)) problems.push(`${where}: flag must be the name of a file of icon/flags, without .svg`)
+			else if (!flagFileExists(m.flag)) problems.push(`${where}: the flag ${m.flag.quote()} is not in ${flagsPath}`)
+		}
 		// the documents the market comes from: each with a title and an http(s) URL
 		const referenced = new Map<string, MarketReference>() // by id
 		if (m.references != undefined) {
@@ -490,6 +497,7 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			id,
 			name: m.name as string,
 			description: m.description as string | undefined,
+			flag: m.flag as string | undefined,
 			references: Array.isArray(m.references)
 				? deepFreeze((m.references as MarketReference[]).map((r) => ({ ...(r?.id == undefined ? {} : { id: r.id }), title: r?.title, url: r?.url })))
 				: undefined,

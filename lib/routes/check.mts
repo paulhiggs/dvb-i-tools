@@ -30,9 +30,11 @@ import ServiceListRegistryCheck from "../slr_check.mts"
 import XmlAitCheck from "../ait_check.mts"
 import ImageValidator from "../image_validator.mts"
 import { AIT_ROLE_LINKED, AIT_TYPE_PREFIX } from "../MHP_definitions.mts"
-import { NO_MARKET, allowedMarkets, chooseMarket } from "../markets.mts"
+import { NO_MARKET, allowedMarkets, chooseMarket, findMarket } from "../markets.mts"
 import type { MarketChoice } from "../markets.mts"
 import { marketSummary } from "../market_checks.mts"
+import { flagAsset } from "../market_images.mts"
+import type { LiveMarket } from "../progress.mts"
 import document_logger, { createPrefix } from "../logger.mts"
 import type { ValidatorConfig } from "../config.mts"
 import type { ValidatorServices } from "../services.mts"
@@ -223,7 +225,7 @@ async function DVB_I_check(
 			const send = (event: object) => {
 				if (!res.destroyed) res.write(`${JSON.stringify(event)}\n`)
 			}
-			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain, market: marketSummary(request.market) })
+			observer = new ProgressReport(errs, send, { rootHTML: liveDocumentResults, canSend: () => !res.writableNeedDrain, market: liveMarket(request.market) })
 		} else {
 			let cancelled = false
 			observer = {
@@ -320,6 +322,13 @@ async function DVB_I_check(
 
 // the form's fields, which come with an uploaded document or alone
 const FORM_FIELDS = express.urlencoded({ extended: true })
+
+// the market of the validation in the live view, with the address of its flag (issue #265)
+const liveMarket = (id: string | undefined): LiveMarket | undefined => {
+	const summary = marketSummary(id)
+	const flag = summary && flagAsset(findMarket(summary.id)?.flag)?.href
+	return summary && { ...summary, ...(flag ? { flag } : {}) }
+}
 
 /**
  * the /check form, when the server offers any document type

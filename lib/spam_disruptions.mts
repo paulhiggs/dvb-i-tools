@@ -42,6 +42,7 @@ import chalk from "chalk"
 import express from "express"
 
 import type { StatsType } from "./globals.mts"
+import { MARKET_IMAGE_ASSETS } from "./market_images.mts"
 
 // the settings of the spam blocker, from the configuration (config_file.mts)
 export type SpamBlockerSettings = {
@@ -118,6 +119,9 @@ const NEVER_SPAM_PATHS: readonly string[] = [
 	"/healthz",
 	"/ui/validator.css",
 	"/ui/validator.js",
+	// the images of the markets (issue #265)
+	...MARKET_IMAGE_ASSETS.map((asset) => asset.path),
+	"/ui/dvb-i-logo.svg",
 	"/favicon.ico",
 	"/robots.txt",
 	// the paths that the servers do not answer, but that legitimate clients ask for: search engines, browsers and certificate

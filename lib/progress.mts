@@ -43,7 +43,10 @@ export type ProgressCounts = {
 	timeouts: number
 }
 
-export type ProgressEvent = { event: "root"; html: string; market?: { id: string; name: string } } | { event: "progress"; counts: ProgressCounts; documents: DocumentProgress[] }
+// the market of the validation in the live view: its id and name, and the address of its flag (issue #265)
+export type LiveMarket = { id: string; name: string; flag?: string }
+
+export type ProgressEvent = { event: "root"; html: string; market?: LiveMarket } | { event: "progress"; counts: ProgressCounts; documents: DocumentProgress[] }
 
 type Tracked = { id: number; parent: number; depth: number; state: "requested" | "validating" | "done" | "skipped" }
 
@@ -51,7 +54,7 @@ export type ProgressOptions = {
 	intervalMs?: number // how often progress events are sent (default 1000)
 	rootHTML: (root: ErrorList) => string // renders the document's own results, for the root event
 	canSend?: () => boolean // false while the client cannot take more data: progress is held back, and sent later in one event
-	market?: { id: string; name: string } // the market of the validation, shown with the document (issue #119)
+	market?: LiveMarket // the market of the validation, shown with the document (issue #119), with the address of its flag (issue #265)
 }
 
 export class ProgressReport implements ValidationObserver {
