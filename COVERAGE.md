@@ -8,7 +8,7 @@ The **Notes** columns are left empty, for the results of a manual investigation.
 
 Generated on 2026-12-17 by `npm run coverage` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:
 
-- **A177r8:** the draft `Draft_TS-103-770-v131_Service-Discovery-and-Programme-Metadata-for-DVB-I_MMMM 2026.docx`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.
+- **A177r8:** the draft `TM-I0380r27_A177r8bis/Draft_TS-103-770-v131_Service-Discovery-and-Programme-Metadata-for-DVB-I_MMMM 2026.docx`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.
 - **ETSI TS 102 822-3-1 (TV-Anytime):** the v1.15.1 draft (TM-I0480r1).
 - **ETSI TS 102 796 (HbbTV):** v1.8.1, the HbbTV 2.0.5 draft of 2026-02-25.
 - **A179r2 (DVB-HB):** July 2023.
@@ -32,10 +32,10 @@ Three limits apply:
 
 | | Count |
 |---|---|
-| A177r8 clauses | 472 |
-| A177r8 clauses with a shall or should statement | 197 |
-| A177r8 clauses that a finding cites | 127 |
-| A177r8 clauses with a shall or should statement that no finding cites | 102 |
+| A177r8 clauses | 473 |
+| A177r8 clauses with a shall or should statement | 198 |
+| A177r8 clauses that a finding cites | 128 |
+| A177r8 clauses with a shall or should statement that no finding cites | 103 |
 | Places in the code that report a finding about a document (`addError()` calls) | 536 |
 | Of these, places that cite no specification | 41 |
 | Of these, places that the testsuite does not reach | 67 |
@@ -100,7 +100,7 @@ Three limits apply:
 | 4.5 | Access Services |  |  |  |  |  | No requirement | |
 | 4.5.1 | Introduction | 1 | 4 | 1a, 1b |  |  | **Not cited** | |
 | 4.5.2 | Access services provided by the media |  |  |  |  |  | No requirement | |
-| 4.5.2.1 | Introduction |  | 2 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-53a`, `AV051-54`, `AV051-54a`, `SI112-53`, `SI112-53a`, `SI112-54`, `SI112-54a`, `SI112-56` | Cited | |
+| 4.5.2.1 | Introduction | 1 | 2 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-53a`, `AV051-54`, `AV051-54a`, `SI112-53`, `SI112-53a`, `SI112-54`, `SI112-54a`, `SI112-56` | Cited | |
 | 4.5.2.2 | Sign language | 3 |  |  |  | `${errCode}-${errNum}b`, `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-54`, `AV051-74`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
 | 4.5.2.3 | Subtitles | 6 | 3 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `${errCode}-59`, `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
 | 4.5.2.4 | Audio description | 4 | 1 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
@@ -150,25 +150,25 @@ Three limits apply:
 | 5.2.1 | Service Instance matching | 6 | 5 | 3, 4, 5, 6 |  | `SI184` | Cited | |
 | 5.2.2 | Service identifiers | 1 |  |  |  | `BE999`, `GIB051`, `SL016`, `SL110`, `SR082-70` | Cited | |
 | 5.2.3 | Signalling of applications in the Service List |  |  |  |  | `SI021` | Cited | |
-| 5.2.3.1 | General | 13 | 6 | 7, 7a |  | `AIT029`, `SA003`, `SA004`, `SA005`, `SA006`, `SA040`, `SA042`, `SA044`, `SA045`, `SI023`, `SI024` | Cited | |
+| 5.2.3.1 | General | 15 | 6 | 7, 7a |  | `AIT029`, `SA003`, `SA004`, `SA005`, `SA006`, `SA040`, `SA042`, `SA044`, `SA045`, `SI023`, `SI024` | Cited | |
 | 5.2.3.2 | Applications and media presentation |  |  |  |  |  | No requirement | |
 | 5.2.3.2.1 | Application with media in parallel | 3 |  |  |  |  | **Not cited** | |
 | 5.2.3.2.2 | Application controlling media presentation | 2 | 1 |  |  | `SI022` | Cited | |
 | 5.2.3.2.3 | Application rendered subtitles |  | 1 |  |  |  | **Not cited** | |
-| 5.2.3.2.4 | Application in series with media | 31 | 5 |  |  | `SI027` | Cited | |
+| 5.2.3.2.4 | Application in series with media | 32 | 5 |  |  | `SI027` | Cited | |
 | 5.2.3.2.5 | Conversion of data from linked applications | 1 |  |  |  |  | **Not cited** | |
 | 5.2.3.3 | Dynamic application signalling in services | 5 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.4 | Void |  |  |  |  |  | No requirement | |
 | 5.2.3.5 | Example |  |  |  |  |  | No requirement | |
 | 5.2.3.6 | Applications associated with the entire Service List |  |  |  |  |  | No requirement | |
-| 5.2.3.6.1 | Service List installation applications | 13 | 2 |  |  |  | **Not cited** | |
+| 5.2.3.6.1 | Service List installation applications | 14 | 2 |  |  |  | **Not cited** | |
 | 5.2.3.6.2 | Applications for renewal of user agreement | 13 | 1 |  |  |  | **Not cited** | |
-| 5.2.3.6.3 | Applications for withdrawal of user agreement or consent | 2 | 1 |  |  |  | **Not cited** | |
+| 5.2.3.6.3 | Applications for withdrawal of user agreement or consent | 7 | 2 |  |  |  | **Not cited** | |
 | 5.2.3.6.4 | Communication between applications associated with the whole service list | 3 |  |  |  |  | **Not cited** | |
 | 5.2.3.7 | Passing information between a web technology based linked application and a DVB-I client | 1 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.8 | JSON messages for exchanging information between linked applications and the DVB-I client |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1 | Linked Application to DVB-I client messages |  |  |  |  |  | No requirement | |
-| 5.2.3.8.1.1 | Introduction |  |  |  |  |  | No requirement | |
+| 5.2.3.8.1.1 | Introduction | 1 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.8.1.2 | PrePlay_Success request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.3 | PrePlay_Failure request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.4 | SL_Install_Success request |  |  |  |  |  | No requirement | |
@@ -178,7 +178,7 @@ Three limits apply:
 | 5.2.3.8.1.8 | Consent_Withdrawn request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.9 | Consent_Unchanged request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.2 | DVB-I client to linked application messages |  |  |  |  |  | No requirement | |
-| 5.2.3.8.2.1 | JSON-RPC response messages |  | 2 | 7b |  |  | **Not cited** | |
+| 5.2.3.8.2.1 | JSON-RPC response messages | 2 |  | 7b |  |  | **Not cited** | |
 | 5.2.3.8.2.2 | JSON-RPC request messages |  |  |  |  |  | No requirement | |
 | 5.2.4 | Signalling of applications in the Content Guide |  |  |  |  |  | No requirement | |
 | 5.2.4.1 | General | 5 |  |  |  | `${errCode}e`, `AIT010`, `AIT020`, `SL025-10f` | Cited | |
@@ -221,7 +221,7 @@ Three limits apply:
 | 5.2.12.2 | First time installation: Instant Setup | 1 |  |  |  |  | **Not cited** | |
 | 5.2.12.3 | Direct Tuning |  |  |  |  |  | No requirement | |
 | 5.2.12.4 | DVBSDeliveryParameters for Instant Setup and Direct Tuning | 2 |  | 8a |  | `SL283-1`, `SL283-2`, `SL283-3` | Cited | |
-| 5.2.13 | Service Instance precedence | 21 | 1 |  |  |  | **Not cited** | |
+| 5.2.13 | Service Instance precedence | 22 | 1 |  |  |  | **Not cited** | |
 | 5.2.14 | Describing an application in the XML AIT |  |  |  |  | `AIT006a`, `AIT006b` | Cited | |
 | 5.3 | Service List Entry Points |  |  |  |  |  | No requirement | |
 | 5.3.1 | Service List Entry Point schema |  |  |  | yes | `SR003`, `SR005` | Cited | |
@@ -336,7 +336,7 @@ Three limits apply:
 | 6.5.5 | Restart application linking |  |  |  |  |  | No requirement | |
 | 6.5.5.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.5.5.2 | Content provider provision of restart functionality (informative) |  |  |  |  |  | No requirement | |
-| 6.5.5.3 | Restart signalling | 24 | 3 |  |  | `ID061`, `ID062`, `ID063`, `RR003`, `RR004`, `RR005` | Cited | |
+| 6.5.5.3 | Restart signalling | 24 | 5 |  |  | `ID061`, `ID062`, `ID063`, `RR003`, `RR004`, `RR005` | Cited | |
 | 6.5.6 | Determining the current on-air event |  | 6 |  |  |  | **Not cited** | |
 | 6.6 | Programme information request |  |  |  |  |  | No requirement | |
 | 6.6.1 | Introduction |  |  |  |  |  | No requirement | |
@@ -490,6 +490,7 @@ Three limits apply:
 | D.4 | ServiceTypeCS |  | 3 | D.1 |  |  | **Not cited** | |
 | D.5 | ContentSubject |  |  |  |  |  | No requirement | |
 | D.6 | ColorimetryCS |  |  |  |  |  | No requirement | |
+| D.7 | DeviceTypeCS |  |  |  |  | `SA041` | Cited | |
 | Annex E | Implementation considerations (normative) |  |  |  |  |  | No requirement | |
 | E.1 | Interface between DVB-I client and DVB-DASH player |  |  |  |  |  | No requirement | |
 | E.2 | Handling multiple Service Lists |  |  |  |  |  | No requirement | |
@@ -504,11 +505,11 @@ Three limits apply:
 | G.4 | Common media segments |  |  |  |  |  | No requirement | |
 | G.5 | Examples |  |  |  |  |  | No requirement | |
 | Annex H | List of Uniform Resource Names (URN) (normative) |  |  | H.1, H.2 |  |  | No requirement | |
-| Annex I | Exchange of information between a DVB-I client and applications that include their own media player (normative) |  |  |  |  |  | No requirement | |
+| Annex I | Exchange of information between a DVB-I client and linked applications (normative) |  |  |  |  |  | No requirement | |
 | I.1 | Introduction |  |  |  |  |  | No requirement | |
-| I.2 | WebSocket server and JSON-RPC implementation | 4 |  |  |  |  | **Not cited** | |
+| I.2 | WebSocket server and JSON-RPC implementation | 7 |  |  |  |  | **Not cited** | |
 | I.3 | Exchange of information about media component selection | 2 |  |  |  |  | **Not cited** | |
-| I.4 | Exchange of information about default accessibility preferences | 3 |  |  |  |  | **Not cited** | |
+| I.4 | Exchange of information about default accessibility preferences | 4 | 1 |  |  |  | **Not cited** | |
 | Annex J | Examples of customised queries (informative) |  |  |  |  |  | No requirement | |
 | J.1 | Schema based extensibility |  |  |  |  |  | No requirement | |
 | J.1.1 | Operator choice and region, service list operator operated by a third party |  |  |  | yes |  | No requirement | |
@@ -520,7 +521,7 @@ Three limits apply:
 | Annex K | Signalling of services delivered with Icecast (informative) |  |  |  |  |  | No requirement | |
 | K.1 | Introduction |  |  |  |  |  | No requirement | |
 | K.2 | Icecast identifier |  |  |  |  |  | No requirement | |
-| K.2.1 | Version 1 |  | 1 |  |  | `SI239a` | Cited | |
+| K.2.1 | Version 1 |  | 2 |  |  | `SI239a` | Cited | |
 | K.3 | Example |  |  |  |  |  | No requirement | |
 
 These A177 references are cited by findings, but are not clauses of A177r8 (a table without its clause, or a clause of an earlier revision):
@@ -528,7 +529,6 @@ These A177 references are cited by findings, but are not clauses of A177r8 (a ta
 | Reference | Codes | Notes |
 |---|---|---|
 | 7.3.1 | `SI020-31`, `SL150-21` | |
-| D.7 | `SA041` | |
 
 ## Related specifications
 
@@ -631,9 +631,10 @@ Each row is a clause of another specification that A177r8 refers to, or that a f
 |---|---|---|---|---|
 | (whole specification) | 2.1, 4.5.2.1, 4.5.2.2, 4.5.2.3, 4.5.2.4, 4.5.2.5, 4.5.2.6, 5.1.3.3, 5.5.2, 5.5.4, 5.5.18.2, 5.5.19, 5.5.28, 5.6.2.1, 5.6.4.1, 5.6.4.3.2, 6.10.15, 6.12, D.4, D.5 |  | **Not cited** | |
 | 5.2.1 | 5.6.4.3.2 |  | **Not cited** | |
-| 6.2.8 | 4.5.2.2, 4.5.2.5, 4.5.2.6 |  | **Not cited** | |
+| 6.2.8 | 4.5.2.2, 4.5.2.3, 4.5.2.5, 4.5.2.6 |  | **Not cited** | |
 | 6.2.13.2 | 5.5.18.2 |  | **Not cited** | |
 | 6.2.18.0 | 5.5.4, 5.5.19 |  | **Not cited** | |
+| 6.2.41 | 4.5.2.3 |  | **Not cited** | |
 | 6.4.1 | 4.5.2.5 |  | **Not cited** | |
 | 6.4.12 | 5.6.2.1 |  | **Not cited** | |
 | 6.5 | 5.1.3.3 |  | **Not cited** | |
@@ -1623,7 +1624,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `TRAV003` | warning | refused.message | [sl_check.mts:3867](lib/sl_check.mts#L3867) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
 | `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4953](lib/cg_check.mts#L4953) | yes | |
-| `VCG002` | error | error with "http://127.0.0.1:7659/schedule" - 404 Not Found | [cg_check.mts:4967](lib/cg_check.mts#L4967) | yes | |
+| `VCG002` | error | error with "http://127.0.0.1:<port>/schedule" - 404 Not Found | [cg_check.mts:4967](lib/cg_check.mts#L4967) | yes | |
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
 | `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3879](lib/sl_check.mts#L3879) | **no** | |
