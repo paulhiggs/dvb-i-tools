@@ -17,7 +17,7 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { basename, join } from "node:path"
+import { basename, dirname, join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 import { inflateRawSync } from "node:zlib"
 import { pathToFileURL } from "node:url"
@@ -432,7 +432,10 @@ w(
 	`Generated on ${new Date().toISOString().slice(0, 10)} by \`npm run coverage\` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:`
 )
 w()
-w(`- **A177r8:** the draft \`${basename(args.a177)}\`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.`)
+// the drafts of A177 have the same file name, so the folder of the draft (e.g. TM-I0380r27_A177r8bis) names its revision
+const draftFolder = basename(dirname(resolve(args.a177)))
+const draftName = /^TM-/i.test(draftFolder) ? `${draftFolder}/${basename(args.a177)}` : basename(args.a177)
+w(`- **A177r8:** the draft \`${draftName}\`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.`)
 w("- **ETSI TS 102 822-3-1 (TV-Anytime):** the v1.15.1 draft (TM-I0480r1).")
 w("- **ETSI TS 102 796 (HbbTV):** v1.8.1, the HbbTV 2.0.5 draft of 2026-02-25.")
 w("- **A179r2 (DVB-HB):** July 2023.")

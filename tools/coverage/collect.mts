@@ -27,7 +27,11 @@ ErrorList.prototype.addError = function (e: Finding) {
 		const type = e.type ?? "error"
 		const key = `${e.code}|${type}`
 		let r = seen.get(key)
-		if (!r) seen.set(key, (r = { code: e.code, type, clauses: new Set(), sites: new Set(), count: 0, message: String(e.message ?? "").slice(0, 160) }))
+		// the port of a local test server is chosen at random, so it is not kept: COVERAGE.md is then the same for every run
+		const message = String(e.message ?? "")
+			.replace(/\b(127\.0\.0\.1|localhost|\[::1\]):\d+/g, "$1:<port>")
+			.slice(0, 160)
+		if (!r) seen.set(key, (r = { code: e.code, type, clauses: new Set(), sites: new Set(), count: 0, message }))
 		r.count++
 		if (e.clause) r.clauses.add(e.clause)
 		// the caller of addError(): the first frame in lib/ that is not error_list.mts
