@@ -2,6 +2,7 @@
 	{
 		"id": "DE",
 		"name": "Germany",
+		"flag": "de",
 		"description": "The German DVB-I market, as defined by the DTVP DVB-I Implementation Profile v1.1.0, for A177r6 and later.",
 		"references": [
 			{
@@ -168,6 +169,7 @@
 	{
 		"id": "IT",
 		"name": "Italy",
+		"flag": "it",
 		"description": "The Italian DVB-I market, as defined by the HD Forum Italia UHD Book 2.2, for A177r7.",
 		"references": [
 			{ "id": "book", "title": "HD Forum Italia UHD Book 2.2 (March 2026)", "url": "https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf" },
@@ -245,6 +247,7 @@
 	{
 		"id": "NZ",
 		"name": "New Zealand",
+		"flag": "nz",
 		"description": "The New Zealand (Freeview) DVB-I market, with the channel numbers and DVB-T original_network_id of the Freeview Specification 2022 v1.5. Its DVB-I addendum is still a draft (issue #263).",
 		"references": [
 			{

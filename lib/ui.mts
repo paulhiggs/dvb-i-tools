@@ -41,7 +41,8 @@ import { isHTTPURL } from "./pattern_checks.mts"
 import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
 import { currentFetchPolicy } from "./safe_fetch.mts"
-import { IMAGE_KINDS, NO_MARKET } from "./markets.mts"
+import { IMAGE_KINDS, NO_MARKET, findMarket } from "./markets.mts"
+import { MARKET_IMAGE_ASSETS, NO_MARKET_LOGO, flagAsset } from "./market_images.mts"
 import type { Market } from "./markets.mts"
 import { NO_REVISION, USER_AGENT_REVISIONS, defaultUserAgentRevision, permittedUserAgentRevisions } from "./user_agent.mts"
 import { IMAGE_KIND_NAMES } from "./market_checks.mts"
@@ -139,6 +140,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: var(--step--1); font-weight:
 .seg label { position: relative; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-weight: 500; }
+img.flag { height: 1.1em; aspect-ratio: 4 / 3; vertical-align: -0.15em; border: 1px solid var(--line); border-radius: 2px; }
+img.logo { height: 1.4em; vertical-align: middle; }
+.seg img.flag { margin-right: 6px; }
 .seg input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .seg label:hover span { border-color: var(--accent); }
 .source-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
@@ -340,11 +344,11 @@ const tabulateMessage = function* (value: ErrorType): Parts {
 const lineCompareFn = (a: ErrorType, b: ErrorType) => (a?.line && b?.line ? a.line - b.line : 0)
 
 // a collapsible section of the results, open unless stated
-const sectionStart = (id: string, title: string, count: string, severityClass: string, aside?: string, open = true) =>
+const sectionStart = (id: string, title: string | HTML, count: string, severityClass: string, aside?: string, open = true) =>
 	html`<details class="section ${severityClass}" id="${id}"${open && raw(" open")}><summary>${title} <span class="count">${count}</span>${aside && html`<span class="aside">${aside}</span>`}</summary><div class="section-body">`
 const SECTION_END = "</div></details>"
 
-const ErrorTable = function* (errors: ErrorType[], id: string, title: string, severityClass: string, open = true): Parts {
+const ErrorTable = function* (errors: ErrorType[], id: string, title: string | HTML, severityClass: string, open = true): Parts {
 	yield sectionStart(id, title, formatCount(errors.length), severityClass, MESSAGES_IN_ORDER ? "in document order" : undefined, open)
 	yield html`<div class="scroll"><table><thead><tr>${SHOW_LINE_NUMBER && raw("<th>Line</th>")}<th scope="col">Code</th><th scope="col">Finding</th></tr></thead><tbody>`
 	if (MESSAGES_IN_ORDER) errors.sort(lineCompareFn)
@@ -380,11 +384,26 @@ function* tabulateResults(source: string, error: string[] | undefined, errs: Err
 }
 
 // the section of a market on the /markets page (issue #119)
+// the name of the choice that is no market, the A177 baseline (issue #119)
+const NO_MARKET_NAME = "None (A177 baseline)"
 const marketLink = (id: string): string => `/markets#${encodeURIComponent(id)}`
+
+// the flag of a market (issue #265), or nothing for a market without one. Next to the market's name, it is decorative (an
+// empty alt, with the name as its tooltip); in place of the name, its alt is the name
+const flagImage = (flag: string | undefined, name: string, inPlaceOfName = false): HTML | undefined => {
+	const asset = flagAsset(flag)
+	return asset && html`<img class="flag" src="${asset.href}" alt="${inPlaceOfName ? name : ""}" title="${name}">`
+}
+const marketFlag = (id: string, name: string, inPlaceOfName = false): HTML | undefined => flagImage(findMarket(id)?.flag, name, inPlaceOfName)
+// a market with its flag before its name and id, such as "Germany (DE)"
+const marketName = (id: string, name: string): HTML => {
+	const flag = marketFlag(id, name)
+	return html`${flag && html`${flag} `}${name} (${id})`
+}
 
 function* resultsHead(source: string, errs: ErrorList | undefined): Parts {
 	// the market the document was validated for (issue #119)
-	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${errs.market.name} (${errs.market.id})</a>`
+	const market = errs?.market && html`for the market <a href="${marketLink(errs.market.id)}">${marketName(errs.market.id, errs.market.name)}</a>`
 	// and the image variant of its requests (issue #153)
 	const variant = errs?.imageVariant && html`with image variant ${errs.imageVariant}`
 	// and the User-Agent of its requests (issue #208)
@@ -437,7 +456,7 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 
 		// the findings that the market of the validation suppresses (issue #119), which are not counted above
 		if (errs.numSuppressed() > 0)
-			yield* ErrorTable(errs.suppressed, "suppressed", `Suppressed by the market${errs.market ? ` ${errs.market.name} (${errs.market.id})` : ""}`, "s-supp", parts.open)
+			yield* ErrorTable(errs.suppressed, "suppressed", html`Suppressed by the market${errs.market && html` ${marketName(errs.market.id, errs.market.name)}`}`, "s-supp", parts.open)
 
 		if (errs.debugs.length > 0) {
 			yield sectionStart("debug", "Debug messages", formatCount(errs.debugs.length), "s-debug")
@@ -872,7 +891,7 @@ export type FormState = {
 }
 
 // a choice shown as one of a row of buttons
-const segmentChoice = (name: string, value: string, id: string, label: string, checked: boolean) =>
+const segmentChoice = (name: string, value: string, id: string, label: string | HTML, checked: boolean) =>
 	html`<label><input type="radio" name="${name}" value="${value}" id="${id}"${checked && raw(" checked")}><span>${label}</span></label>`
 
 const SUBMIT_HINT = "Results appear below this form."
@@ -968,7 +987,7 @@ f.addEventListener("submit",function(ev){
 	}
 	function rootEvent(e){
 		root.innerHTML=e.html;
-		if(e.market){var m=out.querySelector(".live-market"),a=el("a",null,e.market.name+" ("+e.market.id+")");a.href="/markets#"+encodeURIComponent(e.market.id);m.textContent="for the market ";m.appendChild(a);m.hidden=false}
+		if(e.market){var m=out.querySelector(".live-market"),a=el("a",null,e.market.name+" ("+e.market.id+")");a.href="/markets#"+encodeURIComponent(e.market.id);if(e.market.flag){var i=el("img","flag",null);i.src=e.market.flag;i.alt="";i.title=e.market.name;a.insertBefore(document.createTextNode(" "),a.firstChild);a.insertBefore(i,a.firstChild)}m.textContent="for the market ";m.appendChild(a);m.hidden=false}
 	}
 	function failed(){status.textContent="The validation could not be completed. Try again, or without traversal.";status.className="meta alert s-error";done()}
 	function finish(html){out.innerHTML=html;showFilters(out);done()}
@@ -996,7 +1015,8 @@ const pageAsset = (path: string, type: string, body: string): PageAsset => ({ pa
 const STYLESHEET_ASSET = pageAsset("/ui/validator.css", "text/css; charset=utf-8", STYLESHEET)
 const SCRIPT_ASSET = pageAsset("/ui/validator.js", "text/javascript; charset=utf-8", PAGE_SCRIPT)
 // the stylesheet and script of the pages, served by app.mts
-export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET]
+// and the images of the markets (issue #265)
+export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET, ...MARKET_IMAGE_ASSETS]
 
 export async function drawForm(
 	req: express.Request,
@@ -1032,9 +1052,16 @@ export async function drawForm(
 	const signatureChecks = html`<div class="choice document-options" role="group" aria-labelledby="sigchecks-label"><span class="choice-label" id="sigchecks-label">Signature policy checks</span><div class="seg">${segmentChoice("signatureChecks", "both", "sigBoth", "Both", checks == "both")}${segmentChoice("signatureChecks", "connection", "sigConnection", "Certificates only", checks == "connection")}${segmentChoice("signatureChecks", "signature", "sigSignature", "Signatures only", checks == "signature")}${segmentChoice("signatureChecks", "none", "sigNone", "None", checks == "none")}</div><span class="hint">For references with a signature policy: Certificates checks the certificate chain of the HTTPS connection, and Signatures checks the X-JWS-Signature of the response.</span></div>`
 	// the markets a service list, registry or image can be validated for (issue #119), or none: A177 itself
 	const markets = modes.markets
+	// each market is shown by its flag and id, with its name as the flag's alt and tooltip, or by its name without a flag. No
+	// market (the A177 baseline) is shown by the DVB-I logo, when the deployment supplies it (issue #265)
+	const marketLabel = (m: Market): string | HTML => {
+		const flag = flagImage(m.flag, m.name, true)
+		return flag ? html`${flag}${m.id}` : m.name
+	}
+	const noMarketLabel = NO_MARKET_LOGO ? html`<img class="logo" src="${NO_MARKET_LOGO.href}" alt="${NO_MARKET_NAME}" title="${NO_MARKET_NAME}">` : NO_MARKET_NAME
 	const marketChoice =
 		markets.length > 0 &&
-		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", "None (A177 baseline)", form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, m.name, form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(
+		html`<div class="choice market-options" role="group" aria-labelledby="market-label"><span class="choice-label" id="market-label">Market</span><div class="seg">${segmentChoice("market", NO_MARKET, "marketNone", noMarketLabel, form.market == NO_MARKET)}${markets.map((m) => segmentChoice("market", m.id, `market${m.id}`, marketLabel(m), form.market == m.id))}</div><span class="hint">None validates against A177 itself. What each market checks: ${joinHTML(
 			markets.map((m) => html`<a href="${marketLink(m.id)}" target="_blank">${m.name}</a>`),
 			raw(", ")
 		)}.</span></div>`
@@ -1193,9 +1220,9 @@ export async function drawMarkets(req: express.Request, res: express.Response, m
 		res,
 		(function* () {
 			yield PAGE_TOP("Markets", req.secure)
-			yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${m.name} (${m.id})</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`
+			yield html`<section class="panel market"><h2>Markets</h2><p>A market is the settings of a DVB-I deployment: the A177 revisions it permits, values that differ from A177's (such as the days of programme guide), its own rules and image sizes, and the severity of some findings. A validation is for one market, chosen on the <a href="/check">form</a> or with <code>market=</code>, or for none, which is A177 itself (<code>market=none</code>). ${markets.some((m) => m.default) ? "A request that does not say is for the default market." : "A request that does not say is for none."} A market changes this page by changing <code>markets.json</code> in a pull request.</p>${markets.length > 0 ? html`<ul>${markets.map((m) => html`<li><a href="${marketLink(m.id)}">${marketName(m.id, m.name)}</a>${m.default && ": the default market"}</li>`)}</ul>` : html`<p class="hint">No markets are defined.</p>`}</section>`
 			for (const m of markets) {
-				yield html`<section class="panel market" id="${m.id}"><h2>${m.name} (${m.id})</h2>`
+				yield html`<section class="panel market" id="${m.id}"><h2>${marketName(m.id, m.name)}</h2>`
 				if (m.default) yield html`<p>This is the default market of this validator: a request that names no market is validated for it.</p>`
 				if (m.description) yield html`<p>${m.description}</p>`
 				if (m.references.length > 0)

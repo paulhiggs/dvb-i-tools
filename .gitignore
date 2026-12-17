@@ -12,3 +12,6 @@ selfsigned.crt
 
 # the local configuration files of a deployment: all-in-one.local.json and csr.local.json (issue #190)
 *.local.json
+
+# the DVB-I logo, which a deployment may supply: it is a trademark of DVB, licensed through DVB Services (issue #265)
+icon/dvb-i-logo.svg
