@@ -1093,7 +1093,7 @@ export default class ContentGuideCheck {
 					}
 				})
 				const singleElementError = (elementName: string, parentElementName: string) => `only a single ${elementName.elementize()} is permitted in ${parentElementName.elementize()}`
-				checkXMLLangs(tva.e_OrganizationName, tva.e_CreditsItem, CreditsItem, errs, `${errCode}-11`)
+				checkXMLLangs(tva.e_OrganizationName, tva.e_CreditsItem, CreditsItem, errs, `${errCode}-14`)
 				if (foundPersonName.length > 1)
 					errs.addError({
 						code: `${errCode}-51`,
@@ -1220,7 +1220,7 @@ export default class ContentGuideCheck {
 				if (MediaURI) {
 					if (!isHTTPURL(MediaURI.content))
 						errs.addError({
-							code: "VP011",
+							code: "VP015",
 							clause: "A177r8 clause 6.9, table 40",
 							description: "A DVB-I client shall only use the provided relative links, without modification, in order to traverse the results set.",
 							message: `${tva.e_MediaUri.elementize()}=${MediaURI.content.quote()} is not a valid Pagination URL`,
@@ -1763,7 +1763,7 @@ export default class ContentGuideCheck {
 					default:
 						errs.addError({
 							type: APPLICATION,
-							code: "BD050",
+							code: "BD050a",
 							message: `ValidateBasicDescription() called with invalid requestType/element (${requestType}/${parentElement.name})`,
 						})
 				}
@@ -3568,7 +3568,7 @@ export default class ContentGuideCheck {
 
 		const MediaLocator = RelatedMaterial.getAnyNs(tva.e_MediaLocator)
 		if (MediaLocator)
-			if (!checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }, { name: tva.e_AuxiliaryURI }], tvaEC.MediaLocator, true, errs, "RR003")) isRestart = false
+			if (!checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }, { name: tva.e_AuxiliaryURI }], tvaEC.MediaLocator, true, errs, "RR006")) isRestart = false
 
 		// the restart XML AIT is a content deep link, and the AuxiliaryURI is its Template XML AIT (A177r8 clause 6.5.5.3). Both
 		// are XML AITs, so a @contentType that is omitted (as in A177r8 figure 11) is taken to be application/vnd.dvb.ait+xml

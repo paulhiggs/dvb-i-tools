@@ -504,7 +504,7 @@ function ValidateCMCDv1Element(CMCDelem: XmlElement, counts: CountsAccumulator, 
 		if (!contentId) contentId = CMCDelem.attrAnyNsValueOr(dvbi.a_contentId)
 		if (contentId) ValidateContentIdLength(contentId, Report, 1, errs, `${errCode}-23`)
 		ValidateKeys(Report, 1, errs, `${errCode}-25`)
-		ValidateAttributes(Report, 1, counts, errs, `${errCode}-25`)
+		ValidateAttributes(Report, 1, counts, errs, `${errCode}-27`)
 		if (Report.attrAnyNs(dvbi.a_contentId)) {
 			const enabledKeys = Report.attrAnyNsValueOr(dvbi.a_enabledKeys)
 			if (enabledKeys) {
