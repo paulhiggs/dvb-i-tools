@@ -32,13 +32,13 @@ Three limits apply:
 
 | | Count |
 |---|---|
-| A177r8 clauses | 473 |
-| A177r8 clauses with a shall or should statement | 198 |
-| A177r8 clauses that a finding cites | 128 |
-| A177r8 clauses with a shall or should statement that no finding cites | 103 |
+| A177r8 clauses | 472 |
+| A177r8 clauses with a shall or should statement | 197 |
+| A177r8 clauses that a finding cites | 127 |
+| A177r8 clauses with a shall or should statement that no finding cites | 102 |
 | Places in the code that report a finding about a document (`addError()` calls) | 536 |
 | Of these, places that cite no specification | 42 |
-| Of these, places that the testsuite does not reach | 192 |
+| Of these, places that the testsuite does not reach | 191 |
 
 ## A177r8 clauses
 
@@ -100,7 +100,7 @@ Three limits apply:
 | 4.5 | Access Services |  |  |  |  |  | No requirement | |
 | 4.5.1 | Introduction | 1 | 4 | 1a, 1b |  |  | **Not cited** | |
 | 4.5.2 | Access services provided by the media |  |  |  |  |  | No requirement | |
-| 4.5.2.1 | Introduction | 1 | 2 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-53a`, `AV051-54`, `AV051-54a`, `SI112-53`, `SI112-53a`, `SI112-54`, `SI112-54a`, `SI112-56` | Cited | |
+| 4.5.2.1 | Introduction |  | 2 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-53a`, `AV051-54`, `AV051-54a`, `SI112-53`, `SI112-53a`, `SI112-54`, `SI112-54a`, `SI112-56` | Cited | |
 | 4.5.2.2 | Sign language | 3 |  |  |  | `${errCode}-${errNum}b`, `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-54`, `AV051-74`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
 | 4.5.2.3 | Subtitles | 6 | 3 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `${errCode}-59`, `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
 | 4.5.2.4 | Audio description | 4 | 1 |  |  | `${errCode}-${errNum}d`, `${errCode}-${errNum}f`, `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | Cited | |
@@ -143,32 +143,32 @@ Three limits apply:
 | 5.1.3.9.3 | Text Record (TXT) |  | 2 |  |  |  | **Not cited** | |
 | 5.1.3.10 | Removal of an installed service list | 1 | 1 |  |  |  | **Not cited** | |
 | 5.1.4 | Relationships | 1 |  |  |  | `SL111` | Cited | |
-| 5.1.5 | Subscription packages | 3 |  |  |  | `SI130`, `SI131`, `SL248`, `SL251` | Cited | |
+| 5.1.5 | Subscription packages | 3 |  |  |  | `SI130`, `SI131`, `SL248`, `SL261` | Cited | |
 | 5.1.6 | Linked applications | 1 |  |  |  |  | **Not cited** | |
 | 5.1.7 | Service List updates | 7 | 2 |  |  |  | **Not cited** | |
 | 5.2 | Procedures |  |  |  |  |  | No requirement | |
 | 5.2.1 | Service Instance matching | 6 | 5 | 3, 4, 5, 6 |  | `SI184` | Cited | |
 | 5.2.2 | Service identifiers | 1 |  |  |  | `BE999`, `GIB051`, `SL016`, `SL110`, `SR082-70` | Cited | |
 | 5.2.3 | Signalling of applications in the Service List |  |  |  |  | `SI021` | Cited | |
-| 5.2.3.1 | General | 15 | 6 | 7, 7a |  | `AIT029`, `SA003`, `SA004`, `SA005`, `SA006`, `SA040`, `SA042`, `SA044`, `SA045`, `SI023`, `SI024` | Cited | |
+| 5.2.3.1 | General | 13 | 6 | 7, 7a |  | `AIT029`, `SA003`, `SA004`, `SA005`, `SA006`, `SA040`, `SA042`, `SA044`, `SA045`, `SI023`, `SI024` | Cited | |
 | 5.2.3.2 | Applications and media presentation |  |  |  |  |  | No requirement | |
 | 5.2.3.2.1 | Application with media in parallel | 3 |  |  |  |  | **Not cited** | |
 | 5.2.3.2.2 | Application controlling media presentation | 2 | 1 |  |  | `SI022` | Cited | |
 | 5.2.3.2.3 | Application rendered subtitles |  | 1 |  |  |  | **Not cited** | |
-| 5.2.3.2.4 | Application in series with media | 32 | 5 |  |  | `SI027` | Cited | |
+| 5.2.3.2.4 | Application in series with media | 31 | 5 |  |  | `SI027` | Cited | |
 | 5.2.3.2.5 | Conversion of data from linked applications | 1 |  |  |  |  | **Not cited** | |
 | 5.2.3.3 | Dynamic application signalling in services | 5 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.4 | Void |  |  |  |  |  | No requirement | |
 | 5.2.3.5 | Example |  |  |  |  |  | No requirement | |
 | 5.2.3.6 | Applications associated with the entire Service List |  |  |  |  |  | No requirement | |
-| 5.2.3.6.1 | Service List installation applications | 14 | 2 |  |  |  | **Not cited** | |
+| 5.2.3.6.1 | Service List installation applications | 13 | 2 |  |  |  | **Not cited** | |
 | 5.2.3.6.2 | Applications for renewal of user agreement | 13 | 1 |  |  |  | **Not cited** | |
-| 5.2.3.6.3 | Applications for withdrawal of user agreement or consent | 7 | 2 |  |  |  | **Not cited** | |
+| 5.2.3.6.3 | Applications for withdrawal of user agreement or consent | 2 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.6.4 | Communication between applications associated with the whole service list | 3 |  |  |  |  | **Not cited** | |
 | 5.2.3.7 | Passing information between a web technology based linked application and a DVB-I client | 1 | 1 |  |  |  | **Not cited** | |
 | 5.2.3.8 | JSON messages for exchanging information between linked applications and the DVB-I client |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1 | Linked Application to DVB-I client messages |  |  |  |  |  | No requirement | |
-| 5.2.3.8.1.1 | Introduction | 1 | 1 |  |  |  | **Not cited** | |
+| 5.2.3.8.1.1 | Introduction |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.2 | PrePlay_Success request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.3 | PrePlay_Failure request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.4 | SL_Install_Success request |  |  |  |  |  | No requirement | |
@@ -178,7 +178,7 @@ Three limits apply:
 | 5.2.3.8.1.8 | Consent_Withdrawn request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.1.9 | Consent_Unchanged request |  |  |  |  |  | No requirement | |
 | 5.2.3.8.2 | DVB-I client to linked application messages |  |  |  |  |  | No requirement | |
-| 5.2.3.8.2.1 | JSON-RPC response messages | 2 |  | 7b |  |  | **Not cited** | |
+| 5.2.3.8.2.1 | JSON-RPC response messages |  | 2 | 7b |  |  | **Not cited** | |
 | 5.2.3.8.2.2 | JSON-RPC request messages |  |  |  |  |  | No requirement | |
 | 5.2.4 | Signalling of applications in the Content Guide |  |  |  |  |  | No requirement | |
 | 5.2.4.1 | General | 5 |  |  |  | `${errCode}e`, `AIT010`, `AIT020`, `SL025-10f` | Cited | |
@@ -221,7 +221,7 @@ Three limits apply:
 | 5.2.12.2 | First time installation: Instant Setup | 1 |  |  |  |  | **Not cited** | |
 | 5.2.12.3 | Direct Tuning |  |  |  |  |  | No requirement | |
 | 5.2.12.4 | DVBSDeliveryParameters for Instant Setup and Direct Tuning | 2 |  | 8a |  | `SL283-1`, `SL283-2`, `SL283-3` | Cited | |
-| 5.2.13 | Service Instance precedence | 22 | 1 |  |  |  | **Not cited** | |
+| 5.2.13 | Service Instance precedence | 21 | 1 |  |  |  | **Not cited** | |
 | 5.2.14 | Describing an application in the XML AIT |  |  |  |  | `AIT006a`, `AIT006b` | Cited | |
 | 5.3 | Service List Entry Points |  |  |  |  |  | No requirement | |
 | 5.3.1 | Service List Entry Point schema |  |  |  | yes | `SR003`, `SR005` | Cited | |
@@ -283,7 +283,7 @@ Three limits apply:
 | 5.5.27 | Service Prominence |  |  | 37d, 37e | yes | `SL230`, `SL231`, `SL232`, `SL233`, `SL234` | Cited | |
 | 5.5.28 | ParentalRatingType | 2 | 1 | 37f | yes | `SI242`, `SL251`, `SL252`, `SL253` | Cited | |
 | 5.5.29 | LCNRangeType | 17 | 7 | 37g | yes | `SL265`, `SL268` | Cited | |
-| 5.5.30 | CMCDInitialisationType | 7 | 6 | 37h | yes | `${errCode}-12`, `${errCode}b`, `${errCode}c`, `${errCode}d`, `${errCode}f`, `CD002`, `CD011-25a`, `CD011-25c`, `CD011-31`, `CD012-25a`, `CD012-25b-11`, `CD012-27a` and 3 more | Cited | |
+| 5.5.30 | CMCDInitialisationType | 7 | 6 | 37h | yes | `${errCode}-12`, `${errCode}b`, `${errCode}c`, `${errCode}d`, `${errCode}f`, `CD002`, `CD011-25a`, `CD011-27c`, `CD011-31`, `CD012-25a`, `CD012-25b-11`, `CD012-27a` and 3 more | Cited | |
 | 5.5.31 | InstallationRequirementsType |  |  | 37i, 37j | yes | `SL025-30` | Cited | |
 | 5.6 | Service regionalization |  |  |  |  |  | No requirement | |
 | 5.6.1 | General |  |  |  |  |  | No requirement | |
@@ -336,7 +336,7 @@ Three limits apply:
 | 6.5.5 | Restart application linking |  |  |  |  |  | No requirement | |
 | 6.5.5.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.5.5.2 | Content provider provision of restart functionality (informative) |  |  |  |  |  | No requirement | |
-| 6.5.5.3 | Restart signalling | 24 | 5 |  |  | `ID061`, `ID062`, `ID063`, `RR003`, `RR004`, `RR005` | Cited | |
+| 6.5.5.3 | Restart signalling | 24 | 3 |  |  | `ID061`, `ID062`, `ID063`, `RR003`, `RR004`, `RR005` | Cited | |
 | 6.5.6 | Determining the current on-air event |  | 6 |  |  |  | **Not cited** | |
 | 6.6 | Programme information request |  |  |  |  |  | No requirement | |
 | 6.6.1 | Introduction |  |  |  |  |  | No requirement | |
@@ -360,7 +360,7 @@ Three limits apply:
 | 6.8.4.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.8.4.2 | Request | 12 |  |  |  | `GIC113`, `GIC116`, `GIC117`, `GIC118`, `REQ002`, `REQ007`, `REQ009` | Cited | |
 | 6.8.4.3 | Response | 18 | 1 |  |  | `GIC112`, `GIC113`, `GIC115`, `GIC116`, `GIC117`, `GIC118`, `PI101`, `PLT022`, `REQ007` | Cited | |
-| 6.9 | Pagination of results | 17 | 4 | 40 |  | `VP001`, `VP010`, `VP011`, `VP012`, `VP013`, `VP014`, `VP020`, `VP021`, `VP022`, `VP030`, `VP031` | Cited | |
+| 6.9 | Pagination of results | 17 | 4 | 40 |  | `VP001`, `VP010`, `VP011`, `VP012`, `VP013`, `VP014`, `VP015`, `VP020`, `VP021`, `VP022`, `VP030`, `VP031` | Cited | |
 | 6.10 | Metadata profile |  |  |  |  |  | No requirement | |
 | 6.10.1 | Schema overview |  |  |  |  | `CG002`, `PI101`, `PLT022` | Cited | |
 | 6.10.1.1 | Introduction | 3 | 1 |  |  | `CG004`, `CG006` | Cited | |
@@ -490,7 +490,6 @@ Three limits apply:
 | D.4 | ServiceTypeCS |  | 3 | D.1 |  |  | **Not cited** | |
 | D.5 | ContentSubject |  |  |  |  |  | No requirement | |
 | D.6 | ColorimetryCS |  |  |  |  |  | No requirement | |
-| D.7 | DeviceTypeCS |  |  |  |  | `SA041` | Cited | |
 | Annex E | Implementation considerations (normative) |  |  |  |  |  | No requirement | |
 | E.1 | Interface between DVB-I client and DVB-DASH player |  |  |  |  |  | No requirement | |
 | E.2 | Handling multiple Service Lists |  |  |  |  |  | No requirement | |
@@ -505,11 +504,11 @@ Three limits apply:
 | G.4 | Common media segments |  |  |  |  |  | No requirement | |
 | G.5 | Examples |  |  |  |  |  | No requirement | |
 | Annex H | List of Uniform Resource Names (URN) (normative) |  |  | H.1, H.2 |  |  | No requirement | |
-| Annex I | Exchange of information between a DVB-I client and linked applications (normative) |  |  |  |  |  | No requirement | |
+| Annex I | Exchange of information between a DVB-I client and applications that include their own media player (normative) |  |  |  |  |  | No requirement | |
 | I.1 | Introduction |  |  |  |  |  | No requirement | |
-| I.2 | WebSocket server and JSON-RPC implementation | 7 |  |  |  |  | **Not cited** | |
+| I.2 | WebSocket server and JSON-RPC implementation | 4 |  |  |  |  | **Not cited** | |
 | I.3 | Exchange of information about media component selection | 2 |  |  |  |  | **Not cited** | |
-| I.4 | Exchange of information about default accessibility preferences | 4 | 1 |  |  |  | **Not cited** | |
+| I.4 | Exchange of information about default accessibility preferences | 3 |  |  |  |  | **Not cited** | |
 | Annex J | Examples of customised queries (informative) |  |  |  |  |  | No requirement | |
 | J.1 | Schema based extensibility |  |  |  |  |  | No requirement | |
 | J.1.1 | Operator choice and region, service list operator operated by a third party |  |  |  | yes |  | No requirement | |
@@ -521,7 +520,7 @@ Three limits apply:
 | Annex K | Signalling of services delivered with Icecast (informative) |  |  |  |  |  | No requirement | |
 | K.1 | Introduction |  |  |  |  |  | No requirement | |
 | K.2 | Icecast identifier |  |  |  |  |  | No requirement | |
-| K.2.1 | Version 1 |  | 2 |  |  | `${errCode}a` | Cited | |
+| K.2.1 | Version 1 |  | 1 |  |  | `${errCode}a` | Cited | |
 | K.3 | Example |  |  |  |  |  | No requirement | |
 
 These A177 references are cited by findings, but are not clauses of A177r8 (a table without its clause, or a clause of an earlier revision):
@@ -529,6 +528,7 @@ These A177 references are cited by findings, but are not clauses of A177r8 (a ta
 | Reference | Codes | Notes |
 |---|---|---|
 | 7.3.1 | `SI020-31`, `SL150-21` | |
+| D.7 | `SA041` | |
 
 ## Related specifications
 
@@ -585,7 +585,7 @@ Each row is a clause of another specification that A177r8 refers to, or that a f
 
 | Clause | Referred to from | Codes | Status | Notes |
 |---|---|---|---|---|
-| 2 |  | `${errCode}-12`, `${errCode}a`, `CD011-25c`, `CD012-27c` | Cited | |
+| 2 |  | `${errCode}-12`, `${errCode}a`, `CD011-27c`, `CD012-27c` | Cited | |
 | 3.2 |  | `${errCode}-04`, `CD011-25b-03`, `CD012-25b-03` | Cited | |
 | table 1 |  | `${errCode}-01`, `${errCode}-04`, `CD011-23-18` | Cited | |
 
@@ -595,7 +595,7 @@ Each row is a clause of another specification that A177r8 refers to, or that a f
 |---|---|---|---|---|
 | (whole specification) | 2.1, 5.5.30, 8.5.4.2 |  | **Not cited** | |
 | 2 | 5.5.30 |  | **Not cited** | |
-| 2.1 | 5.5.30 | `${errCode}a`, `CD011-25c`, `CD012-27c` | Cited | |
+| 2.1 | 5.5.30 | `${errCode}a`, `CD011-27c`, `CD012-27c` | Cited | |
 | 2.2 | 5.5.30 | `${errCode}-21`, `${errCode}-22`, `${errCode}e` | Cited | |
 | 3.3 | 5.5.30 |  | **Not cited** | |
 | 4.1 |  | `${errCode}-04`, `CD011-25b-03`, `CD012-25b-03`, `CD012-25b-31` | Cited | |
@@ -631,10 +631,9 @@ Each row is a clause of another specification that A177r8 refers to, or that a f
 |---|---|---|---|---|
 | (whole specification) | 2.1, 4.5.2.1, 4.5.2.2, 4.5.2.3, 4.5.2.4, 4.5.2.5, 4.5.2.6, 5.1.3.3, 5.5.2, 5.5.4, 5.5.18.2, 5.5.19, 5.5.28, 5.6.2.1, 5.6.4.1, 5.6.4.3.2, 6.10.15, 6.12, D.4, D.5 |  | **Not cited** | |
 | 5.2.1 | 5.6.4.3.2 |  | **Not cited** | |
-| 6.2.8 | 4.5.2.2, 4.5.2.3, 4.5.2.5, 4.5.2.6 |  | **Not cited** | |
+| 6.2.8 | 4.5.2.2, 4.5.2.5, 4.5.2.6 |  | **Not cited** | |
 | 6.2.13.2 | 5.5.18.2 |  | **Not cited** | |
 | 6.2.18.0 | 5.5.4, 5.5.19 |  | **Not cited** | |
-| 6.2.41 | 4.5.2.3 |  | **Not cited** | |
 | 6.4.1 | 4.5.2.5 |  | **Not cited** | |
 | 6.4.12 | 5.6.2.1 |  | **Not cited** | |
 | 6.5 | 5.1.3.3 |  | **Not cited** | |
@@ -1095,7 +1094,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `AV016` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3443](lib/cg_check.mts#L3443) | yes |
 | `AV020` | error | A177r8 clause 6.10.10, table 56 | [cg_check.mts:3458](lib/cg_check.mts#L3458) | yes |
 | `AV042` | error | A177r8 clause 6.10.9, table 55 | [cg_check.mts:3493](lib/cg_check.mts#L3493) | **no** |
-| `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR003-1`, `SI112-51-1` | error |  | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes |
+| `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR006-1`, `SI112-51-1` | error |  | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes |
 | `AV051-53`, `AV051-54`, `SI112-53`, `SI112-54`, `SI112-56` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | [accessibility_attributes_checks.mts:150](lib/accessibility_attributes_checks.mts#L150) | yes |
 | `AV051-53a`, `AV051-54a`, `SI112-53a`, `SI112-54a` | warning | A177r8 clause 4.5.2.1 (DVB Bugzilla 3421) | [accessibility_attributes_checks.mts:160](lib/accessibility_attributes_checks.mts#L160) | yes |
 | `AV051-74` | warning | A177r8 clause 4.5.2.2 (DVB Bugzilla 3387) | [accessibility_attributes_checks.mts:473](lib/accessibility_attributes_checks.mts#L473) | yes |
@@ -1129,7 +1128,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `CD011-25a`, `CD012-25a` | error | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:426](lib/CMCDv2.mts#L426) | yes |
 | `CD011-25b-02`, `CD012-25b-02` | warning | SVTA | [CMCDv2.mts:230](lib/CMCDv2.mts#L230) | yes |
 | `CD011-25b-03`, `CD012-25b-03` | warning | CTA-5004 clause 3.2 item 4<br>CTA-5004-B clause 4.1 item 5 | [CMCDv2.mts:240](lib/CMCDv2.mts#L240) | yes |
-| `CD011-25c`, `CD012-27c` | error | A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2<br>A177r8 clause 5.5.30, table 37h and CTA-5004-B clause 2.1 | [CMCDv2.mts:478](lib/CMCDv2.mts#L478) | yes |
+| `CD011-27c`, `CD012-27c` | error | A177r8 clause 5.5.30, table 37h and CTA-5004 clause 2<br>A177r8 clause 5.5.30, table 37h and CTA-5004-B clause 2.1 | [CMCDv2.mts:478](lib/CMCDv2.mts#L478) | yes |
 | `CD011-31` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:513](lib/CMCDv2.mts#L513) | yes |
 | `CD012-25b-11` | warning | A177r8 clause 5.5.30, table 37h | [CMCDv2.mts:260](lib/CMCDv2.mts#L260) | yes |
 | `CD012-25b-31` | warning | CTA-5004-B clause 4.1 item 9 | [CMCDv2.mts:295](lib/CMCDv2.mts#L295) | yes |
@@ -1436,9 +1435,9 @@ Every place in the code that reports a finding about a document, with the codes 
 | `SL247` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3613](lib/sl_check.mts#L3613) | **no** |
 | `SL248` | error | A177r8 clause 5.1.5 | [sl_check.mts:3625](lib/sl_check.mts#L3625) | yes |
 | `SL251` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:2990](lib/sl_check.mts#L2990) | yes |
-| `SL251` | error | A177r8 clause 5.1.5 | [sl_check.mts:3646](lib/sl_check.mts#L3646) | **no** |
 | `SL252` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:3000](lib/sl_check.mts#L3000) | yes |
 | `SL253` | error | A177r8 clause 5.5.28, table 37f | [sl_check.mts:3011](lib/sl_check.mts#L3011) | yes |
+| `SL261` | error | A177r8 clause 5.1.5 | [sl_check.mts:3646](lib/sl_check.mts#L3646) | yes |
 | `SL262` | error | A177r8 clause 5.5.12, table 25 | [sl_check.mts:3678](lib/sl_check.mts#L3678) | yes |
 | `SL263` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3696](lib/sl_check.mts#L3696) | yes |
 | `SL264` | error | A177r8 clause 5.5.10, table 23 | [sl_check.mts:3689](lib/sl_check.mts#L3689) | yes |
@@ -1485,7 +1484,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `VP001` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1200](lib/cg_check.mts#L1200) | yes |
 | `VP010` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1231](lib/cg_check.mts#L1231) | yes |
 | `VP011`, `VP012`, `VP013`, `VP014` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1182](lib/cg_check.mts#L1182) | yes |
-| `VP011` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1222](lib/cg_check.mts#L1222) | yes |
+| `VP015` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1222](lib/cg_check.mts#L1222) | yes |
 | `VP020` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1251](lib/cg_check.mts#L1251) | yes |
 | `VP021` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1261](lib/cg_check.mts#L1261) | yes |
 | `VP022` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1270](lib/cg_check.mts#L1270) | yes |
@@ -1601,7 +1600,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `AIT027-1` | information | `the XML AIT was not reached from a service list that defines signature policies, so ${policyId.quote()} is no | [ait_check.mts:282](lib/ait_check.mts#L282) | yes | |
 | `AIT030` | error | `cannot retrieve the XML AIT ${url.quote()}, error=${outcome.error}`, fragment: Location, key: keys.k_Traversa | [ait_check.mts:641](lib/ait_check.mts#L641) | **no** | |
 | `AIT031` | error | `error retrieving the XML AIT ${url.quote()} - ${outcome.status} ${outcome.statusText}` | [ait_check.mts:643](lib/ait_check.mts#L643) | yes | |
-| `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR003-1`, `SI112-51-1` | error | `Mandatory element ${child.name.elementize()} not specified in ${thisElem}` | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes | |
+| `AV051-51-1`, `BD010-1`, `CG081-1`, `OD003-1`, `RMME001-21-1`, `RR006-1`, `SI112-51-1` | error | `Mandatory element ${child.name.elementize()} not specified in ${thisElem}` | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes | |
 | `BD014-30-1`, `GIB041-1`, `VID052-1`, `VP002-1` | error | `${attributeName.attribute(`${qualifiedName}`)} is a required attribute` | [schema_checks.mts:63](lib/schema_checks.mts#L63) | yes | |
 | `BD070-10`, `CG011-10`, `ID001-10`, `PLT010-10` | information | `Element ${childName.elementize()} in ${thisElem} is not included in DVB-I` | [schema_checks.mts:186](lib/schema_checks.mts#L186) | yes | |
 | `GIB011-3`, `GIB031-3`, `SL011-3`, `SL150-22-4-3`, `VID052-3` | information | `${attribute.attribute()} is profiled out of ${checkElement.name.elementize()}` | [schema_checks.mts:89](lib/schema_checks.mts#L89) | yes | |
@@ -1624,7 +1623,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `TRAV003` | warning | refused.message | [sl_check.mts:3867](lib/sl_check.mts#L3867) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
 | `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4951](lib/cg_check.mts#L4951) | yes | |
-| `VCG002` | error | error with "http://127.0.0.1:27468/schedule" - 404 Not Found | [cg_check.mts:4965](lib/cg_check.mts#L4965) | yes | |
+| `VCG002` | error | error with "http://127.0.0.1:5037/schedule" - 404 Not Found | [cg_check.mts:4965](lib/cg_check.mts#L4965) | yes | |
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
 | `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3879](lib/sl_check.mts#L3879) | **no** | |
@@ -1728,7 +1727,6 @@ These places in the code report a finding that no test document causes, so the f
 | `SL224b` | error | A177r8 clause 5.5.26, table 37c | `${dvbi.a_reference.attribute(NVOD.name)} contains non-ASCII characters` | [sl_check.mts:2817](lib/sl_check.mts#L2817) | |
 | `SL233` | error | A177r8 clause 5.5.27, table 37e | `duplicate ${dvbi.e_Prominence.elementize()} ${country.length \|\| region.length \|\| ranking.length ? "for" : ""} | [sl_check.mts:2948](lib/sl_check.mts#L2948) | |
 | `SL247` | error | A177r8 clause 5.5.12, table 25 | `duplicated ${dvbi.e_SubscriptionPackage.elementize()}` | [sl_check.mts:3613](lib/sl_check.mts#L3613) | |
-| `SL251` | error | A177r8 clause 5.1.5 | `combination of ${displayRegion} and ${displayPackage} already used` | [sl_check.mts:3646](lib/sl_check.mts#L3646) | |
 | `SL265` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceType.attribute(dvbi.e_LCNRange)} (${serviceType})` | [sl_check.mts:3728](lib/sl_check.mts#L3728) | |
 | `SL268` | error | A177r8 clause 5.5.29, table 37g | `Invalid value for ${dvbi.a_serviceGenre.attribute(dvbi.e_LCNRange)} (${serviceGenre})` | [sl_check.mts:3741](lib/sl_check.mts#L3741) | |
 | `SL270` | warning | A177r8 clause 5.5.2, table 15 | `${dvbi.e_ContentGuideServiceRef.elementize()} is self` | [sl_check.mts:3516](lib/sl_check.mts#L3516) | |
