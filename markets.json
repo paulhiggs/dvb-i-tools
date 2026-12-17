@@ -241,5 +241,68 @@
 				}
 			}
 		]
+	},
+	{
+		"id": "NZ",
+		"name": "New Zealand",
+		"description": "The New Zealand (Freeview) DVB-I market, with the channel numbers and DVB-T original_network_id of the Freeview Specification 2022 v1.5. Its DVB-I addendum is still a draft (issue #263).",
+		"references": [
+			{
+				"id": "spec",
+				"title": "Freeview Specification 2022, version 1.5 (8 April 2022)",
+				"url": "https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf"
+			}
+		],
+		"notes": [
+			"Freeview's DVB-I addendum to its specification is still a draft, so only the rules of the Freeview Specification 2022 v1.5 that apply to a service list are checked, and every revision of A177 is permitted until the addendum says which (issue #263).",
+			"Channel numbers are 1 to 799 (clause 5.16.2, page 36). 800 to 999 are given by the receiver to services that have no channel number, and 1000 and above are not assigned.",
+			"The original_network_id of a DVB-T service instance shall be 0x222A (clause 5.14.1, page 32), so another value is an error (MKT017 is raised to an error).",
+			"A DVB-T service is identified by its original_network_id and service_id only (clauses 5.14.5 and 5.16.4), as a regional multiplex has a transport_stream_id of its own (Table 8), so a DVBTriplet without @tsId is expected.",
+			"The original_network_ids of DVB-S services, 0x2F (Freeview) and 0xA9 (Sky Digital) (clause 5.15.1, page 34), are not checked: no parameter of a market gives them yet."
+		],
+		"findings": {
+			"MKT017": {
+				"reference": "spec",
+				"clause": "clause 5.14.1: Original Network ID",
+				"page": 32,
+				"description": "The Freeview Original_network_id is 0x222A (8746), as allocated in ETSI TR 101 162, and shall be common across all DVB-T multiplexes."
+			},
+			"SL264": {
+				"reference": "spec",
+				"clause": "clause 5.16.2: Allocation of LCNs",
+				"page": 36,
+				"description": "An LCN@channelNumber is a logical_channel_number of 1 to 799, which Freeview allocates to every service on the network. A receiver gives a service without one the next free number from 800: 800 to 999 are managed by the receiver, and 1000 and above are not assigned."
+			},
+			"SL266": {
+				"reference": "spec",
+				"clause": "clause 5.16.2: Allocation of LCNs",
+				"page": 36,
+				"description": "An LCNRange@start is a logical_channel_number of 1 to 799, which Freeview allocates to every service on the network. A receiver gives a service without one the next free number from 800: 800 to 999 are managed by the receiver, and 1000 and above are not assigned."
+			},
+			"SL267": {
+				"reference": "spec",
+				"clause": "clause 5.16.2: Allocation of LCNs",
+				"page": 36,
+				"description": "An LCNRange@end is a logical_channel_number of 1 to 799, which Freeview allocates to every service on the network. A receiver gives a service without one the next free number from 800: 800 to 999 are managed by the receiver, and 1000 and above are not assigned."
+			}
+		},
+		"revisions": [
+			{
+				"from": "r0",
+				"to": "latest",
+				"parameters": {
+					"lcn": {
+						"min": 1,
+						"max": 799
+					},
+					"dvbt": {
+						"originalNetworkIds": [8746]
+					}
+				},
+				"severity": {
+					"MKT017": "error"
+				}
+			}
+		]
 	}
 ]
