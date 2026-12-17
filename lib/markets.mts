@@ -54,7 +54,7 @@ export type MarketParameters = {
 		required?: readonly string[] // the image variants that every service logo is also available in (none in A177, #153, #139 DE-3)
 	}
 	dvbt: {
-		originalNetworkIds?: readonly number[] // the original_network_ids that the market recommends for DVB-T services (none in A177, #143 IT-13)
+		originalNetworkIds?: readonly number[] // the original_network_ids that the market expects for DVB-T services (none in A177, #143 IT-13, #263)
 	}
 	// the parts of the User-Agent of a validation that replace the configuration's, and its default revision (issue #208)
 	userAgent: Partial<UserAgentNames> & { revision?: string }

@@ -51,7 +51,7 @@ const PARAMETER_TEXTS: { [P in keyof MarketParameters]: { [Q in keyof MarketPara
 	postcode: { digits: "the number of digits of a postcode (MKT003)" },
 	icecast: { contentTypes: "the media types of an Icecast service instance (MKT005)" },
 	imageVariants: { required: "the image variants that every service logo is also available in (MKT014 to MKT016)" },
-	dvbt: { originalNetworkIds: "the original_network_ids recommended for DVB-T service instances, in decimal (MKT017)" },
+	dvbt: { originalNetworkIds: "the original_network_ids expected for DVB-T service instances, in decimal (MKT017)" },
 	userAgent: {
 		vendorName: "the vendor name in the User-Agent of the validator's requests",
 		modelName: "the model name in the User-Agent",

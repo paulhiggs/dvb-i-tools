@@ -240,8 +240,9 @@ export function checkDirectTuning(DVBSDeliveryParameters: XmlElement, errs: Erro
 const hexId = (id: number): string => `0x${id.toString(16).toUpperCase().padStart(4, "0")}`
 
 /**
- * the original_network_ids that the market of the validation recommends for DVB-T services (parameter
- * dvbt.originalNetworkIds, #143 IT-13). DVBTriplet@origNetId is optional, and is only checked when it is given
+ * the original_network_ids that the market of the validation recommends (IT, #143 IT-13) or requires (NZ, #263) for DVB-T
+ * services (parameter dvbt.originalNetworkIds). The finding is a warning, which a market that requires the value raises to an
+ * error with its severity. DVBTriplet@origNetId is optional, and is only checked when it is given
  *
  * @param {XmlElement} DVBTDeliveryParameters  the <DVBTDeliveryParameters> element
  * @param {ErrorList}  errs                    where the finding is reported
@@ -257,7 +258,7 @@ export function checkOriginalNetworkId(DVBTDeliveryParameters: XmlElement, errs:
 		errs.addError({
 			code: "MKT017",
 			type: WARNING,
-			message: `the DVB-T ${dvbi.a_origNetId.attribute(dvbi.e_DVBTriplet)} is ${id} (${hexId(id)}), but the market ${currentRequest().market} recommends ${recommended.map((r) => `${r} (${hexId(r)})`).join(" or ")}`,
+			message: `the DVB-T ${dvbi.a_origNetId.attribute(dvbi.e_DVBTriplet)} is ${id} (${hexId(id)}), but the market ${currentRequest().market} expects ${recommended.map((r) => `${r} (${hexId(r)})`).join(" or ")}`,
 			fragment: DVBTriplet,
 			key: MARKET_KEY,
 		})

@@ -6,7 +6,7 @@ The **Notes** columns are left empty, for the results of a manual investigation.
 
 ## How it was made
 
-Generated on 2026-12-15 by `npm run coverage` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:
+Generated on 2026-12-17 by `npm run coverage` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:
 
 - **A177r8:** the draft `Draft_TS-103-770-v131_Service-Discovery-and-Programme-Metadata-for-DVB-I_MMMM 2026.docx`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.
 - **ETSI TS 102 822-3-1 (TV-Anytime):** the v1.15.1 draft (TM-I0480r1).
@@ -1212,22 +1212,22 @@ Every place in the code that reports a finding about a document, with the codes 
 | `MC023` | error | A177r8 clause 6.10.5.6, table 46a | [cg_check.mts:1497](lib/cg_check.mts#L1497) | yes |
 | `MKT001` | error | the profile of DE and IT ([Market findings](#market-findings)) | [market_checks.mts:66](lib/market_checks.mts#L66) | yes |
 | `MKT001` | error | the profile of DE and IT ([Market findings](#market-findings)) | [market_checks.mts:89](lib/market_checks.mts#L89) | yes |
-| `MKT002` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:305](lib/market_checks.mts#L305) | yes |
+| `MKT002` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:306](lib/market_checks.mts#L306) | yes |
 | `MKT003` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:198](lib/market_checks.mts#L198) | yes |
 | `MKT003` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:209](lib/market_checks.mts#L209) | yes |
 | `MKT004` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:232](lib/market_checks.mts#L232) | yes |
-| `MKT005` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:327](lib/market_checks.mts#L327) | yes |
-| `MKT006` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:350](lib/market_checks.mts#L350) | yes |
-| `MKT007` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:370](lib/market_checks.mts#L370) | yes |
-| `MKT008`, `MKT009`, `MKT011`, `MKT012` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:380](lib/market_checks.mts#L380) | yes |
-| `MKT010` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:434](lib/market_checks.mts#L434) | yes |
-| `MKT013` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:453](lib/market_checks.mts#L453) | yes |
+| `MKT005` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:328](lib/market_checks.mts#L328) | yes |
+| `MKT006` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:351](lib/market_checks.mts#L351) | yes |
+| `MKT007` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:371](lib/market_checks.mts#L371) | yes |
+| `MKT008`, `MKT009`, `MKT011`, `MKT012` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:381](lib/market_checks.mts#L381) | yes |
+| `MKT010` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:435](lib/market_checks.mts#L435) | yes |
+| `MKT013` | error | the profile of DE ([Market findings](#market-findings)) | [market_checks.mts:454](lib/market_checks.mts#L454) | yes |
 | `MKT014` | error | the profile of DE ([Market findings](#market-findings)) | [sl_check.mts:3150](lib/sl_check.mts#L3150) | yes |
 | `MKT015` | error | the profile of DE ([Market findings](#market-findings)) | [sl_check.mts:3135](lib/sl_check.mts#L3135) | yes |
 | `MKT015-10`, `SL001-10` | fatal |  | [schema_checks.mts:324](lib/schema_checks.mts#L324) | yes |
 | `MKT016` | error | the profile of DE ([Market findings](#market-findings)) | [sl_check.mts:3176](lib/sl_check.mts#L3176) | yes |
-| `MKT017` | warning | the profile of IT ([Market findings](#market-findings)) | [market_checks.mts:257](lib/market_checks.mts#L257) | yes |
-| `MKT018` | warning | the profile of IT ([Market findings](#market-findings)) | [market_checks.mts:279](lib/market_checks.mts#L279) | yes |
+| `MKT017` | warning | the profile of IT and NZ ([Market findings](#market-findings)) | [market_checks.mts:258](lib/market_checks.mts#L258) | yes |
+| `MKT018` | warning | the profile of IT ([Market findings](#market-findings)) | [market_checks.mts:280](lib/market_checks.mts#L280) | yes |
 | `NN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3294](lib/cg_check.mts#L3294) | **no** |
 | `OD010` | error | A177r8 clause 6.10.8 | [cg_check.mts:4043](lib/cg_check.mts#L4043) | **no** |
 | `OD011` | error | A177r8 clause 6.10.8 | [cg_check.mts:4052](lib/cg_check.mts#L4052) | yes |
@@ -1624,7 +1624,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `TRAV003` | warning | refused.message | [sl_check.mts:3867](lib/sl_check.mts#L3867) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
 | `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:4951](lib/cg_check.mts#L4951) | yes | |
-| `VCG002` | error | error with "http://127.0.0.1:2171/schedule" - 404 Not Found | [cg_check.mts:4965](lib/cg_check.mts#L4965) | yes | |
+| `VCG002` | error | error with "http://127.0.0.1:27468/schedule" - 404 Not Found | [cg_check.mts:4965](lib/cg_check.mts#L4965) | yes | |
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
 | `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3879](lib/sl_check.mts#L3879) | **no** | |
@@ -1843,6 +1843,7 @@ A market (`markets.json`, [#119](https://github.com/paulhiggs/dvb-i-tools/issues
 
 - **DE** (Germany): [DTVP DVB-I Implementierungsprofil v1.1.0 (3 June 2026)](https://www.tv-plattform.de/wp-content/uploads/2026/06/DTVP_DVB-I_-Implementierungsprofil_V1-1-0_approved_03062026_CLEAN.pdf); [BMT DVB-I test case service list](https://dvb-i-testcases.bmt-technik.de/service-list)
 - **IT** (Italy): [HD Forum Italia UHD Book 2.2 (March 2026)](https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf); [AGCOM Delibera 250/25/CONS, the guidelines on the prominence of services of general interest](https://www.agcom.it/provvedimenti/delibera-250-25-cons)
+- **NZ** (New Zealand): [Freeview Specification 2022, version 1.5 (8 April 2022)](https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf)
 
 | Market | Code | Reference | Notes |
 |---|---|---|---|
@@ -1871,3 +1872,7 @@ A market (`markets.json`, [#119](https://github.com/paulhiggs/dvb-i-tools/issues
 | IT | `SL264` | [HD Forum Italia UHD Book 2.2 (March 2026)](https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf): clause 7.2.2.3.4: Logical Channel Descriptor, Table 17, page 67 | |
 | IT | `SL266` | [HD Forum Italia UHD Book 2.2 (March 2026)](https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf): clause 7.2.2.3.4: Logical Channel Descriptor, Table 17, page 67 | |
 | IT | `SL267` | [HD Forum Italia UHD Book 2.2 (March 2026)](https://www.hdforumitalia.it/wp-content/uploads/2026/03/UHD-Book-2.2-Final.pdf): clause 7.2.2.3.4: Logical Channel Descriptor, Table 17, page 67 | |
+| NZ | `MKT017` | [Freeview Specification 2022, version 1.5 (8 April 2022)](https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf): clause 5.14.1: Original Network ID, page 32 | |
+| NZ | `SL264` | [Freeview Specification 2022, version 1.5 (8 April 2022)](https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf): clause 5.16.2: Allocation of LCNs, page 36 | |
+| NZ | `SL266` | [Freeview Specification 2022, version 1.5 (8 April 2022)](https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf): clause 5.16.2: Allocation of LCNs, page 36 | |
+| NZ | `SL267` | [Freeview Specification 2022, version 1.5 (8 April 2022)](https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf): clause 5.16.2: Allocation of LCNs, page 36 | |
