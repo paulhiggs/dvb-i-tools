@@ -1452,8 +1452,8 @@ export default class ServiceListCheck {
 		}
 
 		//<ServiceInstance@id>
-		const ServiceInstance_id = ServiceInstance.attrAnyNsValueOr(dvbi.a_id)
-		if (ServiceInstance_id && ServiceInstance_id.length == 0)
+		const ServiceInstance_id = ServiceInstance.attrAnyNs(dvbi.a_id)
+		if (ServiceInstance_id && ServiceInstance_id.value.trim().length == 0)
 			errs.addError({
 				code: "SI012",
 				message: `${dvbi.a_id.attribute()} should not be empty if specified`,
