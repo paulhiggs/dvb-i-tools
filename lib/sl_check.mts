@@ -1586,7 +1586,7 @@ export default class ServiceListCheck {
 				"SI031"
 			)
 			ContentProtection.forEachNamedChildElement(dvbi.e_CASystemId, (CASystemID) => {
-				checkAttributes(CASystemID, [], [dvbi.a_cpsIndex], [dvbi.a_cpsIndex], errs, "SI031")
+				checkAttributes(CASystemID, [], [dvbi.a_cpsIndex], [dvbi.a_cpsIndex], errs, "SI035")
 				let CASystemID_value = null
 				if (SL_SchemaVersion(documentNamespace) <= slVersions.r1) {
 					// first two versions of the schema were 'incorrect' - has nested <CASystemId> elements.
@@ -3644,7 +3644,7 @@ export default class ServiceListCheck {
 								sPackage == LCN_TABLE_NO_SUBSCRIPTION ? `unspecified ${dvbi.e_SubscriptionPackage.elementize()}` : `${dvbi.e_SubscriptionPackage.elementize()}=${sPackage.quote()}`
 						if (DuplicatedValue(tableQualifiers, key))
 							errs.addError({
-								code: "SL251",
+								code: "SL261",
 								message: `combination of ${displayRegion} and ${displayPackage} already used`,
 								key: "reused region/package",
 								line: LCNTable.line,

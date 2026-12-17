@@ -1093,7 +1093,7 @@ export default class ContentGuideCheck {
 					}
 				})
 				const singleElementError = (elementName: string, parentElementName: string) => `only a single ${elementName.elementize()} is permitted in ${parentElementName.elementize()}`
-				checkXMLLangs(tva.e_OrganizationName, tva.e_CreditsItem, CreditsItem, errs, `${errCode}-11`)
+				checkXMLLangs(tva.e_OrganizationName, tva.e_CreditsItem, CreditsItem, errs, `${errCode}-14`)
 				if (foundPersonName.length > 1)
 					errs.addError({
 						code: `${errCode}-51`,
@@ -1220,7 +1220,7 @@ export default class ContentGuideCheck {
 				if (MediaURI) {
 					if (!isHTTPURL(MediaURI.content))
 						errs.addError({
-							code: "VP011",
+							code: "VP015",
 							clause: "A177r8 clause 6.9, table 40",
 							description: "A DVB-I client shall only use the provided relative links, without modification, in order to traverse the results set.",
 							message: `${tva.e_MediaUri.elementize()}=${MediaURI.content.quote()} is not a valid Pagination URL`,
@@ -1763,7 +1763,7 @@ export default class ContentGuideCheck {
 					default:
 						errs.addError({
 							type: APPLICATION,
-							code: "BD050",
+							code: "BD050a",
 							message: `ValidateBasicDescription() called with invalid requestType/element (${requestType}/${parentElement.name})`,
 						})
 				}
@@ -3568,7 +3568,7 @@ export default class ContentGuideCheck {
 
 		const MediaLocator = RelatedMaterial.getAnyNs(tva.e_MediaLocator)
 		if (MediaLocator)
-			if (!checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }, { name: tva.e_AuxiliaryURI }], tvaEC.MediaLocator, true, errs, "RR003")) isRestart = false
+			if (!checkTopElementsAndCardinality(MediaLocator, [{ name: tva.e_MediaUri }, { name: tva.e_AuxiliaryURI }], tvaEC.MediaLocator, true, errs, "RR006")) isRestart = false
 
 		// the restart XML AIT is a content deep link, and the AuxiliaryURI is its Template XML AIT (A177r8 clause 6.5.5.3). Both
 		// are XML AITs, so a @contentType that is omitted (as in A177r8 figure 11) is taken to be application/vnd.dvb.ait+xml
@@ -3689,14 +3689,14 @@ export default class ContentGuideCheck {
 		}
 
 		// @serviceInstanceId
-		const InstanceDescription_serviceInstanceID = InstanceDescription.attrAnyNsValueOr(tva.a_serviceInstanceID)
-		if (InstanceDescription_serviceInstanceID && InstanceDescription_serviceInstanceID.length == 0)
+		const InstanceDescription_serviceInstanceID = InstanceDescription.attrAnyNs(tva.a_serviceInstanceID)
+		if (InstanceDescription_serviceInstanceID && InstanceDescription_serviceInstanceID.value.trim().length == 0)
 			errs.addError({
 				code: "ID009",
 				clause: "A177r8 clause 6.10.16, table 62",
 				description:
 					"InstanceDescription@serviceInstanceID is the identifier of the service instance that this instance description is associated with. When omitted, the instance description should be applied to all service instances that do not have a corresponding InstanceDescription.",
-				message: `${tva.a_serviceInstanceID.attribute()} should not be empty is specified`,
+				message: `${tva.a_serviceInstanceID.attribute()} should not be empty if specified`,
 				line: InstanceDescription.line,
 				key: "empty ID",
 			})
@@ -4772,14 +4772,15 @@ export default class ContentGuideCheck {
 				// schedule response (6.5.4.1) has <ProgramLocationTable> and <ProgramInformationTable> elements
 				checkTopElementsAndCardinality(
 					ProgramDescription,
-					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable }],
+					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable, minOccurs: 0 }],
 					tvaEC.ProgramDescription,
 					false,
 					errs,
 					"CG021"
 				)
-				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
-				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
+				// the structural groups are in the <GroupInformationTable>: a missing one is reported by #CheckGroupInformationNowNext()
+				// (NN001, A177r8 clause 6.5.4.4), not here as well
+				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
 				const currentProgramCRIDnn = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDnn, requestType, errs)
@@ -4787,14 +4788,15 @@ export default class ContentGuideCheck {
 			case CG_REQUEST_SCHEDULE_WINDOW:
 				checkTopElementsAndCardinality(
 					ProgramDescription,
-					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable }],
+					[{ name: tva.e_ProgramLocationTable }, { name: tva.e_ProgramInformationTable }, { name: tva.e_GroupInformationTable, minOccurs: 0 }],
 					tvaEC.ProgramDescription,
 					false,
 					errs,
 					"CG031"
 				)
-				// <GroupInformation> may become optional for now/next, the program sequence should be determined by ScheduleEvent.PublishedStartTime
-				if (ProgramDescription.hasChild(tva.e_GroupInformationTable)) this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
+				// the structural groups are in the <GroupInformationTable>: a missing one is reported by #CheckGroupInformationNowNext()
+				// (NN001, A177r8 clause 6.5.4.4), not here as well
+				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
 				const currentProgramCRIDsw = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDsw, requestType, errs)
