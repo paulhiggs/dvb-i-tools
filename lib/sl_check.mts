@@ -3112,8 +3112,8 @@ export default class ServiceListCheck {
 		// there is nothing to compare when no service has a service logo (serviceLogoRequired reports that)
 		if (withLogos.length == 0) return
 		if (!documentUrl || !isHTTPURL(documentUrl)) {
-			// without the URL of the service list, it cannot be requested in the variants (REQ001, issue #163)
-			reportNoRequest([`the service list in the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires (MKT014-MKT016)`], ServiceList, errs)
+			// without the URL of the service list, it cannot be requested in the variants (issues #163 and #271)
+			reportNoRequest([`the service list in the image variants ${required.map((v) => v.quote()).join(", ")} that the market ${market} requires (MKT014-MKT016)`], errs)
 			return
 		}
 		const imagesChecked = currentFetchPolicy().checkImages && currentRequest().images != "no"

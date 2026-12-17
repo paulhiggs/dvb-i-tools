@@ -491,7 +491,7 @@ A market that is not defined, or that the deployment does not offer (`markets.al
     | `dvbt.originalNetworkIds` | a list of whole numbers up to 65535, each once, such as `[8572]` (`0x217C`): the values the market recommends or requires for the `original_network_id` of a DVB-T service instance (`DVBTDeliveryParameters`, `DVBTriplet@origNetId`). Another value is `MKT017`, a warning, which a market that requires the value raises to an error with its `severity` (`NZ`). `@origNetId` is optional, and is only checked when it is given | none |
     | `userAgent.vendorName`, `userAgent.modelName`, `userAgent.familyName`, `userAgent.hardwareVersion` | the names in the [User-Agent](#user-agent) of a validation for the market, instead of the configuration's. As the revision of a document is not known before it is requested, they are those of the revision in the User-Agent | as configured |
     | `userAgent.revision` | the A177 revision in the User-Agent of a validation for the market, unless the request asks for another: one that the market permits, or `"none"`. When ranges give different ones, the one of the highest revision is used | as configured |
-    | `imageVariants.required` | a list of image variants of A177r8 clause 5.2.8.2.1 (table 8), each once, such as `["16x9_colour_light", "16x9_colour_dark"]`: every service logo of a service list is also available in each of them. The service list is also requested with each variant (`image_variant=`, see [Image variants](#image-variants)), and a service with a service logo in its `Service` must have one in each (`MKT014`, an error). A variant that cannot be retrieved or is not a service list is `MKT015` (an error). With images checked, the service logos of each variant are retrieved and checked against it (`IMV004`, `IMV005`), and one that cannot be retrieved is `MKT016` (an error). This needs the URL of the service list: a service list that is POSTed or uploaded without its URL, and has a service logo, has `REQ001` (information) instead (see [GET and POST](#get-and-post)). The variant the service list was requested with is not requested again | none |
+    | `imageVariants.required` | a list of image variants of A177r8 clause 5.2.8.2.1 (table 8), each once, such as `["16x9_colour_light", "16x9_colour_dark"]`: every service logo of a service list is also available in each of them. The service list is also requested with each variant (`image_variant=`, see [Image variants](#image-variants)), and a service with a service logo in its `Service` must have one in each (`MKT014`, an error). A variant that cannot be retrieved or is not a service list is `MKT015` (an error). With images checked, the service logos of each variant are retrieved and checked against it (`IMV004`, `IMV005`), and one that cannot be retrieved is `MKT016` (an error). This needs the URL of the service list: a service list that is POSTed or uploaded without its URL, and has a service logo, has this in its `checksNotMade` instead (see [GET and POST](#get-and-post)). The variant the service list was requested with is not requested again | none |
   - `severity`: the severity of codes for the market, instead of A177's: `"error"`, `"warning"`, `"information"`, `"suppressed"` for findings that are shown but not counted, or `"off"` for findings that do not apply to the market. A key is a code (`"SL264"`), or a prefix of codes followed by `*` (`"SI020-1-*"`, `"SL24*"`), which has at least the letters and one digit. A code's own entry wins, and otherwise the longest prefix that it starts with. The code itself is never changed
   - `images`: what the market stipulates for each kind of image: `serviceListLogo`, `serviceLogo`, `contentGuideSourceLogo` and `promotionalStillImage` (by their `HowRelated`). Each has an optional `width`, which the image must match exactly, with an optional `height` that it must also match (without it, any height and aspect ratio is accepted), an optional `maxBytes`, the largest file size the market recommends, and an optional `aspect`, the aspect ratio it recommends, such as `"16:9"` (not with a `height`). The others are positive whole numbers, and a `width`, `maxBytes` or `aspect` is needed. A later range replaces what an earlier one gives for a kind. A177 itself stipulates no sizes. They are checked only when images are checked (**Image checking** Yes, `images=yes|scaled`), for the image at the signalled URL (not one scaled with `?w=`) and for inline (`data:`) images:
     - `IMG020` (error): the image is not the size the market requires
@@ -631,8 +631,23 @@ The URL of a `POST` must be an http(s) URL, or the request is answered with `400
 - for a paginated content guide request, its `page_size` (see [The size of a page](#the-size-of-a-page))
 - for a service list, the URL from which the image variants that a market requires are requested (`MKT014`)
 
-A `POST` without `url=` has no request, so these rules are not checked: there is no image variant, the format of a Box Set Contents request is not known, and a page has the limit of 30 results. When one of these applies to the document, the results say which checks were not made:
-- `REQ001` (information) the URL the document was requested with is not known, so these checks were not made: the service list in the image variants a market requires (for a service list with service logos), the format of a Box Set Contents request (for a response with more than one `GroupInformation`), or the `page_size` of a paginated request (for a page of more than 30 results), and the checks of a content guide response against its request (`REQ003`-`REQ009`, below) that apply to it
+A `POST` without `url=` has no request, so these rules are not checked: there is no image variant, the format of a Box Set Contents request is not known, and a page has the limit of 30 results. When one of these applies to the document, the results say which checks were not made (issue #271). This describes the validation, not the document, so it is not a finding and is not counted: it is shown above the counts of the HTML results, and is `checksNotMade` in the JSON results, a list that is only there when a check was not made. The checks are:
+- the service list in the image variants a market requires (for a service list with service logos)
+- the format of a Box Set Contents request (for a response with more than one `GroupInformation`)
+- the `page_size` of a paginated request (for a page of more than 30 results)
+- the checks of a content guide response against its request (`REQ003`-`REQ009`, below) that apply to it
+- the checks of a service list registry response against its query (`REQ010`, `REQ011`, below) that apply to it
+
+For example, the JSON results of a grouped Box Set Contents response sent without `url=` have:
+
+```json
+"checksNotMade": [
+	"the format of the Box Set Contents request, of which a paginated response has only one <GroupInformation> (GIC113)",
+	"the box set and the type of the request (REQ007, REQ009)"
+]
+```
+
+`REQ001`, the information finding that said this before, is no longer reported.
 
 With the URL, the content guide request type (`type`) is compared with it, as a type that contradicts the URL may be the wrong one:
 - `REQ002` (warning) the request type does not match the URL: `NowNext` needs `now_next=true`, `Window` `now_next=window`, `Time` both `start` and `end` (and no `now_next`), `ProgInfo` and `MoreEpisodes` a `pid`, `bsCategories` a path that ends with `categories`, `bsLists` a `groupId` and a path that does not end with `categories` or `contents`, and `bsContents` a `groupId` and a path that ends with `contents`. Only the document given is checked, not those it traverses into.
@@ -646,14 +661,14 @@ With the URL, a content guide response is also checked against the parameters of
 - `REQ008` with `sid[]`, a box set of a Box Set Lists response is for another service (A177r8bis clause 6.8.3.2)
 - `REQ009` with `type=ondemand`, a Box Set Contents response has a `BroadcastEvent`, or with `type=linear`, an `OnDemandProgram` (A177r8bis clause 6.8.4.2)
 
-Without the URL, `REQ001` lists those of these checks that the document has something for.
+Without the URL, `checksNotMade` lists those of these checks that the document has something for.
 
 A service list registry response is likewise checked against its query (issue #173, A177r8bis clause 5.1.3.2), with the same matching as the validator's own registry (`/query`, `lib/slr_query.mts`). Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter:
 - `REQ010` a `ProviderOffering` that is not for the `ProviderName`, or a `ServiceListOffering` that does not match the `TargetCountry`, `regulatorListFlag` (`false` when not given), `Delivery`, `Language` or `Genre` (its `@href`) of the query. `TargetCountry` and `Language` are compared without regard to case
 - `REQ011` an image given inline, as a `data:` URI, when the query does not have `inlineImages=true`
 - `REQ012` (warning) the query has an undefined parameter or an invalid value, so the registry should have answered it with `400`
 
-Without the URL, `REQ001` lists `REQ010` (for a response with offerings) and `REQ011` (for one with inline images).
+Without the URL, `checksNotMade` lists `REQ010` (for a response with offerings) and `REQ011` (for one with inline images).
 
 The URL of a service list is checked for the DVB-I standard version it signals, `https://<base_URL>/v<standard_version>/servicelist` (issue #232, A177r8 clause 4.6.1.2), when it is an `http(s)` URL. This is the last path segment of the form `v` and digits:
 - `REQ013` the version is not that of the namespace of the service list (table 1c: `v6` is A177r6, `v7` A177r7, `v8` A177r8)

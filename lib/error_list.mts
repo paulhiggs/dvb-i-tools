@@ -149,6 +149,9 @@ export default class ErrorList {
 	// the User-Agent of the requests made, if any were: its A177 revision, or "none", and the value of the header (issue #208)
 	userAgent?: { revision: string; value: string }
 	imageVariant?: string // the image_variant of the requests of the validation (issue #153), if any
+	// the checks that depend on the request and were not made, as the URL the document was requested with was not given (issue
+	// #271): for the document a validation was requested for, and only when one of them applies to it
+	checksNotMade?: string[]
 
 	// for a service list validated with traversal: the coverage of the schedule of each service (issue #122)
 	scheduleCoverage?: ServiceCoverage[]

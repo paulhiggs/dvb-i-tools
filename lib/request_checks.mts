@@ -9,13 +9,13 @@
  * requires, the format of a Box Set Contents request, the page_size of a paginated request (issue #163). The request is the
  * URL the document was requested with: the url= of a GET or a POST, the URL or the Requested from field of the /check form,
  * or the URL the validator built when it traversed. A document without it (POSTed without url=, or uploaded without
- * Requested from) is validated without those rules, and its results say so (REQ001). The response a document came in, when
- * it has one, is checked too (RSP001, issue #172)
+ * Requested from) is validated without those rules, and its results say which were not made (ErrorList.checksNotMade, issue
+ * #271). The response a document came in, when it has one, is checked too (RSP001, issue #172)
  */
 
 import type { XmlElement } from "libxml2-wasm"
 
-import ErrorList, { INFORMATION, WARNING } from "./error_list.mts"
+import ErrorList, { WARNING } from "./error_list.mts"
 import { isOutermostDocument } from "./safe_fetch.mts"
 
 // initialise string formatting extensions
@@ -24,25 +24,17 @@ import {} from "./string-extensions.mts"
 export const REQUEST_KEY = "request"
 
 /**
- * report the checks that depend on the request and were not made, as the URL the document was requested with is not known
- * (REQ001). It is reported once, for the outermost document (a traversed document always has the URL the validator
- * requested it with), and only when at least one such check applies to the document
+ * record the checks that depend on the request and were not made, as the URL the document was requested with is not known.
+ * They describe the validation, not the document, so they are kept with the results (ErrorList.checksNotMade) and are not a
+ * finding (issue #271, which replaced REQ001). They are recorded for the outermost document only (a traversed document
+ * always has the URL the validator requested it with), and only when at least one such check applies to the document
  *
- * @param {string[]}   checks  the checks not made, each described with the codes it would have given
- * @param {XmlElement} root    the root element of the document
- * @param {ErrorList}  errs    where the finding is reported
+ * @param {string[]}  checks  the checks not made, each described with the codes it would have given
+ * @param {ErrorList} errs    the results of the validation
  */
-export function reportNoRequest(checks: string[], root: XmlElement, errs: ErrorList): void {
+export function reportNoRequest(checks: string[], errs: ErrorList): void {
 	if (checks.length == 0 || !isOutermostDocument()) return
-	errs.addError({
-		type: INFORMATION,
-		code: "REQ001",
-		message: `the URL that this document was requested with is not known (it was sent without url=, or uploaded without Requested from), so these checks, which depend on the request, were not made: ${checks.join("; ")}`,
-		line: root.line,
-		key: REQUEST_KEY,
-		description:
-			"Give the URL the document was requested with as url= (for a POST to a /validate_* endpoint) or as Requested from (for a file on the /check form). It is not retrieved",
-	})
+	errs.checksNotMade = [...(errs.checksNotMade ?? []), ...checks]
 }
 
 // the response a document came in (issue #172): its headers, which some rules apply to. A value of the document, given by
