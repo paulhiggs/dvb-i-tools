@@ -34,7 +34,7 @@ export class CaseInsensitiveSet extends Set<string> {
 	 * @param {string} str  the value to add
 	 * @returns {this} the set, so that calls can be chained
 	 */
-	add(str: string) {
+	add(str: string): this {
 		return super.add(str.toLowerCase())
 	}
 
@@ -54,7 +54,7 @@ export class CaseInsensitiveSet extends Set<string> {
 	 * @param {string} str  the value to remove
 	 * @returns {boolean} true if the set had the value, false if it did not
 	 */
-	delete(str: string) {
+	delete(str: string): boolean {
 		return super.delete(str.toLowerCase())
 	}
 
