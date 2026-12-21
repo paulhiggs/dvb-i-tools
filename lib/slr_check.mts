@@ -378,7 +378,8 @@ export default class ServiceListRegistryCheck {
 			if (ListURI_contentType) {
 				const _bad_content_type_description =
 					"For ServiceListURI elements specified for Version less than or equal to relase 6 (see table 1c) the @contentType attribute shall be application/vnd.dvb.dvbisl+xml otherwise it should be application/xml"
-				if (ListURI_verifyVersion <= slVersions.r6 && ListURI_contentType != dvbi.CONTENT_TYPE_SERVCE_LIST) {
+				// a @standardVersion that is not one of table 1c is reported above, and does not say which @contentType applies
+				if (ListURI_verifyVersion.known && ListURI_verifyVersion <= slVersions.r6 && ListURI_contentType != dvbi.CONTENT_TYPE_SERVCE_LIST) {
 					errs.addError({
 						type: WARNING,
 						code: `${errCode}-34`,
