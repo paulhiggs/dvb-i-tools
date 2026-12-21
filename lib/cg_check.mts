@@ -59,7 +59,7 @@ import {
 } from "./classification_scheme_loaders.mts"
 import CheckAccessibilityAttributes from "./accessibility_attributes_checks.mts"
 import { mlLanguage, NO_DOCUMENT_LANGUAGE } from "./multilingual_element.mts"
-import { CaseInsensitiveSet } from "./StringSet.ts"
+import { CaseInsensitiveSet } from "./case_insensitive_set.mts"
 import type { ValidatorOptions } from "./sl_check.mts"
 import type XmlAitCheck from "./ait_check.mts"
 import type { AIT_Reference } from "./ait_check.mts"
@@ -1941,7 +1941,7 @@ export default class ContentGuideCheck {
 					message: `${tva.a_programId.attribute(ProgramInformation.name)} is not a valid CRID (${programCRID})`,
 					line: ProgramInformation.line,
 				})
-			if (programCRIDs.DuplicateValue(programCRID))
+			if (programCRIDs.isDuplicate(programCRID))
 				errs.addError({
 					code: "PI012",
 					clause: "A177r8 clause 6.10.4, table 41",
@@ -2053,7 +2053,7 @@ export default class ContentGuideCheck {
 					if (MO_index) {
 						const index = valUnsignedInt(MO_index)
 						const indexInCRID = `${foundCRID ? foundCRID : "noCRID"}(${index})`
-						if (indexes.DuplicateValue(indexInCRID))
+						if (indexes.isDuplicate(indexInCRID))
 							errs.addError({
 								code: "PI046",
 								clause: "A177r8 clause 6.10.4, table 41",
@@ -3259,7 +3259,7 @@ export default class ContentGuideCheck {
 						validValues(errs, numOfItems, numLater, GroupInformation_groupId, GroupInformation)
 						break
 				}
-				if (groupCRIDsFound.DuplicateValue(GroupInformation_groupId))
+				if (groupCRIDsFound.isDuplicate(GroupInformation_groupId))
 					errs.addError({
 						code: "VNN001",
 						clause: "A177r8 clause 6.5.4.4",
