@@ -609,6 +609,10 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 
 An uploaded file can be up to 10 MB, the same limit as a document sent in the body of a `POST` to the `/validate_*` endpoints. A larger file is answered with `413`. The form does not use cookies or sessions: it shows the choices just submitted with the results, and the defaults when it is opened again.
 
+**Theme** (issue #275): every page has a **Theme** choice in its masthead: **System** (the default) follows the light or dark setting of the browser, and **Light** or **Dark** keeps that theme. The choice is kept in the browser (`localStorage`), not sent to the validator, and applies to every page of the validator. The theme script (`/ui/theme.js`) is loaded at the top of each page, so the chosen theme is set before the page is drawn. Without JavaScript the choice is not shown, and the pages follow the system setting.
+
+**Narrow screens** (issue #275): on a screen up to 720 pixels wide, such as a phone, the /check form shows the document type, the document, the market (and for an image, its kind) and **Validate**, with the other options folded under **More options**. The choices are larger to touch, and the findings of the results are a list instead of a table. On a wider screen the options are always shown.
+
 #### GET and POST
 
 Each `/validate_*` endpoint takes the document in one of two ways, with the same query string (issue #163). `/validate_image` is the exception: it is only a `GET` (see [Image validation endpoints](#image-validation-endpoints)).

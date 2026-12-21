@@ -119,6 +119,7 @@ const NEVER_SPAM_PATHS: readonly string[] = [
 	"/healthz",
 	"/ui/validator.css",
 	"/ui/validator.js",
+	"/ui/theme.js",
 	// the images of the markets (issue #265)
 	...MARKET_IMAGE_ASSETS.map((asset) => asset.path),
 	"/ui/dvb-i-logo.svg",
