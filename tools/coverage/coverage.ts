@@ -453,7 +453,7 @@ w()
 w("The findings come from two sources:")
 w()
 w(
-	"- **Run time:** every test file of the testsuite was run with `ErrorList.addError()` wrapped, to record each finding raised: its code, type and clause, and the `addError()` call it came from. This gives the actual codes of the calls that build their code from a prefix, such as `` `${errCode}-21` ``."
+	"- **Run time:** every test file of the testsuite was run with `ErrorList.addError()` wrapped, to record each finding raised: its code, type and clause, and the `addError()` call it came from. This gives the actual codes of the calls that build their code from a prefix, such as `` `${errCode}-21` ``. The test documents that expect each code are listed in the testsuite's [TESTS.md](https://github.com/paulhiggs/dvb-i-tools.testsuite/blob/main/TESTS.md#codes)."
 )
 w(
 	"- **The code:** every `errs.addError()` call in `lib/`, and the references written in its clause expression (or in the constant that the expression names). A call that the testsuite never reaches is shown with the code as it is written, and listed in [Findings that the testsuite does not raise](#findings-that-the-testsuite-does-not-raise)."
