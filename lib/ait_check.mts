@@ -47,7 +47,7 @@ import type { StatsType, LoadOptions } from "./globals.mts"
 import { readmyfile } from "./utils.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 // the choices of an XML AIT validation (see ValidationRequest), and for an AIT given by URL, the URL and the response it
 // came in (issue #172), which are values of this document

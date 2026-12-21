@@ -17,7 +17,7 @@ import { APPLICATION } from "./error_list.mts"
 import ErrorList from "./error_list.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 /**
  * replace ENTITY strings with a generic characterSet

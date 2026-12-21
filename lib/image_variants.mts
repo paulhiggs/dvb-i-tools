@@ -26,7 +26,7 @@ export type { ImageVariant } from "./image_variant_definitions.mts"
 import { currentRequest, isOutermostDocument, safeFetch } from "./safe_fetch.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 export const IMAGE_VARIANT_PARAMETER = "image_variant"
 const CLAUSE = "A177r8 clause 5.2.8.2.1"

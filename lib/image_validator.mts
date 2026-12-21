@@ -38,7 +38,7 @@ import { withoutQueryParameter } from "./image_variants.mts"
 import type { StatsType } from "./globals.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 export const IMAGE_TYPE = "Image" // the type of the results of an image validated on its own
 

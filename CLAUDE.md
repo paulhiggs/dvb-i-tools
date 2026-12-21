@@ -71,7 +71,7 @@ Each document type has one checker class. The class is constructed once and reus
 - `ServiceListRegistryCheck` in [lib/slr_check.mts](lib/slr_check.mts)
 - `XmlAitCheck` in [lib/ait_check.mts](lib/ait_check.mts), with names in `MHP_definitions.mts` (#134). `doValidateXmlAit(text, role, errs, options)` takes the role of the AIT (`linked`, `deeplink` or `template`), as the A177 rules differ for each. Its schemas are in `schemas/ts102809/2009/` and `2026/`, each folder with the imports its `mis_xmlait*.xsd` expects (keep them there, unchanged). The service list checker also gets `PlaylistCheck` as `opts.plcheck`, and validates the playlist a DASH service instance refers to as a traversed document with `validatePlaylist()` (#174). The service list and content guide checkers get it as `opts.aitcheck`, and hand the AITs their documents refer to to `validateReferencedAit()` when the request has `aits`, which validates them like a traversed document
 
-The DVB-HB extensions (DVB BlueBook A179r2 clause 9, #247) are defined in `schemas/dvbhb-extensions_v1.3.xsd`, which the r8 service list and registry schemas (`dvbi_v8.0+hls+hbbtv+dvbhb.xsd`, `dvbi_service_list_discovery_v1.8+hls+dvbhb.xsd`) import. The description of a DVB-HB Local Server in a Service List Entry Points document is checked by `checkHBServiceListEntryPoints()` in [lib/dvbhb_checks.mts](lib/dvbhb_checks.mts) (`SR090`), with names in `DVB-HB_definitions.mts`.
+The DVB-HB extensions (DVB BlueBook A179r2 clause 9, #247) are defined in `schemas/dvbhb-extensions_v1.3.xsd`, which the r8 service list and registry schemas (`dvbi_v8.0+hls+hbbtv+dvbhb.xsd`, `dvbi_service_list_discovery_v1.8+hls+dvbhb.xsd`) import. The description of a DVB-HB Local Server in a Service List Entry Points document is checked by `checkHBServiceListEntryPoints()` in [lib/DVB-HB_checks.mts](lib/DVB-HB_checks.mts) (`SR090`), with names in `DVB-HB_definitions.mts`.
 
 An image on its own (`/validate_image` and the Image choice of `/check`, #203) is validated by `ImageValidator` in [lib/image_validator.mts](lib/image_validator.mts) (`doValidateImage(url, errs, options)`, and `doValidateImageFile(content, name, errs, options, url)` for a file uploaded on `/check`). It loads nothing, and uses the rules of [lib/image_checks.mts](lib/image_checks.mts), where the element (`MediaUri`) is `undefined`, so a new image rule is made there and applies to both. `imageOptions()` in `routes/image.mts` checks the values of the endpoint and of the form.
 
@@ -156,7 +156,7 @@ The public `doValidate…(text, errs, options)` methods keep their option names 
 
 XML is handled by `libxml2-wasm`. [libxml2-wasm-extensions.mts](libxml2-wasm-extensions.mts) and its `.d.ts` add helper methods (`attrAnyNs`, `attrAnyNsValueOr`, `getAnyNs`, `hasChild`, …) to `XmlElement` and `XmlDocument`, and the code uses these throughout. Documents live in WASM memory and must be disposed, so load them with `using` (e.g. `using SL = SchemaLoad(...)`). Call `xmlRegisterFsInputProviders()` before loading XSDs that use `xs:include`.
 
-[lib/string-extensions.mts](lib/string-extensions.mts) adds `String.prototype` helpers such as `.quote()` and `.elementize()`. A module must import it for its side effect before using them.
+[lib/string_extensions.mts](lib/string_extensions.mts) adds `String.prototype` helpers such as `.quote()` and `.elementize()`. A module must import it for its side effect before using them.
 
 ### Reference data
 

@@ -53,7 +53,7 @@ import { imageOptions } from "./image.mts"
 import { xmlBody } from "./validate.mts"
 
 // initialise string formatting extensions
-import {} from "../string-extensions.mts"
+import {} from "../string_extensions.mts"
 
 async function DVB_I_check(
 	req: express.Request,

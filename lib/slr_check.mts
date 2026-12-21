@@ -23,7 +23,7 @@ import { checkRegistryResponse, reportNoRequest, REQUEST_KEY } from "./request_c
 import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, registryQueryProblems, wantsInlineImages } from "./slr_query.mts"
 import { checkConnection } from "./tls_checks.mts"
 import { dvbhb } from "./DVB-HB_definitions.mts"
-import { checkHBServiceListEntryPoints } from "./dvbhb_checks.mts"
+import { checkHBServiceListEntryPoints } from "./DVB-HB_checks.mts"
 import { offeringValues } from "./offering_checks.mts"
 import { checkDocumentUrlLength, checkOutermostUrlLength } from "./url_length.mts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.mts"
@@ -675,7 +675,8 @@ export default class ServiceListRegistryCheck {
 						message: `the service list offering ${nameOf(ServiceListOffering, dvbisld.e_ServiceListName)} does not match the ${parameter} of the query (${requested(parameter)}) (requested with ${documentUrl})`,
 						line: ServiceListOffering.line,
 						key: REQUEST_KEY,
-						clause: CLAUSE,
+						// the delivery systems that each Delivery value selects are those of table 12b (issue #273)
+						clause: parameter == dvbi.e_Delivery ? `${CLAUSE} and clause 5.3.6.1, table 12b` : CLAUSE,
 						description:
 							"Multiple values for a parameter are alternatives, and an offering that does not specify the parameter matches it. The query response includes only the Service List Entry Points matching the query parameters",
 					})

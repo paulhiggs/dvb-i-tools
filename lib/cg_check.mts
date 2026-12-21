@@ -227,6 +227,56 @@ export const CG_REQUEST_BS_CATEGORIES = "bsCategories"
 export const CG_REQUEST_BS_LISTS = "bsLists"
 export const CG_REQUEST_BS_CONTENTS = "bsContents"
 
+/**
+ * the clause and table of A177r8 that profile the BasicDescription of a ProgramInformation or GroupInformation in a response
+ * (clause 6.10.5, issue #273)
+ *
+ * @param {string}  parent         the name of the element of the BasicDescription: ProgramInformation or GroupInformation
+ * @param {string}  requestType    the type of content guide request
+ * @param {boolean} isParentGroup  for Box Set Categories, whether the GroupInformation is the parent category
+ * @returns {string} the clause and table, or clause 6.10.5 when the response has no BasicDescription profile
+ */
+export function basicDescriptionClause(parent: string, requestType: string, isParentGroup: boolean | null): string {
+	if (parent == tva.e_ProgramInformation)
+		switch (requestType) {
+			case CG_REQUEST_SCHEDULE_TIME:
+			case CG_REQUEST_SCHEDULE_NOWNEXT:
+			case CG_REQUEST_SCHEDULE_WINDOW:
+				return "A177r8 clause 6.10.5.2, table 42"
+			case CG_REQUEST_PROGRAM:
+				return "A177r8 clause 6.10.5.3, table 43"
+			case CG_REQUEST_BS_CONTENTS:
+				return "A177r8 clause 6.10.5.4, table 44"
+			case CG_REQUEST_MORE_EPISODES:
+				return "A177r8 clause 6.10.5.5, table 45"
+		}
+	if (parent == tva.e_GroupInformation)
+		switch (requestType) {
+			case CG_REQUEST_BS_LISTS:
+				return "A177r8 clause 6.10.5.6, table 46"
+			case CG_REQUEST_BS_CONTENTS:
+				return "A177r8 clause 6.10.5.6, table 46a"
+			case CG_REQUEST_MORE_EPISODES:
+				return "A177r8 clause 6.10.5.7, table 47"
+			case CG_REQUEST_BS_CATEGORIES:
+				return isParentGroup ? "A177r8 clause 6.10.5.8, table 48" : "A177r8 clause 6.10.5.8, table 49"
+		}
+	return "A177r8 clause 6.10.5"
+}
+
+/**
+ * the clause and table of A177r8 that profile the OnDemandProgram of a response (clause 6.10.8, issue #273)
+ *
+ * @param {string} requestType  the type of content guide request
+ * @returns {string} the clause and table
+ */
+export const onDemandProgramClause = (requestType: string): string =>
+	requestType == CG_REQUEST_MORE_EPISODES
+		? "A177r8 clause 6.10.8.3, table 53"
+		: requestType == CG_REQUEST_BS_CONTENTS
+			? "A177r8 clause 6.10.8.4, table 54"
+			: "A177r8 clause 6.10.8.2, table 52"
+
 /** the clause of A177r8 that defines the request of each type */
 const REQUEST_CLAUSES: Record<string, string> = {
 	[CG_REQUEST_SCHEDULE_TIME]: "A177r8 clause 6.5.2",
@@ -513,8 +563,16 @@ export default class ContentGuideCheck {
 	 * @param {string[]}   optionalLengths     @length attributes that can optionally be present
 	 * @param {ErrorList}  errs                errors found in validaton
 	 * @param {string}     errCode             error code prefix to be used in reports
+	 * @param {string}     clause              the clause and table of the BasicDescription of this response (issue #273)
 	 */
-	/* private */ #ValidateSynopsis(BasicDescription: XmlElement, requiredLengths: string[], optionalLengths: string[], errs: ErrorList, errCode: string): void {
+	/* private */ #ValidateSynopsis(
+		BasicDescription: XmlElement,
+		requiredLengths: string[],
+		optionalLengths: string[],
+		errs: ErrorList,
+		errCode: string,
+		clause: string = "A177r8 clause 6.10.5"
+	): void {
 		if (!parameterCheck("ValidateSynopsis", BasicDescription, tva.e_BasicDescription, errs, "SY000")) return
 
 		let hasShort: boolean = false,
@@ -538,7 +596,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_SHORT_LENGTH)
 								errs.addError({
 									code: `${errCode}-11`,
-									clause: "A177r8 clause 6.10.5",
+									clause,
 									description: `A short synopsis shall not exceed ${tva.SYNOPSIS_SHORT_LENGTH} characters.`,
 									message: synopsisLengthError(tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_SHORT_LENGTH, _len),
 									fragment: Synopsis,
@@ -550,7 +608,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_MEDIUM_LENGTH)
 								errs.addError({
 									code: `${errCode}-12`,
-									clause: "A177r8 clause 6.10.5",
+									clause,
 									description: `A medium synopsis shall not exceed ${tva.SYNOPSIS_MEDIUM_LENGTH} characters.`,
 									message: synopsisLengthError(tva.SYNOPSIS_MEDIUM_LABEL, tva.SYNOPSIS_MEDIUM_LENGTH, _len),
 									fragment: Synopsis,
@@ -562,7 +620,7 @@ export default class ContentGuideCheck {
 							if (_len > tva.SYNOPSIS_LONG_LENGTH)
 								errs.addError({
 									code: `${errCode}-13`,
-									clause: "A177r8 clause 6.10.5",
+									clause,
 									description: `A long synopsis shall not exceed ${tva.SYNOPSIS_LONG_LENGTH} characters.`,
 									message: synopsisLengthError(tva.SYNOPSIS_LONG_LABEL, tva.SYNOPSIS_LONG_LENGTH, _len),
 									fragment: Synopsis,
@@ -574,7 +632,7 @@ export default class ContentGuideCheck {
 				} else
 					errs.addError({
 						code: `${errCode}-14`,
-						clause: "A177r8 clause 6.10.5",
+						clause,
 						description: "The tables of clause 6.10.5 give the Synopsis @length values of each response.",
 						message: `${tva.a_length.attribute()}=${synopsisLength.quote()} is not permitted for this request type`,
 						fragment: Synopsis,
@@ -588,7 +646,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(shortLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-16`,
-								clause: "A177r8 clause 6.10.5",
+								clause,
 								description: "A Synopsis is given once for each @length and language.",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
@@ -599,7 +657,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(mediumLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-17`,
-								clause: "A177r8 clause 6.10.5",
+								clause,
 								description: "A Synopsis is given once for each @length and language.",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
@@ -610,7 +668,7 @@ export default class ContentGuideCheck {
 						if (DuplicatedValue(longLangs, synopsisLang))
 							errs.addError({
 								code: `${errCode}-18`,
-								clause: "A177r8 clause 6.10.5",
+								clause,
 								description: "A Synopsis is given once for each @length and language.",
 								message: singleLengthLangError(synopsisLength, synopsisLang),
 								fragment: Synopsis,
@@ -624,7 +682,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_SHORT_LABEL) && !hasShort)
 			errs.addError({
 				code: `${errCode}-19`,
-				clause: "A177r8 clause 6.10.5",
+				clause,
 				description: "The tables of clause 6.10.5 give the Synopsis @length values that are mandatory in each response.",
 				message: requiredSynopsisError(tva.SYNOPSIS_SHORT_LABEL),
 				line: BasicDescription.line,
@@ -633,7 +691,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_MEDIUM_LABEL) && !hasMedium)
 			errs.addError({
 				code: `${errCode}-20`,
-				clause: "A177r8 clause 6.10.5",
+				clause,
 				description: "The tables of clause 6.10.5 give the Synopsis @length values that are mandatory in each response.",
 				message: requiredSynopsisError(tva.SYNOPSIS_MEDIUM_LABEL),
 				line: BasicDescription.line,
@@ -642,7 +700,7 @@ export default class ContentGuideCheck {
 		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
 			errs.addError({
 				code: `${errCode}-21`,
-				clause: "A177r8 clause 6.10.5",
+				clause,
 				description: "The tables of clause 6.10.5 give the Synopsis @length values that are mandatory in each response.",
 				message: requiredSynopsisError(tva.SYNOPSIS_LONG_LABEL),
 				line: BasicDescription.line,
@@ -658,8 +716,16 @@ export default class ContentGuideCheck {
 	 * @param {number}	   maxKeywords       the maximum number of keywords
 	 * @param {ErrorList}  errs              errors found in validaton
 	 * @param {string}     errCode           error code prefix to be used in reports
+	 * @param {string}     clause              the clause and table of the BasicDescription of this response (issue #273)
 	 */
-	/* private */ #ValidateKeyword(BasicDescription: XmlElement, minKeywords: number, maxKeywords: number, errs: ErrorList, errCode: string): void {
+	/* private */ #ValidateKeyword(
+		BasicDescription: XmlElement,
+		minKeywords: number,
+		maxKeywords: number,
+		errs: ErrorList,
+		errCode: string,
+		clause: string = "A177r8 clause 6.10.5"
+	): void {
 		if (!parameterCheck("ValidateKeyword", BasicDescription, tva.e_BasicDescription, errs, "KW000")) return
 
 		const counts: Record<string, XmlElement[]> = {}
@@ -675,7 +741,7 @@ export default class ContentGuideCheck {
 			if (keywordType != tva.KEYWORD_TYPE_MAIN && keywordType != tva.KEYWORD_TYPE_OTHER)
 				errs.addError({
 					code: `${errCode}-11`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: "The @type attribute on the Keyword element shall carry the value of main unless it is an editorial label, in which case a value of other shall be carried.",
 					key: keys.k_InvalidKeywordType,
 					message: `${tva.a_type.attribute()}=${keywordType.quote()} not permitted for ${tva.e_Keyword.elementize()}`,
@@ -684,7 +750,7 @@ export default class ContentGuideCheck {
 			if (unEntity(Keyword.content).length > dvbi.MAX_KEYWORD_LENGTH)
 				errs.addError({
 					code: `${errCode}-12`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: `The character length of any Keyword shall not exceed ${dvbi.MAX_KEYWORD_LENGTH} characters.`,
 					message: `length of ${tva.e_Keyword.elementize()} is greater than ${dvbi.MAX_KEYWORD_LENGTH}`,
 					fragment: Keyword,
@@ -696,7 +762,7 @@ export default class ContentGuideCheck {
 			if (counts[i].length != 0 && counts[i].length > maxKeywords)
 				errs.addError({
 					code: `${errCode}-13`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: "The tables of clause 6.10.5 give the maximum number of Keyword elements of each response, such as 20.",
 					key: "excess keywords",
 					message: `More than ${maxKeywords} ${tva.e_Keyword.elementize()} element${maxKeywords > 1 ? "s" : ""} specified${
@@ -707,7 +773,7 @@ export default class ContentGuideCheck {
 			if (counts[i].length != 0 && counts[i].length < minKeywords)
 				errs.addError({
 					code: `${errCode}-14`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: "The tables of clause 6.10.5 give the minimum number of Keyword elements of each response.",
 					key: "insufficient keywords",
 					message: `Less than ${minKeywords} ${tva.e_Keyword.elementize()} element${minKeywords > 1 ? "s" : ""} specified${
@@ -724,8 +790,9 @@ export default class ContentGuideCheck {
 	 * @param {XmlElement} BasicDescription  the element whose children should be checked
 	 * @param {ErrorList}  errs              errors found in validaton
 	 * @param {string}     errCode           error code prefix to be used in reports
+	 * @param {string}     clause              the clause and table of the BasicDescription of this response (issue #273)
 	 */
-	/* private */ #ValidateGenre(BasicDescription: XmlElement, errs: ErrorList, errCode: string): void {
+	/* private */ #ValidateGenre(BasicDescription: XmlElement, errs: ErrorList, errCode: string, clause: string = "A177r8 clause 6.10.5"): void {
 		if (!parameterCheck("ValidateGenre", BasicDescription, tva.e_BasicDescription, errs, "GE000")) return
 
 		BasicDescription.forEachNamedChildElement(tva.e_Genre, (Genre) => {
@@ -736,7 +803,7 @@ export default class ContentGuideCheck {
 					key: "disallowed genre type",
 					message: `${tva.a_type.attribute(tva.e_Genre)}=${genreType.quote()} not permitted for ${tva.e_Genre.elementize()}`,
 					fragment: Genre,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: `${tva.a_type.attribute(tva.e_Genre)} must be ${tva.GENRE_TYPE_MAIN.quote()}, semantic definitions of ${tva.e_Genre.elementize()}`,
 				})
 
@@ -747,7 +814,7 @@ export default class ContentGuideCheck {
 					key: "invalid genre",
 					message: `invalid ${tva.a_href.attribute()} value ${genreValue.quote()} for ${tva.e_Genre.elementize()}`,
 					fragment: Genre,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: `The value of ${tva.a_href.attribute(tva.e_Genre)} must be as specified in the semantic definitions of ${tva.e_Genre.elementize()}`,
 				})
 		})
@@ -1513,8 +1580,16 @@ export default class ContentGuideCheck {
 	 * @param {boolean}    TypeIsRequired    true is the @type is a required attribute in this use of <Title>
 	 * @param {ErrorList}  errs              errors found in validaton
 	 * @param {string}     errCode           error code prefix to be used in reports
+	 * @param {string}     clause              the clause and table of the BasicDescription of this response (issue #273)
 	 */
-	/* private */ #ValidateTitle(BasicDescription: XmlElement, allowSecondary: boolean, TypeIsRequired: boolean, errs: ErrorList, errCode: string): void {
+	/* private */ #ValidateTitle(
+		BasicDescription: XmlElement,
+		allowSecondary: boolean,
+		TypeIsRequired: boolean,
+		errs: ErrorList,
+		errCode: string,
+		clause: string = "A177r8 clause 6.10.5"
+	): void {
 		if (!parameterCheck("ValidateTitle", BasicDescription, tva.e_BasicDescription, errs, "VT000")) return
 
 		type TitleInfo = {
@@ -1539,7 +1614,7 @@ export default class ContentGuideCheck {
 			if (titleStr.length > dvbi.MAX_TITLE_LENGTH)
 				errs.addError({
 					code: `${errCode}-11`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					message: `${tva.e_Title.elementize()} length exceeds ${dvbi.MAX_TITLE_LENGTH} characters`,
 					fragment: Title,
 					description: "refer clause 6.10.5 in A177",
@@ -1549,7 +1624,7 @@ export default class ContentGuideCheck {
 					if (mainTitles.find((e) => e.lang == titleLang))
 						errs.addError({
 							code: `${errCode}-12`,
-							clause: "A177r8 clause 6.10.5",
+							clause,
 							description: "The main Title is mandatory, once per language.",
 							message: `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_MAIN.quote()}`,
 						})
@@ -1560,7 +1635,7 @@ export default class ContentGuideCheck {
 						if (secondaryTitles.find((e) => e.lang == titleLang))
 							errs.addError({
 								code: `${errCode}-13`,
-								clause: "A177r8 clause 6.10.5",
+								clause,
 								description: "The secondary Title is optional, once per language.",
 								message: `only a single language (${titleLang}) is permitted for ${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()}`,
 							})
@@ -1568,7 +1643,7 @@ export default class ContentGuideCheck {
 					} else
 						errs.addError({
 							code: `${errCode}-14`,
-							clause: "A177r8 clause 6.10.5",
+							clause,
 							description: "The tables of clause 6.10.5 give the Title types of each response: the @type attribute may only carry a value of main for some.",
 							message: `${tva.a_type.attribute(tva.e_Title)}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} is not permitted for this ${BasicDescription.name.elementize()}`,
 							fragment: Title,
@@ -1577,7 +1652,7 @@ export default class ContentGuideCheck {
 				default:
 					errs.addError({
 						code: `${errCode}-15`,
-						clause: "A177r8 clause 6.10.5",
+						clause,
 						message: `${tva.a_type.attribute()} must be ${mpeg7.TITLE_TYPE_MAIN.quote()} or ${mpeg7.TITLE_TYPE_SECONDARY.quote()} for ${tva.e_Title.elementize()}`,
 						fragment: Title,
 						description: "refer to the relevant subsection of clause 6.10.5 in A177",
@@ -1590,7 +1665,7 @@ export default class ContentGuideCheck {
 				const tLoc = title.lang != DEFAULT_LANGUAGE ? ` for @xml:${tva.a_lang}=${title.lang.quote()}` : ""
 				errs.addError({
 					code: `${errCode}-16`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: "A secondary Title is given in addition to the main Title of the same language.",
 					message: `${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_SECONDARY.quote()} specified without ${tva.a_type.attribute()}=${mpeg7.TITLE_TYPE_MAIN.quote()}${tLoc}`,
 					fragment: title.elem,
@@ -1605,8 +1680,9 @@ export default class ContentGuideCheck {
 	 * @param {XmlElement} BasicDescription  the element whose children should be checked
 	 * @param {ErrorList}  errs              errors found in validaton
 	 * @param {string}     errCode           error code prefix to be used in reports
+	 * @param {string}     clause            the clause and table of the BasicDescription of this response (issue #273)
 	 */
-	/* private */ #ValidateReleaseInformation(BasicDescription: XmlElement, errs: ErrorList, errCode: string): void {
+	/* private */ #ValidateReleaseInformation(BasicDescription: XmlElement, errs: ErrorList, errCode: string, clause: string = "A177r8 clause 6.10.5"): void {
 		if (!parameterCheck("ValidateReleaseInformation", BasicDescription, tva.e_BasicDescription, errs, "VRI000")) return
 
 		const defaultLocation: string = "##default##"
@@ -1615,7 +1691,7 @@ export default class ContentGuideCheck {
 			if (!release.hasChild(tva.e_ReleaseDate) && !release.hasChild(tva.e_ReleaseLocation)) {
 				errs.addError({
 					code: `${errCode}-11`,
-					clause: "A177r8 clause 6.10.5",
+					clause,
 					description: "ReleaseInformation gives the date and/or location of the release of the programme.",
 					type: WARNING,
 					message: `${tva.e_ReleaseDate.elementize()} and/or ${tva.e_ReleaseLocation.elementize()} should be specified`,
@@ -1628,7 +1704,7 @@ export default class ContentGuideCheck {
 				if (DuplicatedValue(locations, ReleaseLocation))
 					errs.addError({
 						code: `${errCode}-21`,
-						clause: "A177r8 clause 6.10.5",
+						clause,
 						description: "ReleaseInformation gives the date and/or location of the release of the programme, once for each location.",
 						type: WARNING,
 						message:
@@ -1655,6 +1731,7 @@ export default class ContentGuideCheck {
 		if (!parameterCheck("ValidateBasicDescription", parentElement, null, errs, "BD000")) return
 
 		const isParentGroup = categoryGroup ? parentElement.line == categoryGroup.line : null
+		const clause = basicDescriptionClause(parentElement.name, requestType, isParentGroup)
 		const BasicDescription = parentElement.getAnyNs(tva.e_BasicDescription)
 		if (!BasicDescription) {
 			// BasicDescription is mandatory in a ProgramInformation (table 41) and in the GroupInformation of each request (tables 63 to 65)
@@ -1690,9 +1767,9 @@ export default class ContentGuideCheck {
 							errs,
 							"BD010"
 						)
-						this.#ValidateTitle(BasicDescription, true, true, errs, "BD011")
-						this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [tva.SYNOPSIS_SHORT_LABEL], errs, "BD012")
-						this.#ValidateGenre(BasicDescription, errs, "BD013")
+						this.#ValidateTitle(BasicDescription, true, true, errs, "BD011", clause)
+						this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [tva.SYNOPSIS_SHORT_LABEL], errs, "BD012", clause)
+						this.#ValidateGenre(BasicDescription, errs, "BD013", clause)
 						this.#ValidateParentalGuidance(BasicDescription, errs, "BD014")
 						this.#ValidateRelatedMaterial_PromotionalStillImage(BasicDescription, errs)
 						break
@@ -1714,14 +1791,14 @@ export default class ContentGuideCheck {
 							errs,
 							"BD020"
 						)
-						this.#ValidateTitle(BasicDescription, true, true, errs, "BD021")
-						this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_LONG_LABEL], errs, "BD022")
-						this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD023")
-						this.#ValidateGenre(BasicDescription, errs, "BD024")
+						this.#ValidateTitle(BasicDescription, true, true, errs, "BD021", clause)
+						this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [tva.SYNOPSIS_SHORT_LABEL, tva.SYNOPSIS_LONG_LABEL], errs, "BD022", clause)
+						this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD023", clause)
+						this.#ValidateGenre(BasicDescription, errs, "BD024", clause)
 						this.#ValidateParentalGuidance(BasicDescription, errs, "BD025")
 						this.#ValidateCreditsList(BasicDescription, errs, "BD026")
 						this.#ValidateRelatedMaterial_PromotionalStillImage(BasicDescription, errs)
-						this.#ValidateReleaseInformation(BasicDescription, errs, "BD027")
+						this.#ValidateReleaseInformation(BasicDescription, errs, "BD027", clause)
 						break
 					case CG_REQUEST_BS_CONTENTS: // 6.10.5.4
 						checkTopElementsAndCardinality(
@@ -1738,12 +1815,12 @@ export default class ContentGuideCheck {
 							errs,
 							"BD030"
 						)
-						this.#ValidateTitle(BasicDescription, true, true, errs, "BD031")
-						this.#ValidateSynopsis(BasicDescription, [], [tva.SYNOPSIS_MEDIUM_LABEL], errs, "BD032")
+						this.#ValidateTitle(BasicDescription, true, true, errs, "BD031", clause)
+						this.#ValidateSynopsis(BasicDescription, [], [tva.SYNOPSIS_MEDIUM_LABEL], errs, "BD032", clause)
 						this.#ValidateParentalGuidance(BasicDescription, errs, "BD033")
 						this.#ValidateRelatedMaterial_PromotionalStillImage(BasicDescription, errs)
 						this.#ValidateRelatedMaterial_Pagination(BasicDescription, "Box Set Contents", errs)
-						this.#ValidateReleaseInformation(BasicDescription, errs, "BD034")
+						this.#ValidateReleaseInformation(BasicDescription, errs, "BD034", clause)
 						break
 					case CG_REQUEST_MORE_EPISODES: // 6.10.5.5
 						checkTopElementsAndCardinality(
@@ -1757,7 +1834,7 @@ export default class ContentGuideCheck {
 							errs,
 							"BD040"
 						)
-						this.#ValidateTitle(BasicDescription, true, true, errs, "BD041")
+						this.#ValidateTitle(BasicDescription, true, true, errs, "BD041", clause)
 						this.#ValidateRelatedMaterial_MoreEpisodes(BasicDescription, errs)
 						break
 					default:
@@ -1790,10 +1867,10 @@ export default class ContentGuideCheck {
 							errs,
 							"BD090"
 						)
-						this.#ValidateTitle(BasicDescription, false, false, errs, "BD091")
+						this.#ValidateTitle(BasicDescription, false, false, errs, "BD091", clause)
 						// the Synopsis is optional for Box Set Contents, where it is mandatory for Box Set Lists (table 46a, issue #157)
-						this.#ValidateSynopsis(BasicDescription, [], [tva.SYNOPSIS_MEDIUM_LABEL], errs, "BD092")
-						this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD093")
+						this.#ValidateSynopsis(BasicDescription, [], [tva.SYNOPSIS_MEDIUM_LABEL], errs, "BD092", clause)
+						this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD093", clause)
 						this.#ValidateRelatedMaterial_BoxSetContents(BasicDescription, errs)
 						break
 					case CG_REQUEST_BS_LISTS: // clause 6.10.5.6 table 47
@@ -1813,10 +1890,10 @@ export default class ContentGuideCheck {
 								"BD062"
 							)
 
-						this.#ValidateTitle(BasicDescription, false, false, errs, "BD063")
+						this.#ValidateTitle(BasicDescription, false, false, errs, "BD063", clause)
 						if (!isParentGroup) {
-							this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [], errs, "BD064")
-							this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD065")
+							this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_MEDIUM_LABEL], [], errs, "BD064", clause)
+							this.#ValidateKeyword(BasicDescription, 0, 20, errs, "BD065", clause)
 							this.#ValidateRelatedMaterial_BoxSetList(BasicDescription, errs)
 						}
 						break
@@ -1851,10 +1928,10 @@ export default class ContentGuideCheck {
 								errs,
 								"BD081"
 							)
-						this.#ValidateTitle(BasicDescription, false, false, errs, "BD082")
+						this.#ValidateTitle(BasicDescription, false, false, errs, "BD082", clause)
 						if (!isParentGroup) {
-							this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_SHORT_LABEL], [], errs, "BD083")
-							this.#ValidateGenre(BasicDescription, errs, "BD084")
+							this.#ValidateSynopsis(BasicDescription, [tva.SYNOPSIS_SHORT_LABEL], [], errs, "BD083", clause)
+							this.#ValidateGenre(BasicDescription, errs, "BD084", clause)
 							this.#ValidateRelatedMaterial_PromotionalStillImage(BasicDescription, errs)
 							this.#ValidateRelatedMaterial_Pagination(BasicDescription, "Box Set Categories", errs)
 						}
@@ -3478,6 +3555,22 @@ export default class ContentGuideCheck {
 				errs,
 				"AV030"
 			)
+			// the coding format of the video, from the leaf terms of the VideoCodecCS and VisualCodingFormatCS (issue #273)
+			const Coding = VideoAttributes.getAnyNs(tva.e_Coding)
+			if (Coding) {
+				checkAttributes(Coding, [tva.a_href], [], tvaEA.Coding, errs, "AV031")
+				const Coding_val = Coding.attrAnyNsValueOr(tva.a_href)
+				if (Coding_val && this.#allowedVideoSchemes.count() && !this.#allowedVideoSchemes.isLeaf(Coding_val))
+					errs.addError({
+						type: WARNING,
+						code: "AV032",
+						clause: "A177r8 clause 6.10.11, table 57",
+						description:
+							"The coding format of the video should be taken from the leaf terms of the classification schemes urn:dvb:metadata:cs:VideoCodecCS:2007, :2020, :2021 and :2022, and urn:mpeg:mpeg7:cs:VisualCodingFormatCS:2001.",
+						message: CStermUsage(Coding_val, `${tva.e_VideoAttributes}.${tva.e_Coding}`, true),
+						fragment: Coding,
+					})
+			}
 		})
 
 		// <CaptioningAttributes>
@@ -3901,15 +3994,16 @@ export default class ContentGuideCheck {
 	 * @param {string[]}   allowedContentTypes  the contentTypes that can be signalled in the node@contentType attribute
 	 * @param {ErrorList}  errs                 errors found in validaton
 	 * @param {string}     errCode              error code to be used with any errors found
+	 * @param {string}     clause               the clause and table of the OnDemandProgram of this response (issue #273)
 	 */
-	/* private */ #CheckPlayerApplication(node: XmlElement, allowedContentTypes: string[], errs: ErrorList, errCode: string): void {
+	/* private */ #CheckPlayerApplication(node: XmlElement, allowedContentTypes: string[], errs: ErrorList, errCode: string, clause: string = "A177r8 clause 6.10.8"): void {
 		if (!parameterCheck("CheckPlayerApplication", node, [tva.e_ProgramURL, tva.e_AuxiliaryURL], errs, `${errCode}000`)) return
 
 		const allowedTypes = Array.isArray(allowedContentTypes) ? allowedContentTypes : [].concat(allowedContentTypes)
 		if (!node.attrAnyNs(tva.a_contentType)) {
 			errs.addError({
 				code: `${errCode}-1`,
-				clause: "A177r8 clause 6.10.8",
+				clause,
 				description:
 					"The @contentType attribute of ProgramURL and AuxiliaryURL shall carry the value application/vnd.dvb.ait+xml, as they locate an XML AIT that launches the player.",
 				message: `${tva.a_contentType.attribute()} attribute is required when signalling a player in ${node.name.elementize()}`,
@@ -3926,7 +4020,7 @@ export default class ContentGuideCheck {
 					if (!isHTTPURL(node.content))
 						errs.addError({
 							code: `${errCode}-2`,
-							clause: "A177r8 clause 6.10.8",
+							clause,
 							description: "ProgramURL is a URL location of a content deep-linked XML AIT for the on-demand programme.",
 							message: `${node.name.elementize()}=${node.content.quote()} is not a valid HTTP or HTTP URL`,
 							key: keys.k_InvalidURL,
@@ -3937,7 +4031,7 @@ export default class ContentGuideCheck {
 		} else
 			errs.addError({
 				code: `${errCode}-4`,
-				clause: "A177r8 clause 6.10.8",
+				clause,
 				description:
 					"The @contentType attribute of ProgramURL and AuxiliaryURL shall carry the value application/vnd.dvb.ait+xml, as they locate an XML AIT that launches the player.",
 				message: `${tva.a_contentType.attribute(node.name)}=${node_contentType.quote()} is not valid for a player`,
@@ -3957,6 +4051,7 @@ export default class ContentGuideCheck {
 	 */
 	/* private */ #ValidateOnDemandProgram(OnDemandProgram: XmlElement, programCRIDs: CaseInsensitiveSet, plCRIDs: CaseInsensitiveSet, requestType: string, errs: ErrorList): void {
 		if (!parameterCheck("ValidateOnDemandProgram", OnDemandProgram, tva.e_OnDemandProgram, errs, "OD000")) return
+		const clause = onDemandProgramClause(requestType)
 
 		let validRequest = true
 		switch (requestType) {
@@ -4042,7 +4137,7 @@ export default class ContentGuideCheck {
 				if (!isCRIDURI(programCRID))
 					errs.addError({
 						code: "OD010",
-						clause: "A177r8 clause 6.10.8",
+						clause,
 						description: "Program@crid specifies the CRID of the matching ProgramInformation@programId attribute.",
 						message: `${tva.a_crid.attribute(`${OnDemandProgram.name}.${tva.e_Program}`)} is not a CRID URI`,
 						line: Program.line,
@@ -4051,7 +4146,7 @@ export default class ContentGuideCheck {
 					if (!programCRIDs.has(programCRID))
 						errs.addError({
 							code: "OD011",
-							clause: "A177r8 clause 6.10.8",
+							clause,
 							description: "Program@crid specifies the CRID of the matching ProgramInformation@programId attribute.",
 							message: `${tva.a_crid.attribute(
 								`${OnDemandProgram.name}.${tva.e_Program}`
@@ -4066,7 +4161,7 @@ export default class ContentGuideCheck {
 		// <ProgramURL>
 		const ProgramURL = OnDemandProgram.getAnyNs(tva.e_ProgramURL)
 		if (ProgramURL) {
-			this.#CheckPlayerApplication(ProgramURL, [dvbi.XML_AIT_CONTENT_TYPE], errs, "OD020")
+			this.#CheckPlayerApplication(ProgramURL, [dvbi.XML_AIT_CONTENT_TYPE], errs, "OD020", clause)
 			checkReferencedResource(ProgramURL, new FoundDocumentItems(false), errs, {
 				digest: "OD021",
 				policy: CG_SchemaVersion(ProgramURL.documentNamespace()) >= cgVersions.r3 ? "OD022" : undefined,
@@ -4077,7 +4172,7 @@ export default class ContentGuideCheck {
 		// <AuxiliaryURL>
 		const AuxiliaryURL = OnDemandProgram.getAnyNs(tva.e_AuxiliaryURL)
 		if (AuxiliaryURL) {
-			this.#CheckPlayerApplication(AuxiliaryURL, [dvbi.XML_AIT_CONTENT_TYPE /*, dvbi.HTML5_APP, dvbi.XHTML_APP, dvbi.iOS_APP, dvbi.ANDROID_APP*/], errs, "OD030")
+			this.#CheckPlayerApplication(AuxiliaryURL, [dvbi.XML_AIT_CONTENT_TYPE /*, dvbi.HTML5_APP, dvbi.XHTML_APP, dvbi.iOS_APP, dvbi.ANDROID_APP*/], errs, "OD030", clause)
 			checkReferencedResource(AuxiliaryURL, new FoundDocumentItems(false), errs, {
 				digest: "OD031",
 				policy: CG_SchemaVersion(AuxiliaryURL.documentNamespace()) >= cgVersions.r3 ? "OD032" : undefined,
@@ -4104,7 +4199,7 @@ export default class ContentGuideCheck {
 				if (Temporal.Instant.compare(fr, to) == 1)
 					errs.addError({
 						code: "OD062",
-						clause: "A177r8 clause 6.10.8",
+						clause,
 						description:
 							"StartOfAvailability is the time and date that this programme will first be available for on-demand viewing, and EndOfAvailability the time and date that it will no longer be available.",
 						message: `${tva.e_StartOfAvailability.elementize()} must be earlier than ${tva.e_EndOfAvailability.elementize()}`,
@@ -4138,18 +4233,7 @@ export default class ContentGuideCheck {
 		// <Free>
 		const Free = OnDemandProgram.getAnyNs(tva.e_Free)
 		// <Free>@value "shall be true or false" (A177r8 tables 52 to 54, as in every revision before)
-		if (Free)
-			BooleanValue(
-				Free,
-				tva.a_value,
-				errs,
-				"OD080",
-				requestType == CG_REQUEST_MORE_EPISODES
-					? "A177r8 clause 6.10.8.3, table 53"
-					: requestType == CG_REQUEST_BS_CONTENTS
-						? "A177r8 clause 6.10.8.4, table 54"
-						: "A177r8 clause 6.10.8.2, table 52"
-			)
+		if (Free) BooleanValue(Free, tva.a_value, errs, "OD080", clause)
 	}
 
 	/**

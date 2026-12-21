@@ -226,7 +226,15 @@ function clauseExpr(file: string, line: number): string {
 		const t = L[k]
 		const m = t.match(/\bclause:\s*(.+?),?\s*$/)
 		if (m && (k > line - 1 || t.includes("addError"))) return m[1].replace(/,$/, "").trim()
-		if (/\bclause(,|\s*\})/.test(t) && !t.includes("clause:")) return "(given by the caller)"
+		if (/\bclause(,|\s*\})/.test(t) && !t.includes("clause:")) {
+			// a parameter with a default, such as clause: string = "A177r8 clause 6.10.5" (#273): the nearest above the call
+			for (let p = line - 1; p >= Math.max(0, line - 400); p--) {
+				const d = L[p].match(/\bclause:\s*string\s*=\s*("[^"]*")/)
+				if (d) return d[1]
+				if (/^\t(?:\/\*\s*private\s*\*\/\s*)?#?\w+\(|^(?:export\s+)?function\s/.test(L[p]) && !/clause/.test(L[p])) break
+			}
+			return "(given by the caller)"
+		}
 		depth += (t.match(/\(/g) ?? []).length - (t.match(/\)/g) ?? []).length
 		if (k > line - 1 && depth <= 0) break
 	}
@@ -301,7 +309,7 @@ for (const file of libFiles) {
 			line,
 			code: code.replace(/^["`]|["`]$/g, ""),
 			type: typeName(body.match(/\btype:\s*([A-Z_]+)/)?.[1] ?? "ERROR"),
-			clause: /\bclause:/.test(body) ? clauseExpr(file, line) : "",
+			clause: /\bclause(:|,|\s*\})/.test(body) ? clauseExpr(file, line) : "",
 			msg: (body.match(/\bmessage:\s*([^\n]+)/)?.[1] ?? "").slice(0, 200).trim().replace(/,$/, ""),
 		})
 	}

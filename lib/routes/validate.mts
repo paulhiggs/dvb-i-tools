@@ -24,7 +24,7 @@ import { isHTTPURL } from "../pattern_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
 
 // initialise string formatting extensions
-import {} from "../string-extensions.mts"
+import {} from "../string_extensions.mts"
 
 // a document to validate may be sent as the body of a POST, up to the largest document the server accepts (by default
 // MAX_DOCUMENT_BYTES, or server.maxDocumentBytes of the configuration, issue #147). A larger one is answered with 413

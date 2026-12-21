@@ -24,7 +24,7 @@ import { mhp } from "./MHP_definitions.mts"
 import { validOutScheduleHours, validServiceLogo } from "./sl_data_versions.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 const MARKET_KEY = "market"
 

@@ -1,5 +1,5 @@
 /**
- * sl_check.mjs
+ * sl_check.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
@@ -898,6 +898,39 @@ export default class ServiceListCheck {
 				key: `repeated ${tva.e_RelatedMaterial}`,
 				clause: image.clause,
 				description: `Each kind of image (${image.name}) is signalled in a single RelatedMaterial element with its HowRelated@href, and multiple images of that kind each have a MediaLocator element in it.`,
+			})
+		})
+	}
+
+	/**
+	 * checks that a service list with an application for the renewal of user agreement (LinkedApplicationCS 4.3) or for the
+	 * withdrawal of user agreement or consent (4.2) also has the service list installation application (4.1) that they act on
+	 * (A177r8 clauses 5.2.3.6.2 to 5.2.3.6.4, issue #273). A renewal application is only run when the installation application
+	 * has given a renewurl, and both are launched with the installationtoken that it gives. A177 does not require them to be
+	 * signalled together, so this is a warning
+	 *
+	 * @param {XmlElement} ServiceList  the <ServiceList> element
+	 * @param {ErrorList}  errs         where findings are reported
+	 * @param {string}     errCode      the error code
+	 */
+	/*private*/ #checkAgreementApplications(ServiceList: XmlElement, errs: ErrorList, errCode: string): void {
+		const applications: { href: string; RelatedMaterial: XmlElement }[] = []
+		ServiceList.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
+			const HowRelated = RelatedMaterial.getAnyNs(tva.e_HowRelated)
+			if (HowRelated && validServiceListAgreementApp(HowRelated)) applications.push({ href: HowRelated.attrAnyNsValueOr(dvbi.a_href)!, RelatedMaterial })
+		})
+		if (applications.some((app) => app.href == dvbi.APP_LIST_INSTALLATION)) return
+		applications.forEach(({ href, RelatedMaterial }) => {
+			const renewal = href == dvbi.APP_RENEW_AGREEMENT
+			errs.addError({
+				type: WARNING,
+				code: errCode,
+				message: `the application for ${renewal ? "renewal of user agreement" : "withdrawal of user agreement or consent"} (${href.quote()}) has no service list installation application (${dvbi.APP_LIST_INSTALLATION.quote()}) in the service list`,
+				fragment: RelatedMaterial,
+				key: "no installation application",
+				clause: renewal ? "A177r8 clause 5.2.3.6.2" : "A177r8 clause 5.2.3.6.3",
+				description:
+					"The applications for renewal and for withdrawal of user agreement or consent act on the agreement or consent given to the service list installation application. A renewal application is run when the renewurl given by the installation application says so, and both are launched with the installationtoken that it gives (clause 5.2.3.6.4).",
 			})
 		})
 	}
@@ -3421,6 +3454,7 @@ export default class ServiceListCheck {
 			this.#validateRelatedMaterial(RelatedMaterial, "service list", SERVICE_LIST_RM, documentInfo, errs, "SL040")
 		})
 		this.#checkSingleImageRelatedMaterial(ServiceList, "the service list", errs, "SL040-60")
+		this.#checkAgreementApplications(ServiceList, errs, "SL041")
 
 		// check <ServiceList><RegionList> and remember regionID values
 		const RegionList = ServiceList.getAnyNs(dvbi.e_RegionList)

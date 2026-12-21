@@ -27,7 +27,7 @@ import { documentResponseOf } from "../request_checks.mts"
 import type { DocumentResponse } from "../request_checks.mts"
 
 // initialise string formatting extensions
-import {} from "../string-extensions.mts"
+import {} from "../string_extensions.mts"
 
 // a document to validate, or why it could not be obtained
 // a document to validate, or why it could not be obtained, and for a document retrieved by URL, the response it came in
