@@ -697,6 +697,7 @@ export default class ContentGuideCheck {
 				line: BasicDescription.line,
 				key: keys.k_MissingSynopsisLength,
 			})
+		// no table of clause 6.10.5 makes a long synopsis mandatory in A177r8, but a later revision might (issue #282)
 		if (requiredLengths.includes(tva.SYNOPSIS_LONG_LABEL) && !hasLong)
 			errs.addError({
 				code: `${errCode}-21`,
@@ -770,6 +771,7 @@ export default class ContentGuideCheck {
 					}`,
 					multiElementError: counts[i],
 				})
+			// every table of clause 6.10.5 gives a minimum of 0 keywords in A177r8, but a later revision might not (issue #282)
 			if (counts[i].length != 0 && counts[i].length < minKeywords)
 				errs.addError({
 					code: `${errCode}-14`,
@@ -3463,6 +3465,7 @@ export default class ContentGuideCheck {
 					Coding_val = Coding.attrAnyNs(tva.a_href)!.value
 					if (AudioCodecCS.count() && !AudioCodecCS.isLeaf(Coding_val))
 						errs.addError({
+							type: WARNING,
 							code: "AV007",
 							clause: "A177r8 clause 6.10.10, table 56",
 							description:
