@@ -609,19 +609,24 @@ w()
 
 // keep the notes written by hand in the Notes column (the last) of the rows of the earlier COVERAGE.md. A row is
 // known by its heading and its first two cells, so it keeps its notes when its codes or its line numbers change.
+// Rows that share these, such as two `${errCode}-21` errors, are told apart by their third cell (#282).
 const cells = (row: string) => row.split(/(?<!\\)\|/).slice(1, -1)
 function rowKeys(md: string[], visit: (key: string, row: string, i: number) => void) {
 	let heading = "",
 		hasNotes = false
+	const rows: { key: string; third: string; row: string; i: number }[] = []
 	md.forEach((l, i) => {
 		if (/^#{2,3} /.test(l)) heading = l
 		else if (md[i + 1]?.startsWith("|---"))
 			hasNotes = cells(l).at(-1)?.trim() == "Notes" // the header of a table
 		else if (hasNotes && l.startsWith("| ") && !l.startsWith("|---")) {
 			const c = cells(l)
-			visit(`${heading}|${c[0].trim()}|${c[1].trim()}`, l, i)
+			rows.push({ key: `${heading}|${c[0].trim()}|${c[1].trim()}`, third: c.length > 3 ? c[2].trim() : "", row: l, i })
 		}
 	})
+	const uses = new Map<string, number>()
+	for (const r of rows) uses.set(r.key, (uses.get(r.key) ?? 0) + 1)
+	for (const r of rows) visit(uses.get(r.key)! > 1 ? `${r.key}|${r.third}` : r.key, r.row, r.i)
 }
 const notes = new Map<string, string>()
 if (existsSync(OUT))
