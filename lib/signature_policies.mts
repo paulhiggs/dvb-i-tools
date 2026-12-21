@@ -41,11 +41,13 @@ export function ValidateSignaturePolicies(element: XmlElement, errs: ErrorList, 
 			if (TrustAnchor)
 				TrustAnchor.forEachNamedChildElement(dvbi.e_CAFingerprint, (CAFingerprint) => {
 					const Fingerprint_algorithm = CAFingerprint.attrAnyNsValueOr(dvbi.a_algorithm)
+					// A177r8 table 77d does not list the algorithms (as of the A177r8bis draft TM-I0380r27), so ALLOWED_FINGERPRINT_ALGOS is
+					// empty and this finding is not made until it does (issue #78)
 					if (Fingerprint_algorithm && dvbi.ALLOWED_FINGERPRINT_ALGOS.length > 0 && !dvbi.ALLOWED_FINGERPRINT_ALGOS.includes(Fingerprint_algorithm))
 						errs.addError({
 							code: `${errCode}-02`,
 							clause: "A177r8 clause 7.6.2.3, table 77d",
-							description: "CAFingerprint@algorithm is the cryptographic algorithm used to generate the CAFingerprint, which is one of those listed in table 77d.",
+							description: "CAFingerprint@algorithm is the cryptographic algorithm used to generate the CAFingerprint.",
 							message: `${Fingerprint_algorithm} is not a valid algorithm for ${dvbi.e_CAFingerprint.elementize()}`,
 							key: keys.k_SignaturePolicies,
 							fragment: CAFingerprint,

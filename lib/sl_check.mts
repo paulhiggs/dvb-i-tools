@@ -19,12 +19,12 @@ import type PlaylistCheck from "./playlist_check.mts"
 import type { AIT_Reference } from "./ait_check.mts"
 import { AIT_ROLE_LINKED } from "./MHP_definitions.mts"
 
-import ErrorList, { WARNING, APPLICATION, INFORMATION } from "./error_list.mts"
+import ErrorList, { ERROR, WARNING, APPLICATION, INFORMATION } from "./error_list.mts"
 import { nestedTraversal, PLAYLIST_TYPE, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.mts"
 import type { ReportedErrorType, ErrorDescriptionType } from "./error_list.mts"
 import { unEntity, DuplicatedValue, parameterCheck, HexOrDecValue, DefaultProperty, HasProperty } from "./utils.mts"
 import { isDataURI, isPostcode, isASCII, isHTTPURL, isHTTPPathURL, isRTSPURL, isTAGURI, isUUIDformat, isDomainName } from "./pattern_checks.mts"
-import { checkValidLogos } from "./related_material_checks.mts"
+import { checkValidLogos, serviceImageKind } from "./related_material_checks.mts"
 import { sl_InvalidHrefValue, InvalidURL, DeprecatedElement, keys, InvalidCountryCode, CStermUsage } from "./common_errors.mts"
 import { mlLanguage, checkLanguage, checkXMLLangs, GetNodeLanguage } from "./multilingual_element.mts"
 import { checkAttributes, checkTopElementsAndCardinality, SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.mts"
@@ -867,6 +867,42 @@ export default class ServiceListCheck {
 	}
 
 	/**
+	 * checks that each kind of image of an element (a logo, a banner, an out of service or a content finished image) is signalled
+	 * in a single RelatedMaterial element, with a MediaLocator for each of its images (A177r8 clauses 5.2.5.3, 5.2.6 and 5.2.7.3,
+	 * issue #78). A177r8 says "a single RelatedMaterial element", which is an error. Earlier revisions say "a RelatedMaterial
+	 * element", which is a warning
+	 *
+	 * @param {XmlElement} parent    the element with the <RelatedMaterial> elements: a <ServiceList>, <Service>, <ServiceInstance>
+	 *                               or <ContentGuideSource>
+	 * @param {string}     Location  the printable name of the parent, for the message
+	 * @param {ErrorList}  errs      where findings are reported
+	 * @param {string}     errCode   the error code
+	 */
+	/*private*/ #checkSingleImageRelatedMaterial(parent: XmlElement, Location: string, errs: ErrorList, errCode: string): void {
+		const first = new Map<string, XmlElement>()
+		const fromA177r8 = SL_SchemaVersion(parent.documentNamespace()) >= slVersions.r8
+		parent.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
+			const href = RelatedMaterial.getAnyNs(tva.e_HowRelated)?.attrAnyNsValueOr(dvbi.a_href)
+			const image = serviceImageKind(href)
+			if (!href || !image) return
+			const earlier = first.get(href)
+			if (!earlier) {
+				first.set(href, RelatedMaterial)
+				return
+			}
+			errs.addError({
+				type: fromA177r8 ? ERROR : WARNING,
+				code: errCode,
+				message: `the ${image.name} of ${Location} is signalled in more than one ${tva.e_RelatedMaterial.elementize()}: each of its images is a ${tva.e_MediaLocator.elementize()} of one ${tva.e_RelatedMaterial.elementize()}`,
+				fragments: [earlier, RelatedMaterial],
+				key: `repeated ${tva.e_RelatedMaterial}`,
+				clause: image.clause,
+				description: `Each kind of image (${image.name}) is signalled in a single RelatedMaterial element with its HowRelated@href, and multiple images of that kind each have a MediaLocator element in it.`,
+			})
+		})
+	}
+
+	/**
 	 * verifies if the specified RelatedMaterial element is valid according to specification (contents and location)
 	 *
 	 * @param {XmlElement} RelatedMaterial   The <RelatedMaterial> element (a libxmls object tree) to be checked
@@ -1163,6 +1199,7 @@ export default class ServiceListCheck {
 		source.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) =>
 			this.#validateRelatedMaterial(RelatedMaterial, loc, CONTENT_GUIDE_RM, documentInfo, errs, `${errCode}-3`)
 		)
+		this.#checkSingleImageRelatedMaterial(source, loc, errs, `${errCode}-3-60`)
 
 		// ContentGuideSourceType::ScheduleInfoEndpoint - should be a URL
 		CheckEndpoint(dvbi.e_ScheduleInfoEndpoint, 14)
@@ -1522,6 +1559,7 @@ export default class ServiceListCheck {
 				})
 			}
 		})
+		this.#checkSingleImageRelatedMaterial(ServiceInstance, `service instance of ${thisServiceId.quote()}`, errs, "SI020-60")
 		// an application in series with media is run before the media of the instance is presented, so the instance needs
 		// delivery parameters, unless an application controlling media presentation is also in scope, which runs after it
 		// (A177r7 and later, clause 5.2.3.2.4, issue #234)
@@ -2535,6 +2573,7 @@ export default class ServiceListCheck {
 		service.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) =>
 			this.#validateRelatedMaterial(RelatedMaterial, `service ${thisServiceId.quote()}`, SERVICE_RM, documentInfo, errs, "SL150")
 		)
+		this.#checkSingleImageRelatedMaterial(service, `service ${thisServiceId.quote()}`, errs, "SL150-60")
 		// @deviceType and the rule for several applications are from A177r8 (clause 5.2.3.1, #132)
 		if (SL_SchemaVersion(service.documentNamespace()) >= slVersions.r8) this.#checkLinkedApplications(service, `service ${thisServiceId.quote()}`, errs)
 		//check <ServiceGenre>
@@ -3381,6 +3420,7 @@ export default class ServiceListCheck {
 		ServiceList.forEachNamedChildElement(tva.e_RelatedMaterial, (RelatedMaterial) => {
 			this.#validateRelatedMaterial(RelatedMaterial, "service list", SERVICE_LIST_RM, documentInfo, errs, "SL040")
 		})
+		this.#checkSingleImageRelatedMaterial(ServiceList, "the service list", errs, "SL040-60")
 
 		// check <ServiceList><RegionList> and remember regionID values
 		const RegionList = ServiceList.getAnyNs(dvbi.e_RegionList)
