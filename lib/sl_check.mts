@@ -1883,6 +1883,7 @@ export default class ServiceListCheck {
 						{ name: tva.e_HorizontalSize, minOccurs: 0, maxOccurs: 1 },
 						{ name: tva.e_VerticalSize, minOccurs: 0, maxOccurs: 1 },
 						{ name: tva.e_AspectRatio, minOccurs: 0, maxOccurs: 1 },
+						{ name: tva.e_PictureFormat, minOccurs: 0, maxOccurs: 1 },
 						{ name: dvbi.e_Colorimetry, minOccurs: 0, maxOccurs: 1 },
 					],
 					dvbiEC.VideoAttributes,

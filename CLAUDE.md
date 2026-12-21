@@ -57,6 +57,8 @@ node --experimental-test-tag-filter=16 testsuite/test-documents.ts   # tags are 
 - a sibling `<name>.expect.json` file with `{fatals, errors, warnings, informationals, suppressed, debugs}` arrays of `{code, count?}`, or
 - comments inside the XML: `<!-- dvb-i-tools.expect errors:[{"code":"SL005"}], warnings:[{"code":"X","count":2}] -->`.
 
+`<!-- dvb-i-tools.expect "no errors" -->` is only for a document that gives no findings of any type. A test fails when its document also expects a finding, or has an expectation comment that is neither (`checkExpectationComments()`).
+
 The match is exact. Each expected code must occur `count` times (default 1), and any unexpected code fails the test. A file with no expectation is reported as `todo`. `test-003-net/` is skipped when the network is unavailable.
 
 Each document has a description (#277): a `<!-- dvb-i-tools.description: … -->` comment before its root element, in one or two sentences. It says what the document has or lacks and the rule it tests, with the clause (as its findings cite), or, for a document that is valid on purpose, what it shows is permitted. A document that cannot hold a comment gives it as the `description` of its `.expect.json` file. A new document is written with one. The test gives the description in its output and when it fails. A document without one fails its test. The testsuite is for regression testing of the validator, so a description says what the validator does with the document, as its expectations do, even when that is not what its name says.
