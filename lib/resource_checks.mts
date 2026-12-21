@@ -10,7 +10,7 @@
  * per validation, and that one retrieval serves all of its checks
  */
 
-import SHA from "sha.js"
+import { createHash } from "crypto"
 
 import {
 	currentFetchPolicy,
@@ -39,7 +39,7 @@ import { readImageInfo } from "./image_format.mts"
 import type { ImageInfo } from "./image_format.mts"
 import { checkImagePixels, checkInlineImage, inlineImageContent, reportImage, reportImageScaling, scaledURL, scalingWidth } from "./image_checks.mts"
 import { recordImage, recordInlineImage } from "./image_details.mts"
-import { contentDigestCheck, parseInlineImageData } from "./digest_validation.mts"
+import { contentDigestCheck } from "./digest_validation.mts"
 import { dvbi } from "./DVB-I_definitions.mts"
 import { tva } from "./TVA_definitions.mts"
 import type { MarketImageKind } from "./markets.mts"
@@ -51,7 +51,8 @@ import { isDataURI, isHTTPURL, isHTTSPURL } from "./pattern_checks.mts"
 import type { FoundDocumentItems } from "./sl_check.mts"
 import type { SignaturePolicy } from "./certificate_utils.mts"
 
-export type Digests = { sha1: string; sha256: string }
+/** the digests of a resource in hexadecimal, for each algorithm of A177r8 clause 7.5.2 */
+export type Digests = { sha1: string; sha256: string; sm3: string }
 
 /**
  * the result of retrieving a resource. Only what the checks need is kept (not the content), as the result is kept for
@@ -78,8 +79,9 @@ export type ResourceOutcome = {
 }
 
 export const digestsOf = (content: Buffer | string): Digests => ({
-	sha1: SHA("sha1").update(content).digest("hex"),
-	sha256: SHA("sha256").update(content).digest("hex"),
+	sha1: createHash("sha1").update(content).digest("hex"),
+	sha256: createHash("sha256").update(content).digest("hex"),
+	sm3: createHash("sm3").update(content).digest("hex"),
 })
 
 /**
@@ -241,7 +243,11 @@ export function checkReferencedResource(
 	// where the image is, for its details (issue #203): the document is only named when it is a traversed one
 	const reference = { document: isOutermostDocument() ? undefined : errs.source, line: element.line }
 	if (isDataURI(location)) {
-		compareDigests?.(digestsOf(parseInlineImageData(element.content)))
+		// the digest of an inline image is that of its data, without the header of the data: URI (A177r8 clause 7.5.3)
+		if (compareDigests) {
+			const data = inlineImageContent(element)
+			compareDigests(data ? digestsOf(data) : null)
+		}
 		if (checkingImage) {
 			checkInlineImage(element, image!.contentType, errs, image!.kind)
 			// the pixels of an inline image are measured with the deferred work, as decoding is asynchronous (issue #179)

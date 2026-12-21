@@ -218,9 +218,6 @@ export const dvbi = new (class {
 	// @TransportProtocol values
 	ALLOWED_TRANSPORT_PROTOCOLS: string[] = ["RTP-AVP", "UDP-FEC"]
 
-	// permitted values for @integrity algorithm
-	ALLOWED_DIGESTS: string[] = ["sha1", "sha256", "sm3"]
-
 	// REVIEW!! currently there is no profiled subset of fingerprint algorithms defined for DVB-I, so this check is not currently used.
 	ALLOWED_FINGERPRINT_ALGOS: string[] = []
 

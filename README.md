@@ -294,6 +294,18 @@ A referenced document that is not traversed is reported with a warning:
 - `TRAV003` the maximum number of traversed documents has been reached
 - `TRAV000` the traversal was requested outside a validation (an internal error)
 
+### Content digests
+
+An `@integrity` attribute gives content digests of a referenced resource (A177r8 clause 7.5), in the syntax of the `Content-Digest` header of IETF RFC 9530: the name of the algorithm (`sha-1`, `sha-256` or `sm3`) and the digest in base64, such as `sha-256=:eI+riHAwp71mjGLr/RqEtYKVvli4+L/muwSoZjW65oY=:`. Several are separated by commas, and each is compared with the resource. The digest of an inline (`data:`) image is that of its data, without the header.
+
+Each code follows the code of the reference, such as `SL040-10-6` for a service list logo:
+- `a` (warning) the algorithm is not one of these, so the digest is not compared
+- `b` the value is not a digest of the algorithm in base64
+- `c`, `d`, `g` the `sha-1`, `sha-256` or `sm3` digest does not match the resource
+- `f` (warning) the digest is in the form that the validator used before issue #285 (`sha1` or `sha256`, or a hexadecimal value). It is compared, and the message gives the form to use
+- `h` (warning) a digest of an inline image gives no protection
+- `i`, `u` (information) an inline or a retrieved resource could not be read, so its digests are not compared
+
 ### Image checks
 
 Unless **Image checking** is **No** (see below), every validation made through the server retrieves the images referenced in `<RelatedMaterial><MediaLocator><MediaUri>` (service list, service, content guide source and service banner logos, and promotional still images) and checks them against A177r8 clause 5.2.8. Inline (`data:`) images are decoded and checked in the same way, without any retrieval. Each image URL is retrieved and reported only once per validation, including traversed documents, so a logo shared by many services is checked once. The content digest check (`@integrity`) uses the same retrieval. Images do not count towards the maximum number of documents to traverse, but they share the `--fetch_concurrency` and `--fetch_per_host` limits. A referenced resource is retrieved as soon as the rule that refers to it is checked, so retrievals proceed while the rest of the document is validated.
