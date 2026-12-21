@@ -79,9 +79,23 @@ const BR = raw(BREAK)
 const formatCount = (n: number): string => n.toLocaleString("en-GB")
 const plural = (n: number, one: string, many: string): string => `${formatCount(n)} ${n == 1 ? one : many}`
 
+// the colours of the dark theme, used when the browser prefers a dark colour scheme and the user has not chosen the light
+// theme, or when the user has chosen the dark theme (issue #275). The DVB-I logo is drawn for a light background
+const DARK_COLOURS = `
+	--bg: #0f141a; --surface: #161d26; --sunken: #1c2530; --fg: #e4e9ef; --muted: #97a3b2; --line: #2b3644;
+	--accent: #6ba7e8; --accent-fg: #0b1622; --accent-soft: #1b2c40;
+	--fatal: #ff8fa0; --fatal-bg: #3a1620; --error: #ff8a8f; --error-bg: #3a1a1d; --warn: #f2bd62; --warn-bg: #352812;
+	--info: #8cc0f5; --info-bg: #172b40; --debug: #aeb8c4; --debug-bg: #222b36; --ok: #7fd3a6; --ok-bg: #15301f;
+	--logo-bg: #ffffff;
+	color-scheme: dark;`
+
+// the screens on which the /check form is compact (issue #275), for the stylesheet and the page script
+const NARROW_SCREEN = "(max-width: 720px)"
+
 /**
  * the stylesheet for all pages. Colours are defined as custom properties, with a dark set used when the browser
- * prefers a dark colour scheme. Severity colours are applied with the s-* classes, which set --sev and --sev-bg
+ * prefers a dark colour scheme or the user chooses it. Severity colours are applied with the s-* classes, which set --sev
+ * and --sev-bg
  */
 const STYLESHEET = `
 :root {
@@ -89,19 +103,17 @@ const STYLESHEET = `
 	--accent: #1d5fa8; --accent-fg: #ffffff; --accent-soft: #e3edf8;
 	--fatal: #7a1023; --fatal-bg: #f9e1e5; --error: #b4232f; --error-bg: #fbe7e8; --warn: #8a5300; --warn-bg: #fdf0d8;
 	--info: #1f5d99; --info-bg: #e2eefa; --debug: #4e5a68; --debug-bg: #eceff3; --ok: #1d6b45; --ok-bg: #e0f2e8;
+	--logo-bg: transparent;
 	--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	--font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 	--radius: 6px; --step--1: 0.8125rem; --step-0: 0.9375rem; --step-1: 1.125rem; --step-2: 1.5rem;
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #0f141a; --surface: #161d26; --sunken: #1c2530; --fg: #e4e9ef; --muted: #97a3b2; --line: #2b3644;
-		--accent: #6ba7e8; --accent-fg: #0b1622; --accent-soft: #1b2c40;
-		--fatal: #ff8fa0; --fatal-bg: #3a1620; --error: #ff8a8f; --error-bg: #3a1a1d; --warn: #f2bd62; --warn-bg: #352812;
-		--info: #8cc0f5; --info-bg: #172b40; --debug: #aeb8c4; --debug-bg: #222b36; --ok: #7fd3a6; --ok-bg: #15301f;
-		color-scheme: dark;
+	:root:not([data-theme="light"]) {${DARK_COLOURS}
 	}
+}
+:root[data-theme="dark"] {${DARK_COLOURS}
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: var(--step-0); line-height: 1.5; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
@@ -130,6 +142,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .seg input:focus-v
 .masthead nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: var(--step--1); }
 .masthead nav a { color: var(--muted); text-decoration: none; }
 .masthead nav a:hover { color: var(--fg); text-decoration: underline; }
+.masthead-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.theme { display: inline-flex; align-items: center; gap: 6px; font-size: var(--step--1); color: var(--muted); }
+.theme[hidden] { display: none; }
+.theme select { font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); color: var(--fg); }
 .motd { background: var(--accent-soft); border-radius: var(--radius); padding: 10px 14px; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -141,7 +157,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: var(--step--1); font-weight:
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-weight: 500; }
 img.flag { height: 1.1em; aspect-ratio: 4 / 3; vertical-align: -0.15em; border: 1px solid var(--line); border-radius: 2px; }
-img.logo { height: 1.4em; vertical-align: middle; }
+img.logo { height: 1.4em; vertical-align: middle; background: var(--logo-bg); border-radius: 3px; }
 .seg img.flag { margin-right: 6px; }
 .seg input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .seg label:hover span { border-color: var(--accent); }
@@ -166,6 +182,9 @@ img.logo { height: 1.4em; vertical-align: middle; }
 	form:not(:has(#cbTraverse:checked)) .traverse-limit { display: none; }
 }
 .options { display: grid; gap: 10px; }
+/* the options that are folded away on a narrow screen. On a wide screen they are always shown, without the summary */
+details.more > summary { display: none; }
+details.more > .options { margin-top: 10px; }
 .traverse-limit { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: center; margin-left: 26px; }
 .traverse-limit input { font: inherit; font-family: var(--font-mono); font-size: var(--step--1); padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); color: var(--fg); width: 9rem; }
 .traverse-limit .hint { grid-column: 1 / -1; }
@@ -293,10 +312,35 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
 .market > h3 { padding-top: 6px; font-size: var(--step-0); }
 .market > ul { margin: 0 0 0 18px; }
 .market table { border-top: 1px solid var(--line); margin-bottom: 12px; }
-@media (max-width: 720px) {
+/* a narrow screen (issue #275): a compact form with larger touch targets, and the findings as a list */
+@media ${NARROW_SCREEN} {
 	.badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.source-row { grid-template-columns: 1fr; }
-	form.panel { padding: 16px; }
+	form.panel { padding: 16px; gap: 16px; }
+	details.more > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--accent); list-style: none; }
+	details.more > summary::-webkit-details-marker { display: none; }
+	details.more > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); flex: none; }
+	details.more[open] > summary::before { transform: rotate(45deg); }
+	.seg span, .choice .seg span, .source-row .seg span { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; }
+	.check { min-height: 44px; align-items: center; }
+	.check input { width: 22px; height: 22px; margin: 0; }
+	.check .hint, .check .note { align-self: start; }
+	.field input, .choice select, .traverse-limit input, .theme select { min-height: 44px; }
+	.traverse-limit { grid-template-columns: 1fr; margin-left: 0; }
+	.traverse-limit input { width: 100%; }
+	.actions button.primary { min-height: 44px; flex: 1 1 100%; }
+	.masthead-row { align-items: center; }
+	.masthead nav a { display: inline-flex; align-items: center; min-height: 44px; }
+	.findings thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.findings, .findings tbody, .findings tr, .findings td { display: block; }
+	.findings tr { padding: 10px 14px; border-top: 1px solid var(--line); }
+	.findings td { padding: 0; border: 0; }
+	.findings td + td { margin-top: 6px; }
+	.findings td.msg { min-width: 0; overflow-wrap: anywhere; }
+	.fragment { max-height: 50vh; overflow: auto; }
+	.trav td:first-child { min-width: 14rem; }
+	.trav td:nth-child(2), .images .url { min-width: 10rem; }
+	details.section > summary { padding: 12px 14px; }
 }
 `.replace(/\n\t*/g, "\n")
 
@@ -308,16 +352,20 @@ footer { color: var(--muted); font-size: var(--step--1); display: flex; flex-wra
  * @param {string}  label      the heading, if not the title
  * @param {string}  motd       the message of the day (HTML from the configuration files, issue #190)
  * @param {boolean} scriptInHead  whether the page script is loaded (deferred) from the head. The /check page loads it
- *                                after the form instead, so that the form works while the results are still arriving
+ *                                after the form instead, so that the form works while the results are still arriving.
+ *                                The theme script is always loaded from the head, and not deferred, so that the
+ *                                theme the user chose is set before the page is first drawn (issue #275)
  * @returns {string} the HTML
  */
 export function PAGE_TOP(pageTitle: string, secure: boolean, label?: string, motd?: string, scriptInHead: boolean = true): string {
 	// dont allow Chrome to translate the page - seems to 'detect' German
 	const METAS = raw('<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1">')
-	const HEAD = html`<head>${METAS}<title>${pageTitle}</title><link rel="stylesheet" href="${STYLESHEET_ASSET.href}">${scriptInHead && html`<script src="${SCRIPT_ASSET.href}" defer></script>`}</head>`
+	const HEAD = html`<head>${METAS}<title>${pageTitle}</title><link rel="stylesheet" href="${STYLESHEET_ASSET.href}"><script src="${THEME_ASSET.href}"></script>${scriptInHead && html`<script src="${SCRIPT_ASSET.href}" defer></script>`}</head>`
 	const BARS = html`<div class="bars" aria-hidden="true">${raw("<span></span>".repeat(7))}</div>`
 	const NAV = html`<nav aria-label="Validator links"><a href="${pkg?.repository?.url}" target="_blank" rel="noopener noreferrer">Source</a><a href="${pkg?.bugs?.url}" target="_blank" rel="noopener noreferrer">Report an issue</a><a href="/stats">Statistics</a></nav>`
-	const MASTHEAD = html`<header class="masthead">${BARS}<div class="masthead-row"><div class="brand"><h1>${label ?? pageTitle}</h1><span class="version">${pkg.name} v${pkg.version} · ${secure ? "https" : "http"}</span></div>${NAV}</div></header>`
+	// the theme choice is shown by the theme script, so without JavaScript the page follows the system setting (issue #275)
+	const THEME_CHOICE = html`<label class="theme" hidden>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>`
+	const MASTHEAD = html`<header class="masthead">${BARS}<div class="masthead-row"><div class="brand"><h1>${label ?? pageTitle}</h1><span class="version">${pkg.name} v${pkg.version} · ${secure ? "https" : "http"}</span></div><div class="masthead-links">${NAV}${THEME_CHOICE}</div></div></header>`
 	// the message of the day is HTML provided by whoever runs the server
 	const MOTD = motd && html`<div class="motd">${raw(motd)}</div>`
 	return html`<!DOCTYPE html>\n<html lang="en">${HEAD}<body><div class="page">${MASTHEAD}${MOTD}`.markup
@@ -353,7 +401,7 @@ const SECTION_END = "</div></details>"
 
 const ErrorTable = function* (errors: ErrorType[], id: string, title: string | HTML, severityClass: string, open = true): Parts {
 	yield sectionStart(id, title, formatCount(errors.length), severityClass, MESSAGES_IN_ORDER ? "in document order" : undefined, open)
-	yield html`<div class="scroll"><table><thead><tr>${SHOW_LINE_NUMBER && raw("<th>Line</th>")}<th scope="col">Code</th><th scope="col">Finding</th></tr></thead><tbody>`
+	yield html`<div class="scroll"><table class="findings"><thead><tr>${SHOW_LINE_NUMBER && raw("<th>Line</th>")}<th scope="col">Code</th><th scope="col">Finding</th></tr></thead><tbody>`
 	if (MESSAGES_IN_ORDER) errors.sort(lineCompareFn)
 	for (const e of errors) yield* tabulateMessage(e)
 	yield `</tbody></table></div>${SECTION_END}`
@@ -466,7 +514,7 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 
 		if (errs.debugs.length > 0) {
 			yield sectionStart("debug", "Debug messages", formatCount(errs.debugs.length), "s-debug")
-			yield `<div class="scroll"><table><thead><tr><th scope="col">Code</th><th scope="col">Message</th></tr></thead><tbody>`
+			yield `<div class="scroll"><table class="findings"><thead><tr><th scope="col">Code</th><th scope="col">Message</th></tr></thead><tbody>`
 			for (const d of errs.debugs) yield html`<tr><td><span class="chip">${d.code}</span></td><td class="msg">${d.message}</td></tr>`
 			yield `</tbody></table></div>${SECTION_END}`
 			resultsShown = true
@@ -476,7 +524,7 @@ function* resultsBody(error: string[] | undefined, errs: ErrorList | undefined, 
 	if (!error && !resultsShown) yield `<div class="all-clear">No errors, warnings or informational messages</div>`
 	else if (errs?.errorDescriptions.length) {
 		yield sectionStart("descriptions", "What the codes mean", formatCount(errs.errorDescriptions.length), "")
-		yield `<div class="scroll"><table class="desc"><tbody>`
+		yield `<div class="scroll"><table class="desc findings"><tbody>`
 		for (const desc of errs.errorDescriptions) {
 			yield html`<tr><td><span class="chip">${text(desc.code)}</span></td>`
 			// the first line break of the description starts a new line
@@ -934,6 +982,8 @@ document.addEventListener("click",function(e){
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){showFilters(document)});else showFilters(document);
 var f=document.getElementById("check-form"),b=document.getElementById("validate"),h=document.getElementById("submit-hint");
 if(!f||!b||!h)return;
+var more=document.getElementById("more-options"),narrow=window.matchMedia?window.matchMedia(${JSON.stringify(NARROW_SCREEN)}):null;
+if(more&&narrow){var fold=function(){more.open=!narrow.matches};fold();if(narrow.addEventListener)narrow.addEventListener("change",fold)}
 var TYPES=${JSON.stringify([MODE_SL, MODE_SLR])},MARKET_TYPES=${JSON.stringify(MARKET_MODES)},SEV=${JSON.stringify(SEVERITY_CLASS)},LIST=${JSON.stringify(LIST_CLASS)},LIVE_VIEW=${JSON.stringify(LIVE_VIEW)};
 var HINT=${JSON.stringify(SUBMIT_HINT)},live=f.hasAttribute("data-live");
 var ua=document.getElementById("uaRevision"),uaDefault=null;
@@ -1015,14 +1065,36 @@ f.addEventListener("submit",function(ev){
 })();
 `
 
+/**
+ * the theme script (issue #275), loaded from the head of every page without defer, so that the theme the user chose is set
+ * (as data-theme on the html element) before the page is first drawn. It also shows the theme choice of the masthead and
+ * keeps the choice in localStorage: nothing is sent to the server. System, the default, follows the browser's setting
+ */
+const THEME_SCRIPT = `(function(){
+"use strict";
+var KEY="dvbi-theme",root=document.documentElement;
+function stored(){try{var t=localStorage.getItem(KEY);return t=="light"||t=="dark"?t:"system"}catch(e){return "system"}}
+function apply(t){if(t=="light"||t=="dark")root.dataset.theme=t;else delete root.dataset.theme}
+apply(stored());
+function choice(){
+	var s=document.getElementById("theme");if(!s)return;
+	s.value=stored();s.closest(".theme").hidden=false;
+	s.addEventListener("change",function(){apply(s.value);try{if(s.value=="system")localStorage.removeItem(KEY);else localStorage.setItem(KEY,s.value)}catch(e){}});
+	window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){s.value=stored();apply(s.value)}});
+}
+if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",choice);else choice();
+})();
+`
+
 // a file that the pages load from the validator. Its address has a hash of its content, so it can be cached for a long time
 export type PageAsset = { path: string; href: string; type: string; body: string }
 const pageAsset = (path: string, type: string, body: string): PageAsset => ({ path, type, body, href: `${path}?v=${createHash("sha256").update(body).digest("hex").slice(0, 12)}` })
 const STYLESHEET_ASSET = pageAsset("/ui/validator.css", "text/css; charset=utf-8", STYLESHEET)
 const SCRIPT_ASSET = pageAsset("/ui/validator.js", "text/javascript; charset=utf-8", PAGE_SCRIPT)
-// the stylesheet and script of the pages, served by app.mts
+const THEME_ASSET = pageAsset("/ui/theme.js", "text/javascript; charset=utf-8", THEME_SCRIPT)
+// the stylesheet and script of the pages, served by app.mts, the theme script (issue #275)
 // and the images of the markets (issue #265)
-export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET, ...MARKET_IMAGE_ASSETS]
+export const PAGE_ASSETS: PageAsset[] = [STYLESHEET_ASSET, SCRIPT_ASSET, THEME_ASSET, ...MARKET_IMAGE_ASSETS]
 
 export async function drawForm(
 	req: express.Request,
@@ -1101,14 +1173,15 @@ export async function drawForm(
 <fieldset class="ait-role"><legend>How the XML AIT is used</legend><div class="seg">${aitRoles}</div><span class="hint">A linked application of a service or service list, a content deep link (OnDemandProgram ProgramURL or restart), or a Template XML AIT. The rules of A177 differ for each.</span></fieldset>
 <fieldset><legend>Options</legend><div class="options">
 ${marketChoice}
+${imageOptions}
+</div><details class="more" id="more-options" open><summary>More options</summary><div class="options">
 ${userAgentChoice}
 ${traverse}
 <label class="check ait-options"><input type="checkbox" id="cbAITs" name="aits"${form.aits && raw(" checked")}><span>Validate referenced XML AITs</span><span class="hint">Also retrieve and validate the XML AITs of linked applications, deep links, restart links and templates. Each AIT is validated once, and counts as a traversed document.</span></label>
-${imageOptions}
 ${imageChecking}
 ${imageDetails}
 ${signatureChecks}
-</div></fieldset>
+</div></details></fieldset>
 <div class="actions"><button type="submit" class="primary" id="validate">Validate</button><span class="hint" id="submit-hint">${SUBMIT_HINT}</span></div>
 </form><script src="${SCRIPT_ASSET.href}"></script>`)
 	)
