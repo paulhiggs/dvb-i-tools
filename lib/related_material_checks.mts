@@ -1,5 +1,5 @@
 /**
- *trelated_material_checks.mjs
+ * related_material_checks.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
@@ -36,6 +36,32 @@ const mimeExtractor: RegExp = new RegExp(/^data:(?<mime>(?:\w+\/(?:(?!;).)+)?)((
 function contentMatches(dataURI: string, contentType: string): boolean {
 	const prse = dataURI.match(mimeExtractor)
 	return prse?.groups?.mime == contentType || prse?.groups?.mime.length == 0
+}
+
+// the images of a service list, service list registry response or content guide source, by their HowRelatedCS term (issue #78):
+// the clause that defines each, and the clause that requires an image/jpeg or image/png among them. Clause 5.2.5.3 does not say
+// so for an out of service image, but table 59 does for every RelatedMaterial
+const SERVICE_IMAGES: Record<string, { name: string; clause: string; formatClause: string }> = {
+	"1000.1": { name: "out of service image", clause: "A177r8 clause 5.2.5.3", formatClause: "A177r8 clause 6.10.13, table 59" },
+	"1000.2": { name: "content finished image", clause: "A177r8 clause 5.2.7.3", formatClause: "A177r8 clause 5.2.7.3" },
+	"1001.1": { name: "service list logo", clause: "A177r8 clause 5.2.6.1", formatClause: "A177r8 clause 5.2.6.1" },
+	"1001.2": { name: "service logo", clause: "A177r8 clause 5.2.6.2", formatClause: "A177r8 clause 5.2.6.2" },
+	"1001.3": { name: "service banner", clause: "A177r8 clause 5.2.6.4", formatClause: "A177r8 clause 5.2.6.4" },
+	"1002.1": { name: "content guide source logo", clause: "A177r8 clause 5.2.6.3", formatClause: "A177r8 clause 5.2.6.3" },
+}
+const DVB_HOW_RELATED = "urn:dvb:metadata:cs:HowRelatedCS:"
+
+/**
+ * the kind of image that a HowRelated@href of the DVB HowRelatedCS gives, for a service list, a service list registry response or a
+ * content guide source (A177r8 annex D.1)
+ *
+ * @param {string} href  the HowRelated@href
+ * @returns the name of the kind of image, the clause that defines it and the clause that requires an image/jpeg or image/png
+ *          among its images, or undefined when the term is not one of these images
+ */
+export function serviceImageKind(href?: string | null): { name: string; clause: string; formatClause: string } | undefined {
+	if (!href?.startsWith(DVB_HOW_RELATED)) return undefined
+	return SERVICE_IMAGES[href.slice(href.lastIndexOf(":") + 1)]
 }
 
 /**
@@ -241,6 +267,9 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 	if (!RelatedMaterial) return
 
 	const specifiedMediaTypes: string[] = []
+	const image = serviceImageKind(RelatedMaterial.getAnyNs(tva.e_HowRelated)?.attrAnyNsValueOr(dvbi.a_href)),
+		clause = image?.clause ?? "A177r8 clause 5.2.6",
+		formatClause = image?.formatClause ?? "A177r8 clause 5.2.6"
 	const namespace = RelatedMaterial.documentNamespace(),
 		revision = SL_SchemaVersion(namespace).known ? SL_SchemaVersion(namespace) : SLR_SchemaVersion(namespace),
 		fromA177r8 = revision >= slVersions.r8
@@ -258,7 +287,7 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 				if (!isAllowedImageMime(MediaURI_contentType))
 					errs.addError({
 						code: `${errCode}-5`,
-						clause: "A177r8 clause 5.2.6",
+						clause: formatClause,
 						description:
 							"At least one logo shall be provided with the Media Type image/jpeg or image/png for compatibility purposes, and other image formats including image/webp may be optionally provided.",
 						type: WARNING,
@@ -272,15 +301,27 @@ export function checkValidLogos(RelatedMaterial: XmlElement, location: string, d
 			checkReferencedResource(MediaUri, documentInfo, errs, { digest: `${errCode}-6`, policy: `${errCode}-7` }, { contentType: MediaURI_contentType, kind })
 
 			if (!isHTTPURL(MediaUri.content) && !isInlineImage(MediaUri.content))
-				errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`, "A177r8 clause 5.2.6"))
+				errs.addError(InvalidURL(MediaUri.content, MediaUri, tva.e_MediaUri.elementize(), `${errCode}-8`, clause))
+			// the media type of a data: URI and @contentType (A177r8 clause 5.2.6.2, issue #78)
+			if (isDataURI(MediaUri.content) && MediaURI_contentType && !contentMatches(MediaUri.content, MediaURI_contentType))
+				errs.addError({
+					code: `${errCode}-9`,
+					clause: "A177r8 clause 5.2.6.2",
+					description:
+						"When an IETF RFC 2397 data URL is used to convey the image, the media type in the URI shall always be specified and shall match the value of the @contentType attribute.",
+					message: `the media type of the data: URI does not match ${tva.a_contentType.attribute(tva.e_MediaUri)} ${MediaURI_contentType.quote()} in ${location}`,
+					key: keys.k_InvalidURL,
+					fragment: MediaUri,
+				})
 		})
 	})
 
 	if (specifiedMediaTypes.length != 0 && !validImageSet(specifiedMediaTypes)) {
+		// -7 is the prefix of the signature policy findings of checkReferencedResource() above (issue #78)
 		errs.addError({
-			code: `${errCode}-7`,
-			clause: "A177r8 clause 5.2.6",
-			message: "A PNG or JPG image must be specified when other MIME types are used",
+			code: `${errCode}-10`,
+			clause: formatClause,
+			message: `A PNG or JPG image must be specified when other MIME types are used${image ? ` for the ${image.name}` : ""}`,
 			key: "invalid image set",
 			line: RelatedMaterial.line,
 			description: "At least one image shall be provided with the Media Type image/jpeg or image/png for compatibility purposes",
