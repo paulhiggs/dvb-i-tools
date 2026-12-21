@@ -27,7 +27,7 @@ import { __dirname } from "./data_locations.mts"
 import type { Market } from "./markets.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 // the parts that the configuration and a market can give. The others are fixed: the capabilities and the last field are
 // reserved for future use, and the software version is that of the validator

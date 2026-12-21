@@ -1,5 +1,5 @@
 /**
- * string-extensions.d.ts
+ * string_extensions.d.ts
  *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs

@@ -20,7 +20,7 @@ import { safeFetch, sharedRetrieval, normaliseURL } from "./safe_fetch.mts"
 import type { ValidationHandle } from "./safe_fetch.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 // the parental rating scheme of DVB-DASH (ETSI TS 103 285 clause 9.1.2.3): "the id is a decimal number representing the
 // minimum recommended age encoded as per ETSI EN 300 468", where the minimum age is the encoded value plus three

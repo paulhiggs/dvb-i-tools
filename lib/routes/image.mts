@@ -24,7 +24,7 @@ import type { ValidatorServices } from "../services.mts"
 import { checkMethod, getMarket, getUserAgentRevision, recordOutcome, recordUserAgent, report } from "./request_handling.mts"
 
 // initialise string formatting extensions
-import {} from "../string-extensions.mts"
+import {} from "../string_extensions.mts"
 
 // the parameters of the endpoint. Any other is refused: it is most likely part of an image URL that is not percent-encoded,
 // and the image requested would not be the one that was meant

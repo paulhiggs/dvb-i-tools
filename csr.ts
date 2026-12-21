@@ -39,7 +39,7 @@ import { restartWorkersOnExit } from "./lib/cluster_restart.mts"
 import { commandLineOptions } from "./lib/command_line.mts"
 import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.mts"
 
-import {} from "./lib/string-extensions.mts"
+import {} from "./lib/string_extensions.mts"
 
 const numCPUs = cpus().length
 const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())

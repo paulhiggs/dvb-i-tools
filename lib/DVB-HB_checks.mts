@@ -1,5 +1,5 @@
 /**
- * dvbhb_checks.mts
+ * DVB-HB_checks.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs
@@ -13,7 +13,7 @@ import { WARNING } from "./error_list.mts"
 import { mlLanguage, NO_DOCUMENT_LANGUAGE } from "./multilingual_element.mts"
 import { DuplicatedValue } from "./utils.mts"
 import ErrorList from "./error_list.mts"
-import "./string-extensions.mts"
+import "./string_extensions.mts"
 
 const TABLE_2 = "A179r2 clause 7.2, table 2"
 

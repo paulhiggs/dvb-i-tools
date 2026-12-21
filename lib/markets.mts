@@ -30,7 +30,7 @@ import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAge
 import type { UserAgentNames } from "./user_agent.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 // a schema that a market uses instead of the one of A177, for the documents of one revision
 export type MarketSchema = Readonly<{ filename: string; schema: XmlDocument }>

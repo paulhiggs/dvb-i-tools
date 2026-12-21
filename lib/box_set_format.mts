@@ -12,7 +12,7 @@
  */
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 export const FORMAT_PARAMETER = "format"
 export const FORMAT_PAGINATED = "paginated",

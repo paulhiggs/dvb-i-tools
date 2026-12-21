@@ -19,7 +19,7 @@ import ErrorList, { WARNING } from "./error_list.mts"
 import { isOutermostDocument } from "./safe_fetch.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 export const REQUEST_KEY = "request"
 

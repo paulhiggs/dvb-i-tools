@@ -2,7 +2,7 @@
 	"include": ["**/*.ts", "**/*.mts", "**/*.d.mts", "**/*.d.ts"],
 
 	"compilerOptions": {
-		"types": ["node", "./lib/string-extensions.d.ts"],
+		"types": ["node", "./lib/string_extensions.d.ts"],
 		"rootDir": "./",
 		"declaration": true,
 		"declarationMap": true,

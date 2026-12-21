@@ -18,7 +18,7 @@
 import { escapeHTML } from "./utils.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 /**
  * a fragment of HTML. It is an object rather than a string, so html`` can tell it from text that is to be escaped

@@ -23,7 +23,7 @@ import type { SettingDefinition } from "./config_file.mts"
 import { CORSlibrary, CORSmanual, CORSnone } from "./globals.mts"
 import { SLR_Processing_Modes } from "./slepr.mts"
 
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 // command-line-args Boolean options cannot be turned off, so options that default to true take an explicit value
 export function parseBooleanOption(value: string): boolean {

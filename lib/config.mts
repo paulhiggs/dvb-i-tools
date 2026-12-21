@@ -23,7 +23,7 @@ import type { UserAgentSettings } from "./user_agent.mts"
 import type { SpamBlockerSettings } from "./spam_disruptions.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 export { ConfigError }
 

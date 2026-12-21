@@ -19,7 +19,7 @@ import type { A177Revision } from "./revisions.mts"
 import { a177versionFromURN, isA177specification_URN } from "./sl_data_versions.mts"
 
 // initialise string formatting extensions
-import {} from "./string-extensions.mts"
+import {} from "./string_extensions.mts"
 
 const STANDARD_VERSION_URN = "urn:dvb:metadata:dvbi:standardversion"
 
