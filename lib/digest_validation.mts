@@ -11,19 +11,48 @@
 
 import type { Digests } from "./resource_checks.mts"
 import { tva } from "./TVA_definitions.mts"
-import { dvbi } from "./DVB-I_definitions.mts"
 import { APPLICATION, INFORMATION, WARNING } from "./error_list.mts"
 import ErrorList from "./error_list.mts"
 import { keys } from "./common_errors.mts"
 import { isDataURI } from "./pattern_checks.mts"
+import "./string_extensions.mts"
 
-// the part of a data: URI that its content digest is calculated over
-export const parseInlineImageData = (inline_image: string): string => inline_image.substring(inline_image.indexOf(","))
-
-const DigestRegexp = /^(?<algorithm>([a-z\d]+))=:(?<digest>([a-zA-Z\d]+)):$/
 /**
- * prepares the check of any content digests (@integrity) of a referenced resource: that only permitted algorithms are
- * used, and that each digest matches the resource
+ * a content digest algorithm of A177r8 clause 7.5.2
+ *   name     its name in the clause, which @integrity uses
+ *   oldName  the name that the validator accepted before issue #285, with a hexadecimal value
+ *   code     the suffix of the error code for a digest that does not match the resource
+ */
+type DigestAlgorithm = { name: string; oldName: string; property: keyof Digests; bytes: number; code: string }
+
+const DIGEST_ALGORITHMS: DigestAlgorithm[] = [
+	{ name: "sha-1", oldName: "sha1", property: "sha1", bytes: 20, code: "c" },
+	{ name: "sha-256", oldName: "sha256", property: "sha256", bytes: 32, code: "d" },
+	{ name: "sm3", oldName: "sm3", property: "sm3", bytes: 32, code: "g" },
+]
+
+// an item of @integrity, as the TV-Anytime schema defines it (integrityListType): <algorithm>=:<base64 value>:
+const DigestRegexp = /^(?<algorithm>[a-z][a-z\d-]*)=:(?<digest>[a-zA-Z\d+/=]*):$/
+
+/**
+ * the value of a digest, in hexadecimal
+ *
+ * @param {string} value  the value given in @integrity
+ * @param {number} bytes  the length of the digests of its algorithm
+ * @returns {object|undefined} the value, and whether it was given in hexadecimal (the form before issue #285) and not in base64.
+ *          The two have different lengths, so they are not confused. undefined when it is not a digest of the algorithm
+ */
+function digestValue(value: string, bytes: number): { hex: string; hexadecimal: boolean } | undefined {
+	if (value.length == bytes * 2 && /^[\da-f]*$/i.test(value)) return { hex: value.toLowerCase(), hexadecimal: true }
+	const decoded = Buffer.from(value, "base64")
+	// Buffer.from() ignores what is not base64, so the value must be the encoding of what was decoded
+	return decoded.length == bytes && decoded.toString("base64") == value ? { hex: decoded.toString("hex"), hexadecimal: false } : undefined
+}
+
+/**
+ * prepares the check of any content digests (@integrity) of a referenced resource (A177r8 clause 7.5): their algorithm and
+ * form, and that each digest matches the resource. A digest in the form accepted before issue #285 (sha1=:<hexadecimal>:) is
+ * also compared, with a warning
  *
  * @param {XmlElement} element  The XML element possibly containing the @integrity attribute
  * @param {ErrorList}  errs     The class where errors and warnings relating to the serivce list processing are stored
@@ -44,57 +73,57 @@ export function contentDigestCheck(element: XmlElement, errs: ErrorList, errCode
 		// is not retrieved
 		const checkDigests = (digests: Digests | null | undefined): void => {
 			contentDigests.split(",").forEach((contentDigest: string) => {
-				const result = contentDigest.match(DigestRegexp)
-				if (result?.groups) {
-					if (!dvbi.ALLOWED_DIGESTS.includes(result.groups.algorithm))
-						errs.addError({
-							code: `${errCode}a`,
-							clause: "A177r8 clause 7.5.2",
-							description: "The digest algorithms supported are sha-1, sha-256 and sm3. Other digest algorithms and values can be used but may get ignored by the DVB-I client.",
-							message: `invalid digest algorithm specified (${result.groups.algorithm})`,
-							fragment: element,
-							key: `invalid ${tva.a_integrity.attribute()}`,
-						})
-
-					if (digests)
-						switch (result.groups.algorithm) {
-							case "sha1":
-								if (digests.sha1 != result.groups.digest)
-									errs.addError({
-										code: `${errCode}c`,
-										clause: "A177r8 clause 7.5.1",
-										description:
-											"The @integrity attribute gives the digest of the referenced object, with the syntax of the Content-Digest header of IETF RFC 9530, which the DVB-I client uses to determine the validity of the object once it is loaded.",
-										message: `incorrect digest specified for "${result.groups.algorithm}"`,
-										fragment: element,
-										key: keys.k_InvalidDigest,
-									})
-								break
-							case "sha256":
-								if (digests.sha256 != result.groups.digest)
-									errs.addError({
-										code: `${errCode}d`,
-										clause: "A177r8 clause 7.5.1",
-										description:
-											"The @integrity attribute gives the digest of the referenced object, with the syntax of the Content-Digest header of IETF RFC 9530, which the DVB-I client uses to determine the validity of the object once it is loaded.",
-										message: `incorrect digest specified for "${result.groups.algorithm}"`,
-										fragment: element,
-										key: keys.k_InvalidDigest,
-									})
-								break
-							case "sm3":
-								errs.addError({
-									type: WARNING,
-									code: `${errCode}e`,
-									clause: "A177r8 clause 7.5.2",
-									description:
-										"The digest algorithms supported are sha-1, sha-256 and sm3. Other digest algorithms and values can be used but may get ignored by the DVB-I client.",
-									message: `digest not calculated/compared for "result.groups.algorithm"`,
-									fragment: element,
-								})
-								break
-						}
+				// an item that is not in the syntax of a digest is reported by the schema
+				const item = contentDigest.trim().match(DigestRegexp)?.groups
+				if (!item) return
+				const algorithm = DIGEST_ALGORITHMS.find((a) => a.name == item.algorithm || a.oldName == item.algorithm)
+				if (!algorithm) {
+					errs.addError({
+						type: WARNING,
+						code: `${errCode}a`,
+						clause: "A177r8 clause 7.5.2",
+						description: `The digest algorithms supported are ${DIGEST_ALGORITHMS.map((a) => a.name).join(", ")}. Other digest algorithms and values can be used but may get ignored by the DVB-I client.`,
+						message: `digest algorithm ${item.algorithm.quote()} is not one that DVB-I clients support, so the digest is not compared`,
+						fragment: element,
+						key: `invalid ${tva.a_integrity.attribute()}`,
+					})
+					return
 				}
+
+				const value = digestValue(item.digest, algorithm.bytes)
+				if (!value) {
+					errs.addError({
+						code: `${errCode}b`,
+						clause: "A177r8 clause 7.5.1",
+						description: `The @integrity attribute has the syntax of the Content-Digest header of IETF RFC 9530, where the digest is a byte sequence in base64. A ${algorithm.name} digest has ${algorithm.bytes} bytes.`,
+						message: `${item.digest.quote()} is not a ${algorithm.name} digest in base64`,
+						fragment: element,
+						key: `invalid ${tva.a_integrity.attribute()}`,
+					})
+					return
+				}
+				if (value.hexadecimal || item.algorithm != algorithm.name)
+					errs.addError({
+						type: WARNING,
+						code: `${errCode}f`,
+						clause: "A177r8 clause 7.5.1, 7.5.2",
+						description:
+							"The @integrity attribute has the syntax of the Content-Digest header of IETF RFC 9530, where the digest is in base64, and the algorithms are named sha-1, sha-256 and sm3. A DVB-I client may ignore a digest in another form.",
+						message: `the digest ${contentDigest.trim().quote()} should be given as ${`${algorithm.name}=:${Buffer.from(value.hex, "hex").toString("base64")}:`.quote()}`,
+						fragment: element,
+						key: `invalid ${tva.a_integrity.attribute()}`,
+					})
+
+				if (digests && digests[algorithm.property] != value.hex)
+					errs.addError({
+						code: `${errCode}${algorithm.code}`,
+						clause: "A177r8 clause 7.5.1",
+						description:
+							"The @integrity attribute gives the digest of the referenced object, with the syntax of the Content-Digest header of IETF RFC 9530, which the DVB-I client uses to determine the validity of the object once it is loaded.",
+						message: `incorrect digest specified for ${algorithm.name.quote()}`,
+						fragment: element,
+						key: keys.k_InvalidDigest,
+					})
 			})
 
 			if (isDataURI(element.content))

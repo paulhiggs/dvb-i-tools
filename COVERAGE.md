@@ -38,7 +38,7 @@ Three limits apply:
 | A177r8 clauses with a shall or should statement that no finding cites | 91 |
 | Places in the code that report a finding about a document (`addError()` calls) | 540 |
 | Of these, places that cite no specification | 41 |
-| Of these, places that the testsuite does not reach | 29 |
+| Of these, places that the testsuite does not reach | 27 |
 
 ## A177r8 clauses
 
@@ -431,8 +431,8 @@ Three limits apply:
 | 7.4.1 | DNSSEC |  | 1 |  |  |  | **Not cited** | Network and certificate practice: not shown by a document, so not checked ([#273](https://github.com/paulhiggs/dvb-i-tools/issues/273)) |
 | 7.4.2 | DNS round robin |  | 3 |  |  |  | **Not cited** | Network and certificate practice: not shown by a document, so not checked ([#273](https://github.com/paulhiggs/dvb-i-tools/issues/273)) |
 | 7.5 | Content Digest |  |  |  |  |  | No requirement | |
-| 7.5.1 | General |  |  |  |  | `${errCode}${isDataURI(element.content) ? "i" : "u"}`, `RMPSI001-25c`, `SA015d`, `SI025d`, `SL040-10-6c`, `SL040-10-6d` | Cited | |
-| 7.5.2 | Digest values |  |  |  |  | `${errCode}e`, `RMPSI001-25a` | Cited | |
+| 7.5.1 | General |  |  |  |  | `RMPSI001-25b`, `RMPSI001-25c`, `RMPSI001-25d`, `RMPSI001-25f`, `RMPSI001-25g`, `SA015c`, `SA015d`, `SA015f`, `SA015g`, `SA015u`, `SI025c`, `SI025d` and 7 more | Cited | |
+| 7.5.2 | Digest values |  |  |  |  | `RMPSI001-25a`, `RMPSI001-25f`, `SA015a`, `SA015f`, `SI025a`, `SI025f`, `SL040-10-6f` | Cited | |
 | 7.5.3 | Considerations |  | 2 |  |  | `RMPSI001-25h` | Cited | |
 | 7.6 | Signature policies |  |  |  |  |  | No requirement | |
 | 7.6.1 | Introduction |  |  |  |  |  | No requirement | |
@@ -1274,7 +1274,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `OD011` | error | A177r8 clause 6.10.8.2, table 52<br>A177r8 clause 6.10.8.3, table 53<br>A177r8 clause 6.10.8.4, table 54 | [cg_check.mts:4150](lib/cg_check.mts#L4150) | yes |
 | `OD020-1` | error | A177r8 clause 6.10.8<br>A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4007](lib/cg_check.mts#L4007) | yes |
 | `OD020-2` | error | A177r8 clause 6.10.8<br>A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4024](lib/cg_check.mts#L4024) | yes |
-| `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1`, `TA022-1` | information |  | [resource_checks.mts:165](lib/resource_checks.mts#L165) | yes |
+| `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1`, `TA022-1` | information |  | [resource_checks.mts:167](lib/resource_checks.mts#L167) | yes |
 | `OD030-4` | error | A177r8 clause 6.10.8<br>A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4035](lib/cg_check.mts#L4035) | yes |
 | `OD062` | error | A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4203](lib/cg_check.mts#L4203) | yes |
 | `OD070` | error | A177r8 clause 6.10.8.2, table 52 | [cg_check.mts:4227](lib/cg_check.mts#L4227) | yes |
@@ -1291,8 +1291,8 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PL005:a` | error |  | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes |
 | `PL010` | error | A177r8 clause 4.6.1.1, table 1c, and annex A.1 | [playlist_check.mts:125](lib/playlist_check.mts#L125) | yes |
 | `PL012` | error | A177r8 clause 5.7.1, table 39 | [playlist_check.mts:143](lib/playlist_check.mts#L143) | yes |
-| `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2` and 3 more | warning | A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14 | [resource_checks.mts:177](lib/resource_checks.mts#L177) | yes |
-| `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SR082-37-3` | warning | A177r8 clause 7.6.2.3, table 77d | [resource_checks.mts:187](lib/resource_checks.mts#L187) | yes |
+| `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2` and 3 more | warning | A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14 | [resource_checks.mts:179](lib/resource_checks.mts#L179) | yes |
+| `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SR082-37-3` | warning | A177r8 clause 7.6.2.3, table 77d | [resource_checks.mts:189](lib/resource_checks.mts#L189) | yes |
 | `PLT020` | error | A177r8 clauses 6.10.6 and 6.10.7 | [cg_check.mts:4715](lib/cg_check.mts#L4715) | yes |
 | `PLT022` | error | A177r8 clause 6.10.1<br>A177r8 clause 6.5.4.1<br>A177r8 clause 6.6.3<br>A177r8 clause 6.7.3<br>A177r8 clause 6.8.2.3<br>A177r8 clause 6.8.3.3<br>A177r8 clause 6.8.4.3 | [cg_check.mts:4742](lib/cg_check.mts#L4742) | yes |
 | `PLT023` | error | A177r8 clause 6.6.2 | [cg_check.mts:4730](lib/cg_check.mts#L4730) | yes |
@@ -1312,9 +1312,11 @@ Every place in the code that reports a finding about a document, with the codes 
 | `RMME001-29` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:230](lib/related_material_checks.mts#L230) | yes |
 | `RMPSI001-23` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:179](lib/related_material_checks.mts#L179) | yes |
 | `RMPSI001-24` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:188](lib/related_material_checks.mts#L188) | yes |
-| `RMPSI001-25a` | error | A177r8 clause 7.5.2 | [digest_validation.mts:50](lib/digest_validation.mts#L50) | yes |
-| `RMPSI001-25c`, `SL040-10-6c` | error | A177r8 clause 7.5.1 | [digest_validation.mts:63](lib/digest_validation.mts#L63) | yes |
-| `RMPSI001-25h` | warning | A177r8 clause 7.5.3 | [digest_validation.mts:101](lib/digest_validation.mts#L101) | yes |
+| `RMPSI001-25a`, `SA015a`, `SI025a` | warning | A177r8 clause 7.5.2 | [digest_validation.mts:81](lib/digest_validation.mts#L81) | yes |
+| `RMPSI001-25b` | error | A177r8 clause 7.5.1 | [digest_validation.mts:95](lib/digest_validation.mts#L95) | yes |
+| `RMPSI001-25c`, `RMPSI001-25d`, `RMPSI001-25g`, `SA015c`, `SA015d`, `SA015g`, `SI025c`, `SI025d` and 4 more | error | A177r8 clause 7.5.1 | [digest_validation.mts:118](lib/digest_validation.mts#L118) | yes |
+| `RMPSI001-25f`, `SA015f`, `SI025f`, `SL040-10-6f` | warning | A177r8 clause 7.5.1, 7.5.2 | [digest_validation.mts:106](lib/digest_validation.mts#L106) | yes |
+| `RMPSI001-25h` | warning | A177r8 clause 7.5.3 | [digest_validation.mts:130](lib/digest_validation.mts#L130) | yes |
 | `RMPSI001-28` | error | A177r8 clause 6.10.13, table 59 | [related_material_checks.mts:217](lib/related_material_checks.mts#L217) | yes |
 | `RR003` | error | A177r8 clause 6.5.5.3 | [cg_check.mts:3653](lib/cg_check.mts#L3653) | yes |
 | `RR004` | warning | A177r8 clause 6.5.5.3 | [cg_check.mts:3676](lib/cg_check.mts#L3676) | yes |
@@ -1328,7 +1330,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `SA005` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:814](lib/sl_check.mts#L814) | yes |
 | `SA006` | error | A177r8 clause 5.2.3.1, table 7 | [sl_check.mts:801](lib/sl_check.mts#L801) | yes |
 | `SA014` | error | IETF RFC 3986 section 2 | [sl_check.mts:784](lib/sl_check.mts#L784) | yes |
-| `SA015d`, `SI025d`, `SL040-10-6d` | error | A177r8 clause 7.5.1 | [digest_validation.mts:75](lib/digest_validation.mts#L75) | yes |
+| `SA015u`, `SI025u` | information | A177r8 clause 7.5.1 | [digest_validation.mts:141](lib/digest_validation.mts#L141) | yes |
 | `SA040` | information | A177r8 clause 5.2.3.1 | [sl_check.mts:687](lib/sl_check.mts#L687) | yes |
 | `SA041` | error | A177r8 clause D.7 | [sl_check.mts:678](lib/sl_check.mts#L678) | yes |
 | `SA042` | error | A177r8 clause 5.2.3.1 | [sl_check.mts:668](lib/sl_check.mts#L668) | yes |
@@ -1574,7 +1576,6 @@ Every place in the code that reports a finding about a document, with the codes 
 | `limited.code` | warning |  | [sl_check.mts:3923](lib/sl_check.mts#L3923) | **no** |
 | `refused.code` | warning |  | [ait_check.mts:635](lib/ait_check.mts#L635) | **no** |
 | `refused.code` | warning |  | [playlist_check.mts:177](lib/playlist_check.mts#L177) | **no** |
-| `${errCode}${isDataURI(element.content) ? "i" : "u"}` | information | A177r8 clause 7.5.1 | [digest_validation.mts:112](lib/digest_validation.mts#L112) | **no** |
 | `${errCode}-${errNum}f` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | **no** |
 | `${errCode}-2` | fatal |  | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | [signature_policies.mts:47](lib/signature_policies.mts#L47) | **no** |
@@ -1584,7 +1585,6 @@ Every place in the code that reports a finding about a document, with the codes 
 | `${errCode}-12` | fatal |  | [schema_checks.mts:336](lib/schema_checks.mts#L336) | **no** |
 | `${errCode}-14` | error | A177r8 clause 6.10.5 | [cg_check.mts:776](lib/cg_check.mts#L776) | **no** |
 | `${errCode}-21` | error | A177r8 clause 6.10.5 | [cg_check.mts:702](lib/cg_check.mts#L702) | **no** |
-| `${errCode}e` | warning | A177r8 clause 7.5.2 | [digest_validation.mts:86](lib/digest_validation.mts#L86) | **no** |
 | `${errCode}e` | error | A177r8 clause 5.2.4.1 | [slr_check.mts:125](lib/slr_check.mts#L125) | **no** |
 | `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4303](lib/cg_check.mts#L4303) | **no** |
 | `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | [cg_check.mts:4320](lib/cg_check.mts#L4320) | **no** |
@@ -1617,7 +1617,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `IMG022` | information | `the dimensions and file size of the image are not checked against the market ${market}, as ${why}` | [image_validator.mts:210](lib/image_validator.mts#L210) | yes | |
 | `IMG023` | information | "the scaling of the image is not checked, as it is a file: it is checked for the URL of an image" | [image_validator.mts:149](lib/image_validator.mts#L149) | yes | |
 | `MKT015-10`, `SL001-10` | fatal | `XML format failed: ${formatterReason(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:324](lib/schema_checks.mts#L324) | yes | |
-| `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1`, `TA022-1` | information | "document type does not define signature policies, and was not reached from a service list that does. ID check | [resource_checks.mts:165](lib/resource_checks.mts#L165) | yes | |
+| `OD022-1`, `OD032-1`, `PL014-1`, `RMPSI001-26-1`, `TA022-1` | information | "document type does not define signature policies, and was not reached from a service list that does. ID check | [resource_checks.mts:167](lib/resource_checks.mts#L167) | yes | |
 | `PI021-2` | error | `${attribute.name.attribute()} is not permitted in ${qualifiedName}` | [schema_checks.mts:78](lib/schema_checks.mts#L78) | yes | |
 | `PL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `SL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
@@ -1662,7 +1662,6 @@ These places in the code report a finding that no test document causes, so the f
 | `limited.code` | warning |  | limited.message | [sl_check.mts:3923](lib/sl_check.mts#L3923) | |
 | `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:635](lib/ait_check.mts#L635) | |
 | `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:177](lib/playlist_check.mts#L177) | |
-| `${errCode}${isDataURI(element.content) ? "i" : "u"}` | information | A177r8 clause 7.5.1 | `${isDataURI(element.content) ? "inline " : ""}resource${isDataURI(element.content) ? "" : ` at "${element.con | [digest_validation.mts:112](lib/digest_validation.mts#L112) | |
 | `${errCode}-${errNum}f` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | `${tva.a_purpose.attribute(child2.name).quote()} is not permitted for ${elem.name.elementize()}${child.name.el | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | |
 | `${errCode}-2` | fatal |  | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | `${Fingerprint_algorithm} is not a valid algorithm for ${dvbi.e_CAFingerprint.elementize()}` | [signature_policies.mts:47](lib/signature_policies.mts#L47) | |
@@ -1672,7 +1671,6 @@ These places in the code report a finding that no test document causes, so the f
 | `${errCode}-12` | fatal |  | "XML document is empty", key: keys.k_MalformedXML | [schema_checks.mts:336](lib/schema_checks.mts#L336) | |
 | `${errCode}-14` | error | A177r8 clause 6.10.5 | `Less than ${minKeywords} ${tva.e_Keyword.elementize()} element${minKeywords > 1 ? "s" : ""} specified${ | [cg_check.mts:776](lib/cg_check.mts#L776) | Every table of clause 6.10.5 allows 0 keywords in A177r8: kept for a later revision that gives a minimum ([#282](https://github.com/paulhiggs/dvb-i-tools/issues/282)) |
 | `${errCode}-21` | error | A177r8 clause 6.10.5 | requiredSynopsisError(tva.SYNOPSIS_LONG_LABEL) | [cg_check.mts:702](lib/cg_check.mts#L702) | No table of clause 6.10.5 makes a long synopsis mandatory in A177r8: kept for a later revision that does ([#282](https://github.com/paulhiggs/dvb-i-tools/issues/282)) |
-| `${errCode}e` | warning | A177r8 clause 7.5.2 | `digest not calculated/compared for "result.groups.algorithm"` | [digest_validation.mts:86](lib/digest_validation.mts#L86) | |
 | `${errCode}e` | error | A177r8 clause 5.2.4.1 | `${dvbisld.a_xmlAitApplicationType.attribute()} must contain the MIME type of the signalled application` | [slr_check.mts:125](lib/slr_check.mts#L125) | |
 | `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4303](lib/cg_check.mts#L4303) | |
 | `${prefix}006` | error | A177r8 clause 6.10.18, table 65a<br>A177r8 clause 6.10.7, table 51 | `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, | [cg_check.mts:4320](lib/cg_check.mts#L4320) | |
