@@ -208,9 +208,9 @@ Three limits apply:
 | 5.2.8 | Images |  |  |  |  |  | No requirement | |
 | 5.2.8.1 | Introduction |  |  |  |  |  | No requirement | |
 | 5.2.8.2 | Image processing requests |  |  |  |  |  | No requirement | |
-| 5.2.8.2.1 | Image variants | 6 |  | 8 |  | `IMV001`, `IMV002`, `IMV003`, `IMV004`, `IMV005`, `IMV006`, `IMV007`, `IMV008`, `IMV009`, `IMV010` | Cited | |
+| 5.2.8.2.1 | Image variants | 6 |  | 8 |  | `IMG007`, `IMV001`, `IMV002`, `IMV003`, `IMV004`, `IMV005`, `IMV006`, `IMV007`, `IMV008`, `IMV009`, `IMV010` | Cited | |
 | 5.2.8.2.2 | Image resolution | 2 |  |  |  | `IMG010`, `IMG011`, `IMG012`, `IMG013`, `IMG017` | Cited | |
-| 5.2.8.3 | Image response | 6 |  |  |  | `IMG003`, `IMG004`, `IMG005`, `IMG006`, `IMG016` | Cited | |
+| 5.2.8.3 | Image response | 6 |  |  |  | `IMG003`, `IMG004`, `IMG005`, `IMG006`, `IMG008`, `IMG009`, `IMG016` | Cited | |
 | 5.2.9 | Extensibility |  |  |  |  |  | No requirement | |
 | 5.2.9.1 | Introduction |  |  |  |  |  | No requirement | |
 | 5.2.9.2 | Extensibility base |  |  |  |  | `SI179-100`, `SI237-100`, `SL211-100`, `SR082-40h-100`, `SR089-100` | Cited | |
@@ -1226,7 +1226,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `IMG001` | error |  | [image_checks.mts:222](lib/image_checks.mts#L222) | yes |
 | `IMG002` | error |  | [image_checks.mts:223](lib/image_checks.mts#L223) | yes |
 | `IMG003` | warning | A177r8 clause 5.2.8.3 | [image_checks.mts:237](lib/image_checks.mts#L237) | yes |
-| `IMG004`, `IMG005`, `IMG006` | error | A177r8 clause 5.2.8.3 | [image_checks.mts:81](lib/image_checks.mts#L81) | yes |
+| `IMG004`, `IMG005`, `IMG006`, `IMG007`, `IMG008`, `IMG009` | error | A177r8 clause 5.2.8.2.1<br>A177r8 clause 5.2.8.3 | [image_checks.mts:81](lib/image_checks.mts#L81) | yes |
 | `IMG010`, `IMG012`, `IMG013` | error | A177r8 clause 5.2.8.2.2 | [image_checks.mts:273](lib/image_checks.mts#L273) | yes |
 | `IMG010`, `IMG011` | error | A177r8 clause 5.2.8.2.2 | [image_validator.mts:193](lib/image_validator.mts#L193) | yes |
 | `IMG014` | warning |  | [image_checks.mts:214](lib/image_checks.mts#L214) | yes |
