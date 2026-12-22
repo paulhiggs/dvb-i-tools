@@ -1299,10 +1299,10 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PT015` | error | A177r8 clause 6.6.2 | [cg_check.mts:4683](lib/cg_check.mts#L4683) | yes |
 | `REQ002` | warning | A177r8 clause 6.1<br>A177r8 clause 6.5.2<br>A177r8 clause 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.7.2<br>A177r8 clause 6.8.2.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.4.2 | [cg_check.mts:2589](lib/cg_check.mts#L2589) | yes |
 | `REQ003`, `REQ004`, `REQ005`, `REQ006`, `REQ007`, `REQ008`, `REQ009` | error | A177r8 clause 6.5.2.1<br>A177r8 clause 6.5.2.2, 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.3.2, 6.8.3.3<br>A177r8 clause 6.8.4.2<br>A177r8 clause 6.8.4.2, 6.8.4.3 | [cg_check.mts:2631](lib/cg_check.mts#L2631) | yes |
-| `REQ010` | error | A177r8bis clause 5.1.3.2<br>A177r8bis clause 5.1.3.2 and clause 5.3.6.1, table 12b | [slr_check.mts:661](lib/slr_check.mts#L661) | yes |
-| `REQ010` | error | A177r8bis clause 5.1.3.2<br>A177r8bis clause 5.1.3.2 and clause 5.3.6.1, table 12b | [slr_check.mts:674](lib/slr_check.mts#L674) | yes |
-| `REQ011` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:689](lib/slr_check.mts#L689) | yes |
-| `REQ012` | warning | A177r8bis clause 5.1.3.2 | [slr_check.mts:648](lib/slr_check.mts#L648) | yes |
+| `REQ010` | error | A177r8bis clause 5.1.3.2<br>A177r8bis clause 5.1.3.2 and clause 5.3.6.1, table 12b | [slr_check.mts:662](lib/slr_check.mts#L662) | yes |
+| `REQ010` | error | A177r8bis clause 5.1.3.2<br>A177r8bis clause 5.1.3.2 and clause 5.3.6.1, table 12b | [slr_check.mts:675](lib/slr_check.mts#L675) | yes |
+| `REQ011` | error | A177r8bis clause 5.1.3.2 | [slr_check.mts:690](lib/slr_check.mts#L690) | yes |
+| `REQ012` | warning | A177r8bis clause 5.1.3.2 | [slr_check.mts:649](lib/slr_check.mts#L649) | yes |
 | `REQ013` | error | A177r8 clause 4.6.1.1, 4.6.1.2 | [standard_version.mts:97](lib/standard_version.mts#L97) | yes |
 | `REQ014` | error | A177r8 clause 4.6.1.2, 4.6.1.3 | [standard_version.mts:110](lib/standard_version.mts#L110) | yes |
 | `REQ015` | information | A177r8 clause 4.6.1.2 | [standard_version.mts:69](lib/standard_version.mts#L69) | yes |
@@ -1523,10 +1523,10 @@ Every place in the code that reports a finding about a document, with the codes 
 | `SLO001` | error | A177r8 clause 5.3.5, table 12 | [offering_checks.mts:61](lib/offering_checks.mts#L61) | yes |
 | `SLO002` | error | A177r8 clause 5.3.5, table 12 | [offering_checks.mts:78](lib/offering_checks.mts#L78) | yes |
 | `SLO003` | error | A177r8 clause 4.6.1.1, 4.6.1.4, 5.3.5 | [offering_checks.mts:91](lib/offering_checks.mts#L91) | yes |
-| `SR003` | error | A177r8 clause 5.3.1 | [slr_check.mts:515](lib/slr_check.mts#L515) | yes |
-| `SR005` | error | A177r8 clause 5.3.1 | [slr_check.mts:526](lib/slr_check.mts#L526) | yes |
+| `SR003` | error | A177r8 clause 5.3.1 | [slr_check.mts:516](lib/slr_check.mts#L516) | yes |
+| `SR005` | error | A177r8 clause 5.3.1 | [slr_check.mts:527](lib/slr_check.mts#L527) | yes |
 | `SR005:a` | error |  | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes |
-| `SR010` | error | A177r8 clause 4.6.1.1, table 1c, and annex A.2 | [slr_check.mts:548](lib/slr_check.mts#L548) | yes |
+| `SR010` | error | A177r8 clause 4.6.1.1, table 1c, and annex A.2 | [slr_check.mts:549](lib/slr_check.mts#L549) | yes |
 | `SR051-20-11` | error |  | [schema_checks.mts:194](lib/schema_checks.mts#L194) | yes |
 | `SR082-31` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:337](lib/slr_check.mts#L337) | yes |
 | `SR082-32` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:353](lib/slr_check.mts#L353) | yes |
@@ -1536,9 +1536,9 @@ Every place in the code that reports a finding about a document, with the codes 
 | `SR082-35` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:407](lib/slr_check.mts#L407) | yes |
 | `SR082-40a` | warning | A177r8 clause 5.3.6.5, table 12e | [slr_check.mts:56](lib/slr_check.mts#L56) | yes |
 | `SR082-44-2` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:237](lib/slr_check.mts#L237) | yes |
-| `SR082-50` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:453](lib/slr_check.mts#L453) | yes |
+| `SR082-50` | error | A177r8 clause 5.3.5, table 12 | [slr_check.mts:454](lib/slr_check.mts#L454) | yes |
 | `SR082-60-6` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.6.1 | [slr_check.mts:273](lib/slr_check.mts#L273) | yes |
-| `SR082-70` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.2 | [slr_check.mts:473](lib/slr_check.mts#L473) | yes |
+| `SR082-70` | error | A177r8 clause 5.3.5, table 12 and clause 5.2.2 | [slr_check.mts:474](lib/slr_check.mts#L474) | yes |
 | `SR090-1` | error | A179r2 clause 7.2, table 2 | [DVB-HB_checks.mts:46](lib/DVB-HB_checks.mts#L46) | yes |
 | `SR090-2` | error | A179r2 clause 7.2, table 2 | [DVB-HB_checks.mts:60](lib/DVB-HB_checks.mts#L60) | yes |
 | `SR090-3` | warning | A179r2 clause 7.2, table 2 | [DVB-HB_checks.mts:74](lib/DVB-HB_checks.mts#L74) | yes |
