@@ -6,7 +6,7 @@ The **Notes** columns are left empty, for the results of a manual investigation.
 
 ## How it was made
 
-Generated on 2026-12-21 by `npm run coverage` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:
+Generated on 2026-12-22 by `npm run coverage` ([tools/coverage/coverage.ts](tools/coverage/coverage.ts)), from the code of this repository and these specifications:
 
 - **A177r8:** the draft `TM-I0380r27_A177r8bis/Draft_TS-103-770-v131_Service-Discovery-and-Programme-Metadata-for-DVB-I_MMMM 2026.docx`. Clause numbers are those of A177r8; a finding that cites an earlier revision is listed under the clause of the same number.
 - **ETSI TS 102 822-3-1 (TV-Anytime):** the v1.15.1 draft (TM-I0480r1).
@@ -38,7 +38,7 @@ Three limits apply:
 | A177r8 clauses with a shall or should statement that no finding cites | 91 |
 | Places in the code that report a finding about a document (`addError()` calls) | 540 |
 | Of these, places that cite no specification | 41 |
-| Of these, places that the testsuite does not reach | 27 |
+| Of these, places that the testsuite does not reach | 19 |
 
 ## A177r8 clauses
 
@@ -1074,7 +1074,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `AIT027-2` | warning | A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14 | [ait_check.mts:290](lib/ait_check.mts#L290) | yes |
 | `AIT027-3` | warning | A177r8 clause 7.6.2.3, table 77d | [ait_check.mts:307](lib/ait_check.mts#L307) | yes |
 | `AIT029` | information | A177r8 clause 5.2.3.1 | [ait_check.mts:461](lib/ait_check.mts#L461) | yes |
-| `AIT030` | error |  | [ait_check.mts:641](lib/ait_check.mts#L641) | **no** |
+| `AIT030` | error |  | [ait_check.mts:641](lib/ait_check.mts#L641) | yes |
 | `AIT031` | error |  | [ait_check.mts:643](lib/ait_check.mts#L643) | yes |
 | `AR011` | error | A177r8 clause 5.6.2.1 | [sl_check.mts:557](lib/sl_check.mts#L557) | yes |
 | `AR012` | error | A177r8 clause 5.6.2.1, table 38 | [sl_check.mts:569](lib/sl_check.mts#L569) | yes |
@@ -1545,8 +1545,13 @@ Every place in the code that reports a finding about a document, with the codes 
 | `TA003` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1403](lib/cg_check.mts#L1403) | **no** |
 | `TA011` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1427](lib/cg_check.mts#L1427) | yes |
 | `TLS001`, `TLS002`, `TLS003`, `TLS004` | error | A177r8 table 77d | [tls_checks.mts:112](lib/tls_checks.mts#L112) | yes |
+| `TRAV002` | warning |  | [ait_check.mts:615](lib/ait_check.mts#L615) | yes |
 | `TRAV002` | warning |  | [cg_check.mts:5008](lib/cg_check.mts#L5008) | yes |
+| `TRAV002` | warning |  | [playlist_check.mts:169](lib/playlist_check.mts#L169) | yes |
+| `TRAV002` | warning |  | [sl_check.mts:3923](lib/sl_check.mts#L3923) | yes |
+| `TRAV003` | warning |  | [ait_check.mts:635](lib/ait_check.mts#L635) | yes |
 | `TRAV003` | warning |  | [cg_check.mts:5028](lib/cg_check.mts#L5028) | yes |
+| `TRAV003` | warning |  | [playlist_check.mts:177](lib/playlist_check.mts#L177) | yes |
 | `TRAV003` | warning |  | [sl_check.mts:3942](lib/sl_check.mts#L3942) | yes |
 | `TRAV004` | information |  | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes |
 | `URL001` | warning | A177r8 clause 6.2.2 | [url_length.mts:39](lib/url_length.mts#L39) | yes |
@@ -1566,16 +1571,11 @@ Every place in the code that reports a finding about a document, with the codes 
 | `VP022` | error | A177r8 clause 6.9, table 40 | [cg_check.mts:1339](lib/cg_check.mts#L1339) | yes |
 | `VP030` | error | A177r8 clause 6.9 | [cg_check.mts:2930](lib/cg_check.mts#L2930) | yes |
 | `VP031` | error | A177r8 clause 6.9 | [cg_check.mts:2903](lib/cg_check.mts#L2903) | yes |
-| `VPL001` | error |  | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** |
+| `VPL001` | error |  | [playlist_check.mts:182](lib/playlist_check.mts#L182) | yes |
 | `VPL002` | error |  | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes |
 | `VS012` | error | A177r8 clause 6.10.6, table 50 | [cg_check.mts:4609](lib/cg_check.mts#L4609) | yes |
-| `VSL001` | error |  | [sl_check.mts:3954](lib/sl_check.mts#L3954) | **no** |
+| `VSL001` | error |  | [sl_check.mts:3954](lib/sl_check.mts#L3954) | yes |
 | `errCode` | error | A177r8 clause 5.2.10 | [sl_check.mts:1263](lib/sl_check.mts#L1263) | **no** |
-| `limited.code` | warning |  | [ait_check.mts:615](lib/ait_check.mts#L615) | **no** |
-| `limited.code` | warning |  | [playlist_check.mts:169](lib/playlist_check.mts#L169) | **no** |
-| `limited.code` | warning |  | [sl_check.mts:3923](lib/sl_check.mts#L3923) | **no** |
-| `refused.code` | warning |  | [ait_check.mts:635](lib/ait_check.mts#L635) | **no** |
-| `refused.code` | warning |  | [playlist_check.mts:177](lib/playlist_check.mts#L177) | **no** |
 | `${errCode}-${errNum}f` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | **no** |
 | `${errCode}-2` | fatal |  | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | [signature_policies.mts:47](lib/signature_policies.mts#L47) | **no** |
@@ -1603,7 +1603,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `AIT005:2009`, `AIT005:2026`, `CG003:2`, `CG003:3`, `PL005:7`, `SL005:0`, `SL005:3`, `SL005:4` and 8 more | error | ve.message, fragment: lines[ve.line - 1], line: ve.line, key: keys.k_XSDValidation | [schema_checks.mts:225](lib/schema_checks.mts#L225) | yes | |
 | `AIT018` | information | `application ${app.orgId}/${app.appId} has no HTTP transport, so it cannot be launched from broadband` | [ait_check.mts:220](lib/ait_check.mts#L220) | yes | |
 | `AIT027-1` | information | `the XML AIT was not reached from a service list that defines signature policies, so ${policyId.quote()} is no | [ait_check.mts:282](lib/ait_check.mts#L282) | yes | |
-| `AIT030` | error | `cannot retrieve the XML AIT ${url.quote()}, error=${outcome.error}`, fragment: Location, key: keys.k_Traversa | [ait_check.mts:641](lib/ait_check.mts#L641) | **no** | |
+| `AIT030` | error | `cannot retrieve the XML AIT ${url.quote()}, error=${outcome.error}`, fragment: Location, key: keys.k_Traversa | [ait_check.mts:641](lib/ait_check.mts#L641) | yes | |
 | `AIT031` | error | `error retrieving the XML AIT ${url.quote()} - ${outcome.status} ${outcome.statusText}` | [ait_check.mts:643](lib/ait_check.mts#L643) | yes | |
 | `AV051-51-1`, `BD010-1`, `CG081-1`, `GIB015-1`, `OD003-1`, `RMME001-21-1`, `RR006-1`, `SI112-51-1` | error | `Mandatory element ${child.name.elementize()} not specified in ${thisElem}` | [schema_checks.mts:151](lib/schema_checks.mts#L151) | yes | |
 | `BD014-30-1`, `GIB041-1`, `GIS001-1`, `SL011-1`, `SR011-1`, `VID052-1`, `VP002-1` | error | `${attributeName.attribute(`${qualifiedName}`)} is a required attribute` | [schema_checks.mts:63](lib/schema_checks.mts#L63) | yes | |
@@ -1623,20 +1623,20 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `SL005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `SR005:a` | error | schema version is out of date | [schema_checks.mts:291](lib/schema_checks.mts#L291) | yes | |
 | `SR051-20-11` | error | `Element ${childName.elementize()} is not permitted in ${thisElem}`, key: "element not allowed" | [schema_checks.mts:194](lib/schema_checks.mts#L194) | yes | |
+| `TRAV002` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:615](lib/ait_check.mts#L615) | yes | |
 | `TRAV002` | warning | limited.message | [cg_check.mts:5008](lib/cg_check.mts#L5008) | yes | |
+| `TRAV002` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:169](lib/playlist_check.mts#L169) | yes | |
+| `TRAV002` | warning | limited.message | [sl_check.mts:3923](lib/sl_check.mts#L3923) | yes | |
+| `TRAV003` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:635](lib/ait_check.mts#L635) | yes | |
 | `TRAV003` | warning | refused.message | [cg_check.mts:5028](lib/cg_check.mts#L5028) | yes | |
+| `TRAV003` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:177](lib/playlist_check.mts#L177) | yes | |
 | `TRAV003` | warning | refused.message | [sl_check.mts:3942](lib/sl_check.mts#L3942) | yes | |
 | `TRAV004` | information | "traversal was requested, but is not allowed on this server (it is started without --allow_traversal), so refe | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes | |
 | `VCG001` | error | `cannot traverse into ${Location.content}, error=${error}` | [cg_check.mts:5040](lib/cg_check.mts#L5040) | yes | |
 | `VCG002` | error | error with "http://127.0.0.1:<port>/schedule" - 404 Not Found | [cg_check.mts:5054](lib/cg_check.mts#L5054) | yes | |
-| `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | **no** | |
+| `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | yes | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
-| `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3954](lib/sl_check.mts#L3954) | **no** | |
-| `limited.code` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:615](lib/ait_check.mts#L615) | **no** | |
-| `limited.code` | warning | limited.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:169](lib/playlist_check.mts#L169) | **no** | |
-| `limited.code` | warning | limited.message | [sl_check.mts:3923](lib/sl_check.mts#L3923) | **no** | |
-| `refused.code` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:635](lib/ait_check.mts#L635) | **no** | |
-| `refused.code` | warning | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:177](lib/playlist_check.mts#L177) | **no** | |
+| `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3954](lib/sl_check.mts#L3954) | yes | |
 | `${errCode}-2` | fatal | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** | |
 | `${errCode}-11` | fatal | `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:330](lib/schema_checks.mts#L330) | **no** | |
 | `${errCode}-12` | fatal | "XML document is empty", key: keys.k_MalformedXML | [schema_checks.mts:336](lib/schema_checks.mts#L336) | **no** | |
@@ -1648,20 +1648,12 @@ These places in the code report a finding that no test document causes, so the f
 | Code | Type | Reference | Message | Where | Notes |
 |---|---|---|---|---|---|
 | `AIT006b` | warning | ETSI TS 102 809 clause 5.4, and A177r8 clause 5.2.14 | `the XML AIT schema ${version.namespace.quote()} is in draft state` | [ait_check.mts:336](lib/ait_check.mts#L336) | |
-| `AIT030` | error |  | `cannot retrieve the XML AIT ${url.quote()}, error=${outcome.error}`, fragment: Location, key: keys.k_Traversa | [ait_check.mts:641](lib/ait_check.mts#L641) | |
 | `AR013` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:586](lib/sl_check.mts#L586) | |
 | `AR020` | error | A177r8 clause 5.6.2.1, table 38 | `${dvbi.a_regionID.attribute()} is required` | [sl_check.mts:614](lib/sl_check.mts#L614) | |
 | `GI114` | error | A177r8 clause 6.7.3 | `only one ${tva.e_GroupInformation.elementize()} element is premitted for this request type` | [cg_check.mts:3124](lib/cg_check.mts#L3124) | |
 | `GIM001` | error | A177r8 clause 6.10.17.4, table 65 | `${CATEGORY_GROUP_NAME} should not be specified for this request type` | [cg_check.mts:2443](lib/cg_check.mts#L2443) | |
 | `TA003` | error | A177r8 clause 6.10.5.6, table 46 | `${tva.a_href.attribute(tva.e_HowRelated)}=${HowRelated_href.quote()} does not designate a Template AIT` | [cg_check.mts:1403](lib/cg_check.mts#L1403) | |
-| `VPL001` | error |  | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | |
-| `VSL001` | error |  | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3954](lib/sl_check.mts#L3954) | |
 | `errCode` | error | A177r8 clause 5.2.10 | `${tva.a_lang.attribute()} is required for ${node.name.quote()}` | [sl_check.mts:1263](lib/sl_check.mts#L1263) | |
-| `limited.code` | warning |  | limited.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:615](lib/ait_check.mts#L615) | |
-| `limited.code` | warning |  | limited.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:169](lib/playlist_check.mts#L169) | |
-| `limited.code` | warning |  | limited.message | [sl_check.mts:3923](lib/sl_check.mts#L3923) | |
-| `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [ait_check.mts:635](lib/ait_check.mts#L635) | |
-| `refused.code` | warning |  | refused.message, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:177](lib/playlist_check.mts#L177) | |
 | `${errCode}-${errNum}f` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | `${tva.a_purpose.attribute(child2.name).quote()} is not permitted for ${elem.name.elementize()}${child.name.el | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | |
 | `${errCode}-2` | fatal |  | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | |
 | `${errCode}-02` | error | A177r8 clause 7.6.2.3, table 77d | `${Fingerprint_algorithm} is not a valid algorithm for ${dvbi.e_CAFingerprint.elementize()}` | [signature_policies.mts:47](lib/signature_policies.mts#L47) | |
