@@ -34,8 +34,8 @@ Three limits apply:
 |---|---|
 | A177r8 clauses | 473 |
 | A177r8 clauses with a shall or should statement | 198 |
-| A177r8 clauses that a finding cites | 140 |
-| A177r8 clauses with a shall or should statement that no finding cites | 91 |
+| A177r8 clauses that a finding cites | 142 |
+| A177r8 clauses with a shall or should statement that no finding cites | 90 |
 | Places in the code that report a finding about a document (`addError()` calls) | 541 |
 | Of these, places that cite no specification | 42 |
 | Of these, places that the testsuite does not reach | 19 |
@@ -439,14 +439,14 @@ Three limits apply:
 | 7.6.2 | Components of a Signature Policy |  |  |  |  |  | No requirement | |
 | 7.6.2.1 | Introduction |  |  |  |  | `AIT027-2`, `JWS001`, `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2`, `SL150-22-7-2`, `SR082-37-2` and 1 more | Cited | |
 | 7.6.2.2 | Signature Policy syntax |  |  |  | yes |  | No requirement | |
-| 7.6.2.3 | Signature Policy semantics | 3 |  | 77c, 77d |  | `${errCode}-02`, `AIT027-3`, `JWS007`, `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SL060-01`, `SR082-37-3`, `TLS001`, `TLS002`, `TLS003`, `TLS004` | Cited | |
+| 7.6.2.3 | Signature Policy semantics | 3 |  | 77c, 77d |  | `${errCode}-02`, `AIT027-3`, `JWS004`, `JWS007`, `JWS008`, `JWS009`, `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SL060-01`, `SR082-37-3`, `TLS001` and 3 more | Cited | |
 | 7.6.2.4 | Constraints |  |  |  |  |  | No requirement | |
-| 7.6.2.5 | Reporting | 8 |  |  |  |  | **Not cited** | Client reporting of signature verification: not shown by a document, so not checked ([#273](https://github.com/paulhiggs/dvb-i-tools/issues/273)) |
+| 7.6.2.5 | Reporting | 8 |  |  |  | `JWS010` | Cited | `JWS010` checks that a server gives a Reporting-Endpoints header. The client's reports are not shown by a document, so not checked ([#273](https://github.com/paulhiggs/dvb-i-tools/issues/273)) |
 | 7.7 | Authentication of DVB-I documents and data |  |  |  |  |  | No requirement | |
 | 7.7.1 | Signature methods |  |  |  |  |  | No requirement | |
 | 7.7.1.1 | Introduction |  |  |  |  |  | No requirement | |
-| 7.7.1.2 | Detached JWS | 1 |  |  |  | `JWS003`, `JWS005` | Cited | |
-| 7.7.2 | Signature algorithms |  |  |  |  |  | No requirement | |
+| 7.7.1.2 | Detached JWS | 1 |  |  |  | `JWS002`, `JWS003`, `JWS005` | Cited | |
+| 7.7.2 | Signature algorithms |  |  |  |  | `JWS006` | Cited | |
 | 7.8 | Certificates |  |  |  |  |  | No requirement | |
 | 7.8.1 | Introduction |  |  |  |  |  | No requirement | |
 | 7.8.2 | Recommendations |  | 1 |  |  |  | **Not cited** | Network and certificate practice: not shown by a document, so not checked ([#273](https://github.com/paulhiggs/dvb-i-tools/issues/273)) |
@@ -1245,7 +1245,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `IMV005` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:183](lib/image_variants.mts#L183) | yes |
 | `IMV006`, `IMV007`, `IMV008`, `IMV009` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:223](lib/image_variants.mts#L223) | yes |
 | `IMV010` | warning | A177r8 clause 5.2.8.2.1 | [sl_check.mts:3287](lib/sl_check.mts#L3287) | yes |
-| `JWS001`, `JWS003`, `JWS005`, `JWS007` | error | A177r8 clause 7.6.2.1<br>A177r8 clause 7.7.1.2<br>A177r8 table 77d | [jws_checks.mts:149](lib/jws_checks.mts#L149) | yes |
+| `JWS001`, `JWS002`, `JWS003`, `JWS004`, `JWS005`, `JWS006`, `JWS007`, `JWS008` and 2 more | error | A177r8 clause 7.6.2.1<br>A177r8 clause 7.6.2.3<br>A177r8 clause 7.6.2.5<br>A177r8 clause 7.7.1.2<br>A177r8 clause 7.7.2<br>A177r8 table 77d | [jws_checks.mts:149](lib/jws_checks.mts#L149) | yes |
 | `MB021` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1491](lib/cg_check.mts#L1491) | yes |
 | `MB022` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1499](lib/cg_check.mts#L1499) | yes |
 | `MB023` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1507](lib/cg_check.mts#L1507) | yes |
