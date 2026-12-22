@@ -481,7 +481,13 @@ export default class XmlAitCheck {
 	 *                      report_schema_version report the state of the schema in the error/warning list
 	 * @param {AIT_Reference} reference  what the document that refers to the AIT says about it, when it is traversed into
 	 */
-	/*public*/ async doValidateXmlAit(AITtext: string, role: string | undefined, errs: ErrorList, options: AIT_Validator_Options = {}, reference: AIT_Reference = {}): Promise<void> {
+	/*public*/ async doValidateXmlAit(
+		AITtext: string | Uint8Array,
+		role: string | undefined,
+		errs: ErrorList,
+		options: AIT_Validator_Options = {},
+		reference: AIT_Reference = {}
+	): Promise<void> {
 		this.#numRequests++
 		using scope = ValidationScope.open(options)
 		const request = currentRequest()
@@ -624,9 +630,9 @@ export default class XmlAitCheck {
 			if (refused) return { refused }
 			const outcome = await retrieveResource(url, validation, true)
 			// the first retrieval of the URL did not keep its content (it was retrieved for another reason, e.g. as an image)
-			if (outcome.ok && outcome.text == undefined) {
+			if (outcome.ok && outcome.content == undefined) {
 				const { response } = await safeFetch(url, validation)
-				return { outcome: response?.ok ? { ...outcome, text: response.text() } : outcome }
+				return { outcome: response?.ok ? { ...outcome, content: response.buffer() } : outcome }
 			}
 			return { outcome }
 		}
@@ -647,11 +653,11 @@ export default class XmlAitCheck {
 					key: keys.k_Traversal,
 				})
 			else if (outcome) {
-				const text = outcome.text ?? ""
+				const content = outcome.content ?? new Uint8Array()
 				// the content is not needed again (the URL is only validated once), so it is not kept until the validation finishes
-				delete outcome.text
+				delete outcome.content
 				this.#checkResponse(outcome, url, role, Location, nested)
-				await this.doValidateXmlAit(text, role, nested, {}, reference)
+				await this.doValidateXmlAit(content, role, nested, {}, reference)
 			}
 			traversalFinished(nested)
 		})

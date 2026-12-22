@@ -75,7 +75,7 @@ export type ResourceOutcome = {
 	cacheControl?: string | null // the Cache-Control response header
 	// the content, only when the retrieval is asked to keep it: an XML AIT that is also validated (issue #134), which removes
 	// it once it has been validated, so that it is not kept until the validation finishes
-	text?: string
+	content?: Buffer
 }
 
 export const digestsOf = (content: Buffer | string): Digests => ({
@@ -119,7 +119,7 @@ export function retrieveResource(
 			}
 			if (response.ok) {
 				const content = response.buffer()
-				if (keepContent) outcome.text = response.text()
+				if (keepContent) outcome.content = content
 				outcome.digests = digestsOf(content)
 				outcome.image = readImageInfo(content)
 				if (pixels) outcome.pixels = await measurePixels(content)

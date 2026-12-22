@@ -29,12 +29,12 @@ import {} from "../string_extensions.mts"
 // a document to validate may be sent as the body of a POST, up to the largest document the server accepts (by default
 // MAX_DOCUMENT_BYTES, or server.maxDocumentBytes of the configuration, issue #147). A larger one is answered with 413
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
-export const xmlBody = (maxBytes: number): express.RequestHandler => express.text({ type: "application/xml", limit: maxBytes })
+export const xmlBody = (maxBytes: number): express.RequestHandler => express.raw({ type: "application/xml", limit: maxBytes })
 
 // validates a document with the choices of the request, the URL it was requested with (the url= of a GET or a POST), and for
 // a GET the response it came in (issue #172)
 type Validation = (
-	document: string,
+	document: string | Uint8Array,
 	errs: ErrorList,
 	options: ValidationOptions,
 	req: express.Request,

@@ -4763,7 +4763,7 @@ export default class ContentGuideCheck {
 	 *                      grpInfo_ep            URL to the group information endpoint
 	 *                      nextPage              the document is the next page of a paginated response (A177 clause 6.9)
 	 */
-	async doValidateContentGuide(CGtext: string, requestType: string, errs: ErrorList, options: CG_Validator_Options = {}): Promise<void> {
+	async doValidateContentGuide(CGtext: string | Uint8Array, requestType: string, errs: ErrorList, options: CG_Validator_Options = {}): Promise<void> {
 		this.#numRequests++
 		// a next page is traversed at the depth of the page that refers to it. That applies to this document only, not to
 		// the documents it refers to
@@ -5048,7 +5048,7 @@ export default class ContentGuideCheck {
 					// the Content-Type of the response, against the @contentType of its endpoint in the service list (issue #172)
 					const expected = this.#endpointContentType(requestType, options)
 					if (resp.ok && expected) checkContentGuideResponse(resp.contentType, expected, requestUrl, Location, errs)
-					if (resp.ok) await this.doValidateContentGuide(resp.text(), requestType, errs, { ...options, documentUrl: requestUrl })
+					if (resp.ok) await this.doValidateContentGuide(resp.buffer(), requestType, errs, { ...options, documentUrl: requestUrl })
 					// a 400 for a valid image variant is a finding of its own (issue #153)
 					else
 						errs.addError(

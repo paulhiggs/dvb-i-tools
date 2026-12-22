@@ -492,7 +492,7 @@ export default class ServiceListRegistryCheck {
 	 *                      market                the id of the market to validate for (issue #119)
 	 *                      traverse              validate referenced DVB-I documents
 	 */
-	/*public*/ async doValidateServiceListRegistry(SLRtext: string, errs: ErrorList, options: SLR_Validator_Options = {}): Promise<void> {
+	/*public*/ async doValidateServiceListRegistry(SLRtext: string | Uint8Array, errs: ErrorList, options: SLR_Validator_Options = {}): Promise<void> {
 		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options)

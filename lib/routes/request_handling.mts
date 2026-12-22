@@ -32,7 +32,7 @@ import {} from "../string_extensions.mts"
 // a document to validate, or why it could not be obtained
 // a document to validate, or why it could not be obtained, and for a document retrieved by URL, the response it came in
 // (issue #172)
-export type DocumentResult = { document?: string; parseErr?: string[]; response?: DocumentResponse }
+export type DocumentResult = { document?: string | Uint8Array; parseErr?: string[]; response?: DocumentResponse }
 
 /**
  * the document to validate: retrieved from the url query parameter (GET), or the body of the request (POST)
@@ -46,11 +46,11 @@ export type DocumentResult = { document?: string; parseErr?: string[]; response?
 export async function getDocument(req: express.Request, url: string | undefined = req.query.url as string | undefined, options: ValidationOptions = {}): Promise<DocumentResult> {
 	if (req.method == "GET") {
 		const { response: resp, error } = await safeFetch(url as string, undefined, undefined, options)
-		if (resp?.ok) return { document: resp.text(), response: documentResponseOf(resp) }
+		if (resp?.ok) return { document: resp.buffer(), response: documentResponseOf(resp) }
 		if (resp) return { parseErr: [`error (${resp.status}:${resp.statusText}) handling ${url}`], response: documentResponseOf(resp) }
 		return { parseErr: error ? [error] : undefined }
 	}
-	if (req.method == "POST") return { document: typeof req.body == "string" ? req.body : undefined }
+	if (req.method == "POST") return { document: Buffer.isBuffer(req.body) ? req.body : undefined }
 	return {}
 }
 

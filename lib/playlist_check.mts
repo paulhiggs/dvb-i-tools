@@ -66,7 +66,7 @@ export default class PlaylistCheck {
 	 *                      log_prefix            the first part of the logging location (or null if no logging)
 	 *                      report_schema_version report the state of the schema in the error/warning list
 	 */
-	/*public*/ async doValidatePlaylist(PLtext: string, errs: ErrorList, options: PL_Validator_Options = {}): Promise<void> {
+	/*public*/ async doValidatePlaylist(PLtext: string | Uint8Array, errs: ErrorList, options: PL_Validator_Options = {}): Promise<void> {
 		this.#numRequests++
 		// collects any network work, performed once the rules below have been checked
 		using scope = ValidationScope.open(options)
@@ -181,7 +181,7 @@ export default class PlaylistCheck {
 				traversalStarted(errs)
 				if (error) errs.addError({ code: "VPL001", message: `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal })
 				if (resp) {
-					if (resp.ok) await this.doValidatePlaylist(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), contentType })
+					if (resp.ok) await this.doValidatePlaylist(resp.buffer(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), contentType })
 					else errs.addError({ code: "VPL002", message: `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_Traversal })
 				}
 				traversalFinished(errs)

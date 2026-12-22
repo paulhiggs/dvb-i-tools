@@ -49,8 +49,8 @@ export function createPrefix(req: express.Request, testtype?: string): string | 
 			mode = testtype || (req.query?.testtype as string | undefined)
 			break
 		case "POST":
-			if (typeof req.body == "string")
-				// document POSTed directly to a /validate_* endpoint (parsed by express.text())
+			if (Buffer.isBuffer(req.body))
+				// document POSTed directly to a /validate_* endpoint (read by express.raw(), issue #294)
 				fname = "posted.xml"
 			else if (req.body?.doclocation == MODE_URL) fname = lastPathSegment(req.body.XMLurl)
 			else fname = (req.files?.XMLfile as fileupload.UploadedFile | undefined)?.name
