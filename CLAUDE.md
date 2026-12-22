@@ -192,6 +192,7 @@ Build new markup with `html`, not with plain template strings.
 - Imports include the `.mts`/`.ts` extension (`allowImportingTsExtensions`, `module: nodenext`).
 - Source files start with the standard header comment: file name, copyright Paul Higgs, BSD-2-Clause.
 - Commit messages are short and imperative. PRs are merged with `Merge pull request #N: <summary>`. Each PR bumps the patch version (`npm version patch --no-git-tag-version`), and the bump in `package.json` and `package-lock.json` is part of the change's own commit.
+- Dependency updates come from Renovate ([renovate.json](renovate.json), #276), once its GitHub App is installed on the repository. Every Monday it opens pull requests: the npm minor and patch updates together, each major update (and each update of a `0.x` package) on its own, the GitHub Actions together, Node.js (the Dockerfile, the workflows and `engines`) together, and a refresh of `package-lock.json` within the ranges. An npm version is only proposed once it has been published for 3 days. The actions and the Dockerfile's base image are pinned to digests. The testsuite submodule is not updated by it. None is merged automatically: merge one when CI passes. A Renovate PR does not bump the version, so the next change's bump covers it.
 
 ## Issues
 

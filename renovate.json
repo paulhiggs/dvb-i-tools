@@ -1,0 +1,40 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": "dependency updates for dvb-i-tools: weekly, grouped, never merged automatically (issues #276 and #297)",
+	"extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests", ":semanticCommitsDisabled"],
+	"schedule": ["before 6am on monday"],
+	"labels": ["dependencies"],
+	"automerge": false,
+	"prConcurrentLimit": 5,
+	"lockFileMaintenance": {
+		"enabled": true,
+		"schedule": ["before 6am on monday"]
+	},
+	"git-submodules": {
+		"enabled": false
+	},
+	"packageRules": [
+		{
+			"description": "a new npm version is only proposed once it has been published for 3 days, in case it is withdrawn or compromised",
+			"matchDatasources": ["npm"],
+			"minimumReleaseAge": "3 days"
+		},
+		{
+			"description": "the minor and patch updates of the npm packages in one pull request",
+			"matchManagers": ["npm"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"matchCurrentVersion": "!/^0/",
+			"groupName": "npm minor and patch updates"
+		},
+		{
+			"description": "the actions of the workflows in one pull request",
+			"matchManagers": ["github-actions"],
+			"groupName": "GitHub Actions"
+		},
+		{
+			"description": "Node.js in the Dockerfile, the workflows and the engines of package.json together, as the sources need its type stripping (>= 26.9)",
+			"matchPackageNames": ["node", "actions/node-versions"],
+			"groupName": "Node.js"
+		}
+	]
+}
