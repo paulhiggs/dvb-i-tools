@@ -87,7 +87,7 @@ An image on its own (`/validate_image` and the Image choice of `/check`, #203) i
 The public entry points are `doValidateServiceList(text, errs, options)`, `doValidateContentGuide(text, type, errs, options)` and the matching methods on the other classes. `ServiceListCheck` holds a `ContentGuideCheck` so that it can validate content guide documents it traverses into.
 
 A validation runs in this order:
-1. `SchemaLoad` parses the document.
+1. `SchemaLoad` decodes the document from its bytes in the encoding XML 1.0 clause 4.3.3 gives it (`decodeXmlDocument()` in [lib/document_encoding.mts](lib/document_encoding.mts), #294: the byte order mark, the encoding declaration or UTF-8, with `-3` to `-5` fatal for bytes that do not match), and parses it. The routes, the traversal and the testsuite pass the bytes (`Buffer`) of a document, never a string decoded as UTF-8.
 2. The root namespace selects the A177 revision.
 3. `SchemaCheck` runs XSD validation against the matching `schemas/*.xsd`.
 4. Hand-written semantic rules run for everything XSD can't express.

@@ -24,6 +24,9 @@ import ErrorList from "./error_list.mts"
 import { StandardStatus } from "./globals.mts"
 import { parameterCheck } from "./utils.mts"
 import { keys } from "./common_errors.mts"
+import {} from "./string_extensions.mts"
+import { decodeXmlDocument, withUtf8Declaration } from "./document_encoding.mts"
+import type { EncodingProblem } from "./document_encoding.mts"
 
 function isSchemaAttribute(attribute: XmlAttribute) {
 	if (attribute.name == "schemaLocation") {
@@ -297,20 +300,71 @@ export function SchemaVersionCheck(document: XmlDocument, publication_state: num
 	}
 }
 
+// the clause of XML 1.0 that gives the encoding of a document (issue #294)
+const ENCODING_CLAUSE = "XML 1.0 (Fifth Edition) clause 4.3.3"
+
+/**
+ * report a problem with the encoding of a document (issue #294). Each is a fatal error of XML 1.0 clause 4.3.3
+ * @param {EncodingProblem} problem  the problem
+ * @param {ErrorList}       errs     the findings of the document
+ * @param {string}          errCode  the code of SchemaLoad()
+ */
+function reportEncodingProblem(problem: EncodingProblem, errs: ErrorList, errCode: string): void {
+	switch (problem.kind) {
+		case "invalid":
+			errs.addError({
+				type: FATAL,
+				code: `${errCode}-3`,
+				message: `the document is not in the encoding ${problem.encoding.quote()} it is read in: a byte is not valid in it`,
+				line: problem.line,
+				key: keys.k_MalformedXML,
+				clause: ENCODING_CLAUSE,
+				description: "a document is read in the encoding of its byte order mark, else of its encoding declaration, else in UTF-8, and every byte must be valid in it",
+			})
+			break
+		case "unsupported":
+			errs.addError({
+				type: FATAL,
+				code: `${errCode}-4`,
+				message: `the encoding ${problem.encoding.quote()} of the encoding declaration is not one that can be read, so the document is read in UTF-8`,
+				line: 1,
+				key: keys.k_MalformedXML,
+				clause: ENCODING_CLAUSE,
+			})
+			break
+		case "conflict":
+			errs.addError({
+				type: FATAL,
+				code: `${errCode}-5`,
+				message: `the byte order mark gives the encoding ${problem.bom.toUpperCase().quote()}, but the encoding declaration is ${problem.declared.quote()}`,
+				line: 1,
+				key: keys.k_MalformedXML,
+				clause: ENCODING_CLAUSE,
+			})
+			break
+	}
+}
+
 /**
  * load the XML data
- * @param {string} document  XMLdocument
+ * @param {string|Uint8Array} document  the XML document: its bytes, which are read in the encoding that XML 1.0 gives them (issue
+ *                                      #294), or its characters
  * @param {ErrorList} errs  error handler for any loading errors
  * @param {string} errCode  error code prefix to use for any loading issues
  * @returns {XMLDocument}  an XML document structure
  */
-export function SchemaLoad(document: string, errs: ErrorList, errCode: string): XmlDocument | null {
+export function SchemaLoad(document: string | Uint8Array, errs: ErrorList, errCode: string): XmlDocument | null {
 	let prettyXML: string
 	let tmp: XmlDocument
+	if (typeof document != "string") {
+		const decoded = decodeXmlDocument(document)
+		if (decoded.problem) reportEncodingProblem(decoded.problem, errs, errCode)
+		document = decoded.text
+	}
 	try {
 		// this parse of the raw document is only used to report errors with their original positions,
 		// the document returned is parsed from the formatted text below
-		XmlDocument.fromString(document).dispose()
+		XmlDocument.fromString(withUtf8Declaration(document)).dispose()
 	} catch (err) {
 		if (err instanceof XmlParseError && Array.isArray(err.details))
 			err.details.forEach((e) =>
@@ -325,7 +379,7 @@ export function SchemaLoad(document: string, errs: ErrorList, errCode: string): 
 		return null
 	}
 	try {
-		tmp = XmlDocument.fromString(prettyXML)
+		tmp = XmlDocument.fromString(withUtf8Declaration(prettyXML))
 	} catch (err) {
 		errs.addError({ type: FATAL, code: `${errCode}-11`, message: `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML })
 		errs.loadDocument(prettyXML)

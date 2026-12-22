@@ -126,7 +126,7 @@ async function DVB_I_check(
 	}
 	if (!req.body?.testtype) await drawForm(req, res, FormArguments, defaults, cgcheck && cgcheck.supportedRequests ? cgcheck.supportedRequests : null, motd, undefined, undefined)
 	else {
-		let VVxml: string | null = null
+		let VVxml: Uint8Array | null = null
 		// the response the document came in, when it is retrieved by URL (issue #172)
 		let documentResponse: DocumentResponse | undefined
 		// why the document could not be obtained or validated, or why the form is not valid
@@ -252,7 +252,7 @@ async function DVB_I_check(
 						if (error) parseErr = [error]
 						if (resp) {
 							if (resp.ok) {
-								VVxml = resp.text()
+								VVxml = resp.buffer()
 								documentResponse = documentResponseOf(resp)
 							} else parseErr = [`error (${resp.status}:${resp.statusText}) handling ${XMLurl}`]
 						}
@@ -262,7 +262,7 @@ async function DVB_I_check(
 					try {
 						errs.setLocation((req.files!.XMLfile as fileupload.UploadedFile).name)
 						if (image) break // not text
-						VVxml = (req.files!.XMLfile as fileupload.UploadedFile).data.toString()
+						VVxml = (req.files!.XMLfile as fileupload.UploadedFile).data
 					} catch (err) {
 						parseErr = [`retrieval of FILE ${(req.files!.XMLfile as fileupload.UploadedFile).name} failed (${err})`]
 					}

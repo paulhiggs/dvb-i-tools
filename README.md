@@ -705,6 +705,15 @@ On the /check form, an uploaded file can likewise be given the URL it was reques
 
 The `X-` headers that a `POST` used before (`X-market`, `X-variants`, `X-images`, `X-aits`, `X-traverse`, `X-max-traversal`, `X-max-depth`, `X-connection-certificates`, `X-response-signatures`) are **deprecated**. They are still read for a `POST` when the query does not have the parameter, and the query wins when both are given.
 
+#### The encoding of a document
+
+A document is read from its bytes in the encoding that XML 1.0 (Fifth Edition) clause 4.3.3 gives it (issue #294): that of its byte order mark (UTF-8 or UTF-16), else that of its encoding declaration (such as `encoding="ISO-8859-1"`), else UTF-8. This is the same for a document given by URL, sent in the body of a `POST`, uploaded on the /check form or traversed into. A177 does not require an encoding, and its examples are in UTF-8. The `charset` of a `Content-Type` is not used. Each of these is fatal, with the code of the document type's loading (`SL001`, `SR001`, `CG001`, `PL001`, `AIT001`, and `MKT015` for a service list retrieved for its image variant) and a suffix:
+- `-3` a byte is not valid in the encoding the document is read in: for example a document in ISO-8859-1 that declares UTF-8, or declares no encoding. The document is still validated, with U+FFFD in place of each sequence that is not valid
+- `-4` the encoding declaration names an encoding that cannot be read, so the document is read in UTF-8
+- `-5` the byte order mark and the encoding declaration give different encodings
+
+The encodings are those of the WHATWG Encoding Standard, which reads ISO-8859-1 and US-ASCII as windows-1252 (a byte above 7F in a document declared US-ASCII is still reported).
+
 #### The response of a document
 
 A document given by URL (a `GET`, or a URL on the /check form) is the response to its request, and its response headers are checked, as they are for the same document reached by traversal or by reference (issue #172). A `POST`, or an uploaded file, has no response, so none of these are checked for it. The media type is compared without its parameters (such as `charset`) and without regard to case.

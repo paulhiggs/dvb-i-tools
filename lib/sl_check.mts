@@ -3212,7 +3212,7 @@ export default class ServiceListCheck {
 							key: MARKET,
 						})
 					if (!response || !response.ok) return refused(response ? `was answered with ${response.status} ${response.statusText}` : `could not be retrieved: ${error}`)
-					using SL = SchemaLoad(response.text(), new ErrorList(), "MKT015")
+					using SL = SchemaLoad(response.buffer(), new ErrorList(), "MKT015")
 					if (!SL || SL.root.name != dvbi.e_ServiceList) return refused("is not a service list")
 					const inVariant = servicesOf(SL.root as XmlElement)
 					logosByVariant.set(variant, new Map([...inVariant].map(([id, s]) => [id, s.logos])))
@@ -3299,7 +3299,7 @@ export default class ServiceListCheck {
 			})
 	}
 
-	/*public*/ async doValidateServiceList(SLtext: string, errs: ErrorList, options: SL_Validator_Options = {}): Promise<void> {
+	/*public*/ async doValidateServiceList(SLtext: string | Uint8Array, errs: ErrorList, options: SL_Validator_Options = {}): Promise<void> {
 		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options)
@@ -3959,7 +3959,7 @@ export default class ServiceListCheck {
 					})
 				if (resp) {
 					if (policy) await checkSignedResponse(Location, requestUrl, resp, policy, errs, validation)
-					if (resp.ok) await this.doValidateServiceList(resp.text(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), offering })
+					if (resp.ok) await this.doValidateServiceList(resp.buffer(), errs, { documentUrl: requestUrl, documentResponse: documentResponseOf(resp), offering })
 					// a 400 for a valid image variant is a finding of its own (issue #153)
 					else
 						errs.addError(
