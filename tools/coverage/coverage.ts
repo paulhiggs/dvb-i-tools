@@ -26,7 +26,7 @@ import { XmlDocument, type XmlAttribute, type XmlElement } from "libxml2-wasm"
 
 const REPO = join(import.meta.dirname, "..", "..")
 const OUT = join(REPO, "COVERAGE.md")
-const TEST_FILES = ["documents", "app", "expressions", "lookups", "languages", "revisions", "traversal DRAFT"]
+const TEST_FILES = ["documents", "app", "expressions", "lookups", "languages", "revisions", "traversal", "images DRAFT"]
 
 const TYPES: Record<string, string> = {
 	"(E)": "error",
