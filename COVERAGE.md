@@ -36,8 +36,8 @@ Three limits apply:
 | A177r8 clauses with a shall or should statement | 198 |
 | A177r8 clauses that a finding cites | 140 |
 | A177r8 clauses with a shall or should statement that no finding cites | 91 |
-| Places in the code that report a finding about a document (`addError()` calls) | 540 |
-| Of these, places that cite no specification | 41 |
+| Places in the code that report a finding about a document (`addError()` calls) | 541 |
+| Of these, places that cite no specification | 42 |
 | Of these, places that the testsuite does not reach | 19 |
 
 ## A177r8 clauses
@@ -1575,6 +1575,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `VPL002` | error |  | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes |
 | `VS012` | error | A177r8 clause 6.10.6, table 50 | [cg_check.mts:4609](lib/cg_check.mts#L4609) | yes |
 | `VSL001` | error |  | [sl_check.mts:3954](lib/sl_check.mts#L3954) | yes |
+| `VSL002` | error |  | [sl_check.mts:3965](lib/sl_check.mts#L3965) | yes |
 | `errCode` | error | A177r8 clause 5.2.10 | [sl_check.mts:1263](lib/sl_check.mts#L1263) | **no** |
 | `${errCode}-${errNum}f` | error | A177r8 clause 4.5.2.1<br>A177r8 clause 4.5.2.2<br>A177r8 clause 4.5.2.3<br>A177r8 clause 4.5.2.4<br>A177r8 clause 4.5.2.5<br>A177r8 clause 4.5.2.6<br>A177r8 clause 4.5.3.3<br>A177r8 clause 4.5.3.4<br>A177r8 clause 4.5.3.5<br>A177r8 clause 4.5.3.6 | [accessibility_attributes_checks.mts:265](lib/accessibility_attributes_checks.mts#L265) | **no** |
 | `${errCode}-2` | fatal |  | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** |
@@ -1637,6 +1638,7 @@ These errors, warnings, information and fatal findings cite no specification. Ea
 | `VPL001` | error | `cannot traverse into ${Location.content}, error=${error}`, fragment: Location, key: keys.k_Traversal | [playlist_check.mts:182](lib/playlist_check.mts#L182) | yes | |
 | `VPL002` | error | `error with ${Location.content.quote()} - ${resp.status} ${resp.statusText}`, fragment: Location, key: keys.k_ | [playlist_check.mts:185](lib/playlist_check.mts#L185) | yes | |
 | `VSL001` | error | `cannot traverse into ${Location.content}, error=${error}` | [sl_check.mts:3954](lib/sl_check.mts#L3954) | yes | |
+| `VSL002` | error | error with "http://127.0.0.1:<port>/missing/sl1.xml" - 404 Not Found | [sl_check.mts:3965](lib/sl_check.mts#L3965) | yes | |
 | `${errCode}-2` | fatal | `Raw XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:319](lib/schema_checks.mts#L319) | **no** | |
 | `${errCode}-11` | fatal | `XML parsing failed: ${errorMessage(err)}`, key: keys.k_MalformedXML | [schema_checks.mts:330](lib/schema_checks.mts#L330) | **no** | |
 | `${errCode}-12` | fatal | "XML document is empty", key: keys.k_MalformedXML | [schema_checks.mts:336](lib/schema_checks.mts#L336) | **no** | |
