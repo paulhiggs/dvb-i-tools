@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-tools.ts",
-	"version": "1.13.98",
+	"version": "1.13.99",
 	"description": "DVB-I V&V Tools - up to A177r8",
 	"keywords": [
 		"DVB-I"
@@ -47,6 +47,9 @@
 		"test-app": "node check-testsuite.ts test-app.ts && node testsuite/test-app.ts",
 		"test-revisions": "node check-testsuite.ts test-revisions.ts && node testsuite/test-revisions.ts",
 		"test-traversal": "node check-testsuite.ts test-traversal.ts && node testsuite/test-traversal.ts",
+		"test-images": "node check-testsuite.ts test-images.ts && node testsuite/test-images.ts",
+		"test-signatures": "node check-testsuite.ts test-signatures.ts && node testsuite/test-signatures.ts",
+		"test-query": "node check-testsuite.ts test-query.ts && node testsuite/test-query.ts",
 		"tests-index": "node check-testsuite.ts tests-index.ts && node testsuite/tests-index.ts",
 		"test": "node check-testsuite.ts test-runner.ts && node testsuite/test-runner.ts",
 		"coverage": "node tools/coverage/coverage.ts"

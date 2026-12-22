@@ -447,17 +447,18 @@ export default class ServiceListRegistryCheck {
 		// check <ServiceListOffering><Genre>
 		this.#ValidateGenre(Offering, errs, `${errCode}-44`)
 
-		// check <ServiceListOffering><TargetCountry>
+		// check <ServiceListOffering><TargetCountry>, a comma separated list of country codes (tva:ISO-3166-List)
 		Offering.forEachNamedChildElement(dvbisld.e_TargetCountry, (TargetCountry) => {
-			if (!this.#knownCountries.isISO3166code(TargetCountry.content))
-				errs.addError({
-					code: `${errCode}-50`,
-					clause: "A177r8 clause 5.3.5, table 12",
-					description: "TargetCountry is the country code or a list of country codes indicating the countries where the service is intended to be received.",
-					message: InvalidCountryCode(TargetCountry.content, null, dvbisld.e_ServiceListOffering.elementize()),
-					fragment: TargetCountry,
-					key: keys.k_InvalidCountryCode,
-				})
+			for (const country of TargetCountry.content.split(",").map((c) => c.trim()))
+				if (!this.#knownCountries.isISO3166code(country))
+					errs.addError({
+						code: `${errCode}-50`,
+						clause: "A177r8 clause 5.3.5, table 12",
+						description: "TargetCountry is the country code or a list of country codes indicating the countries where the service is intended to be received.",
+						message: InvalidCountryCode(country, null, dvbisld.e_ServiceListOffering.elementize()),
+						fragment: TargetCountry,
+						key: keys.k_InvalidCountryCode,
+					})
 		})
 
 		// check <ServiceListOffering><RelatedMaterial>
