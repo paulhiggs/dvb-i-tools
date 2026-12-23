@@ -229,6 +229,8 @@ details.section[open] > summary::before { transform: rotate(45deg); }
 summary .aside { margin-left: auto; font-weight: 400; font-size: var(--step--1); color: var(--muted); }
 .section-body { border-top: 1px solid var(--line); }
 .scroll { overflow-x: auto; }
+/* a table wider than its panel scrolls, and its wrapper is then made a region that can be reached by keyboard by the page script */
+.scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
 th { text-align: left; font-weight: 600; color: var(--muted); padding: 9px 14px; background: var(--sunken); white-space: nowrap; }
 td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
@@ -965,6 +967,8 @@ const LIVE_VIEW =
  * the script of every page (issue #89: the pages have no inline scripts, so the content security policy only allows scripts
  * from the validator itself). Each part does nothing on a page without the elements it uses:
  * - the severity filter of the traversed documents table, which is hidden without scripting (all rows are then shown)
+ * - a table that is wider than its panel, which scrolls: its wrapper is made a region that can be reached by keyboard (WCAG
+ *   2.1.1), named after its heading, and only while it overflows (issue #276)
  * - the revisions of the User-Agent on the /check form: only those that the market permits, with its default selected unless
  *   another was chosen. For a document that the form's market does not apply to, it is the default market of the deployment (without scripting they are all shown, and one that is not permitted is refused)
  * - feedback while a validation from the /check form is running (the form works without it). The note that traversal can
@@ -979,7 +983,18 @@ document.addEventListener("click",function(e){
 	var t=document.getElementById("trav");if(t)t.dataset.show=b.dataset.show;
 	b.closest(".filters").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
 });
-if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",function(){showFilters(document)});else showFilters(document);
+function named(s){
+	for(var e=s.previousElementSibling;e;e=e.previousElementSibling)if(/^H[1-6]$/.test(e.tagName))return e.textContent;
+	var c=s.closest("details,section"),h=c&&c.querySelector("summary,h2,h3");return h?h.textContent:"Table";
+}
+function scrollable(){document.querySelectorAll(".scroll").forEach(function(s){
+	if(s.scrollWidth>s.clientWidth){if(!s.hasAttribute("tabindex")){s.tabIndex=0;s.setAttribute("role","region");s.setAttribute("aria-label",named(s).replace(/\\s+/g," ").trim())}}
+	else if(s.hasAttribute("tabindex")){s.removeAttribute("tabindex");s.removeAttribute("role");s.removeAttribute("aria-label")}
+})}
+var pending=false;function later(){if(!pending){pending=true;requestAnimationFrame(function(){pending=false;scrollable()})}}
+window.addEventListener("resize",later);document.addEventListener("toggle",later,true);
+function ready(){showFilters(document);scrollable()}
+if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
 var f=document.getElementById("check-form"),b=document.getElementById("validate"),h=document.getElementById("submit-hint");
 if(!f||!b||!h)return;
 var more=document.getElementById("more-options"),narrow=window.matchMedia?window.matchMedia(${JSON.stringify(NARROW_SCREEN)}):null;
@@ -1046,7 +1061,7 @@ f.addEventListener("submit",function(ev){
 		if(e.market){var m=out.querySelector(".live-market"),a=el("a",null,e.market.name+" ("+e.market.id+")");a.href="/markets#"+encodeURIComponent(e.market.id);if(e.market.flag){var i=el("img","flag",null);i.src=e.market.flag;i.alt="";i.title=e.market.name;a.insertBefore(document.createTextNode(" "),a.firstChild);a.insertBefore(i,a.firstChild)}m.textContent="for the market ";m.appendChild(a);m.hidden=false}
 	}
 	function failed(){status.textContent="The validation could not be completed. Try again, or without traversal.";status.className="meta alert s-error";done()}
-	function finish(html){out.innerHTML=html;showFilters(out);done()}
+	function finish(html){out.innerHTML=html;showFilters(out);scrollable();done()}
 	fetch(f.action||location.href,{method:"POST",body:new FormData(f),headers:{Accept:"application/x-ndjson"},credentials:"same-origin"}).then(function(r){
 		if(!r.ok||!r.body||(r.headers.get("Content-Type")||"").indexOf("application/x-ndjson")<0){HTMLFormElement.prototype.submit.call(f);return}
 		var reader=r.body.getReader(),dec=new TextDecoder(),buf="",html=null;
