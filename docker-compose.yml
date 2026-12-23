@@ -1,12 +1,38 @@
+# dvb-i-tools with Docker Compose (issue #297): docker compose up
+#
+# It builds the image from this folder. To run a published image instead, replace build with
+#   image: ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>
+# where <version> is a version of package.json (e.g. 1.13.103), its major.minor (e.g. 1.13), or latest.
 services:
   dvb-i-tools:
-    # Comment build and uncomment image if you want to use prebuilt image rather than build from the source code
     build: .
-    #image: ghcr.io/ccma-enginyeria/dvb-i-tools/dvb-i-tools:latest
+    restart: unless-stopped
     environment:
       - no_proxy=localhost,127.0.0.1
+      # without a key and certificate in /data/tls, the container makes a self-signed one when it starts. Set to false to serve
+      # HTTP only, e.g. behind a reverse proxy that terminates TLS
+      # - SELF_SIGNED_TLS=false
     ports:
-      # HTTP - redirects to HTTPS as the image contains a self-signed certificate
+      # HTTP: redirects to HTTPS when the server has a key and certificate
       - "3030:3030"
       # HTTPS
       - "3031:3031"
+    volumes:
+      # the logs, the archive and the key and certificate of the container
+      - dvb-i-tools-data:/data
+      # a deployment's own settings (see "Configuration files" in README.md), read-only
+      # - ./all-in-one.local.json:/usr/src/app/all-in-one.local.json:ro
+      # a deployment's own key and certificate, instead of a self-signed one
+      # - ./tls/selfsigned.key:/data/tls/selfsigned.key:ro
+      # - ./tls/selfsigned.crt:/data/tls/selfsigned.crt:ro
+    # the program cannot be changed, and the container has no privileges it does not need
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dvb-i-tools-data:

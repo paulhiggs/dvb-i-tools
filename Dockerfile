@@ -1,14 +1,50 @@
-FROM node:26
+# syntax=docker/dockerfile:1
+#
+# dvb-i-tools: the DVB-I validators and service list registry (all-in-one.ts, or csr.ts)
+#
+# The image runs as the unprivileged user node, with the program owned by root so that the server cannot change it, and
+# keeps the data of a container in the volume /data (issue #297):
+#   /data/logs  the request log (files.logs)
+#   /data/arch  the archive of the documents validated (files.archive)
+#   /data/tls   the key and certificate of the HTTPS server (server.tls): a deployment mounts its own, or the entrypoint makes
+#               a self-signed one when the container starts (never in the image, so no two containers share a key)
+# The folders that the program uses by default are links to these, so a deployment's all-in-one.local.json, mounted beside
+# all-in-one.json, can still choose others. Renovate pins the base image to a digest (renovate.json).
+FROM node:26-slim
+
 ENV NODE_ENV=production
-COPY ./ /usr/src/app
 WORKDIR /usr/src/app
-RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt -subj "/C=US/ST=New Sweden/L=Stockholm/O=.../OU=.../CN=.../emailAddress=..."
-# the runtime dependencies only, as package-lock.json gives them (the TypeScript sources run through Node's type stripping)
-RUN npm ci --omit=dev
-# HTTP (redirects to HTTPS when the certificate above is present) and HTTPS
+
+# openssl, for the self-signed certificate that the entrypoint makes when no key and certificate are given
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends openssl \
+	&& rm -rf /var/lib/apt/lists/*
+
+# the runtime dependencies only, as package-lock.json gives them (the TypeScript sources run through Node's type stripping).
+# They are installed before the sources are copied, so that a change to the sources does not install them again
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+
+# the program: .dockerignore lists the files that are copied
+COPY . .
+COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/dvbi-entrypoint
+
+RUN mkdir -p /data/logs /data/arch /data/tls \
+	&& chown -R node:node /data \
+	&& ln -s /data/logs logs \
+	&& ln -s /data/arch arch \
+	&& ln -s /data/tls/selfsigned.key selfsigned.key \
+	&& ln -s /data/tls/selfsigned.crt selfsigned.crt
+VOLUME /data
+
+USER node
+
+# HTTP (redirects to HTTPS when there is a key and certificate) and HTTPS
 EXPOSE 3030 3031
-# ready once the service list registry has been read, and not ready while shutting down (/healthz). The certificate is
-# self-signed, so it is not verified
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD ["node", "-e", "require('https').get({host:'127.0.0.1',port:3031,path:'/healthz',rejectUnauthorized:false},(r)=>process.exit(r.statusCode==200?0:1)).on('error',()=>process.exit(1))"]
-# exec form, so node runs as PID 1 and receives stop signals directly (SIGTERM shuts down gracefully)
+# ready once the service list registry has been read, and not ready while shutting down (/healthz)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --start-interval=5s CMD ["node", "docker/healthcheck.mts"]
+
+ENTRYPOINT ["dvbi-entrypoint"]
+# exec form, and the entrypoint ends with exec, so node runs as PID 1 and receives stop signals directly (SIGTERM shuts down
+# gracefully)
 CMD ["node", "all-in-one.ts"]
