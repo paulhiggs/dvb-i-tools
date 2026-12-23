@@ -14,10 +14,10 @@ import chalk from "chalk"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import { CORSlibrary, CORSmanual, CORSnone, CORSoptions } from "./lib/globals.mts"
-import validator from "./lib/validator.mts"
-import { SLR_Processing_Modes } from "./lib/slepr.mts"
-import { commandLineOptions } from "./lib/command_line.mts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions } from "./lib/globals.ts"
+import validator from "./lib/validator.ts"
+import { SLR_Processing_Modes } from "./lib/slepr.ts"
+import { commandLineOptions } from "./lib/command_line.ts"
 
 // the options of the command line and the configuration files (all-in-one.json, or the file given with --config, issue #147)
 const application_options = commandLineOptions("all-in-one")

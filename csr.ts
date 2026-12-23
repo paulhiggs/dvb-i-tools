@@ -26,30 +26,30 @@ import { createStream } from "rotating-file-stream"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import { Default_SLEPR, IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "./lib/data_locations.mts"
-import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "./lib/globals.mts"
-import type { StatsType } from "./lib/globals.mts"
-import { readmyfile } from "./lib/utils.mts"
+import { Default_SLEPR, IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "./lib/data_locations.ts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "./lib/globals.ts"
+import type { StatsType } from "./lib/globals.ts"
+import { readmyfile } from "./lib/utils.ts"
 
-import IANAlanguages from "./lib/IANA_languages.mts"
-import ISOcountries from "./lib/ISO_countries.mts"
-import ClassificationScheme from "./lib/classification_scheme.mts"
-import { __dirname } from "./lib/data_locations.mts"
-import { restartWorkersOnExit } from "./lib/cluster_restart.mts"
-import { commandLineOptions } from "./lib/command_line.mts"
-import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.mts"
+import IANAlanguages from "./lib/IANA_languages.ts"
+import ISOcountries from "./lib/ISO_countries.ts"
+import ClassificationScheme from "./lib/classification_scheme.ts"
+import { __dirname } from "./lib/data_locations.ts"
+import { restartWorkersOnExit } from "./lib/cluster_restart.ts"
+import { commandLineOptions } from "./lib/command_line.ts"
+import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.ts"
 
-import {} from "./lib/string_extensions.mts"
+import {} from "./lib/string_extensions.ts"
 
 const numCPUs = cpus().length
 const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
 
 // SLEPR == Service List Entry Point Registry
-import SLEPR from "./lib/slepr.mts"
-import { SLR_Processing_Modes } from "./lib/slepr.mts"
-import { sendRegistryResponse } from "./lib/routes/slepr.mts"
+import SLEPR from "./lib/slepr.ts"
+import { SLR_Processing_Modes } from "./lib/slepr.ts"
+import { sendRegistryResponse } from "./lib/routes/slepr.ts"
 
-import { SpamBlocker, spamEndpoints } from "./lib/spam_disruptions.mts"
+import { SpamBlocker, spamEndpoints } from "./lib/spam_disruptions.ts"
 
 // the options of the command line and the configuration files (csr.json, then csr.local.json, issues #147, #190)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -5,14 +5,14 @@
  *  Copyright (c) 2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * The stylesheet of every page, served from memory as /ui/validator.css by ui.mts. The pages have no inline styles, as the
+ * The stylesheet of every page, served from memory as /ui/validator.css by ui.ts. The pages have no inline styles, as the
  * content security policy refuses them, and the stylesheet loads nothing else.
  *
  * Each colour is a custom property with its light and its dark value (light-dark()). The colour scheme follows the browser's
  * setting, unless the theme script sets data-theme on the html element to the light or the dark theme (issue #275). The
  * DVB-I logo is drawn for a light background. Severity colours are applied with the s-* classes, which set --sev and --sev-bg.
  *
- * The media query of a narrow screen (issue #275) is also used by the page script: ui.mts checks that it is here.
+ * The media query of a narrow screen (issue #275) is also used by the page script: ui.ts checks that it is here.
  */
 :root {
 	--bg: light-dark(#f5f7f9, #0f141a);
