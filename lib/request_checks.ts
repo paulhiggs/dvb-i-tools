@@ -10,7 +10,9 @@
  * URL the document was requested with: the url= of a GET or a POST, the URL or the Requested from field of the /check form,
  * or the URL the validator built when it traversed. A document without it (POSTed without url=, or uploaded without
  * Requested from) is validated without those rules, and its results say which were not made (ErrorList.checksNotMade, issue
- * #271). The response a document came in, when it has one, is checked too (RSP001, issue #172)
+ * #271). A content guide response is checked against its request type and the parameters of its request (REQ002-REQ009,
+ * issues #163, #173, moved here from cg_check.ts by issue #328). The response a document came in, when it has one, is checked
+ * too (RSP001, issue #172)
  */
 
 import type { XmlElement } from "libxml2-wasm"
