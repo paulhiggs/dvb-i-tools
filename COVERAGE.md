@@ -34,8 +34,8 @@ Three limits apply:
 |---|---|
 | A177r8 clauses | 473 |
 | A177r8 clauses with a shall or should statement | 198 |
-| A177r8 clauses that a finding cites | 141 |
-| A177r8 clauses with a shall or should statement that no finding cites | 91 |
+| A177r8 clauses that a finding cites | 142 |
+| A177r8 clauses with a shall or should statement that no finding cites | 90 |
 | Places in the code that report a finding about a document (`addError()` calls) | 544 |
 | Of these, places that cite no specification | 42 |
 | Of these, places that the testsuite does not reach | 19 |
@@ -326,7 +326,7 @@ Three limits apply:
 | 6.5.3.1 | Introduction | 5 | 1 |  |  |  | **Not cited** | |
 | 6.5.3.2 | Polling of Now/Next filtered schedule request end-point |  | 1 |  |  |  | **Not cited** | |
 | 6.5.4 | Response |  |  |  |  |  | No requirement | |
-| 6.5.4.1 | Introduction | 9 |  |  |  | `PLT022` | Cited | |
+| 6.5.4.1 | Introduction | 9 |  |  |  | `PI101`, `PLT022` | Cited | |
 | 6.5.4.2 | Metadata merging for hybrid platforms | 4 | 3 |  |  |  | **Not cited** | |
 | 6.5.4.3 | Example schedule responses |  |  |  |  |  | No requirement | |
 | 6.5.4.3.1 | Timestamp filtered schedule response |  |  |  |  |  | No requirement | |
@@ -341,28 +341,28 @@ Three limits apply:
 | 6.6 | Programme information request |  |  |  |  |  | No requirement | |
 | 6.6.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.6.2 | Request | 15 |  |  |  | `PLT023`, `PT015`, `REQ002`, `REQ006` | Cited | |
-| 6.6.3 | Response | 5 |  |  |  |  | **Not cited** | |
+| 6.6.3 | Response | 5 |  |  |  | `PI101`, `PLT022` | Cited | |
 | 6.7 | More Episodes request |  |  |  |  |  | No requirement | |
 | 6.7.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.7.2 | Request | 11 | 1 |  |  | `REQ002` | Cited | |
-| 6.7.3 | Response | 17 | 1 |  |  | `GI114`, `PLT022` | Cited | |
+| 6.7.3 | Response | 17 | 1 |  |  | `GI114`, `PI101`, `PLT022` | Cited | |
 | 6.8 | Group Information (Box Set) request |  |  |  |  |  | No requirement | |
 | 6.8.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.8.2 | Box Set Categories |  |  |  |  |  | No requirement | |
 | 6.8.2.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.8.2.2 | Request | 5 |  |  |  | `REQ002` | Cited | |
-| 6.8.2.3 | Response | 9 |  |  |  | `GI111`, `GI112`, `GI113` | Cited | |
+| 6.8.2.3 | Response | 9 |  |  |  | `GI111`, `GI112`, `GI113`, `PI101`, `PLT022` | Cited | |
 | 6.8.3 | Box Set Lists |  |  |  |  |  | No requirement | |
 | 6.8.3.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.8.3.2 | Request | 11 |  |  |  | `REQ002`, `REQ007`, `REQ008` | Cited | |
-| 6.8.3.3 | Response | 11 |  |  |  | `GI111`, `GI112`, `GI113`, `REQ007` | Cited | |
+| 6.8.3.3 | Response | 11 |  |  |  | `GI111`, `GI112`, `GI113`, `PI101`, `PLT022`, `REQ007` | Cited | |
 | 6.8.4 | Box Set Contents |  |  |  |  |  | No requirement | |
 | 6.8.4.1 | Introduction |  |  |  |  |  | No requirement | |
 | 6.8.4.2 | Request | 12 |  |  |  | `GIC113`, `GIC116`, `GIC117`, `GIC118`, `REQ002`, `REQ007`, `REQ009` | Cited | |
 | 6.8.4.3 | Response | 18 | 1 |  |  | `GIC112`, `GIC113`, `GIC115`, `GIC116`, `GIC117`, `GIC118`, `PI101`, `PLT022`, `REQ007` | Cited | |
 | 6.9 | Pagination of results | 17 | 4 | 40 |  | `VP001`, `VP010`, `VP011`, `VP012`, `VP013`, `VP014`, `VP015`, `VP020`, `VP021`, `VP022`, `VP030`, `VP031` | Cited | |
 | 6.10 | Metadata profile |  |  |  |  |  | No requirement | |
-| 6.10.1 | Schema overview |  |  |  |  | `CG002` | Cited | |
+| 6.10.1 | Schema overview |  |  |  |  | `CG002`, `PI101`, `PLT022` | Cited | |
 | 6.10.1.1 | Introduction | 3 | 1 |  |  | `CG004`, `CG006` | Cited | |
 | 6.10.1.2 | Language information |  |  |  |  |  | No requirement | |
 | 6.10.2 | Void |  |  |  |  |  | No requirement | |
@@ -1285,7 +1285,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PI043` | error | A177r8 clause 6.10.4, table 41 | [cg_program_information_checks.ts:176](lib/cg_program_information_checks.ts#L176) | yes |
 | `PI044` | error | A177r8 clause 6.10.4, table 41 | [cg_program_information_checks.ts:187](lib/cg_program_information_checks.ts#L187) | yes |
 | `PI046` | error | A177r8 clause 6.10.4, table 41 | [cg_program_information_checks.ts:210](lib/cg_program_information_checks.ts#L210) | yes |
-| `PI101` | error | A177r8 clause 6.8.4.3 | [cg_program_information_checks.ts:255](lib/cg_program_information_checks.ts#L255) | yes |
+| `PI101` | error | A177r8 clause 6.10.1<br>A177r8 clause 6.5.4.1<br>A177r8 clause 6.6.3<br>A177r8 clause 6.7.3<br>A177r8 clause 6.8.2.3<br>A177r8 clause 6.8.3.3<br>A177r8 clause 6.8.4.3 | [cg_program_information_checks.ts:255](lib/cg_program_information_checks.ts#L255) | yes |
 | `PL003` | error | A177r8 clause 5.4.1 | [playlist_check.ts:101](lib/playlist_check.ts#L101) | yes |
 | `PL004` | error | A177r8 clause 5.7.1 | [playlist_check.ts:89](lib/playlist_check.ts#L89) | yes |
 | `PL005:a` | error |  | [schema_checks.ts:294](lib/schema_checks.ts#L294) | yes |
@@ -1294,7 +1294,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `PL014-2`, `SA021-2`, `SI020-32-7-2`, `SI026-2`, `SI177-2`, `SL040-10-7-2`, `SL080-14c-2`, `SL080-18c-2` and 3 more | warning | A177r8 clause 7.6.2.1, and SignaturePolicies in tables 9 and 14 | [resource_checks.ts:177](lib/resource_checks.ts#L177) | yes |
 | `PL014-3`, `SA021-3`, `SL040-10-7-3`, `SR082-37-3` | warning | A177r8 clause 7.6.2.3, table 77d | [resource_checks.ts:187](lib/resource_checks.ts#L187) | yes |
 | `PLT020` | error | A177r8 clauses 6.10.6 and 6.10.7 | [cg_check.ts:2144](lib/cg_check.ts#L2144) | yes |
-| `PLT022` | error | A177r8 clause 6.5.4.1<br>A177r8 clause 6.7.3<br>A177r8 clause 6.8.4.3 | [cg_check.ts:2171](lib/cg_check.ts#L2171) | yes |
+| `PLT022` | error | A177r8 clause 6.10.1<br>A177r8 clause 6.5.4.1<br>A177r8 clause 6.6.3<br>A177r8 clause 6.7.3<br>A177r8 clause 6.8.2.3<br>A177r8 clause 6.8.3.3<br>A177r8 clause 6.8.4.3 | [cg_check.ts:2171](lib/cg_check.ts#L2171) | yes |
 | `PLT023` | error | A177r8 clause 6.6.2 | [cg_check.ts:2159](lib/cg_check.ts#L2159) | yes |
 | `PT015` | error | A177r8 clause 6.6.2 | [cg_check.ts:2112](lib/cg_check.ts#L2112) | yes |
 | `REQ002` | warning | A177r8 clause 6.1<br>A177r8 clause 6.5.2<br>A177r8 clause 6.5.3<br>A177r8 clause 6.6.2<br>A177r8 clause 6.7.2<br>A177r8 clause 6.8.2.2<br>A177r8 clause 6.8.3.2<br>A177r8 clause 6.8.4.2 | [request_checks.ts:286](lib/request_checks.ts#L286) | yes |
