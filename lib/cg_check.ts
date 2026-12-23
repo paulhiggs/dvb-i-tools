@@ -28,7 +28,7 @@ import { collectScheduleEvents } from "./schedule_coverage.ts"
 import type { ScheduleWindow } from "./schedule_coverage.ts"
 import type { ReportedErrorType } from "./error_list.ts"
 import { unEntity, DuplicatedValue, parameterCheck } from "./utils.ts"
-import { isHTTPURL, isDVBLocator, isUTCDateTime, isCRIDURI, isTAGURI } from "./pattern_checks.ts"
+import { isHTTPURL, isCRIDURI } from "./pattern_checks.ts"
 import { ValidatePromotionalStillImage } from "./related_material_checks.ts"
 import { checkReferencedResource, checkSignedResponse, signaturePolicyOf } from "./resource_checks.ts"
 import type { ValidationOptions } from "./safe_fetch.ts"
@@ -87,77 +87,9 @@ import {
 } from "./request_checks.ts"
 import { contentGuideRevision, marketSummary, newestPermitted } from "./market_checks.ts"
 import { LoadMarkets } from "./markets.ts"
-
-/**
- * checks is the specified element (elem) has an attribute named attrName and that its value is on the given list)
- *
- * @param {XmlElement} elem     the XML element to be checked
- * @param {string} attrName     the name of the attribute carrying the boolean value
- * @param {string[]} allowed    the set or permitted values
- * @param {ErrorList} errs      errors found in validaton
- * @param {string} errCode      the error number used as a prefix for reporting errors
- * @param {string} clause       the specification clause that gives the permitted values
- * @param {boolean} isRequired  true if the specified attribute is required to be specified for the element
- */
-function AllowedValue(elem: XmlElement, attrName: string, allowed: string[], errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void {
-	if (!parameterCheck("AllowedValue", elem, null, errs, "AV000")) return
-
-	const attr_value = elem.attrAnyNsValueOr(attrName)
-	if (attr_value) {
-		if (!allowed.includes(attr_value))
-			errs.addError({
-				code: `${errCode}-1`,
-				message: `${attrName.attribute(`${elem.parent?.name}.${elem.name}`)} must be ${allowed.join(" or ")}`,
-				fragment: elem,
-				clause,
-			})
-	} else if (isRequired)
-		errs.addError({
-			code: `${errCode}-2`,
-			message: `${attrName.attribute()} must be specified for ${elem.parent?.name}.${elem.name}`,
-			fragment: elem,
-			clause,
-		})
-}
-
-/**
- * checks is the specified element (elem) has an attribute named attrName and that its value is "true" or "false"
- *
- * @param {XmlElement} elem       the XML element to be checked
- * @param {string}     attrName   the name of the attribute carrying the boolean value
- * @param {ErrorList}  errs       errors found in validaton
- * @param {string}     errCode    the error number used as a prefix for reporting errors
- * @param {string}     clause     the specification clause that gives the permitted values
- * @param {boolean}    isRequired true if the specified attribute is required to be specified for the element
- */
-const BooleanValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["true", "false"], errs, errCode, clause, isRequired)
-
-/**
- * checks is the specified element (elem) has an attribute named attrName and that its value is "true"
- *
- * @param {XmlElement} elem       the XML element to be checked
- * @param {string}     attrName   the name of the attribute carrying the boolean value
- * @param {ErrorList}  errs       errors found in validaton
- * @param {string}     errCode    the error number used as a prefix for reporting errors
- * @param {string}     clause     the specification clause that gives the permitted values
- * @param {boolean}    isRequired? true if the specified attribute is required to be specified for the element
- */
-const TrueValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["true"], errs, errCode, clause, isRequired)
-
-/**
- * checks is the specified element (elem) has an attribute named attrName and that its value is "false"
- *
- * @param {XmlElement} elem       the XML element to be checked
- * @param {string}     attrName   the name of the attribute carrying the boolean value
- * @param {ErrorList}  errs       errors found in validaton
- * @param {string}     errCode    the error number used as a prefix for reporting errors
- * @param {string}     clause     the specification clause that gives the permitted values
- * @param {boolean}    isRequired? true if the specified attribute is required to be specified for the element
- */
-const FalseValue = (elem: XmlElement, attrName: string, errs: ErrorList, errCode: string, clause: string, isRequired: boolean = true): void =>
-	AllowedValue(elem, attrName, ["false"], errs, errCode, clause, isRequired)
+import { BooleanValue, checkTAGUri, FalseValue, NotCRIDFormat, TrueValue } from "./cg_common.ts"
+import { ValidateBroadcastEvent, ValidateSchedule } from "./cg_schedule_checks.ts"
+import type { EventTiming, InstanceDescriptionRule } from "./cg_schedule_checks.ts"
 
 /**
  * @param {string} genre the value to check as being a restart availability genre
@@ -170,32 +102,6 @@ const isRestartAvailability = (genre: string): boolean => [dvbi.RESTART_AVAILABL
  * @returns {boolean} true if the value provided is a valid restart link
  */
 const isRestartLink = (href: string): boolean => href == dvbi.RESTART_LINK
-
-/**
- * when a program event is, for the restart signalling in its <InstanceDescription> (A177r8 clause 6.5.5.3, issue #224):
- * - current: the current ("now") program of a Now/Next filtered schedule
- * - future: a <ScheduleEvent> that starts after the time of the validation
- * - other: any other event, or an <OnDemandProgram>
- */
-type EventTiming = "current" | "future" | "other"
-
-/**
- * when an event starts: its <ActualStartTime>, or else its <PublishedStartTime>, as a DVB-I client determines the current event
- * (A177r8 clause 6.5.6)
- *
- * @param {XmlElement} Event  the <ScheduleEvent> or <BroadcastEvent>
- * @returns {Temporal.Instant | undefined} the start, or undefined when it has no valid start time
- */
-function eventStart(Event: XmlElement): Temporal.Instant | undefined {
-	const start = [tva.e_ActualStartTime, tva.e_PublishedStartTime].map((name) => Event.getAnyNs(name)?.content.trim()).find((value) => value && isUTCDateTime(value))
-	if (!start) return undefined
-	try {
-		return Temporal.Instant.from(start)
-	} catch {
-		// an invalid time is reported where the element itself is checked
-		return undefined
-	}
-}
 
 /**
  * @param {string} label the synopsis length type
@@ -446,6 +352,9 @@ export default class ContentGuideCheck {
 	#subtitleCodings
 	#subtitlePurposes
 	#aitCheck?: XmlAitCheck
+	// the rules of an <InstanceDescription>, for the rules of the events in cg_schedule_checks.ts
+	#instanceDescriptionRule: InstanceDescriptionRule = (VerifyType, InstanceDescription, timing, errs) =>
+		this.#ValidateInstanceDescription(VerifyType, InstanceDescription, timing, errs)
 	supportedRequests
 
 	constructor(opts: ValidatorOptions) {
@@ -509,34 +418,6 @@ export default class ContentGuideCheck {
 			if (report_schema_version) SchemaVersionCheck(TVAdoc, x.status, errs, `${errCode}a`, newestPermitted(CG_SchemaVersion(ns)))
 		} else _rc = false
 		return _rc
-	}
-
-	/**
-	 * check that the serviceIdRef attribute is a TAG URI and report warnings
-	 *
-	 * @param {XmlElement} elem     the node containing the element being checked
-	 * @param {ErrorList}  errs     errors found in validaton
-	 * @param {string}     errCode  error code prefix to be used in reports
-	 * @returns {string} the serviceIdRef, whether it is valid of not
-	 */
-	/* private */ #checkTAGUri(elem: XmlElement, errs: ErrorList, errCode: string): string {
-		const svcID = elem?.attrAnyNsValueOr(tva.a_serviceIDRef)
-		if (svcID) {
-			if (!isTAGURI(svcID))
-				errs.addError({
-					type: WARNING,
-					code: errCode,
-					key: keys.k_InvalidTag,
-					message: `${tva.a_serviceIDRef.attribute(elem.name)} ${svcID.quote()} is not a TAG URI`,
-					line: elem.line,
-					// the service identifier that it refers to is a TAG URI, as the service list checks (SL110)
-					clause: "A177r8 clause 5.2.2",
-					description:
-						"@serviceIDRef refers to the Service.UniqueIdentifier or Service.ContentGuideServiceRef of a service, whose identifier should be a tag: URI according to IETF RFC 4151.",
-				})
-			return svcID
-		}
-		return ""
 	}
 
 	/**
@@ -1939,11 +1820,6 @@ export default class ContentGuideCheck {
 		}
 	}
 
-	/*private*/ #NotCRIDFormat(errs: ErrorList, error: ReportedErrorType) {
-		error.description = "format of a CRID is defined in clause 8 of ETSI TS 102 822"
-		errs.addError(error)
-	}
-
 	/**
 	 * validate the <ProgramInformation> element against the profile for the given request/response type
 	 *
@@ -1999,7 +1875,7 @@ export default class ContentGuideCheck {
 		const programCRID = ProgramInformation.attrAnyNsValueOr(tva.a_programId)
 		if (programCRID) {
 			if (!isCRIDURI(programCRID))
-				this.#NotCRIDFormat(errs, {
+				NotCRIDFormat(errs, {
 					code: "PI011",
 					message: `${tva.a_programId.attribute(ProgramInformation.name)} is not a valid CRID (${programCRID})`,
 					line: ProgramInformation.line,
@@ -2065,7 +1941,7 @@ export default class ContentGuideCheck {
 								fragment: child,
 							})
 						else if (!isCRIDURI(foundCRID))
-							this.#NotCRIDFormat(errs, {
+							NotCRIDFormat(errs, {
 								code: "PI033",
 								message: `${tva.a_crid.attribute(`${ProgramInformation.name}.${tva.e_EpisodeOf}`)}=${foundCRID.quote()} is not a valid CRID`,
 								fragment: child,
@@ -2104,7 +1980,7 @@ export default class ContentGuideCheck {
 								fragment: child,
 							})
 						else if (!isCRIDURI(foundCRID))
-							this.#NotCRIDFormat(errs, {
+							NotCRIDFormat(errs, {
 								code: "PI045",
 								message: `${tva.a_crid.attribute(`${ProgramInformation.name}.${tva.e_MemberOf}`)}=${foundCRID.quote()} is not a valid CRID`,
 								fragment: child,
@@ -2358,7 +2234,7 @@ export default class ContentGuideCheck {
 				})
 		}
 
-		this.#checkTAGUri(GroupInformation, errs, "GIB051")
+		checkTAGUri(GroupInformation, errs, "GIB051")
 
 		// <GroupInformation><BasicDescription>
 		this.#ValidateBasicDescription(GroupInformation, requestType, categoryGroup, errs)
@@ -2437,7 +2313,7 @@ export default class ContentGuideCheck {
 		const GroupInformation_groupId = GroupInformation.attrAnyNsValueOr(tva.a_groupId)
 		if (GroupInformation_groupId) {
 			if (!isCRIDURI(GroupInformation_groupId))
-				this.#NotCRIDFormat(errs, {
+				NotCRIDFormat(errs, {
 					code: "GIM003",
 					message: `${tva.a_groupId.attribute(GroupInformation.name)} value ${GroupInformation_groupId.quote()} is not a valid CRID`,
 					line: GroupInformation.line,
@@ -3770,7 +3646,7 @@ export default class ContentGuideCheck {
 
 		checkAttributes(OnDemandProgram, [tva.a_serviceIDRef], [tva.a_lang], tvaEA.OnDemandProgram, errs, "OD005")
 		GetNodeLanguage(OnDemandProgram, false, errs, "OD006")
-		this.#checkTAGUri(OnDemandProgram, errs, "OD007")
+		checkTAGUri(OnDemandProgram, errs, "OD007")
 
 		// <Program>
 		const Program = OnDemandProgram.getAnyNs(tva.e_Program)
@@ -3881,386 +3757,6 @@ export default class ContentGuideCheck {
 	}
 
 	/**
-	 * validate any <ScheduleEvent> or <BroadcastEvent> elements
-	 *
-	 * @param {XmlElement} Event               the <BroadcastEvent> or <ScheduleEvent> element to be checked
-	 * @param {CaseInsensitiveSet}   programCRIDs        array of program crids defined in <ProgramInformationTable>
-	 * @param {CaseInsensitiveSet}   plCRIDs             array of program crids defined in <ProgramLocationTable>
-	 * @param {string}     currentProgramCRID  CRID of the currently airing program
-	 * @param {XmlElement | null} Schedule            the parent node of a <ScheduleEvent>
-	 * @param {ErrorList}  errs                errors found in validaton
-	 */
-	/* private */ #ValidateEvent(
-		Event: XmlElement,
-		programCRIDs: CaseInsensitiveSet,
-		plCRIDs: CaseInsensitiveSet,
-		currentProgramCRID: string | null,
-		Schedule: XmlElement | null,
-		errs: ErrorList
-	): void {
-		if (!parameterCheck("ValidateEvent", Event, [tva.e_BroadcastEvent, tva.e_ScheduleEvent], errs, "VE000")) return
-
-		const prefix = Event.name == tva.e_BroadcastEvent ? "BE" : "SE"
-		const eventClause = prefix == "BE" ? "A177r8 clause 6.10.18, table 65a" : "A177r8 clause 6.10.7, table 51"
-		const startSchedule = Schedule ? Schedule.attrAnyNs(tva.a_start) : null,
-			endSchedule = Schedule ? Schedule.attrAnyNs(tva.a_end) : null
-
-		let start_schedule_period = null,
-			end_schedule_period = null
-		try {
-			if (startSchedule) start_schedule_period = Temporal.Instant.from(startSchedule.value)
-		} catch (err) {
-			const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-			errs.addError({
-				type: APPLICATION,
-				code: "VE000a",
-				message: `exception parsing ${tva.a_start.attribute()}, message="${err_message}"`,
-				fragment: Schedule!,
-			})
-		}
-		try {
-			if (endSchedule) end_schedule_period = Temporal.Instant.from(endSchedule.value)
-		} catch (err) {
-			const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-			errs.addError({
-				type: APPLICATION,
-				code: "VE000b",
-				message: `exception parsing ${tva.a_end.attribute()}, message="${err_message}"`,
-				fragment: Schedule!,
-			})
-		}
-
-		try {
-			if (start_schedule_period && end_schedule_period && Temporal.Instant.compare(start_schedule_period, end_schedule_period) == 1)
-				errs.addError({
-					code: `${prefix}005`,
-					clause: eventClause,
-					description: "A ScheduleEvent ends after it starts.",
-					message: `${tva.a_end.attribute(tva.e_Schedule)} is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
-					fragment: Schedule!,
-				})
-		} catch (err) {
-			const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-			errs.addError({
-				code: `${prefix}006`,
-				clause: eventClause,
-				message: `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, mesage="${err_message}"`,
-				fragment: Schedule!,
-			})
-		}
-		try {
-			if (start_schedule_period && end_schedule_period && Temporal.Instant.compare(start_schedule_period, end_schedule_period) == 1)
-				errs.addError({
-					code: `${prefix}005`,
-					clause: eventClause,
-					description: "A ScheduleEvent ends after it starts.",
-					message: `${tva.a_end.attribute(tva.e_Schedule)} is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
-					fragment: Schedule!,
-				})
-		} catch (err) {
-			errs.addError({
-				code: `${prefix}006`,
-				clause: eventClause,
-				message: `could not compare ${tva.a_start.attribute(tva.e_Schedule)} and ${tva.a_end.attribute(tva.e_Schedule)} values, error="${err}"`,
-				fragment: Schedule!,
-			})
-		}
-		let isCurrentProgram = false
-		GetNodeLanguage(Event, false, errs, `${prefix}001`)
-		checkAttributes(Event, prefix == "BE" ? [tva.a_serviceIDRef] : [], [], tvaEA.ScheduleEvent, errs, `${prefix}002`)
-		checkTopElementsAndCardinality(
-			Event,
-			prefix == "BE"
-				? [
-						{ name: tva.e_Program },
-						{ name: tva.e_ProgramURL, minOccurs: 0 },
-						{ name: tva.e_InstanceDescription, minOccurs: 0, maxOccurs: Infinity },
-						{ name: tva.e_PublishedStartTime, minOccurs: 0 },
-						{ name: tva.e_PublishedDuration, minOccurs: 0 },
-						{ name: tva.e_ActualStartTime, minOccurs: 0 },
-						{ name: tva.e_ActualDuration, minOccurs: 0 },
-						{ name: tva.e_FirstShowing, minOccurs: 0 },
-						{ name: tva.e_Free, minOccurs: 0 },
-					]
-				: [
-						{ name: tva.e_Program },
-						{ name: tva.e_ProgramURL, minOccurs: 0 },
-						{ name: tva.e_InstanceDescription, minOccurs: 0, maxOccurs: Infinity },
-						{ name: tva.e_PublishedStartTime },
-						{ name: tva.e_PublishedDuration },
-						{ name: tva.e_ActualStartTime, minOccurs: 0 },
-						{ name: tva.e_ActualDuration, minOccurs: 0 },
-						{ name: tva.e_FirstShowing, minOccurs: 0 },
-						{ name: tva.e_Free, minOccurs: 0 },
-					],
-			prefix == "BE" ? tvaEC.BroadcastEvent : tvaEC.ScheduleEvent,
-			false,
-			errs,
-			`${prefix}003`
-		)
-
-		// <Program>
-		const Program = Event.getAnyNs(tva.e_Program)
-		if (Program) {
-			checkAttributes(Program, [tva.a_crid], [], tvaEA.Program, errs, `${prefix}010`)
-
-			const ProgramCRID = Program.attrAnyNsValueOr(tva.a_crid)
-			if (ProgramCRID) {
-				if (!isCRIDURI(ProgramCRID)) {
-					this.#NotCRIDFormat(errs, {
-						code: `${prefix}011`,
-						message: `${tva.a_crid.attribute(tva.e_Program)} is not a valid CRID (${ProgramCRID})`,
-						fragment: Program,
-					})
-				}
-				if (!programCRIDs.has(ProgramCRID))
-					errs.addError({
-						code: `${prefix}012`,
-						clause: eventClause,
-						description: "Program specifies the CRID of the matching ProgramInformation@programId attribute.",
-						message: `${tva.a_crid.attribute(tva.e_Program)}=${ProgramCRID.quote()} does not refer to a program in the ${tva.e_ProgramInformationTable.elementize()}`,
-						fragment: Program,
-					})
-				plCRIDs.add(ProgramCRID)
-				isCurrentProgram = ProgramCRID == currentProgramCRID
-			}
-		}
-
-		// <ProgramURL>
-		const ProgramURL = Event.getAnyNs(tva.e_ProgramURL)
-		if (ProgramURL)
-			if (!isDVBLocator(ProgramURL.content))
-				errs.addError({
-					code: `${prefix}021`,
-					clause: eventClause,
-					description: "ProgramURL is a DVB locator of ETSI TS 102 851 containing only a DVB service URL and event_id, but no time duration.",
-					message: `${Event.name}.${tva.e_ProgramURL} (${ProgramURL.content}) is not a valid DVB locator`,
-					fragment: ProgramURL,
-				})
-
-		// <InstanceDescription>
-		const start = prefix == "BE" ? undefined : eventStart(Event)
-		const timing: EventTiming = isCurrentProgram ? "current" : start && Temporal.Instant.compare(start, Temporal.Now.instant()) == 1 ? "future" : "other"
-		const serviceIDs = new Set<string>()
-		Event.forEachNamedChildElement(tva.e_InstanceDescription, (thisInstanceDescription) => {
-			this.#ValidateInstanceDescription(Event.name, thisInstanceDescription, timing, errs)
-			const instanceServiceID = thisInstanceDescription.attrAnyNsValueOr(tva.a_serviceInstanceID, "dflt")!
-			if (DuplicatedValue(serviceIDs, instanceServiceID))
-				errs.addError({
-					code: instanceServiceID == "dflt" ? `${prefix}031` : `${prefix}032`,
-					clause: eventClause,
-					description: "Only one InstanceDescription without @serviceInstanceID is permitted in the containing element, and one for each service instance.",
-					line: thisInstanceDescription.line,
-					message: instanceServiceID == "dflt" ? "Default instance description is already specified" : `Instance description for ${instanceServiceID} is already specified`,
-					key: "duplicate instance",
-				})
-		})
-
-		// <PublishedStartTime> and <PublishedDuration>
-		const pstElem = Event.getAnyNs(tva.e_PublishedStartTime)
-		if (pstElem) {
-			if (isUTCDateTime(pstElem.content)) {
-				let PublishedStartTime = null
-				try {
-					PublishedStartTime = Temporal.Instant.from(pstElem.content)
-				} catch (err) {
-					const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-					errs.addError({
-						type: APPLICATION,
-						code: "VE000c",
-						message: `exception parsing ${tva.e_PublishedStartTime.elementize()}, message="${err_message}"`,
-						fragment: pstElem,
-					})
-				}
-				if (start_schedule_period && PublishedStartTime && Temporal.Instant.compare(PublishedStartTime, start_schedule_period) == -1)
-					errs.addError({
-						code: `${prefix}041`,
-						clause: eventClause,
-						description: "Schedule@start specifies the start time of the earliest ScheduleEvent within the provided schedule, so no event starts before it.",
-						message: `${tva.e_PublishedStartTime.elementize()} (${PublishedStartTime.toString()}) is earlier than ${tva.a_start.attribute(tva.e_Schedule)}`,
-						multiElementError: [Schedule, pstElem],
-					})
-				if (end_schedule_period && PublishedStartTime && Temporal.Instant.compare(PublishedStartTime, end_schedule_period) == 1)
-					errs.addError({
-						code: `${prefix}042`,
-						clause: eventClause,
-						description: "Schedule@end specifies the end time of the latest ScheduleEvent within the provided schedule, so no event starts after it.",
-						message: `${tva.e_PublishedStartTime.elementize()} (${PublishedStartTime.toString()}) is after ${tva.a_end.attribute(tva.e_Schedule)}`,
-						multiElementError: [Schedule, pstElem],
-					})
-
-				const pdElem = Event.getAnyNs(tva.e_PublishedDuration)
-				if (endSchedule && pdElem) {
-					let parsedPublishedDuration = null
-					try {
-						parsedPublishedDuration = Temporal.Duration.from(pdElem.content)
-					} catch (err) {
-						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-						errs.addError({
-							type: APPLICATION,
-							code: "VE000d",
-							message: `exception parsing ${tva.e_PublishedDuration.elementize()}, code="${err_message}"`,
-							fragment: pdElem,
-						})
-					}
-					try {
-						if (
-							parsedPublishedDuration &&
-							PublishedStartTime &&
-							end_schedule_period &&
-							Temporal.Instant.compare(PublishedStartTime.add(parsedPublishedDuration), end_schedule_period) == 1
-						)
-							errs.addError({
-								code: `${prefix}043`,
-								clause: eventClause,
-								description: "Schedule@end specifies the end time of the latest ScheduleEvent within the provided schedule, so no event ends after it.",
-								message: `${tva.e_PublishedStartTime}+${tva.e_PublishedDuration} of event is after ${tva.a_end.attribute(tva.e_Schedule)}`,
-								multiElementError: [Schedule, pdElem],
-							})
-					} catch (err) {
-						const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-						errs.addError({
-							type: APPLICATION,
-							code: "VE000e",
-							message: `exception comparing endtime, code="${err_message}"`,
-							fragment: pdElem,
-						})
-					}
-				}
-			} else
-				errs.addError({
-					code: `${prefix}049`,
-					clause: eventClause,
-					description:
-						"PublishedStartTime is a time in UTC, which the DVB-I client adjusts to local time, using broadcast mechanisms such as the Time Offset Table (TOT) where relevant.",
-					message: `${tva.e_PublishedStartTime.elementize()} is not expressed in UTC format (${pstElem.content})`,
-					fragment: pstElem,
-				})
-		}
-
-		// <ActualStartTime>
-		const astElem = Event.getAnyNs(tva.e_ActualStartTime)
-		if (astElem && !isUTCDateTime(astElem.content))
-			errs.addError({
-				code: `${prefix}051`,
-				clause: eventClause,
-				description:
-					"ActualStartTime is a time in UTC, which the DVB-I client adjusts to local time, using broadcast mechanisms such as the Time Offset Table (TOT) where relevant.",
-				message: `${tva.e_ActualStartTime.elementize()} is not expressed in UTC format (${astElem.content})`,
-				fragment: astElem,
-			})
-
-		// <FirstShowing>
-		const FirstShowing = Event.getAnyNs(tva.e_FirstShowing)
-		if (FirstShowing) BooleanValue(FirstShowing, tva.a_value, errs, `${prefix}061`, eventClause)
-
-		// <Free>
-		const Free = Event.getAnyNs(tva.e_Free)
-		if (Free) BooleanValue(Free, tva.a_value, errs, `${prefix}071`, eventClause)
-	}
-
-	/**
-	 * validate a <BroadcastEvent> elements in the <ProgramLocationTable>
-	 *
-	 * @param {XmlElement} BroadcastEvent       the node containing the <BroadcastEvent> being checked
-	 * @param {CaseInsensitiveSet}   programCRIDs         array of program crids defined in <ProgramInformationTable>
-	 * @param {CaseInsensitiveSet}   plCRIDs              array of program crids defined in <ProgramLocationTable>
-	 * @param {string}     currentProgramCRID   CRID of the currently airing program
-	 * @param {string}     requestType          the type of content guide request being checked
-	 * @param {ErrorList}  errs                 errors found in validaton
-	 */
-	/* private */ #ValidateBroadcastEvent(
-		BroadcastEvent: XmlElement,
-		programCRIDs: CaseInsensitiveSet,
-		plCRIDs: CaseInsensitiveSet,
-		currentProgramCRID: string | null,
-		requestType: string,
-		errs: ErrorList
-	): void {
-		if (!parameterCheck("ValidateBroadcastEvent", BroadcastEvent, tva.e_BroadcastEvent, errs, "BE000")) return
-		this.#checkTAGUri(BroadcastEvent, errs, "BE999")
-		this.#ValidateEvent(BroadcastEvent, programCRIDs, plCRIDs, currentProgramCRID, null, errs)
-	}
-
-	/**
-	 * validate any <ScheduleEvent> elements in the <ProgramLocationTable.Schedule>
-	 *
-	 * @param {XmlElement} Schedule            the <Schedule> node containing the <ScheduleEvent> element to be checked
-	 * @param {CaseInsensitiveSet}   programCRIDs        array of program crids defined in <ProgramInformationTable>
-	 * @param {CaseInsensitiveSet}   plCRIDs             array of program crids defined in <ProgramLocationTable>
-	 * @param {string}     currentProgramCRID  CRID of the currently airing program
-	 * @param {ErrorList}  errs                errors found in validaton
-	 */
-	/* private */ #ValidateScheduleEvents(
-		Schedule: XmlElement,
-		programCRIDs: CaseInsensitiveSet,
-		plCRIDs: CaseInsensitiveSet,
-		currentProgramCRID: string | null,
-		errs: ErrorList
-	): void {
-		if (!parameterCheck("ValidateScheduleEvents", Schedule, tva.e_Schedule, errs, "SE000")) return
-
-		Schedule.forEachNamedChildElement(tva.e_ScheduleEvent, (ScheduleEvent) => this.#ValidateEvent(ScheduleEvent, programCRIDs, plCRIDs, currentProgramCRID, Schedule, errs))
-	}
-
-	/**
-	 * validate a <Schedule> elements in the <ProgramLocationTable>
-	 *
-	 * @param {XmlElement} Schedule             the node containing the <Schedule> being checked
-	 * @param {CaseInsensitiveSet}   programCRIDs         array of program crids defined in <ProgramInformationTable>
-	 * @param {CaseInsensitiveSet}   plCRIDs              array of program crids defined in <ProgramLocationTable>
-	 * @param {string}     currentProgramCRID   CRID of the currently airing program
-	 * @param {string}     requestType          the type of content guide request being checked
-	 * @param {ErrorList}  errs                 errors found in validaton
-	 * @returns {string | null}	the serviceIdRef for this <Schedule> element
-	 */
-	/* private */ #ValidateSchedule(
-		Schedule: XmlElement,
-		programCRIDS: CaseInsensitiveSet,
-		plCRIDs: CaseInsensitiveSet,
-		currentProgramCRID: string | null,
-		requestType: string,
-		errs: ErrorList
-	): string | null {
-		if (!parameterCheck("ValidateSchedule", Schedule, tva.e_Schedule, errs, "VS000")) return null
-
-		checkTopElementsAndCardinality(Schedule, [{ name: tva.e_ScheduleEvent, minOccurs: 0, maxOccurs: Infinity }], tvaEC.Schedule, false, errs, "VS001")
-		checkAttributes(Schedule, [tva.a_serviceIDRef, tva.a_start, tva.a_end], [], tvaEA.Schedule, errs, "VS002")
-
-		GetNodeLanguage(Schedule, false, errs, "VS003")
-		const serviceIdRef = this.#checkTAGUri(Schedule, errs, "VS004")
-		const startSchedule = Schedule.attrAnyNs(tva.a_start),
-			endSchedule = Schedule.attrAnyNs(tva.a_end)
-		let fr = null,
-			to = null
-		try {
-			if (startSchedule) fr = Temporal.Instant.from(startSchedule.value)
-			if (endSchedule) to = Temporal.Instant.from(endSchedule.value)
-		} catch (err) {
-			const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-			errs.addError({
-				type: APPLICATION,
-				code: "VS011",
-				message: `exception parsing ${tva.a_start.attribute()} and/or ${tva.a_end.attribute()}, code="${err_message}"`,
-				fragment: Schedule,
-			})
-		}
-		if (fr && to)
-			if (Temporal.Instant.compare(fr, to) == 1)
-				errs.addError({
-					code: "VS012",
-					clause: "A177r8 clause 6.10.6, table 50",
-					description: "Schedule@start specifies the start time of the earliest ScheduleEvent within the provided schedule, and Schedule@end the end time of the latest.",
-					message: `${tva.a_start.attribute(Schedule.name)} must be earlier than ${tva.a_end.attribute()}`,
-					fragment: Schedule,
-				})
-
-		this.#ValidateScheduleEvents(Schedule, programCRIDS, plCRIDs, currentProgramCRID, errs)
-
-		return serviceIdRef
-	}
-
-	/**
 	 * find and validate any <ProgramLocation> elements in the <ProgramLocationTable>
 	 *
 	 * @param {XmlElement} ProgramDescription  the element containing the <ProgramInformationTable>
@@ -4346,11 +3842,11 @@ export default class ContentGuideCheck {
 					cntODP++
 					break
 				case tva.e_BroadcastEvent:
-					this.#ValidateBroadcastEvent(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs)
+					ValidateBroadcastEvent(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs, this.#instanceDescriptionRule)
 					break
 				case tva.e_Schedule:
 					// eslint-disable-next-line no-case-declarations
-					const thisServiceIdRef = this.#ValidateSchedule(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs)
+					const thisServiceIdRef = ValidateSchedule(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs, this.#instanceDescriptionRule)
 					if (thisServiceIdRef?.length)
 						if (DuplicatedValue(foundServiceIds, thisServiceIdRef))
 							errs.addError({
