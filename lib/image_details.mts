@@ -10,8 +10,7 @@
  * asked for (the imageDetails choice of the request). Only these measures are kept, never the content of an image
  */
 
-import type { ImageInfo } from "./image_format.mts"
-import type { PixelMeasures } from "./image_pixels.mts"
+import type { ImageInfo, PixelMeasures } from "./image_format.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { IMAGE_VARIANTS } from "./image_variant_definitions.mts"
 import { recordImageDetails } from "./safe_fetch.mts"

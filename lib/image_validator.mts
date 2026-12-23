@@ -28,8 +28,7 @@ import {
 	scalingWidth,
 } from "./image_checks.mts"
 import { recordImage, recordImageFile } from "./image_details.mts"
-import { readImageInfo } from "./image_format.mts"
-import { measurePixels } from "./image_pixels.mts"
+import { readImageInfo, measurePixels } from "./image_format.mts"
 import { IMAGE_KIND_NAMES, latestPermittedRevision, marketSummary } from "./market_checks.mts"
 import { IMAGE_KINDS, marketSettings } from "./markets.mts"
 import type { MarketImageKind } from "./markets.mts"
