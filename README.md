@@ -112,7 +112,7 @@ docker run -d --name dvb-i-tools -p 3030:3030 -p 3031:3031 -v dvb-i-tools-data:/
   ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>
 ```
 
-`<version>` is a release (such as `1.13.108`), its major and minor version (such as `1.13`, the newest release of those), or `latest`, the newest release. Each commit on `main` whose checks pass is also published as `sha-<commit>` and `main` (the newest commit), between releases. Each image is published once the image of each platform has passed `docker/smoke-test.sh` and a vulnerability scan (Trivy: no critical or high vulnerability that has a fix), and the Dockerfile has passed hadolint. The published image is scanned again every week, and its findings are in the repository's code scanning.
+`<version>` is a release (such as `1.13.108`), its major and minor version (such as `1.13`, the newest release of those), or `latest`, the newest release. Each commit on `main` whose checks pass is also published as `sha-<commit>` and `main` (the newest commit), between releases. Each image is published once the image of each platform has passed `docker/smoke-test.sh` and a vulnerability scan (Trivy: no critical or high vulnerability that has a fix), and the Dockerfile has passed hadolint. The published image is scanned again every week. Its vulnerabilities that have a fix are in the repository's code scanning (those with no fix, in packages of the base image that the server does not use, are left out).
 
 Each published image has build provenance and an SBOM, and a GitHub artifact attestation, which shows that it was built from this repository by its workflow:
 

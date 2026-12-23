@@ -71,13 +71,17 @@ jobs:
       - name: Test the image
         run: sh docker/smoke-test.sh dvb-i-tools:test
 
-      # all the vulnerabilities found, for code scanning (Security tab), whatever their severity
+      # the vulnerabilities found that have a fix, for code scanning (Security tab), whatever their severity. Those with no
+      # fix, which are packages of the base image that the server does not use, are left out: they cannot be acted on, and
+      # were 219 of the alerts (issue #276). A fix published later makes its vulnerability an alert, until Renovate's update
+      # of the base image brings it in
       - name: Scan the image for code scanning
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: dvb-i-tools:test
           format: sarif
           output: trivy-${{ matrix.arch }}.sarif
+          ignore-unfixed: true
           exit-code: "0"
 
       - name: Upload the scan results

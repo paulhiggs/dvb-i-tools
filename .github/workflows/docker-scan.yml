@@ -27,6 +27,8 @@ jobs:
           image-ref: ${{ steps.image.outputs.ref }}
           format: sarif
           output: trivy-published.sarif
+          # only the vulnerabilities that have a fix, as in docker-publish.yml (issue #276)
+          ignore-unfixed: true
           exit-code: "0"
 
       - name: Upload the scan results
