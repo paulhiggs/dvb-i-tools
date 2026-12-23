@@ -10,7 +10,7 @@
 #               a self-signed one when the container starts (never in the image, so no two containers share a key)
 # The folders that the program uses by default are links to these, so a deployment's all-in-one.local.json, mounted beside
 # all-in-one.json, can still choose others. Renovate pins the base image to a digest (renovate.json).
-FROM node:26-slim
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
 ENV NODE_ENV=production
 WORKDIR /usr/src/app
