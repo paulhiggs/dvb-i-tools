@@ -1,19 +1,19 @@
-# installed inside the image by "npm i" - host modules may be built for a different platform
-node_modules
-
-# repository and editor metadata
-.git
-.github
-.vscode
-
-# test documents are not needed to run the validator
-testsuite
-
-# runtime output from a local instance
-logs
-arch
-
-# keys and certificates are generated in the image - never copy local ones in
-selfsigned.key
-selfsigned.crt
-*.pem
+# Only the files that the server needs are copied into the image (issue #297). Everything else is left out: the testsuite, the
+# tools, the documentation, local settings files (*.local.json, which a deployment mounts instead), logs, archives, keys and
+# anything that is not in git. A new file or folder that the server reads at run time is added here.
+*
+!all-in-one.ts
+!all-in-one.json
+!csr.ts
+!csr.json
+!markets.json
+!package.json
+!package-lock.json
+!libxml2-wasm-extensions.mts
+!LICENSE.txt
+!lib/
+!schemas/
+!res/
+!registries/
+!icon/
+!docker/

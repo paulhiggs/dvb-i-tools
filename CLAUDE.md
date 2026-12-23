@@ -42,6 +42,8 @@ npm run coverage -- --a177 "<A177r8 draft>.docx"   # regenerate COVERAGE.md (run
 
 CI ([.github/workflows](.github/workflows)) runs lint, the formatting check, typecheck and test on every push, so all four must pass.
 
+The Docker image ([Dockerfile](Dockerfile), [docker/](docker/), #297) is built and tested by `docker/smoke-test.sh` for every PR, and published to GHCR (tagged with the version, its major.minor, `sha-<commit>` and `latest`) once the checks of a commit on `main` pass. It runs as `node`, read-only, with its data in the volume `/data`, and never contains a key: the entrypoint makes a self-signed certificate at start-up unless one is mounted or `SELF_SIGNED_TLS=false`. `.dockerignore` is an allowlist: a new file or folder that the server reads at run time is added to it, or the smoke test fails.
+
 Running a subset of tests (they use `node:test`):
 
 ```sh
