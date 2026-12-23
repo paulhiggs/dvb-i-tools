@@ -1,5 +1,5 @@
 /**
- * jws_checks.mts
+ * JWS_checks.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs
@@ -14,7 +14,7 @@
  * response body need not be kept. The evaluation is compared with the policy when the findings are reported
  * (reportSignature()).
  *
- * This check is separate from the check of the HTTPS connection's certificate chain (tls_checks.mts). It is enabled for the
+ * This check is separate from the check of the HTTPS connection's certificate chain (TLS_checks.mts). It is enabled for the
  * server with the checkResponseSignatures fetch policy, and a request can turn it off (ValidationRequest.responseSignatures)
  */
 

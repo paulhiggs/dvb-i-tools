@@ -36,7 +36,7 @@ import {
 import { AIT_ROLES, AIT_TYPE_PREFIX } from "./MHP_definitions.mts"
 import { PLAYLIST_TYPE } from "./traversal.mts"
 import { HasProperty } from "./utils.mts"
-import { HTML, html, join as joinHTML, raw, text } from "./html.mts"
+import { HTML, html, join as joinHTML, raw, text } from "./HTML.mts"
 import { isHTTPURL } from "./pattern_checks.mts"
 import { read_string_options } from "./globals.mts"
 import type { StatsType } from "./globals.mts"
@@ -620,7 +620,7 @@ function* nested_error_row(req: express.Request, errs: ErrorList | undefined, de
 }
 
 // the rows of the traversed documents table, the documents validated and those skipped (a traversal limit was reached), and
-// the further references to them that were not requested again. These are the counts of the JSON summary (json_results.mts)
+// the further references to them that were not requested again. These are the counts of the JSON summary (JSON_results.mts)
 function traversalCounts(errs: ErrorList): { rows: number; documents: number; skipped: number; repeats: number } {
 	let rows = 0,
 		skipped = 0,

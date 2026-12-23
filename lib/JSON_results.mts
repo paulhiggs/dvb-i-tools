@@ -1,5 +1,5 @@
 /**
- * json_results.mts
+ * JSON_results.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs

@@ -1245,7 +1245,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `IMV005` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:183](lib/image_variants.mts#L183) | yes |
 | `IMV006`, `IMV007`, `IMV008`, `IMV009` | warning | A177r8 clause 5.2.8.2.1 | [image_variants.mts:223](lib/image_variants.mts#L223) | yes |
 | `IMV010` | warning | A177r8 clause 5.2.8.2.1 | [sl_check.mts:3287](lib/sl_check.mts#L3287) | yes |
-| `JWS001`, `JWS002`, `JWS003`, `JWS004`, `JWS005`, `JWS006`, `JWS007`, `JWS008` and 2 more | error | A177r8 clause 7.6.2.1<br>A177r8 clause 7.6.2.3<br>A177r8 clause 7.6.2.5<br>A177r8 clause 7.7.1.2<br>A177r8 clause 7.7.2<br>A177r8 table 77d | [jws_checks.mts:149](lib/jws_checks.mts#L149) | yes |
+| `JWS001`, `JWS002`, `JWS003`, `JWS004`, `JWS005`, `JWS006`, `JWS007`, `JWS008` and 2 more | error | A177r8 clause 7.6.2.1<br>A177r8 clause 7.6.2.3<br>A177r8 clause 7.6.2.5<br>A177r8 clause 7.7.1.2<br>A177r8 clause 7.7.2<br>A177r8 table 77d | [JWS_checks.mts:149](lib/JWS_checks.mts#L149) | yes |
 | `MB021` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1491](lib/cg_check.mts#L1491) | yes |
 | `MB022` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1499](lib/cg_check.mts#L1499) | yes |
 | `MB023` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1507](lib/cg_check.mts#L1507) | yes |
@@ -1547,7 +1547,7 @@ Every place in the code that reports a finding about a document, with the codes 
 | `SR090-3` | warning | A179r2 clause 7.2, table 2 | [DVB-HB_checks.mts:74](lib/DVB-HB_checks.mts#L74) | yes |
 | `TA003` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1403](lib/cg_check.mts#L1403) | **no** |
 | `TA011` | error | A177r8 clause 6.10.5.6, table 46 | [cg_check.mts:1427](lib/cg_check.mts#L1427) | yes |
-| `TLS001`, `TLS002`, `TLS003`, `TLS004` | error | A177r8 table 77d | [tls_checks.mts:112](lib/tls_checks.mts#L112) | yes |
+| `TLS001`, `TLS002`, `TLS003`, `TLS004` | error | A177r8 table 77d | [TLS_checks.mts:112](lib/TLS_checks.mts#L112) | yes |
 | `TRAV002` | warning |  | [ait_check.mts:621](lib/ait_check.mts#L621) | yes |
 | `TRAV002` | warning |  | [cg_check.mts:5008](lib/cg_check.mts#L5008) | yes |
 | `TRAV002` | warning |  | [playlist_check.mts:169](lib/playlist_check.mts#L169) | yes |
@@ -1557,8 +1557,8 @@ Every place in the code that reports a finding about a document, with the codes 
 | `TRAV003` | warning |  | [playlist_check.mts:177](lib/playlist_check.mts#L177) | yes |
 | `TRAV003` | warning |  | [sl_check.mts:3942](lib/sl_check.mts#L3942) | yes |
 | `TRAV004` | information |  | [request_handling.mts:233](lib/routes/request_handling.mts#L233) | yes |
-| `URL001` | warning | A177r8 clause 6.2.2 | [url_length.mts:39](lib/url_length.mts#L39) | yes |
-| `URL002` | warning | A177r8 clause 6.2.2 | [url_length.mts:61](lib/url_length.mts#L61) | yes |
+| `URL001` | warning | A177r8 clause 6.2.2 | [URL_length.mts:39](lib/URL_length.mts#L39) | yes |
+| `URL002` | warning | A177r8 clause 6.2.2 | [URL_length.mts:61](lib/URL_length.mts#L61) | yes |
 | `VCG001` | error |  | [cg_check.mts:5040](lib/cg_check.mts#L5040) | yes |
 | `VCG002` | error |  | [cg_check.mts:5054](lib/cg_check.mts#L5054) | yes |
 | `VNN001` | error | A177r8 clause 6.5.4.4 | [cg_check.mts:3342](lib/cg_check.mts#L3342) | yes |

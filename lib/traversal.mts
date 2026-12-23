@@ -10,7 +10,7 @@
 
 import ErrorList from "./error_list.mts"
 import { currentObserver, recordTraversal, repeatedTraversal } from "./safe_fetch.mts"
-import { checkRequestUrlLength } from "./url_length.mts"
+import { checkRequestUrlLength } from "./URL_length.mts"
 
 /**
  * create the error list for a document to be traversed into, and add it to the results of the referencing document.

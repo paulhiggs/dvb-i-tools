@@ -1,5 +1,5 @@
 /**
- * html.mts
+ * HTML.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs

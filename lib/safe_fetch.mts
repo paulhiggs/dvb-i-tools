@@ -39,8 +39,8 @@ export type FetchPolicy = {
 	fetchConcurrency: number // maximum number of retrievals in progress at once (across all validations), and how far each validation retrieves ahead
 	checkImages: boolean // retrieve referenced images and check them (format, dimensions, server scaling). Each image is checked once per validation
 	fetchesPerHost: number // maximum number of retrievals in progress at once from one host (within fetchConcurrency)
-	checkConnectionCertificates: boolean // check the certificate chain of an HTTPS connection against a signature policy (tls_checks.mts)
-	checkResponseSignatures: boolean // check the X-JWS-Signature of a response against a signature policy (jws_checks.mts)
+	checkConnectionCertificates: boolean // check the certificate chain of an HTTPS connection against a signature policy (TLS_checks.mts)
+	checkResponseSignatures: boolean // check the X-JWS-Signature of a response against a signature policy (JWS_checks.mts)
 	// retrieve the resources that a document refers to, for their content digests, signature policies and image checks
 	// (checkReferencedResource()). The test documents turn it off, as the URLs in them are made up (issue #123)
 	retrieveReferencedResources: boolean
