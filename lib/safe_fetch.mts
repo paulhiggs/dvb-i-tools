@@ -47,7 +47,7 @@ export type FetchPolicy = {
 }
 
 const policy: FetchPolicy = {
-	allowPrivateAddresses: true,
+	allowPrivateAddresses: false,
 	userAgent: DEFAULT_USER_AGENT_SETTINGS,
 	maxResponseBytes: 10 * 1024 * 1024,
 	timeout: fetch_options.timeout as number,

@@ -89,7 +89,7 @@ export const ALL_IN_ONE_OPTIONS: readonly ServerOption[] = [
 		name: "allow_private_fetch",
 		type: parseBooleanOption,
 		typeLabel: "{underline true|false}",
-		description: "allow documents to be retrieved from localhost and private network addresses (literal IP addresses only). Default: true",
+		description: `allow documents to be retrieved from localhost and private network addresses (literal IP addresses only). Default: ${defaultOf(ALL_IN_ONE_SETTINGS, "allow_private_fetch")}`,
 	},
 	HELP,
 ]

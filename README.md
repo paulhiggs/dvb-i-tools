@@ -181,7 +181,7 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 - `--allow_traversal [-t]` flag to allow document-to-document traversal <span style="color:red">(experimental, takes much time)</span>	
 - `--fetch_concurrency <number>` maximum number of documents retrieved at the same time (default: 16). It is shared by all the validations the server runs at once. During traversal, referenced documents are downloaded ahead while earlier ones are validated; results are still reported in the order the documents are referenced. Use `1` to make one request at a time.
 - `--fetch_per_host <number>` maximum number of documents retrieved at the same time from any one host (default: 8), within `--fetch_concurrency`. On the BMT Germany testbed, 8 was 39% faster than 4 without slowing its servers, while 16 slowed them (issue #156). This stops a single server, such as an image server referenced by every programme, being sent more requests at once than it can answer within the timeout.
-- `--allow_private_fetch <true|false>` allow documents to be retrieved from `localhost` and private network addresses (default: true). Set to `false` on a public deployment. Only literal IP addresses and `localhost` are recognised, not hostnames that resolve to private addresses.
+- `--allow_private_fetch <true|false>` allow documents to be retrieved from `localhost` and private network addresses (default: false, issue #276). Set it to `true` only for a deployment that validates documents on its own network, or a developer's copy (`"fetch": { "allowPrivateAddresses": true }` in `all-in-one.local.json`): otherwise a client could use the server to reach the addresses of its network. Only literal IP addresses and `localhost` are recognised, not hostnames that resolve to private addresses.
 - `--workers [-w] <number>` the number of cluster workers (default: 0, a single process)
 - `--spam_blocker [-b]` enable the [spam blocker](#spam-blocker), which bans the hosts of network scanners (default: false)
 - `--help [-h]` server and client command help
@@ -262,7 +262,7 @@ The settings (the default of a file or folder is in the program's folder):
 | `fetch.maxResponseBytes` |  | `10485760` | yes |  | the largest response that is retrieved |
 | `fetch.concurrency` | `--fetch_concurrency` | `16` | yes |  | the most documents retrieved at the same time |
 | `fetch.perHost` | `--fetch_per_host` | `8` | yes |  | the most documents retrieved at the same time from one host |
-| `fetch.allowPrivateAddresses` | `--allow_private_fetch` | `true` | yes |  | allow retrievals from localhost and private network addresses |
+| `fetch.allowPrivateAddresses` | `--allow_private_fetch` | `false` | yes |  | allow retrievals from localhost and private network addresses |
 | `traversal.allowed` | `--allow_traversal` | `false` | yes |  | allow validations to traverse into referenced documents |
 | `traversal.maxDocuments` |  | `100` | yes |  | the most documents a validation traverses, unless it sets its own limit: a positive whole number, or `"unlimited"` (issue #194) |
 | `traversal.maxDepth` |  | `10` | yes |  | the deepest level a validation traverses into: a positive whole number, never `"unlimited"`, as a traversal goes at most about 6 levels deep (a registry response, a service list, a Box Set Categories, Lists and Contents, a programme and its XML AIT) |
