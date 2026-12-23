@@ -92,7 +92,7 @@ Occassionally, the language-subtag-registry file can be updated from https://www
 
 #### Docker
 
-A published image (issue #297), for `linux/amd64`:
+A published image (issue #297), for `linux/amd64` and `linux/arm64`:
 
 ```sh
 docker run -d --name dvb-i-tools -p 3030:3030 -p 3031:3031 -v dvb-i-tools-data:/data \
@@ -100,7 +100,15 @@ docker run -d --name dvb-i-tools -p 3030:3030 -p 3031:3031 -v dvb-i-tools-data:/
   ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>
 ```
 
-`<version>` is a version of `package.json` (such as `1.13.103`), its major and minor version (such as `1.13`, the newest of those), `sha-<commit>`, or `latest`. Each commit on `main` whose checks pass is published, once its image has passed `docker/smoke-test.sh`. To build the image yourself, clone this repository and run `docker compose up` ([docker-compose.yml](docker-compose.yml) has the same settings as the command above, and the mounts below as comments).
+`<version>` is a version of `package.json` (such as `1.13.103`), its major and minor version (such as `1.13`, the newest of those), `sha-<commit>`, or `latest`. Each commit on `main` whose checks pass is published, once the image of each platform has passed `docker/smoke-test.sh` and a vulnerability scan (Trivy: no critical or high vulnerability that has a fix), and the Dockerfile has passed hadolint. The published image is scanned again every week, and its findings are in the repository's code scanning.
+
+Each published image has build provenance and an SBOM, and a GitHub artifact attestation, which shows that it was built from this repository by its workflow:
+
+```sh
+gh attestation verify oci://ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> -R paulhiggs/dvb-i-tools
+docker buildx imagetools inspect ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> --format '{{ json .SBOM }}'
+```
+ To build the image yourself, clone this repository and run `docker compose up` ([docker-compose.yml](docker-compose.yml) has the same settings as the command above, and the mounts below as comments).
 
 The image:
 - installs only the runtime dependencies (`npm ci --omit=dev`, `NODE_ENV=production`) on `node:26-slim`, and copies only the files that the server needs ([.dockerignore](.dockerignore))

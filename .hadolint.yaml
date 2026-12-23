@@ -1,0 +1,6 @@
+# hadolint, the linter of the Dockerfile (issue #297)
+ignored:
+  # DL3008: pin the versions of apt packages. The base image is pinned to a digest instead (Renovate), and a Debian package
+  # version disappears from the archive when a security update replaces it, which would break the build
+  - DL3008
+failure-threshold: warning

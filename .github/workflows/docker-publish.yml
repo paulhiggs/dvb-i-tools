@@ -1,6 +1,8 @@
-# The Docker image (issue #297): built and tested (docker/smoke-test.sh) for every pull request, and published to the GitHub
+# The Docker image (issue #297): linted (hadolint), built for linux/amd64 and linux/arm64 on runners of each architecture,
+# tested (docker/smoke-test.sh) and scanned for vulnerabilities (Trivy) for every pull request, and published to the GitHub
 # Container Registry once the checks of a commit on main ("Lint, type check and test") have passed. Each published image is
-# tagged with the version of package.json (which every pull request bumps), its major.minor, sha-<commit> and latest.
+# tagged with the version of package.json (which every pull request bumps), its major.minor, sha-<commit> and latest, and has
+# build provenance, an SBOM and a GitHub artifact attestation (gh attestation verify).
 name: Docker image
 
 on:
@@ -19,10 +21,33 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  lint:
     # after the checks, only for a push to main whose checks passed
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Lint the Dockerfile
+        uses: hadolint/hadolint-action@v3.5.0
+
+  test:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      security-events: write # the scan results, for code scanning
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -36,21 +61,51 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          platforms: linux/${{ matrix.arch }}
           load: true
           tags: dvb-i-tools:test
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.arch }},mode=max
 
       - name: Test the image
         run: sh docker/smoke-test.sh dvb-i-tools:test
 
+      # all the vulnerabilities found, for code scanning (Security tab), whatever their severity
+      - name: Scan the image for code scanning
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: dvb-i-tools:test
+          format: sarif
+          output: trivy-${{ matrix.arch }}.sarif
+          exit-code: "0"
+
+      - name: Upload the scan results
+        # a pull request from a fork cannot write security events
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-${{ matrix.arch }}.sarif
+          category: image-${{ matrix.arch }}
+
+      # the image is not published with a critical or high vulnerability that has a fix
+      - name: Fail on fixable critical or high vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: dvb-i-tools:test
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
   publish:
-    needs: test
+    needs: [lint, test]
     if: github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+      id-token: write # the attestation is signed with the workflow's identity (Sigstore)
+      attestations: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -65,12 +120,13 @@ jobs:
           echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/dvb-i-tools" >> "$GITHUB_OUTPUT"
 
       - name: Tags and labels
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}/dvb-i-tools
+          images: ${{ steps.version.outputs.image }}
           tags: |
             type=raw,value=${{ steps.version.outputs.version }}
             type=raw,value=${{ steps.version.outputs.minor }}
@@ -90,15 +146,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # the arm64 image is built under emulation, from the layers that the arm64 test job built natively
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      # the same build as the one tested, from its cache
+      # the same builds as those tested, from their caches, with the build provenance and the SBOM of each platform
       - name: Build and push the image
+        id: push
         uses: docker/build-push-action@v7
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
+          cache-from: |
+            type=gha,scope=amd64
+            type=gha,scope=arm64
+          provenance: mode=max
+          sbom: true
+
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ steps.version.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
