@@ -90,7 +90,7 @@ Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/rel
 1. Install the runtime dependencies `npm ci --omit=dev` (Node.js ≥ 26.9)
 1. Run it `npm start`, or `node all-in-one.ts [options]`
 
-`SHA256SUMS` has the checksum of each archive, and `gh attestation verify dvb-i-tools-<version>.tar.gz -R paulhiggs/dvb-i-tools` shows that it was built from this repository by its workflow. The release notes list the pull requests merged since the previous release.
+`SHA256SUMS` has the checksum of each archive, and `gh attestation verify dvb-i-tools-<version>.tar.gz -R paulhiggs/dvb-i-tools` shows that it was built from this repository by its workflow. The same provenance is attached to the release as `dvb-i-tools-<version>.intoto.jsonl`, to verify it without GitHub's attestation store (`--bundle dvb-i-tools-<version>.intoto.jsonl`). The release notes list the pull requests merged since the previous release.
 
 #### node.js
 

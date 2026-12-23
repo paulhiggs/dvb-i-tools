@@ -1,16 +1,19 @@
-# The Docker image (issue #297): linted (hadolint), built for linux/amd64 and linux/arm64 on runners of each architecture,
-# tested (docker/smoke-test.sh) and scanned for vulnerabilities (Trivy) for every pull request, and published to the GitHub
-# Container Registry once the checks of a commit on main ("Lint, type check and test") have passed. Each published image is
-# tagged sha-<commit> and main. The commit of a release, which changes the version of package.json, is also tagged with the
-# version, its major.minor and latest, which release.yml then releases. Each has build provenance, an SBOM and a GitHub
-# artifact attestation (gh attestation verify).
-name: Docker image
+# The Docker image and the release (issues #297 and #276). For every pull request, the image is linted (hadolint), built for
+# linux/amd64 and linux/arm64 on runners of each architecture, tested (docker/smoke-test.sh) and scanned for vulnerabilities
+# (Trivy), and the release archive is made and tested. For a push to main, whose pull request had to pass the checks (the
+# ruleset of main), the image is then published to the GitHub Container Registry, tagged sha-<commit> and main. The commit of
+# a release, which changes the version of package.json, is also tagged with the version, its major.minor and latest, and
+# released (the release job). The image and the archives have build provenance and a GitHub artifact attestation (gh
+# attestation verify), and the image an SBOM.
+#
+# The workflow is started by the push itself, and checks out only the commit it was started for: a workflow started by
+# another (workflow_run) that checks out that run's commit is what CodeQL and OpenSSF Scorecard report as a dangerous
+# workflow (issue #276)
+name: Docker image and release
 
 on:
   pull_request:
-  workflow_run:
-    workflows: ["Lint, type check and test"]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -23,20 +26,17 @@ concurrency:
 
 jobs:
   lint:
-    # after the checks, only for a push to main of this repository (not a fork) whose checks passed
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Lint the Dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
 
   test:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
@@ -53,7 +53,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
@@ -104,7 +104,8 @@ jobs:
 
   publish:
     needs: [lint, test]
-    if: github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    # a push to main, or a run started by hand on main
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -115,7 +116,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Version
         id: version
@@ -126,7 +127,7 @@ jobs:
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/dvb-i-tools" >> "$GITHUB_OUTPUT"
-          # a release is made when a commit changes the version (release.yml), so this commit is a release when the tag
+          # a release is made when a commit changes the version (the release job), so this commit is a release when the tag
           # v<version> does not exist yet, or is this commit. Only a release has the version tags, which never move
           tagged=$(git ls-remote origin "refs/tags/v$version" | cut -f1)
           if [ -z "$tagged" ] || [ "$tagged" = "$(git rev-parse HEAD)" ]; then
@@ -193,3 +194,127 @@ jobs:
           subject-name: ${{ steps.version.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+
+  # the archives of the files that the server needs (tools/release/archive.sh), made and tested for every pull request
+  archive:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+
+      - name: Version
+        id: version
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Make the archives
+        run: sh tools/release/archive.sh dist
+
+      - name: Test the archive
+        run: sh tools/release/archive-test.sh "dist/dvb-i-tools-${{ steps.version.outputs.version }}.tar.gz"
+
+      - name: Keep the archives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          retention-days: 7
+
+  # the release v<version> of a commit on main, once its image is published, unless it exists already (every commit whose
+  # version is released already makes none). A release is decided by the work done, and its pull request changes the version
+  # (CLAUDE.md). Its assets are the archives, their checksums, and the provenance of the archives (an attestation, also kept
+  # by GitHub, and attached as <name>.intoto.jsonl for those who verify a release from its assets, as OpenSSF Scorecard
+  # does). Its notes are made from the pull requests merged since the previous release
+  release:
+    needs: [publish, archive]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag and the release
+      id-token: write # the attestation is signed with the workflow's identity (Sigstore)
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.archive.outputs.version }}
+      SHA: ${{ needs.archive.outputs.sha }}
+    steps:
+      - name: Is the version released already
+        id: tag
+        run: |
+          if gh api "repos/$REPO/git/ref/tags/v$VERSION" --silent 2>/dev/null; then
+            echo "v$VERSION is released already: no release" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get the archives
+        if: steps.tag.outputs.exists == 'false'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+
+      - name: The published image
+        if: steps.tag.outputs.exists == 'false'
+        id: image
+        run: |
+          image="ghcr.io/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')/dvb-i-tools"
+          digest=$(docker buildx imagetools inspect "$image:$VERSION" --format '{{ .Manifest.Digest }}' || true)
+          [ -n "$digest" ] || { echo "::error::the image $image:$VERSION is not published"; exit 1; }
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Attest the archives
+        if: steps.tag.outputs.exists == 'false'
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: dist/dvb-i-tools-*
+
+      - name: The provenance, as an asset
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" "dist/dvb-i-tools-$VERSION.intoto.jsonl"
+
+      - name: Make the release
+        if: steps.tag.outputs.exists == 'false'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          previous=$(gh release view --repo "$REPO" --json tagName --jq .tagName 2>/dev/null || true)
+          {
+            echo "## Install"
+            echo
+            echo "**Docker** (\`linux/amd64\`, \`linux/arm64\`): \`$IMAGE:$VERSION\` (\`$DIGEST\`)"
+            echo
+            echo "**From the archive:** unpack \`dvb-i-tools-$VERSION.tar.gz\` (or \`.zip\`), then \`npm ci --omit=dev\` and \`npm start\` in its folder (Node.js ≥ 26.9)."
+            echo
+            echo "Verify where an archive or the image was built with \`gh attestation verify dvb-i-tools-$VERSION.tar.gz -R $REPO\`, or \`gh attestation verify oci://$IMAGE:$VERSION -R $REPO\`. The provenance of the archives is also attached, as \`dvb-i-tools-$VERSION.intoto.jsonl\` (\`gh attestation verify dvb-i-tools-$VERSION.tar.gz -R $REPO --bundle dvb-i-tools-$VERSION.intoto.jsonl\`)."
+            echo
+            if [ -n "$previous" ]; then
+              gh api "repos/$REPO/releases/generate-notes" -f tag_name="v$VERSION" -f target_commitish="$SHA" \
+                -f previous_tag_name="$previous" --jq .body
+            else
+              echo "## Changes"
+              echo
+              echo "The first release. The changes before it are in the [merged pull requests](https://github.com/$REPO/pulls?q=is%3Apr+is%3Amerged)."
+            fi
+          } > notes.md
+          gh release create "v$VERSION" --repo "$REPO" --target "$SHA" --title "v$VERSION" --notes-file notes.md \
+            dist/*.tar.gz dist/*.zip dist/SHA256SUMS dist/*.intoto.jsonl
+          echo "released [v$VERSION](https://github.com/$REPO/releases/tag/v$VERSION)" >> "$GITHUB_STEP_SUMMARY"

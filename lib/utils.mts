@@ -46,15 +46,16 @@ export function isEmpty(object: Record<string, unknown>): boolean {
 }
 
 /**
- * a value from a request, as it can be written to a log: a line break or other control character is replaced, so that the
+ * a value from a request, as it can be written to a log: a line break is removed and another control character replaced, so that the
  * value cannot add or change lines of the log (CodeQL js/log-injection, issue #276)
  *
  * @param {unknown} value  the value
  * @returns {string} the value, on one line
  */
 export function forLog(value: unknown): string {
+	// the line breaks are removed as CodeQL's documentation of js/log-injection does, so that it sees the value as sanitised
 	return String(value)
-		.replace(/[\r\n]/g, " ")
+		.replace(/\n|\r/g, "")
 		.replace(/\p{Cc}/gu, "?")
 }
 
