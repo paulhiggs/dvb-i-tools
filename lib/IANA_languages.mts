@@ -15,10 +15,9 @@ import fetchS from "sync-fetch"
 
 import { fetch_options, read_string_options } from "./globals.mts"
 
-import { datatypeIs, DefaultProperty } from "./utils.mts"
+import { datatypeIs, DefaultProperty, handleErrors } from "./utils.mts"
 
 import { tva } from "./TVA_definitions.mts"
-import handleErrors from "./fetch_err_handler.mts"
 import { isHTTPURL, BCP47_Language_Tag } from "./pattern_checks.mts"
 import ErrorList, { WARNING } from "./error_list.mts"
 
