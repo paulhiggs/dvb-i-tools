@@ -1,11 +1,12 @@
-# dvb-i-tools with Docker Compose (issue #297): docker compose up
+# dvb-i-tools with Docker Compose (issue #297): docker compose up -d
 #
-# It builds the image from this folder. To run a published image instead, replace build with
-#   image: ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>
-# where <version> is a version of package.json (e.g. 1.13.103), its major.minor (e.g. 1.13), or latest.
+# It runs the published image. Replace latest with a version to stay on it: a version of package.json (e.g. 1.13.108), or its
+# major.minor (e.g. 1.13) for the newest of those. To build the image from a clone of the repository instead, replace image
+# with
+#   build: .
 services:
   dvb-i-tools:
-    build: .
+    image: ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:latest
     restart: unless-stopped
     environment:
       - no_proxy=localhost,127.0.0.1
