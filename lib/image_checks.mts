@@ -12,7 +12,7 @@
  */
 
 import { readImageInfo } from "./image_format.mts"
-import type { ImageInfo } from "./image_format.mts"
+import type { ImageInfo, PixelMeasures } from "./image_format.mts"
 import { imageFormatOf } from "./MIME_checks.mts"
 import { tva } from "./TVA_definitions.mts"
 import { INFORMATION, WARNING } from "./error_list.mts"
@@ -21,7 +21,6 @@ import ErrorList from "./error_list.mts"
 import type { ResourceOutcome } from "./resource_checks.mts"
 import { checkMarketImage } from "./market_checks.mts"
 import { checkImageVariant, checkVariantPixels } from "./image_variants.mts"
-import type { PixelMeasures } from "./image_pixels.mts"
 import type { MarketImageKind } from "./markets.mts"
 
 export const IMAGE_KEY = "image checks"
