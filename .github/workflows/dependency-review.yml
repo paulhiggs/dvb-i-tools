@@ -24,5 +24,7 @@ jobs:
           fail-on-severity: high
           # the licences of the dependencies now (LGPL-3.0 only for the libvips binaries of sharp, which are linked, not part of
           # the validator's code), and two other permissive ones, all compatible with the validator's BSD-2-Clause licence. A
-          # dependency under another licence fails the review, to be decided, and then added here
-          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, LGPL-3.0-or-later, CC0-1.0, Unlicense
+          # dependency under another licence fails the review, to be decided, and then added here. MPL-2.0 is for axe-core and
+          # @axe-core/playwright, the accessibility checks of the UI tests (#276): development dependencies only, which are never in
+          # the image or the release archive
+          allow-licenses: MIT, ISC, BSD-2-Clause, BSD-3-Clause, Apache-2.0, 0BSD, BlueOak-1.0.0, LGPL-3.0-or-later, CC0-1.0, Unlicense, MPL-2.0

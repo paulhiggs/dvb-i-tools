@@ -37,3 +37,32 @@ jobs:
 
       - name: Test
         run: npm test
+
+  # the web pages in a browser (testsuite/test-ui.ts, #276), with Chromium only: npm run test-ui runs all three browsers
+  # locally. The browser is downloaded for each run, as it is not part of npm ci
+  ui:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test the web pages
+        run: npm run test-ui
+        env:
+          UI_BROWSERS: chromium
