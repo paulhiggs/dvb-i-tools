@@ -13,7 +13,6 @@ import { pathToFileURL } from "url"
 
 // the installation directory (the parent of lib/), so data files are found whatever the current working directory is
 export const __dirname: string = join(import.meta.dirname, "..")
-export const __dirname_linux: string = __dirname.replace(/\\/g, "/")
 
 const REPO_RAW: string = "https://raw.githubusercontent.com/paulhiggs/dvb-i-tools/main/"
 const DVB_METADATA: string = "https://dvb.org/metadata/"

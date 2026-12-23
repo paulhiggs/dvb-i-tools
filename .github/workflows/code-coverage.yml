@@ -1,0 +1,61 @@
+name: Code coverage
+
+# the lines and branches of lib/ that the testsuite runs (issue #276), measured with c8 on each push to main and on request.
+# It is a report only, with no threshold: the summary is shown on the run's page, and the HTML report is kept as an
+# artifact for 30 days. COVERAGE.md is the other measure, of the clauses of the specifications that the codes cite
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Measure the coverage
+        run: npm run code-coverage
+
+      - name: Summarise the coverage
+        run: |
+          {
+            echo "## Code coverage of lib/"
+            echo
+            echo '```'
+            npx c8 report --reporter=text-summary
+            echo '```'
+            echo
+            echo "<details><summary>Each file</summary>"
+            echo
+            echo '```'
+            npx c8 report --reporter=text
+            echo '```'
+            echo
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: code-coverage
+          path: coverage/
+          retention-days: 30

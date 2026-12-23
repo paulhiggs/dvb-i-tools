@@ -21,7 +21,6 @@ import type { ImageInfo, PixelMeasures } from "./image_format.mts"
 import type { A177Revision } from "./revisions.mts"
 import { IMAGE_VARIANTS, isImageVariant, variantNamed } from "./image_variant_definitions.mts"
 export { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.mts"
-export type { ImageVariant } from "./image_variant_definitions.mts"
 import { currentRequest, isOutermostDocument, safeFetch } from "./safe_fetch.mts"
 
 // initialise string formatting extensions

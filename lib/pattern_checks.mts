@@ -37,8 +37,7 @@ const e_v6_8words: string = `(${e_hex16}:){7,7}${e_hex16}`, // TEST: 1:2:3:4:5:6
 	e_v6_v4mapped: string = `::(ffff(0{1,4}){0,1}:){0,1}${e_IPv4Address}|(${e_hex16}:){1,4}:${e_IPv4Address}`, // TEST:
 	e_v6_v4embed: string = `(${e_hex16}:){1,4}:${e_IPv4Address}` // TEST:
 
-export const e_IPv6Address: string = `(${e_v6_8words}|${e_v6_7words}|${e_v6_6words}|${e_v6_5words}|${e_v6_4words}|${e_v6_3words}|${e_v6_2words}|${e_v6_1word}|${e_v6_nowords}|${e_v6_linklocal}|${e_v6_v4mapped}|${e_v6_v4embed})`,
-	e_IPv6Host: string = `\\[${e_IPv6Address}]`
+export const e_IPv6Address: string = `(${e_v6_8words}|${e_v6_7words}|${e_v6_6words}|${e_v6_5words}|${e_v6_4words}|${e_v6_3words}|${e_v6_2words}|${e_v6_1word}|${e_v6_nowords}|${e_v6_linklocal}|${e_v6_v4mapped}|${e_v6_v4embed})`
 
 const e_NamespaceID: string = `[${e_alpha}${e_digit}][${e_alpha}${e_digit}-]{1,31}`,
 	//	e_NSSothers: string = `()+,\-\.:=@;$_!*'`,
@@ -66,15 +65,6 @@ const langtag: string = `(${language}(-${script})?(-${region})?(-${variant})*(-$
 const languageTag: string = `^(${grandfathered}|${langtag}|${privateUse1})$`
 
 export const BCP47_Language_Tag: string = languageTag
-
-/**
- * checks if the argument complies to the TV Anytime defintion of RatioType
- *
- * @param {string} ratio string contining value to check
- * @returns {boolean} true if the argment is compliant to a tva:RatioType
- */
-const ratioRegex: RegExp = new RegExp(`^[${e_digit}]+:[${e_digit}]+$`)
-export const isRatioType = (ratio: string): boolean => ratioRegex.test(ratio.trim())
 
 /**
  * checks if the argument complies to an XML representation of UTC time
@@ -175,14 +165,6 @@ export const isURL = (url: string): boolean => {
 export const isURN = (urn: string): boolean => URNregex.test(urn)
 
 /**
- * checks of the specified argument matches URL according to RFC 3986 - https://tools.ietf.org/html/rfc3986
- *
- * @param {string} uri  The value whose format is to be checked
- * @returns {boolean} true if @uri is an HTTP URL
- */
-export const isURI = (uri: string): boolean => isURL(uri) || isURN(uri)
-
-/**
  * Checks the URI conforms to RFC 2397.
  * dataurl := "data:" [ mediatype ] [ ";base64" ] "," data
  *   mediatype := [ type "/" subtype ] *( ";" parameter )
@@ -278,15 +260,6 @@ export const isDomainName = (domain: string): boolean => DomainNameRegex.test(do
  */
 const RTSPRegex: RegExp = new RegExp(/^rtsp:\/\/.*$/, "i")
 export const isRTSPURL = (url: string): boolean => isURL(url) && RTSPRegex.test(url.trim())
-
-/**
- * check that a values conforms to the ServiceDaysList type
- *
- * @param {string} daysList  the value to check, likely from an Interval@days attribute
- * @returns {boolean} true if the value is properly formated
- */
-const DaysListRegex: RegExp = new RegExp(/^([1-7]\s+)*[1-7]$/) // list of values 1-7 separeted by spaces
-export const validServiceDaysList = (daysList: string): boolean => DaysListRegex.test(daysList.trim())
 
 /**
  * check that a values conforms to the ZuluTimeType type

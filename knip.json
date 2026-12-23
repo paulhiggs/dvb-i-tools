@@ -1,0 +1,6 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": ["csr.ts", "docker/healthcheck.mts", "testsuite/test-*.ts", "tools/**/*.{ts,mts}"],
+	"project": ["*.{ts,mts}", "lib/**/*.mts", "docker/**/*.mts", "testsuite/*.ts"],
+	"ignoreExportsUsedInFile": true
+}

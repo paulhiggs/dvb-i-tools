@@ -5,6 +5,9 @@ node_modules/
 logs/
 arch/
 
+# the report of npm run code-coverage (issue #276)
+coverage/
+
 # locally generated keys and certificates
 selfsigned.key
 selfsigned.crt
