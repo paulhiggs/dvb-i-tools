@@ -12,7 +12,7 @@
 import express from "express"
 
 import { MODE_SL, MODE_PL, MODE_CG, MODE_SLR, MODE_AIT } from "../ui.ts"
-import { CG_REQUEST_BS_CONTENTS } from "../cg_check.ts"
+import { CG_REQUEST_BS_CONTENTS } from "../request_checks.ts"
 import { boxSetRequest } from "../box_set_format.ts"
 import ErrorList from "../error_list.ts"
 import type { ValidationOptions } from "../safe_fetch.ts"

@@ -94,7 +94,7 @@ import type { ValidationOptions } from "./safe_fetch.ts"
 import { ValidateSignaturePolicies } from "./signature_policies.ts"
 import type { SignaturePolicy } from "./certificate_utils.ts"
 
-import ContentGuideCheck, { CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_BS_CATEGORIES, type CG_Validator_Options } from "./cg_check.ts"
+import ContentGuideCheck, { type CG_Validator_Options } from "./cg_check.ts"
 import {
 	allowTraversal,
 	currentFetchPolicy,
@@ -113,7 +113,7 @@ import {
 import { COVERAGE_TOLERANCE_MS, DAY_STATES, scheduleCoverage } from "./schedule_coverage.ts"
 import { checkImageVariant, checkImageVariantRevision, refusedImageVariant, urlImageVariant, withImageVariant, withoutImageVariant } from "./image_variants.ts"
 import { checkImagePixels, inlineDataOf } from "./image_checks.ts"
-import { checkServiceListResponse, documentResponseOf, reportNoRequest } from "./request_checks.ts"
+import { checkServiceListResponse, documentResponseOf, reportNoRequest, CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_TIME, CG_REQUEST_BS_CATEGORIES } from "./request_checks.ts"
 import type { DocumentResponse } from "./request_checks.ts"
 import { checkUrlStandardVersion } from "./standard_version.ts"
 import { checkManifestRatings, retrieveManifestRatings } from "./manifest_ratings.ts"

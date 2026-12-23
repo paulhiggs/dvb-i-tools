@@ -31,7 +31,7 @@ import {
 	CG_REQUEST_BS_CATEGORIES,
 	CG_REQUEST_BS_LISTS,
 	CG_REQUEST_BS_CONTENTS,
-} from "./cg_check.ts"
+} from "./request_checks.ts"
 
 import { AIT_ROLES, AIT_TYPE_PREFIX } from "./MHP_definitions.ts"
 import { PLAYLIST_TYPE } from "./traversal.ts"
