@@ -19,7 +19,7 @@ import { readFile, readFileSync } from "fs"
 import chalk from "chalk"
 import fetchS from "sync-fetch"
 
-import handleErrors from "./fetch_err_handler.mts"
+import { handleErrors } from "./utils.mts"
 import { CMCD_CustomKeys } from "./data_locations.mts"
 import { fetch_options, read_string_options } from "./globals.mts"
 import type { LoadOptions, StatsType } from "./globals.mts"

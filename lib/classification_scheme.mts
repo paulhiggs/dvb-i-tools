@@ -20,9 +20,8 @@ import {} from "../libxml2-wasm-extensions.mts"
 import { fetch_options, read_string_options } from "./globals.mts"
 import type { LoadOptions } from "./globals.mts"
 import { dvb } from "./DVB_definitions.mts"
-import handleErrors from "./fetch_err_handler.mts"
 import { isHTTPURL } from "./pattern_checks.mts"
-import { datatypeIs } from "./utils.mts"
+import { datatypeIs, handleErrors } from "./utils.mts"
 
 export const CS_URI_DELIMITER: string = ":"
 

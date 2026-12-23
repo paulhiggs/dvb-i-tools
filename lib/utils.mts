@@ -246,3 +246,14 @@ export const HasProperty = (obj: unknown, prop: string): boolean => Object.proto
 export const DefaultProperty = (obj: Record<string, unknown>, prop: string, defaultValue: unknown): void => {
 	if (!HasProperty(obj, prop)) (obj as Record<string, unknown>)[prop] = defaultValue
 }
+
+/**
+ * Throw a nice error if there is a problem fetching the information
+ *
+ * @param {Response} response
+ * @returns {Response} the response if it is OK, otherwise throws an error
+ */
+export function handleErrors(response: Response): Response {
+	if (response && !response.ok) throw Error(`fetch() returned (${response.status}) ${response.statusText.quote()}`)
+	return response
+}
