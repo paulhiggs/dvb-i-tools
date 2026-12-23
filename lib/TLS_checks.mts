@@ -1,5 +1,5 @@
 /**
- * tls_checks.mts
+ * TLS_checks.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs
@@ -9,7 +9,7 @@
  * by the server must contain every CAFingerprint of the policy's TrustAnchor, its certificates must be valid, and the host
  * must be one the policy's SubjectConstraint permits. The chain of each host:port is obtained once per validation.
  *
- * This check is separate from the check of a response's X-JWS-Signature (jws_checks.mts). It is enabled for the server
+ * This check is separate from the check of a response's X-JWS-Signature (JWS_checks.mts). It is enabled for the server
  * with the checkConnectionCertificates fetch policy, and a request can turn it off (ValidationRequest.connectionCertificates)
  */
 

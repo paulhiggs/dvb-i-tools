@@ -1,5 +1,5 @@
 /**
- * url_length.mts
+ * URL_length.mts
  *
  *  DVB-I-tools
  *  Copyright (c) 2026, Paul Higgs

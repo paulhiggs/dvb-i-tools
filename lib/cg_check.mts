@@ -38,7 +38,7 @@ import { checkImageVariantRevision, paginationWithImageVariant, refusedImageVari
 import { boxSetFormat, FORMAT_GROUPED, FORMAT_PAGINATED, withBoxSetFormat } from "./box_set_format.mts"
 import type { BoxSetFormat } from "./box_set_format.mts"
 import type { ElementCardinalityType } from "./schema_checks.mts"
-import { checkOutermostUrlLength } from "./url_length.mts"
+import { checkOutermostUrlLength } from "./URL_length.mts"
 import { checkLanguage, GetNodeLanguage, checkXMLLangs } from "./multilingual_element.mts"
 import document_logger from "./logger.mts"
 import { StandardStatus } from "./globals.mts"

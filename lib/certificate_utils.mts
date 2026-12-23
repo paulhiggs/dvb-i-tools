@@ -6,7 +6,7 @@
  *  BSD-2-Clause license, see LICENSE.txt file
  *
  * Functions shared by the checks of a signature policy (A177r8 clause 7.6) against the certificate chain of an HTTPS
- * connection (tls_checks.mts) and against the certificate chain of a response signature (jws_checks.mts)
+ * connection (TLS_checks.mts) and against the certificate chain of a response signature (JWS_checks.mts)
  */
 
 import { X509Certificate } from "node:crypto"
