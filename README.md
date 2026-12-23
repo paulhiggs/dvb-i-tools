@@ -1,5 +1,7 @@
 # dvb-i-tools
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/paulhiggs/dvb-i-tools/badge)](https://scorecard.dev/viewer/?uri=github.com/paulhiggs/dvb-i-tools)
+
 Pauls DVB Tools
 
 ## csr.ts - a DVB-I CSR / SLR

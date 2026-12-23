@@ -43,6 +43,7 @@ import express from "express"
 
 import type { StatsType } from "./globals.mts"
 import { MARKET_IMAGE_ASSETS } from "./market_images.mts"
+import { forLog } from "./utils.mts"
 
 // the settings of the spam blocker, from the configuration (config_file.mts)
 export type SpamBlockerSettings = {
@@ -263,7 +264,7 @@ export class SpamBlocker {
 
 	// a line of the log, for the deployment's firewall
 	#log(action: "BLOCKED" | "REFUSED", host: string, path: string): void {
-		const line = `${new Date(this.#now()).toISOString()} spam-blocker ${action} host=${host} path=${encodeURI(decodeURIOrSame(path))}`
+		const line = `${new Date(this.#now()).toISOString()} spam-blocker ${action} host=${forLog(host)} path=${forLog(encodeURI(decodeURIOrSame(path)))}`
 		console.log(chalk.yellow(line))
 		if (this.#logFile)
 			try {

@@ -15,7 +15,7 @@
  * of an earlier run in that folder (raised-<test>.json) are used and the tests are not run again.
  */
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { parseArgs } from "node:util"
@@ -395,7 +395,7 @@ for (const f of findings) for (const [code, set] of f.perCode) for (const s of s
 // ---------------------------------------------------------------- output
 const natural = (s: string) => s.replace(/\d+/g, (d) => d.padStart(6, "0"))
 const byNatural = (a: string, b: string) => (natural(a) < natural(b) ? -1 : natural(a) > natural(b) ? 1 : 0)
-const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ")
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ")
 const codeEsc = (s: string) => "`" + s.replace(/`/g, "") + "`"
 function link(site: string) {
 	if (!site) return ""
@@ -602,7 +602,7 @@ for (const mk of markets) {
 	for (const [code, f] of Object.entries(mk.findings ?? {}).sort((a, b) => byNatural(a[0], b[0]))) {
 		const ref = titles.get(f.reference) ?? f.reference ?? ""
 		const where = `${f.clause ?? ""}${f.page ? `, page ${f.page}` : ""}`
-		w(`| ${mk.id} | \`${code}\` | ${ref.replace(/\|/g, "\\|")}: ${esc(where)} | |`)
+		w(`| ${mk.id} | \`${code}\` | ${esc(ref)}: ${esc(where)} | |`)
 	}
 }
 w()
@@ -629,8 +629,15 @@ function rowKeys(md: string[], visit: (key: string, row: string, i: number) => v
 	for (const r of rows) visit(uses.get(r.key)! > 1 ? `${r.key}|${r.third}` : r.key, r.row, r.i)
 }
 const notes = new Map<string, string>()
-if (existsSync(OUT))
-	rowKeys(readFileSync(OUT, "utf8").split("\n"), (key, row) => {
+// read at once, rather than checked first, so that the file cannot change between the two (issue #276)
+let earlier: string | undefined
+try {
+	earlier = readFileSync(OUT, "utf8")
+} catch {
+	// there is no COVERAGE.md yet, so no notes to keep
+}
+if (earlier)
+	rowKeys(earlier.split("\n"), (key, row) => {
 		const note = cells(row).at(-1)!.trim()
 		if (note) notes.set(key, note)
 	})
