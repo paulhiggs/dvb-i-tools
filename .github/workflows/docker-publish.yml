@@ -1,8 +1,9 @@
 # The Docker image (issue #297): linted (hadolint), built for linux/amd64 and linux/arm64 on runners of each architecture,
 # tested (docker/smoke-test.sh) and scanned for vulnerabilities (Trivy) for every pull request, and published to the GitHub
 # Container Registry once the checks of a commit on main ("Lint, type check and test") have passed. Each published image is
-# tagged with the version of package.json (which every pull request bumps), its major.minor, sha-<commit> and latest, and has
-# build provenance, an SBOM and a GitHub artifact attestation (gh attestation verify).
+# tagged sha-<commit> and main. The commit of a release, which changes the version of package.json, is also tagged with the
+# version, its major.minor and latest, which release.yml then releases. Each has build provenance, an SBOM and a GitHub
+# artifact attestation (gh attestation verify).
 name: Docker image
 
 on:
@@ -121,6 +122,18 @@ jobs:
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/dvb-i-tools" >> "$GITHUB_OUTPUT"
+          # a release is made when a commit changes the version (release.yml), so this commit is a release when the tag
+          # v<version> does not exist yet, or is this commit. Only a release has the version tags, which never move
+          tagged=$(git ls-remote origin "refs/tags/v$version" | cut -f1)
+          if [ -z "$tagged" ] || [ "$tagged" = "$(git rev-parse HEAD)" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "label=$version" >> "$GITHUB_OUTPUT"
+            echo "a release: v$version" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "label=$version+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+            echo "not a release: v$version is released already, so only sha-$(git rev-parse --short HEAD) and main" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Tags and labels
         id: meta
@@ -128,14 +141,15 @@ jobs:
         with:
           images: ${{ steps.version.outputs.image }}
           tags: |
-            type=raw,value=${{ steps.version.outputs.version }}
-            type=raw,value=${{ steps.version.outputs.minor }}
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ steps.version.outputs.release == 'true' }}
+            type=raw,value=${{ steps.version.outputs.minor }},enable=${{ steps.version.outputs.release == 'true' }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.release == 'true' }}
             type=raw,value=sha-${{ steps.version.outputs.sha }}
-            type=raw,value=latest
+            type=raw,value=main
           labels: |
             org.opencontainers.image.title=dvb-i-tools
             org.opencontainers.image.description=Validators for DVB-I service lists, content guides, playlists, registry responses and XML AITs, and a service list registry
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.version=${{ steps.version.outputs.label }}
             org.opencontainers.image.revision=${{ steps.version.outputs.revision }}
             org.opencontainers.image.licenses=BSD-2-Clause
 
