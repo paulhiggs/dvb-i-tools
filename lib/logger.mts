@@ -13,10 +13,13 @@ import fileupload from "express-fileupload"
 import chalk from "chalk"
 
 import { existsSync, writeFile } from "fs"
-import { join, sep } from "path"
+import { basename, join } from "path"
 import { MODE_URL, MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT } from "./ui.mts"
 import ErrorList from "./error_list.mts"
 import { archiveFolder } from "./globals.mts"
+
+// the validation types whose documents are archived
+const ARCHIVED_MODES = [MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT]
 
 let lastArchiveStamp = "",
 	archiveSequence = 0
@@ -27,7 +30,7 @@ export function createPrefix(req: express.Request, testtype?: string): string | 
 
 	if (!existsSync(logDir)) return undefined
 	// a specified test type must be one of the known validation types
-	if (testtype && ![MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT].includes(testtype)) return undefined
+	if (testtype && !ARCHIVED_MODES.includes(testtype)) return undefined
 
 	const getDate = (i: Temporal.Instant): string => {
 		const fillZero = (t: number): string => `${t < 10 ? "0" : ""}${t}`
@@ -57,8 +60,14 @@ export function createPrefix(req: express.Request, testtype?: string): string | 
 			mode = testtype || (typeof req.body == "object" ? req.body?.requestType : undefined)
 			break
 	}
-	if (!fname || !mode) return undefined
-	return `${logDir}${sep}${getDate(Temporal.Now.instant())} (${mode}) ${fname.replace(/[/\\?%*:|"<>]/g, "-")}`
+	// the name of the file is made only of the date, a known validation type and the document's name, with no character that
+	// could leave the archive folder or be read as a path or a control (CodeQL js/path-injection, issue #276)
+	if (!fname || !mode || !ARCHIVED_MODES.includes(mode)) return undefined
+	const safeName = fname
+		.replace(/[/\\?%*:|"<>]|\p{Cc}/gu, "-")
+		.replace(/^\.+/, "-")
+		.slice(0, 100)
+	return join(logDir, basename(`${getDate(Temporal.Now.instant())} (${mode}) ${safeName}`))
 }
 
 export default function document_logger(errs: ErrorList, filebase: string | undefined, markup: boolean, req?: express.Request): void {

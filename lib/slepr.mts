@@ -54,7 +54,9 @@ type parsedUAS = {
 	family?: string
 	reserved?: string
 }
-const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d+)( \(([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;]*);([^;)]*)\))?/
+// each field is at most 256 characters, so that a long User-Agent that repeats "DVB-I/A177r0 (" without the fields cannot make
+// the match take a time that grows with the square of its length (CodeQL js/polynomial-redos, issue #276)
+const DVBi_UAS_Regexp = /(DVB-I\/A177r)(\d{1,4})( \(([^;]{0,256});([^;]{0,256});([^;]{0,256});([^;]{0,256});([^;]{0,256});([^;]{0,256});([^;)]{0,256})\))?/
 /**
  * read the User-Agent of a DVB-I client (A177r8 clause 4.6.2). There may be spaces around the fields, and other products after
  * it (issue #208)

@@ -30,6 +30,7 @@ import { sleprRouter } from "./routes/slepr.mts"
 import { infoRouter } from "./routes/info.mts"
 import { PAGE_ASSETS } from "./ui.mts"
 import { ROBOTS_ROUTE, sendRobots } from "./robots.mts"
+import { forLog } from "./utils.mts"
 
 export const HEALTH_ROUTE = "/healthz"
 
@@ -123,7 +124,7 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 	// an error not handled by a route (including a rejected async handler) is logged, and reported to the client
 	// without any detail of the server, such as a stack trace or file paths
 	app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-		console.log(chalk.red(`unhandled error for ${req.method} ${req.originalUrl}: ${err instanceof Error ? err.stack : String(err)}`))
+		console.log(chalk.red(`unhandled error for ${req.method} ${forLog(req.originalUrl)}: ${err instanceof Error ? err.stack : String(err)}`))
 		if (res.headersSent) return next(err) // part of the response has been sent, so the connection can only be closed
 		// errors from the body parsers carry an HTTP status (e.g. 413 when a document exceeds the size limit), and
 		// "expose" when their message is safe to return to the client

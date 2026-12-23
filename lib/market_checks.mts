@@ -210,7 +210,7 @@ export function checkMarketPostcodes(Region: XmlElement, errs: ErrorList): void 
 	})
 	Region.forEachNamedChildElement(dvbi.e_WildcardPostcode, (WildcardPostcode) => {
 		const value = WildcardPostcode.content.trim()
-		const counted = value.replace("*", "")
+		const counted = value.replaceAll("*", "")
 		if (value.split("*").length != 2 || !/^[0-9]*$/.test(counted) || counted.length >= digits)
 			report(WildcardPostcode, `the wildcard postcode ${value.quote()} is not at most ${digits - 1} digits and one *`)
 	})

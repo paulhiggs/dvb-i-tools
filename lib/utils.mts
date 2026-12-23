@@ -8,7 +8,7 @@
  * some useful utility functions that may be used by more than one class
  */
 
-import { statSync, readFileSync } from "fs"
+import { readFileSync } from "fs"
 import type { ReadFileSyncOptions } from "fs"
 import chalk from "chalk"
 import { XmlElement } from "libxml2-wasm"
@@ -46,6 +46,19 @@ export function isEmpty(object: Record<string, unknown>): boolean {
 }
 
 /**
+ * a value from a request, as it can be written to a log: a line break or other control character is replaced, so that the
+ * value cannot add or change lines of the log (CodeQL js/log-injection, issue #276)
+ *
+ * @param {unknown} value  the value
+ * @returns {string} the value, on one line
+ */
+export function forLog(value: unknown): string {
+	return String(value)
+		.replace(/[\r\n]/g, " ")
+		.replace(/\p{Cc}/gu, "?")
+}
+
+/**
  * Synchronously reads a file (if it exists)
  *
  * @param {string} filename  The name of the file to read
@@ -53,11 +66,12 @@ export function isEmpty(object: Record<string, unknown>): boolean {
  * @returns {Buffer} the buffer containing the data from the file, or null if there is a problem reading
  */
 export function readmyfile(filename: string, options: ReadFileSyncOptions): string | Buffer | null {
+	// read at once, rather than checked first, so that the file cannot change between the two (issue #276)
 	try {
-		const stats = statSync(filename)
-		if (stats.isFile()) return readFileSync(filename, options)
+		return readFileSync(filename, options)
 	} catch (err) {
-		console.log(chalk.magenta(err))
+		// a folder is not a file to read, and is not reported, as before
+		if ((err as NodeJS.ErrnoException).code != "EISDIR") console.log(chalk.magenta(err))
 	}
 	return null
 }
