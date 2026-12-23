@@ -80,10 +80,20 @@ Validates the syntax and semantic value space of DVB-I service list registry, se
 
 ### Installation
 
+#### From a release
+
+Each version has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/releases) (issue #297), made once its Docker image is published. Its archive, `dvb-i-tools-<version>.tar.gz` (or `.zip`), has the files that the server needs, and none of the testsuite or development files:
+
+1. Unpack it, and go into its folder `dvb-i-tools-<version>`
+1. Install the runtime dependencies `npm ci --omit=dev` (Node.js ≥ 26.9)
+1. Run it `npm start`, or `node all-in-one.ts [options]`
+
+`SHA256SUMS` has the checksum of each archive, and `gh attestation verify dvb-i-tools-<version>.tar.gz -R paulhiggs/dvb-i-tools` shows that it was built from this repository by its workflow. The release notes list the pull requests merged since the previous release.
+
 #### node.js
 
 1. Clone this repository `git clone https://github.com/paulhiggs/dvb-i-tools.git`
-1. Install necessary libraries (express, libxmljs, morgan) `npm install`
+1. Install the dependencies `npm install`
 1. run it - `node all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
 
 If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
@@ -108,7 +118,8 @@ Each published image has build provenance and an SBOM, and a GitHub artifact att
 gh attestation verify oci://ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> -R paulhiggs/dvb-i-tools
 docker buildx imagetools inspect ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> --format '{{ json .SBOM }}'
 ```
- To build the image yourself, clone this repository and run `docker compose up` ([docker-compose.yml](docker-compose.yml) has the same settings as the command above, and the mounts below as comments).
+
+[docker-compose.yml](docker-compose.yml) runs the published image with the same settings as the command above (`docker compose up -d`), and has the mounts below as comments. To build the image yourself, clone this repository, and replace its `image:` with `build: .`.
 
 The image:
 - installs only the runtime dependencies (`npm ci --omit=dev`, `NODE_ENV=production`) on `node:26-slim`, then removes npm, which the server does not run, and copies only the files that the server needs ([.dockerignore](.dockerignore))
@@ -118,6 +129,23 @@ The image:
 - reads a deployment's own settings from `all-in-one.local.json`, mounted read-only as `/usr/src/app/all-in-one.local.json` (see [Configuration files](#configuration-files))
 - has a `HEALTHCHECK` that asks `/healthz` over HTTPS on 3031 when the server has a key and certificate, and over HTTP on 3030 otherwise. It assumes the image's ports
 - runs `csr.ts` instead with `docker run --no-healthcheck -p 3000:3000 -p 3001:3001 … ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> node csr.ts`: the HEALTHCHECK asks the ports of `all-in-one.ts`, so it is turned off
+
+##### Deploying the image
+
+- **Settings:** mount a deployment's own `all-in-one.local.json` read-only as `/usr/src/app/all-in-one.local.json`. It only needs the settings that differ from [all-in-one.json](all-in-one.json) (see [Configuration files](#configuration-files)), for example:
+
+  ```json
+  {
+  	"server": { "motd": "<p>The validator of Example TV</p>" },
+  	"traversal": { "allowed": true },
+  	"markets": { "allowed": ["DE"], "default": "DE" }
+  }
+  ```
+- **Command line options** follow the image: `docker run … ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> node all-in-one.ts --workers 4`. In Compose, they are its `command:`.
+- **The service list registry** answered by `/query` is `registries/slepr-main.xml` of the image. A deployment with its own mounts its file read-only as `/usr/src/app/registries/slepr-main.xml`, or mounts it elsewhere and sets `slr.file`. `/reload` reads it again.
+- **Behind a reverse proxy** that terminates TLS, run with `-e SELF_SIGNED_TLS=false` and publish only 3030. The server takes the client's address from the first proxy (`X-Forwarded-For`), for the request log and the spam blocker.
+- **Updating:** a version tag (such as `1.13.108`) never changes, so a deployment stays on it until it chooses another. `1.13` moves to the newest 1.13 version, and `latest` to the newest of all. Pull the new image, then recreate the container (`docker compose pull && docker compose up -d`). The data in `/data` is kept.
+- **Old images:** every version tag is kept. `sha-<commit>` tags, and images left without a tag, are deleted after 30 days (`cleanup-images.yml`), so use a version tag, not a `sha-` tag, to stay on an image.
 
 #### Stopping
 
