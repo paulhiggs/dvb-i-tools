@@ -124,7 +124,11 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 	// an error not handled by a route (including a rejected async handler) is logged, and reported to the client
 	// without any detail of the server, such as a stack trace or file paths
 	app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
-		console.log(chalk.red(`unhandled error for ${req.method} ${forLog(req.originalUrl)}: ${err instanceof Error ? err.stack : String(err)}`))
+		// the message of an error can hold text from the request, so it is logged on one line, and only the frames of its stack
+		// (the server's own code) as they are (CodeQL js/log-injection, issue #276)
+		const frames = err instanceof Error ? (err.stack?.split("\n").slice(1).join("\n") ?? "") : ""
+		const described = err instanceof Error ? `${err.name}: ${err.message}` : String(err)
+		console.log(chalk.red(`unhandled error for ${forLog(req.method)} ${forLog(req.originalUrl)}: ${forLog(described)}${frames ? `\n${frames}` : ""}`))
 		if (res.headersSent) return next(err) // part of the response has been sent, so the connection can only be closed
 		// errors from the body parsers carry an HTTP status (e.g. 413 when a document exceeds the size limit), and
 		// "expose" when their message is safe to return to the client
