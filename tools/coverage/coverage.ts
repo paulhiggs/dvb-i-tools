@@ -17,7 +17,7 @@
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { basename, dirname, join, resolve } from "node:path"
+import { basename, dirname, join, posix, resolve } from "node:path"
 import { parseArgs } from "node:util"
 import { inflateRawSync } from "node:zlib"
 import { pathToFileURL } from "node:url"
@@ -274,10 +274,23 @@ function declarationText(file: string, name: string): string {
 	return L.slice(start, end + 1).join("\n")
 }
 
-/** the string literals of a function of a file, and of the constant tables (UPPER_CASE names) that it reads */
+/**
+ * the file that declares a name used in a file: the file itself, or the module of lib/ it imports the name from, such as
+ * responseClause() of request_checks.ts (#328)
+ */
+function declaringFile(file: string, name: string): string {
+	if (declarationText(file, name)) return file
+	const text = source(file).join("\n")
+	for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"(\.{1,2}\/[^"]+\.ts)"/g))
+		if (m[1].split(",").some((n) => n.replace(/^\s*type\s+/, "").trim() == name)) return posix.join(posix.dirname(file), m[2])
+	return file
+}
+
+/** the string literals of a function of a file (or of the module it imports it from), and of the constant tables (UPPER_CASE names) that it reads */
 function functionLiterals(file: string, name: string): string {
-	const body = declarationText(file, name)
-	const tables = [...new Set([...body.matchAll(/\b([A-Z][A-Z0-9_]{2,})\b/g)].map((m) => m[1]))].map((t) => declarationText(file, t))
+	const home = declaringFile(file, name)
+	const body = declarationText(home, name)
+	const tables = [...new Set([...body.matchAll(/\b([A-Z][A-Z0-9_]{2,})\b/g)].map((m) => m[1]))].map((t) => declarationText(home, t))
 	return [body, ...tables].join("\n")
 }
 

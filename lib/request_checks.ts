@@ -50,6 +50,18 @@ const REQUEST_CLAUSES: Record<string, string> = {
 	[CG_REQUEST_BS_CONTENTS]: "A177r8 clause 6.8.4.2",
 }
 const requestClause = (requestType: string): string => REQUEST_CLAUSES[requestType] ?? "A177r8 clause 6.1"
+/** the clause of A177r8 that gives the tables of the response to each type of request */
+const RESPONSE_CLAUSES: Record<string, string> = {
+	[CG_REQUEST_SCHEDULE_TIME]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_SCHEDULE_NOWNEXT]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_SCHEDULE_WINDOW]: "A177r8 clause 6.5.4.1",
+	[CG_REQUEST_PROGRAM]: "A177r8 clause 6.6.3",
+	[CG_REQUEST_MORE_EPISODES]: "A177r8 clause 6.7.3",
+	[CG_REQUEST_BS_CATEGORIES]: "A177r8 clause 6.8.2.3",
+	[CG_REQUEST_BS_LISTS]: "A177r8 clause 6.8.3.3",
+	[CG_REQUEST_BS_CONTENTS]: "A177r8 clause 6.8.4.3",
+}
+export const responseClause = (requestType: string): string => RESPONSE_CLAUSES[requestType] ?? "A177r8 clause 6.10.1"
 
 /**
  * record the checks that depend on the request and were not made, as the URL the document was requested with is not known.
