@@ -5,3 +5,6 @@
 
 # Rename the modules from .mts to .ts (#326)
 4b6d697111a084e85570ecd720213320395da1bc
+
+# Move the content guide request checks to request_checks.ts (#329)
+dd9aa6a575e785073ec7f6da378762ecbed1209a
