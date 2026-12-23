@@ -11,3 +11,6 @@ dd9aa6a575e785073ec7f6da378762ecbed1209a
 
 # Move the schedule and event rules to cg_schedule_checks.ts (#330)
 336fa0c1fd9f16379fda916f420b8112c7f1d390
+
+# Move the BasicDescription rules to cg_basic_description_checks.ts (#331)
+eaccb609af2197757cbc4a4f15e10072c14ea19d
