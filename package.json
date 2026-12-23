@@ -52,7 +52,7 @@
 		"test-signatures": "node check-testsuite.ts test-signatures.ts && node testsuite/test-signatures.ts",
 		"test-query": "node check-testsuite.ts test-query.ts && node testsuite/test-query.ts",
 		"test-limits": "node check-testsuite.ts test-limits.ts && node testsuite/test-limits.ts",
-		"test-fuzz": "node check-testsuite.ts test-fuzz.ts && node testsuite/test-fuzz.ts",
+		"test-fuzz": "node fuzz/test-fuzz.ts",
 		"test-ui": "node check-testsuite.ts test-ui.ts && node testsuite/test-ui.ts",
 		"tests-index": "node check-testsuite.ts tests-index.ts && node testsuite/tests-index.ts",
 		"test": "node check-testsuite.ts test-runner.ts && node testsuite/test-runner.ts",

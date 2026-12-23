@@ -6,7 +6,7 @@ logs/
 arch/
 
 # the report of npm run code-coverage (issue #276)
-coverage/
+/coverage/
 
 # locally generated keys and certificates
 selfsigned.key

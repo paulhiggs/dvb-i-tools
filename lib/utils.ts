@@ -35,7 +35,7 @@ export const unEntity = (str: string): string => str.replace(ENTITY_REFERENCE, "
 /**
  * any value as text, without an exception: String() throws for an object whose toString is not a function (such as
  * { toString: "x" }, which a query parser that makes objects can give), which is then shown as its type (issue #276, found by
- * the property-based tests of test-fuzz.ts)
+ * the property-based tests of fuzz/test-fuzz.ts)
  *
  * @param {unknown} value  the value
  * @returns {string} the value as text
