@@ -177,7 +177,9 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 		path: "fetch.allowPrivateAddresses",
 		option: "allow_private_fetch",
 		type: "boolean",
-		default: true,
+		// off, so that a public deployment cannot be used to reach the addresses of its own network (issue #276). A deployment
+		// that validates documents on its own network, or a developer's, turns it on in its local settings file
+		default: false,
 		description: "allow retrievals from localhost and private network addresses",
 	},
 	{ path: "traversal.allowed", option: "allow_traversal", type: "boolean", default: false, description: "allow validations to traverse into referenced documents" },

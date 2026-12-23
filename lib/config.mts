@@ -160,7 +160,7 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 		logFolder: value("logs") as string,
 		// a flag given without a value (null) means true
 		fetch: Object.freeze({
-			allowPrivateAddresses: options.allow_private_fetch !== false,
+			allowPrivateAddresses: options.allow_private_fetch === true || options.allow_private_fetch === null,
 			fetchConcurrency,
 			fetchesPerHost,
 			userAgent: value("user_agent") as string,
