@@ -8,7 +8,7 @@
 #
 # Tests a built image of dvb-i-tools (issue #297), as the workflow does before it publishes one: sh docker/smoke-test.sh <image>
 #
-# - the image has no key or certificate of its own
+# - the image has no key or certificate of its own, and no npm
 # - a container runs read-only, without capabilities, as a user that is not root, becomes healthy, and makes its own
 #   self-signed certificate: /healthz over HTTPS, HTTP redirects to HTTPS, and a service list sent to /validate_sl_json is
 #   validated without findings
@@ -52,6 +52,9 @@ healthy() {
 
 echo "the image has no key or certificate"
 docker run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /data/tls/selfsigned.key && test ! -e /data/tls/selfsigned.crt' || fail "the image has a key or certificate"
+
+echo "the image has no npm"
+docker run --rm --entrypoint sh "$IMAGE" -c 'test ! -e /usr/local/lib/node_modules/npm && ! command -v npm && ! command -v npx' >/dev/null || fail "the image has npm"
 
 echo "a read-only container without capabilities becomes healthy"
 docker run -d --name "$NAME" --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p "$HTTP:3030" -p "$HTTPS:3031" "$IMAGE" >/dev/null
