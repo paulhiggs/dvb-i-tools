@@ -187,7 +187,7 @@ XML is handled by `libxml2-wasm`. [libxml2-wasm-extensions.mts](libxml2-wasm-ext
 - `text(value)` shows text with `HTMLize()`, which also gives non-breaking hyphens. It is used for codes, messages and the marked-up listing.
 - `raw(markup)` is only for markup the validator provides itself (fixed markup and the Message Of The Day, the setting `server.motd`). Never use it for a value from a document or a request.
 
-The pages have no inline scripts, styles or event handlers, as the content security policy refuses them. The stylesheet (`STYLESHEET`) and the one page script (`PAGE_SCRIPT`) are served from memory as `PAGE_ASSETS` (`/ui/validator.css` and `/ui/validator.js`, with `?v=` a hash of the content). Add behaviour to `PAGE_SCRIPT`, which finds its elements by id or class (and `data-` attributes for settings), and add styles to `STYLESHEET`, not `style=` attributes.
+The pages have no inline scripts, styles or event handlers, as the content security policy refuses them. The stylesheet ([lib/ui.css](lib/ui.css), read once by `ui.mts` as `STYLESHEET`) and the one page script (`PAGE_SCRIPT`) are served from memory as `PAGE_ASSETS` (`/ui/validator.css` and `/ui/validator.js`, with `?v=` a hash of the content). Add behaviour to `PAGE_SCRIPT`, which finds its elements by id or class (and `data-` attributes for settings), and add styles to `ui.css`, not `style=` attributes. Each colour of `ui.css` is a custom property with its light and dark value (`light-dark()`), chosen by the colour scheme, which the theme script's `data-theme` sets when a theme is chosen. Its media query of a narrow screen is also `NARROW_SCREEN` of the page script, which `ui.mts` checks at start-up.
 
 Build new markup with `html`, not with plain template strings.
 
