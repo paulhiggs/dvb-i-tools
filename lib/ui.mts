@@ -117,7 +117,7 @@ const STYLESHEET = `
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: var(--step-0); line-height: 1.5; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
-.page { max-width: 1120px; margin: 0 auto; display: grid; gap: 24px; }
+.page { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 h1, h2 { margin: 0; line-height: 1.25; text-wrap: balance; }
 h2 { font-size: var(--step-1); font-weight: 600; }
 a { color: var(--accent); }
