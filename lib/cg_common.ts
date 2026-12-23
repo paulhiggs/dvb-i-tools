@@ -16,6 +16,7 @@ import type { ReportedErrorType } from "./error_list.ts"
 import type ClassificationScheme from "./classification_scheme.ts"
 import type ISOcountries from "./ISO_countries.ts"
 import type { AIT_Reference } from "./ait_check.ts"
+import type { CG_Validator_Options } from "./cg_check.ts"
 import { keys } from "./common_errors.ts"
 import { isTAGURI } from "./pattern_checks.ts"
 import { parameterCheck } from "./utils.ts"
@@ -34,6 +35,8 @@ export type ContentGuideReferences = Readonly<{
 	knownCountries: ISOcountries
 	// validate an XML AIT that the document refers to, when the request asks for it
 	validateReferencedAit: (element: XmlElement, role: string, errs: ErrorList, reference?: AIT_Reference) => void
+	// validate a content guide document that the document refers to, when the request asks for traversal
+	validateContentGuide: (Location: XmlElement, requestUrl: string, requestType: string, errs: ErrorList, options: CG_Validator_Options) => void
 }>
 
 /**
@@ -138,4 +141,16 @@ export function checkTAGUri(elem: XmlElement, errs: ErrorList, errCode: string):
 export function NotCRIDFormat(errs: ErrorList, error: ReportedErrorType): void {
 	error.description = "format of a CRID is defined in clause 8 of ETSI TS 102 822"
 	errs.addError(error)
+}
+
+/**
+ * converts a decimal representation of a string to a number
+ *
+ * @param {string} str    string contining the decimal value
+ * @returns {number}  the decimal representation of the string, or 0 if non-digits are included
+ */
+export const valUnsignedInt = (str: string): number => {
+	const intRegex = /[\d]+/
+	const s = str.match(intRegex)
+	return s && s[0] === str ? parseInt(str, 10) : 0
 }

@@ -14,7 +14,7 @@ import { readFileSync } from "fs"
 import chalk from "chalk"
 import { XmlDocument } from "libxml2-wasm"
 
-import { attribute, elementize, DefaultProperty } from "./utils.ts"
+import { elementize, DefaultProperty } from "./utils.ts"
 
 import { mpeg7 } from "./MPEG7_definitions.ts"
 import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
@@ -71,6 +71,7 @@ import {
 	checkAgainstRequest,
 	checkContentGuideResponse,
 	checkTypeAgainstURL,
+	responseClause,
 	endpointContentType,
 	reportNoRequest,
 	requestChecksNotMade,
@@ -88,6 +89,8 @@ import { LoadMarkets } from "./markets.ts"
 import { BooleanValue, checkTAGUri, FalseValue, NotCRIDFormat, TrueValue } from "./cg_common.ts"
 import { ValidateBroadcastEvent, ValidateSchedule } from "./cg_schedule_checks.ts"
 import { ValidateBasicDescription } from "./cg_basic_description_checks.ts"
+import { CheckProgramInformation } from "./cg_program_information_checks.ts"
+import { valUnsignedInt } from "./cg_common.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 import type { EventTiming, InstanceDescriptionRule } from "./cg_schedule_checks.ts"
 
@@ -118,19 +121,6 @@ export const onDemandProgramClause = (requestType: string): string =>
 		: requestType == CG_REQUEST_BS_CONTENTS
 			? "A177r8 clause 6.10.8.4, table 54"
 			: "A177r8 clause 6.10.8.2, table 52"
-
-/** the clause of A177r8 that gives the tables of the response to each type of request */
-const RESPONSE_CLAUSES: Record<string, string> = {
-	[CG_REQUEST_SCHEDULE_TIME]: "A177r8 clause 6.5.4.1",
-	[CG_REQUEST_SCHEDULE_NOWNEXT]: "A177r8 clause 6.5.4.1",
-	[CG_REQUEST_SCHEDULE_WINDOW]: "A177r8 clause 6.5.4.1",
-	[CG_REQUEST_PROGRAM]: "A177r8 clause 6.6.3",
-	[CG_REQUEST_MORE_EPISODES]: "A177r8 clause 6.7.3",
-	[CG_REQUEST_BS_CATEGORIES]: "A177r8 clause 6.8.2.3",
-	[CG_REQUEST_BS_LISTS]: "A177r8 clause 6.8.3.3",
-	[CG_REQUEST_BS_CONTENTS]: "A177r8 clause 6.8.4.3",
-}
-const responseClause = (requestType: string): string => RESPONSE_CLAUSES[requestType] ?? "A177r8 clause 6.10.1"
 
 export type CGRequestType = {
 	value: string
@@ -189,18 +179,6 @@ const CG_SchemaVersions: LoadedVersionInfo<TVARevision>[] = [
 export const CG_SchemaVersion = (namespace: string): TVARevision => {
 	const x = CG_SchemaVersions.find((ver) => ver.namespace == namespace)
 	return x ? x.version : cgVersions.unknown
-}
-
-/**
- * converts a decimal representation of a string to a number
- *
- * @param {string} str    string contining the decimal value
- * @returns {number}  the decimal representation of the string, or 0 if non-digits are included
- */
-const valUnsignedInt = (str: string): number => {
-	const intRegex = /[\d]+/
-	const s = str.match(intRegex)
-	return s && s[0] === str ? parseInt(str, 10) : 0
 }
 
 /**
@@ -333,6 +311,8 @@ export default class ContentGuideCheck {
 			allowedCreditItemRoles: this.#allowedCreditItemRoles,
 			knownCountries: this.#knownCountries,
 			validateReferencedAit: (element: XmlElement, role: string, errs: ErrorList, reference?: AIT_Reference) => this.#validateReferencedAit(element, role, errs, reference),
+			validateContentGuide: (Location: XmlElement, requestUrl: string, requestType: string, errs: ErrorList, options: CG_Validator_Options) =>
+				this.validateContentGuide(Location, requestUrl, requestType, errs, options),
 		})
 	}
 
@@ -367,243 +347,6 @@ export default class ContentGuideCheck {
 			if (report_schema_version) SchemaVersionCheck(TVAdoc, x.status, errs, `${errCode}a`, newestPermitted(CG_SchemaVersion(ns)))
 		} else _rc = false
 		return _rc
-	}
-
-	/**
-	 * validate the <ProgramInformation> element against the profile for the given request/response type
-	 *
-	 * @param {XmlElement} ProgramInformation  the element whose children should be checked
-	 * @param {CaseInsensitiveSet}   programCRIDs        array to record CRIDs for later use
-	 * @param {CaseInsensitiveSet}   groupCRIDs          array of CRIDs found in the GroupInformationTable (null if not used)
-	 * @param {string}     requestType         the type of content guide request being checked
-	 * @param {CaseInsensitiveSet}   indexes             array of @index values from other elements in the same table - for duplicate detection
-	 * @param {ErrorList}  errs                errors found in validaton
-	 * @param {CG_Validator_Options}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 *                      traverse              validate referenced DVB-I documents
-	 *                      progInfo_ep           URL to the detailed program information endpoint
-	 *                      grpInfo_ep            URL to the group information endpoint
-	 * @returns {string | null} 	CRID of the current program, if this is it
-	 */
-	/* private */ #ValidateProgramInformation(
-		ProgramInformation: XmlElement,
-		programCRIDs: CaseInsensitiveSet,
-		groupCRIDs: CaseInsensitiveSet | null,
-		requestType: string,
-		indexes: CaseInsensitiveSet,
-		errs: ErrorList,
-		options: CG_Validator_Options | undefined
-	): string | null {
-		if (!parameterCheck("ValidateProgramInformation", ProgramInformation, tva.e_ProgramInformation, errs, "PI000")) return null
-
-		checkTopElementsAndCardinality(
-			ProgramInformation,
-			[
-				{ name: tva.e_BasicDescription },
-				{ name: tva.e_OtherIdentifier, minOccurs: 0, maxOccurs: Infinity },
-				{ name: tva.e_MemberOf, minOccurs: 0, maxOccurs: Infinity },
-				{ name: tva.e_EpisodeOf, minOccurs: 0, maxOccurs: Infinity },
-			],
-			tvaEC.ProgramInformation,
-			false,
-			errs,
-			"PI001"
-		)
-		checkAttributes(
-			ProgramInformation,
-			[tva.a_programId],
-			[tva.a_lang],
-			[tva.a_metadataOriginIDRef, tva.a_fragmentId, tva.a_fragmentVersion, tva.a_fragmentExpirationDate],
-			errs,
-			"PI002"
-		)
-
-		GetNodeLanguage(ProgramInformation, false, errs, "PI010")
-		let isCurrentProgram = false
-		const programCRID = ProgramInformation.attrAnyNsValueOr(tva.a_programId)
-		if (programCRID) {
-			if (!isCRIDURI(programCRID))
-				NotCRIDFormat(errs, {
-					code: "PI011",
-					message: `${tva.a_programId.attribute(ProgramInformation.name)} is not a valid CRID (${programCRID})`,
-					line: ProgramInformation.line,
-				})
-			if (programCRIDs.isDuplicate(programCRID))
-				errs.addError({
-					code: "PI012",
-					clause: "A177r8 clause 6.10.4, table 41",
-					description: "ProgramInformation@programId is the CRID of the programme, which identifies one programme in the response.",
-					message: `${tva.a_programId.attribute(ProgramInformation.name)}=${programCRID.quote()} is already used`,
-					line: ProgramInformation.line,
-				})
-
-			if (currentRequest().traverse && options?.progInfo_ep) {
-				const piURL = withImageVariant(`${options?.progInfo_ep}?pid=${programCRID}`)
-				const piErrs = nestedTraversal(errs, piURL, CG_REQUEST_PROGRAM, "Program Information")
-				// only the type of the endpoint: a programme information document does not traverse further
-				if (piErrs) this.validateContentGuide(ProgramInformation, piURL, CG_REQUEST_PROGRAM, piErrs, { progInfo_type: options?.progInfo_type })
-			}
-
-			// traverse more episodes if provided. The episodes in a More Episodes response are not themselves traversed for
-			// more episodes, as each would request the same series again under a different URL
-			if (currentRequest().traverse && options?.mEpisodes_ep && requestType != CG_REQUEST_MORE_EPISODES) {
-				const mepURL = withImageVariant(`${options?.mEpisodes_ep}?pid=${programCRID}`)
-				const mepErrs = nestedTraversal(errs, mepURL, CG_REQUEST_MORE_EPISODES, `More Episodes for ${programCRID}`)
-				if (mepErrs) this.validateContentGuide(ProgramInformation, mepURL, CG_REQUEST_MORE_EPISODES, mepErrs, options)
-			}
-		}
-
-		// <ProgramInformation><BasicDescription>
-		ValidateBasicDescription(this.#references, ProgramInformation, requestType, null, errs)
-		let foundCRID = null
-
-		ProgramInformation.forEachChildElement((child) => {
-			switch (child.name) {
-				case tva.e_OtherIdentifier: // <ProgramInformation><OtherIdentifier>
-					// A177r8 table 41 does not constrain the attributes of this <OtherIdentifier>, so all those of the MPEG-7
-					// UniqueIDType (@type, @organization, @authority, @encoding) may be used. Only the <OtherIdentifier> of an
-					// <InstanceDescription> (ScheduleEvent, BroadcastEvent, OnDemandProgram) restricts them: see VID052 / ID050 (issue #117)
-					checkAttributes(child, [], tvaEA.OtherIdentifier, tvaEA.OtherIdentifier, errs, "PI021")
-					if (requestType == CG_REQUEST_MORE_EPISODES)
-						errs.addError({
-							code: "PI022",
-							message: `${tva.e_OtherIdentifier.elementize()} is not permitted in this request type`,
-							fragment: child,
-							description: `The ${tva.e_OtherIdentifier.elementize()} element shall not be present in More Episodes responses.`,
-							clause: "A177r8 clause 6.10.4, table 41",
-						})
-					break
-				case tva.e_EpisodeOf: // <ProgramInformation><EpisodeOf>
-					checkAttributes(child, [tva.a_crid], [tva.a_index], tvaEA.EpisodeOf, errs, "PI031")
-					// <ProgramInformation><EpisodeOf>@crid
-					foundCRID = child.attrAnyNsValueOr(tva.a_crid)
-					if (foundCRID) {
-						if (groupCRIDs && !groupCRIDs.has(foundCRID))
-							errs.addError({
-								code: "PI032",
-								clause: "A177r8 clause 6.10.4, table 41",
-								description: "EpisodeOf@crid identifies a group described in the GroupInformationTable of the response.",
-								message: `${tva.a_crid.attribute(
-									`${ProgramInformation.name}.${tva.e_EpisodeOf}`
-								)}=${foundCRID.quote()} is not a defined Group CRID for ${tva.e_EpisodeOf.elementize()}`,
-								fragment: child,
-							})
-						else if (!isCRIDURI(foundCRID))
-							NotCRIDFormat(errs, {
-								code: "PI033",
-								message: `${tva.a_crid.attribute(`${ProgramInformation.name}.${tva.e_EpisodeOf}`)}=${foundCRID.quote()} is not a valid CRID`,
-								fragment: child,
-							})
-					}
-					break
-				case tva.e_MemberOf: // <ProgramInformation><MemberOf>
-					// eslint-disable-next-line no-case-declarations
-					const child_type = child.attrAnyNsValueOr(tva.a_type),
-						child_crid = child.attrAnyNsValueOr(tva.a_crid)
-					if ([CG_REQUEST_SCHEDULE_NOWNEXT, CG_REQUEST_SCHEDULE_WINDOW].includes(requestType)) {
-						// xsi:type is optional for Now/Next
-						checkAttributes(child, [tva.a_index, tva.a_crid], [tva.a_type], tvaEA.MemberOf, errs, "PI041")
-						if (child_crid && child_crid == dvbi.CRID_NOW) isCurrentProgram = true
-					} else checkAttributes(child, [tva.a_type, tva.a_index, tva.a_crid], [], tvaEA.MemberOf, errs, "PI042")
-					// <ProgramInformation><MemberOf>@xsi:type
-					if (child_type && child_type != tva.t_MemberOfType)
-						errs.addError({
-							code: "PI043",
-							message: `${attribute(`xsi:${tva.a_type}`)} must be ${tva.t_MemberOfType.quote()} for ${ProgramInformation.name}.${tva.e_MemberOf}`,
-							fragment: child,
-							description: "The @xsi:type attribute shall always be set to MemberOfType.",
-							clause: "A177r8 clause 6.10.4, table 41",
-						})
-					// <ProgramInformation><MemberOf>@crid
-					foundCRID = child_crid
-					if (foundCRID) {
-						if (groupCRIDs && !groupCRIDs.has(foundCRID))
-							errs.addError({
-								code: "PI044",
-								clause: "A177r8 clause 6.10.4, table 41",
-								description: "MemberOf@crid identifies a group described in the GroupInformationTable of the response.",
-								message: `${tva.a_crid.attribute(
-									`${ProgramInformation.name}.${tva.e_MemberOf}`
-								)}=${foundCRID.quote()} is not a defined Group CRID for ${tva.e_MemberOf.elementize()}`,
-								fragment: child,
-							})
-						else if (!isCRIDURI(foundCRID))
-							NotCRIDFormat(errs, {
-								code: "PI045",
-								message: `${tva.a_crid.attribute(`${ProgramInformation.name}.${tva.e_MemberOf}`)}=${foundCRID.quote()} is not a valid CRID`,
-								fragment: child,
-							})
-					}
-					// <ProgramInformation><MemberOf>@index
-					// eslint-disable-next-line no-case-declarations
-					const MO_index = child.attrAnyNsValueOr(tva.a_index)
-					if (MO_index) {
-						const index = valUnsignedInt(MO_index)
-						const indexInCRID = `${foundCRID ? foundCRID : "noCRID"}(${index})`
-						if (indexes.isDuplicate(indexInCRID))
-							errs.addError({
-								code: "PI046",
-								clause: "A177r8 clause 6.10.4, table 41",
-								description: "MemberOf@index defines the programme's position within the list defined by @crid, so two programmes do not have the same index.",
-								message: `${tva.a_index.attribute(tva.e_MemberOf)}=${index} is in use by another ${ProgramInformation.name} element`,
-								fragment: child,
-							})
-					}
-					break
-			}
-		})
-
-		return isCurrentProgram ? programCRID : null
-	}
-
-	/**
-	 * find and validate any <ProgramInformation> elements in the <ProgramInformationTable>
-	 *
-	 * @param {XmlElement} ProgramDescription  the element containing the <ProgramInformationTable>
-	 * @param {CaseInsensitiveSet}   programCRIDs        array to record CRIDs for later use
-	 * @param {string[]}   groupCRIDs          array of CRIDs found in the GroupInformationTable (null if not used)
-	 * @param {string}     requestType         the type of content guide request being checked
-	 * @param {ErrorList}  errs                errors found in validaton
-	 * @param {CG_Validator_Options}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 *                      traverse              validate referenced DVB-I documents
-	 *                      progInfo_ep           URL to the detailed program information endpoint
-	 *                      grpInfo_ep            URL to the group information endpoint
-	 * @returns {string | null} the CRID of the currently airing program (that which is a member of the "now" structural crid)
-	 */
-	/* private */ #CheckProgramInformation(
-		ProgramDescription: XmlElement,
-		programCRIDs: CaseInsensitiveSet,
-		groupCRIDs: CaseInsensitiveSet | null,
-		requestType: string,
-		errs: ErrorList,
-		options: CG_Validator_Options | undefined
-	): string | null {
-		if (!parameterCheck("CheckProgramInformation", ProgramDescription, tva.e_ProgramDescription, errs, "CPI000")) return null
-
-		const ProgramInformationTable = ProgramDescription.getAnyNs(tva.e_ProgramInformationTable)
-		if (!ProgramInformationTable) {
-			errs.addError({
-				code: "PI101",
-				message: `${tva.e_ProgramInformationTable.elementize()} not specified in ${ProgramDescription.name.elementize()}`,
-				line: ProgramDescription.line,
-				clause: responseClause(requestType),
-				description: "A Content Guide Server shall return a well-formed XML document consisting of the tables given for the request.",
-			})
-			return null
-		}
-		checkAttributes(ProgramInformationTable, [], [tva.a_lang], tvaEA.ProgramInformationTable, errs, "PI102")
-		GetNodeLanguage(ProgramInformationTable, false, errs, "PI103")
-
-		let currentProgramCRID = null
-		const indexes: CaseInsensitiveSet = new CaseInsensitiveSet()
-		ProgramInformationTable.forEachNamedChildElement(tva.e_ProgramInformation, (ProgramInformation) => {
-			const t = this.#ValidateProgramInformation(ProgramInformation, programCRIDs, groupCRIDs, requestType, indexes, errs, options)
-			if (t) currentProgramCRID = t
-		})
-		return currentProgramCRID
 	}
 
 	/**
@@ -2538,7 +2281,7 @@ export default class ContentGuideCheck {
 					errs,
 					"CG011"
 				)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options)
+				CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, null, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_SCHEDULE_NOWNEXT:
@@ -2555,7 +2298,7 @@ export default class ContentGuideCheck {
 				// (NN001, A177r8 clause 6.5.4.4), not here as well
 				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
-				const currentProgramCRIDnn = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				const currentProgramCRIDnn = CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDnn, requestType, errs)
 				break
 			case CG_REQUEST_SCHEDULE_WINDOW:
@@ -2571,7 +2314,7 @@ export default class ContentGuideCheck {
 				// (NN001, A177r8 clause 6.5.4.4), not here as well
 				this.#CheckGroupInformationNowNext(ProgramDescription, groupIds, requestType, errs)
 				// eslint-disable-next-line no-case-declarations
-				const currentProgramCRIDsw = this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				const currentProgramCRIDsw = CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, currentProgramCRIDsw, requestType, errs)
 				break
 			case CG_REQUEST_PROGRAM:
@@ -2584,7 +2327,7 @@ export default class ContentGuideCheck {
 					errs,
 					"CG041"
 				)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, null, requestType, errs, options)
+				CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, null, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_MORE_EPISODES:
@@ -2599,7 +2342,7 @@ export default class ContentGuideCheck {
 				)
 				// with the endpoints, which the next page (A177 clause 6.9) is validated with
 				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 			case CG_REQUEST_BS_CATEGORIES:
@@ -2630,7 +2373,7 @@ export default class ContentGuideCheck {
 						description: `the required child elements of ${tva.e_ProgramDescription.elementize()} for Box Set Contents need to be provied`,
 					})
 				this.#CheckGroupInformation(ProgramDescription, requestType, groupIds, errs, options)
-				this.#CheckProgramInformation(ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
+				CheckProgramInformation(this.#references, ProgramDescription, programCRIDs, groupIds, requestType, errs, options)
 				this.#CheckProgramLocation(ProgramDescription, programCRIDs, null, requestType, errs)
 				break
 		}
