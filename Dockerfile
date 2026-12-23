@@ -21,9 +21,13 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/*
 
 # the runtime dependencies only, as package-lock.json gives them (the TypeScript sources run through Node's type stripping).
-# They are installed before the sources are copied, so that a change to the sources does not install them again
+# They are installed before the sources are copied, so that a change to the sources does not install them again. npm (and
+# corepack, in an image that has it) is then removed, as the server never runs it: its own dependencies are not the
+# validator's, and they would be vulnerabilities of the image that no update of the validator could fix
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev \
+	&& rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+	&& rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # the program: .dockerignore lists the files that are copied
 COPY . .
