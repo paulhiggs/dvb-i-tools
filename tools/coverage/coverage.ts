@@ -11,7 +11,7 @@
  *   node tools/coverage/coverage.ts --a177 <A177r8 draft .docx> [--raised <folder>]
  *
  * The A177 draft is not in the repository. The findings come from two sources: every addError() call in lib/, and the
- * findings raised when each test file of the testsuite runs with the collect.mts preload. With --raised, the JSON files
+ * findings raised when each test file of the testsuite runs with the collect.ts preload. With --raised, the JSON files
  * of an earlier run in that folder (raised-<test>.json) are used and the tests are not run again.
  */
 import { spawnSync } from "node:child_process"
@@ -188,7 +188,7 @@ const clauseIds = new Set(clauses.map((c) => c.id))
 let raisedDir = args.raised
 if (!raisedDir) {
 	raisedDir = mkdtempSync(join(tmpdir(), "dvbi-coverage-"))
-	const preload = pathToFileURL(join(import.meta.dirname, "collect.mts")).href
+	const preload = pathToFileURL(join(import.meta.dirname, "collect.ts")).href
 	for (const t of TEST_FILES) {
 		console.log(`running testsuite/test-${t}.ts`)
 		const run = spawnSync(process.execPath, ["--import", preload, `testsuite/test-${t}.ts`], {
@@ -285,7 +285,7 @@ type Static = { site: string; file: string; line: number; code: string; type: st
 const statics: Static[] = []
 const libFiles = ["lib", "lib/routes"].flatMap((d) =>
 	readdirSync(join(REPO, d))
-		.filter((f) => f.endsWith(".mts"))
+		.filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))
 		.sort()
 		.map((f) => `${d}/${f}`)
 )

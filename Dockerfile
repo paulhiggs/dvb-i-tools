@@ -46,7 +46,7 @@ USER node
 # HTTP (redirects to HTTPS when there is a key and certificate) and HTTPS
 EXPOSE 3030 3031
 # ready once the service list registry has been read, and not ready while shutting down (/healthz)
-HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --start-interval=5s CMD ["node", "docker/healthcheck.mts"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --start-interval=5s CMD ["node", "docker/healthcheck.ts"]
 
 ENTRYPOINT ["dvbi-entrypoint"]
 # exec form, and the entrypoint ends with exec, so node runs as PID 1 and receives stop signals directly (SIGTERM shuts down

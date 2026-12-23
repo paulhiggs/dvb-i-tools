@@ -10,7 +10,7 @@
 !markets.json
 !package.json
 !package-lock.json
-!libxml2-wasm-extensions.mts
+!libxml2-wasm-extensions.ts
 !LICENSE.txt
 !lib/
 !schemas/
