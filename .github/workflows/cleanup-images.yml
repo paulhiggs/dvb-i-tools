@@ -1,7 +1,7 @@
 # Deletes the old images of the Docker package every week (issue #297, P10): the sha-<commit> tags and the untagged images
 # more than 30 days old. Every version tag (<version>, <major>.<minor>) and latest are kept, so each version keeps its image:
 # an image that also has a version tag only loses its sha- tag. An image is untagged when a tag moves to a newer one (latest,
-# <major>.<minor>, or <version> after a merge that did not bump it). dataaxiom/ghcr-cleanup-action keeps the platform images
+# <major>.<minor>, or main). dataaxiom/ghcr-cleanup-action keeps the platform images
 # and the attestations of a multi-platform image with it, which a plain "delete the untagged versions" would remove. A manual
 # run can only list what it would delete (dry run)
 name: Clean up old images

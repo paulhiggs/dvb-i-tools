@@ -1,6 +1,6 @@
-# The GitHub Release of each version (issue #297). Each PR bumps the version, and once the Docker image of a commit on main
-# has been published, the release v<version> is made at that commit, unless it already exists (a merge that did not bump the
-# version, such as a Renovate update, makes none). Its assets are the archives of the files that the server needs
+# The GitHub Release of each version (issue #297). A release is decided by the work done, and its PR changes the version
+# (CLAUDE.md). Once the Docker image of a commit on main has been published, the release v<version> is made at that commit,
+# unless it already exists (every other commit, whose version is released already, makes none). Its assets are the archives of the files that the server needs
 # (tools/release/archive.sh), their checksums, and an attestation of where they were built. Its notes are made from the
 # pull requests merged since the previous release. A pull request makes and tests the archive, without releasing it
 name: Release

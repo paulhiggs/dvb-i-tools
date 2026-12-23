@@ -82,7 +82,7 @@ Validates the syntax and semantic value space of DVB-I service list registry, se
 
 #### From a release
 
-Each version has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/releases) (issue #297), made once its Docker image is published. Its archive, `dvb-i-tools-<version>.tar.gz` (or `.zip`), has the files that the server needs, and none of the testsuite or development files:
+Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/releases) (issue #297), made once its Docker image is published. A release is made when the work merged since the previous one is worth it, not for every change. Its archive, `dvb-i-tools-<version>.tar.gz` (or `.zip`), has the files that the server needs, and none of the testsuite or development files:
 
 1. Unpack it, and go into its folder `dvb-i-tools-<version>`
 1. Install the runtime dependencies `npm ci --omit=dev` (Node.js ≥ 26.9)
@@ -110,7 +110,7 @@ docker run -d --name dvb-i-tools -p 3030:3030 -p 3031:3031 -v dvb-i-tools-data:/
   ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>
 ```
 
-`<version>` is a version of `package.json` (such as `1.13.103`), its major and minor version (such as `1.13`, the newest of those), `sha-<commit>`, or `latest`. Each commit on `main` whose checks pass is published, once the image of each platform has passed `docker/smoke-test.sh` and a vulnerability scan (Trivy: no critical or high vulnerability that has a fix), and the Dockerfile has passed hadolint. The published image is scanned again every week, and its findings are in the repository's code scanning.
+`<version>` is a release (such as `1.13.108`), its major and minor version (such as `1.13`, the newest release of those), or `latest`, the newest release. Each commit on `main` whose checks pass is also published as `sha-<commit>` and `main` (the newest commit), between releases. Each image is published once the image of each platform has passed `docker/smoke-test.sh` and a vulnerability scan (Trivy: no critical or high vulnerability that has a fix), and the Dockerfile has passed hadolint. The published image is scanned again every week, and its findings are in the repository's code scanning.
 
 Each published image has build provenance and an SBOM, and a GitHub artifact attestation, which shows that it was built from this repository by its workflow:
 
@@ -144,8 +144,8 @@ The image:
 - **Command line options** follow the image: `docker run … ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version> node all-in-one.ts --workers 4`. In Compose, they are its `command:`.
 - **The service list registry** answered by `/query` is `registries/slepr-main.xml` of the image. A deployment with its own mounts its file read-only as `/usr/src/app/registries/slepr-main.xml`, or mounts it elsewhere and sets `slr.file`. `/reload` reads it again.
 - **Behind a reverse proxy** that terminates TLS, run with `-e SELF_SIGNED_TLS=false` and publish only 3030. The server takes the client's address from the first proxy (`X-Forwarded-For`), for the request log and the spam blocker.
-- **Updating:** a version tag (such as `1.13.108`) never changes, so a deployment stays on it until it chooses another. `1.13` moves to the newest 1.13 version, and `latest` to the newest of all. Pull the new image, then recreate the container (`docker compose pull && docker compose up -d`). The data in `/data` is kept.
-- **Old images:** every version tag is kept. `sha-<commit>` tags, and images left without a tag, are deleted after 30 days (`cleanup-images.yml`), so use a version tag, not a `sha-` tag, to stay on an image.
+- **Updating:** a version tag (such as `1.13.108`) is only given to a release, and never changes, so a deployment stays on it until it chooses another. `1.13` moves to the newest 1.13 release, and `latest` to the newest of all. `main` is the newest commit, which may not be released yet. Pull the new image, then recreate the container (`docker compose pull && docker compose up -d`). The data in `/data` is kept.
+- **Old images:** every release is kept. `sha-<commit>` tags, and images left without a tag (such as an earlier `main`), are deleted after 30 days (`cleanup-images.yml`), so use a version tag, not a `sha-` tag, to stay on an image.
 
 #### Stopping
 

@@ -1,7 +1,7 @@
 # dvb-i-tools with Docker Compose (issue #297): docker compose up -d
 #
-# It runs the published image. Replace latest with a version to stay on it: a version of package.json (e.g. 1.13.108), or its
-# major.minor (e.g. 1.13) for the newest of those. To build the image from a clone of the repository instead, replace image
+# It runs the published image. Replace latest (the newest release) with a release to stay on it (e.g. 1.13.108), or its
+# major.minor (e.g. 1.13) for the newest release of those. To build the image from a clone of the repository instead, replace image
 # with
 #   build: .
 services:
