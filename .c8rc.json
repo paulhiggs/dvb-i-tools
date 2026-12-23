@@ -1,0 +1,7 @@
+{
+	"all": true,
+	"include": ["lib/**"],
+	"extension": [".mts"],
+	"reporter": ["text-summary", "html", "lcov"],
+	"reports-dir": "coverage"
+}

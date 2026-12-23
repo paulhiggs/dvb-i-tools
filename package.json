@@ -35,7 +35,8 @@
 	},
 	"scripts": {
 		"start": "node all-in-one.ts",
-		"lint": "eslint . ",
+		"lint": "eslint .",
+		"knip": "knip",
 		"lint:fix": "eslint . --fix ",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,ts,mts,cts,json,css}\"",
 		"format:check": "prettier --check \"**/*.{js,mjs,cjs,ts,mts,cts,json,css}\"",
@@ -51,9 +52,11 @@
 		"test-signatures": "node check-testsuite.ts test-signatures.ts && node testsuite/test-signatures.ts",
 		"test-query": "node check-testsuite.ts test-query.ts && node testsuite/test-query.ts",
 		"test-limits": "node check-testsuite.ts test-limits.ts && node testsuite/test-limits.ts",
+		"test-fuzz": "node check-testsuite.ts test-fuzz.ts && node testsuite/test-fuzz.ts",
 		"test-ui": "node check-testsuite.ts test-ui.ts && node testsuite/test-ui.ts",
 		"tests-index": "node check-testsuite.ts tests-index.ts && node testsuite/tests-index.ts",
 		"test": "node check-testsuite.ts test-runner.ts && node testsuite/test-runner.ts",
+		"code-coverage": "node check-testsuite.ts test-runner.ts && c8 node testsuite/test-runner.ts",
 		"coverage": "node tools/coverage/coverage.ts"
 	},
 	"repository": {
@@ -72,8 +75,11 @@
 		"@types/node": "^26.6.11",
 		"@types/serve-favicon": "^2.5.7",
 		"@types/sync-fetch": "^0.4.4",
+		"c8": "^12.0.0",
 		"eslint": "^10.16.0",
+		"fast-check": "^5.0.1",
 		"globals": "^17.15.0",
+		"knip": "^6.58.0",
 		"playwright": "^1.66.1",
 		"prettier": "^3.9.10",
 		"typescript": "^6.0.3",

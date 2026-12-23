@@ -1,0 +1,18 @@
+# the links of the documentation, checked by lychee (issue #276, .github/workflows/links.yml)
+
+# links to a part of a page (#anchor) are checked too, including those within the same file
+include_fragments = "full"
+
+# the server's own examples (EXAMPLE_USE.md, README.md) and the made-up hosts of the examples, which are not on the network
+exclude = [
+	"^https?://localhost",
+	"^https?://127\\.0\\.0\\.1",
+	"^https?://\\[::1\\]",
+	"^https?://([a-z0-9-]+\\.)*example\\.(com|org|net|invalid)",
+	"^https?://([a-z0-9-]+\\.)*\\.invalid",
+]
+
+# a site that limits the rate of requests is not a broken link
+accept = ["100..=103", "200..=299", "429"]
+max_retries = 3
+timeout = 30

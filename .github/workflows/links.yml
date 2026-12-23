@@ -1,0 +1,38 @@
+name: Links
+
+# the links of the documentation, with lychee (issue #276): those to other sites, and those to a part of a page, within the
+# same file too. On a change to the documentation, and every week, as the sites it refers to change on their own.
+# lychee.toml has the settings: the server's own examples, on localhost and made-up hosts, are not checked
+
+on:
+  pull_request:
+    paths: ["**/*.md", "lychee.toml", ".github/workflows/links.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.md", "lychee.toml", ".github/workflows/links.yml"]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Check the links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --no-progress README.md EXAMPLE_USE.md CLAUDE.md COVERAGE.md SECURITY.md testsuite/README.md
+          fail: true
+        env:
+          # links to GitHub are checked with the token, so that its rate limit is not reached
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -21,8 +21,9 @@ import { dvbi, dvbisld } from "./DVB-I_definitions.mts"
 import { tva } from "./TVA_definitions.mts"
 import { isTVAAudioLanguageType } from "./pattern_checks.mts"
 import { IMAGE_VARIANT_PARAMETER, isImageVariant } from "./image_variants.mts"
+import { asText } from "./utils.mts"
 
-export const DVB_DASH_DELIVERY = "dvb-dash",
+const DVB_DASH_DELIVERY = "dvb-dash",
 	DVB_T_DELIVERY = "dvb-t",
 	DVB_S_DELIVERY = "dvb-s",
 	DVB_C_DELIVERY = "dvb-c",
@@ -75,7 +76,7 @@ export function parseRegistryQuery(entries: Iterable<[string, unknown]>): Parsed
 			continue
 		}
 		const list = Array.isArray(value) ? value : [value]
-		values[name] = [...(values[name] ?? []), ...list.map((v) => (typeof v == "string" ? v : String(v)))]
+		values[name] = [...(values[name] ?? []), ...list.map(asText)]
 	}
 	return { values, unknown }
 }

@@ -184,5 +184,3 @@ XmlElement.prototype.countChildElements = function (childElementName: string): n
 	this.forEachNamedChildElement(childElementName, (elem) => r++)
 	return r
 }
-
-export const Libxml2_wasm_init = () => {}

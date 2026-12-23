@@ -33,16 +33,20 @@ const ENTITY_REFERENCE = /&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi
 export const unEntity = (str: string): string => str.replace(ENTITY_REFERENCE, "*")
 
 /**
- * checks is an object has none of its own properties
+ * any value as text, without an exception: String() throws for an object whose toString is not a function (such as
+ * { toString: "x" }, which a query parser that makes objects can give), which is then shown as its type (issue #276, found by
+ * the property-based tests of test-fuzz.ts)
  *
- * @param {Object} object   The object to check
- * @returns {Booolean} true if the object does not contain ant local properties
+ * @param {unknown} value  the value
+ * @returns {string} the value as text
  */
-export function isEmpty(object: Record<string, unknown>): boolean {
-	//	for (const key in object) {
-	//		if (HasProperty(object, key)) return false;
-	//	}
-	return Object.keys(object).length == 0
+export function asText(value: unknown): string {
+	if (typeof value == "string") return value
+	try {
+		return String(value)
+	} catch {
+		return Object.prototype.toString.call(value) // e.g. [object Object]
+	}
 }
 
 /**
@@ -54,7 +58,7 @@ export function isEmpty(object: Record<string, unknown>): boolean {
  */
 export function forLog(value: unknown): string {
 	// the line breaks are removed as CodeQL's documentation of js/log-injection does, so that it sees the value as sanitised
-	return String(value)
+	return asText(value)
 		.replace(/\n|\r/g, "")
 		.replace(/\p{Cc}/gu, "?")
 }
@@ -130,12 +134,6 @@ export function DuplicatedValue<TYPE>(found: Set<TYPE>, val: TYPE): boolean {
 	return included
 }
 
-export function DumpString(str: string): string {
-	const t: string[] = []
-	for (let i = 0; i < str.length; i++) t.push(str.charCodeAt(i).toString(16))
-	return `"${str}" --> ${t.join(" ")}`
-}
-
 // ------------ functions imported from legacy phlib
 
 /*
@@ -166,11 +164,6 @@ export const elementize = (elem: string): string => elem.elementize()
  * @returns {string} the attribute expressed in the form of element@attribute
  */
 export const attribute = (attr: string, elem: string = ""): string => attr.attribute(elem)
-
-/**
- * convert characters in the string to HTML entities
- */
-export const HTMLize = (str: string): string => str.HTMLize()
 
 /**
  * escape the characters that are significant in HTML text and quoted attribute values.

@@ -501,9 +501,6 @@ export const dvbisld = new (class {
 
 export const validApplicationTypes: string[] = [dvbi.XML_AIT_CONTENT_TYPE, dvbi.HTML5_APP, dvbi.XHTML_APP, dvbi.XML_APP]
 
-// ETSI TS 102 809 clause 5.4.4.12
-export const DvbApplicationType: string[] = ["DVB-J", "DVB-HTML"]
-
 // A177 clause 5.2.4.1
 export const DvbIApplicationTypes: string[] = [dvbi.HTML5_APP, dvbi.XHTML_APP, HBBTV_APP_TYPE]
 

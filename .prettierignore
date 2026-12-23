@@ -6,3 +6,6 @@ package-lock.json
 
 # reference data defined by the standards groups, kept as published
 /res/
+
+# the report of npm run code-coverage (issue #276)
+/coverage/

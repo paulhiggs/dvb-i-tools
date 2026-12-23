@@ -72,8 +72,7 @@ const SHOW_LINE_NUMBER = false // include the line number in the XML document wh
 
 const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
 
-export const BREAK = "<br/>",
-	LINE = "<hr/>"
+export const BREAK = "<br/>"
 const BR = raw(BREAK)
 
 const formatCount = (n: number): string => n.toLocaleString("en-GB")
@@ -707,142 +706,27 @@ const LIVE_VIEW =
 	`<div class="scroll"><table class="trav"><thead><tr><th scope="col">Document</th><th scope="col">Result</th><th scope="col">References</th></tr></thead><tbody class="live-rows"></tbody></table></div></div></details>`
 
 /**
- * the script of every page (issue #89: the pages have no inline scripts, so the content security policy only allows scripts
- * from the validator itself). Each part does nothing on a page without the elements it uses:
- * - the severity filter of the traversed documents table, which is hidden without scripting (all rows are then shown)
- * - a table that is wider than its panel, which scrolls: its wrapper is made a region that can be reached by keyboard (WCAG
- *   2.1.1), named after its heading, and only while it overflows (issue #276)
- * - the revisions of the User-Agent on the /check form: only those that the market permits, with its default selected unless
- *   another was chosen. For a document that the form's market does not apply to, it is the default market of the deployment (without scripting they are all shown, and one that is not permitted is refused)
- * - feedback while a validation from the /check form is running (the form works without it). The note that traversal can
- *   take many minutes is only given when traversal is selected for a document that can traverse
- * - the live view, when the form has data-live (the server offers traversal)
+ * the script of every page, ui.js beside this module (issue #276), with the values it shares with the pages in place of its
+ * empty settings
  */
-const PAGE_SCRIPT = `(function(){
-"use strict";
-function showFilters(scope){scope.querySelectorAll(".filters[hidden]").forEach(function(g){g.hidden=false})}
-document.addEventListener("click",function(e){
-	var b=e.target instanceof Element?e.target.closest(".filters button"):null;if(!b)return;
-	var t=document.getElementById("trav");if(t)t.dataset.show=b.dataset.show;
-	b.closest(".filters").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
-});
-function named(s){
-	for(var e=s.previousElementSibling;e;e=e.previousElementSibling)if(/^H[1-6]$/.test(e.tagName))return e.textContent;
-	var c=s.closest("details,section"),h=c&&c.querySelector("summary,h2,h3");return h?h.textContent:"Table";
-}
-function scrollable(){document.querySelectorAll(".scroll").forEach(function(s){
-	if(s.scrollWidth>s.clientWidth){if(!s.hasAttribute("tabindex")){s.tabIndex=0;s.setAttribute("role","region");s.setAttribute("aria-label",named(s).replace(/\\s+/g," ").trim())}}
-	else if(s.hasAttribute("tabindex")){s.removeAttribute("tabindex");s.removeAttribute("role");s.removeAttribute("aria-label")}
-})}
-var pending=false;function later(){if(!pending){pending=true;requestAnimationFrame(function(){pending=false;scrollable()})}}
-window.addEventListener("resize",later);document.addEventListener("toggle",later,true);
-function ready(){showFilters(document);scrollable()}
-if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
-var f=document.getElementById("check-form"),b=document.getElementById("validate"),h=document.getElementById("submit-hint");
-if(!f||!b||!h)return;
-var more=document.getElementById("more-options"),narrow=window.matchMedia?window.matchMedia(${JSON.stringify(NARROW_SCREEN)}):null;
-if(more&&narrow){var fold=function(){more.open=!narrow.matches};fold();if(narrow.addEventListener)narrow.addEventListener("change",fold)}
-var TYPES=${JSON.stringify([MODE_SL, MODE_SLR])},MARKET_TYPES=${JSON.stringify(MARKET_MODES)},SEV=${JSON.stringify(SEVERITY_CLASS)},LIST=${JSON.stringify(LIST_CLASS)},LIVE_VIEW=${JSON.stringify(LIVE_VIEW)};
-var HINT=${JSON.stringify(SUBMIT_HINT)},live=f.hasAttribute("data-live");
-var ua=document.getElementById("uaRevision"),uaDefault=null;
-function revisions(){
-	if(!ua)return;
-	var k=f.querySelector('input[name="testtype"]:checked'),m=k&&MARKET_TYPES.indexOf(k.value)>=0?f.querySelector('input[name="market"]:checked'):null;
-	var all=JSON.parse(ua.dataset.markets),c=all[m?m.value:ua.dataset.defaultMarket],untouched=ua.value===uaDefault;
-	Array.prototype.forEach.call(ua.options,function(o){o.hidden=o.disabled=c.revisions.indexOf(o.value)<0});
-	if(untouched||c.revisions.indexOf(ua.value)<0)ua.value=c.default;
-	uaDefault=c.default;
-}
-f.addEventListener("change",function(e){if(e.target.name=="market"||e.target.name=="testtype")revisions()});
-window.addEventListener("pageshow",revisions);
-revisions();
-function traversing(){var t=document.getElementById("cbTraverse"),k=f.querySelector('input[name="testtype"]:checked');return !!(t&&t.checked&&k&&TYPES.indexOf(k.value)>=0)}
-function done(){b.disabled=false;b.textContent="Validate";h.textContent=HINT}
-f.addEventListener("submit",function(){b.disabled=true;b.textContent="Validating\\u2026";h.textContent=live&&traversing()?"Validating. With traversal, a large service list can take many minutes.":"Validating\\u2026"});
-window.addEventListener("pageshow",done);
-if(!live||!window.fetch||!window.TextDecoder||!window.ReadableStream||!window.FormData)return;
-function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function n(x){return Number(x).toLocaleString("en-GB")}
-function duration(ms){var s=Math.round(ms/1000);return s<60?s+" s":s<3600?Math.floor(s/60)+" min "+(s%60)+" s":Math.floor(s/3600)+" h "+Math.floor((s%3600)/60)+" min"}
-f.addEventListener("submit",function(ev){
-	var out=document.getElementById("results");
-	if(!out||!traversing())return;
-	ev.preventDefault();
-	out.innerHTML=LIVE_VIEW;
-	var root=out.querySelector(".live-root"),rows=out.querySelector(".live-rows"),status=out.querySelector(".live-status"),count=out.querySelector(".live-count");
-	var u=document.getElementById("XMLurl"),file=document.getElementById("XMLfile"),fromFile=document.getElementById("radFile");
-	out.querySelector(".live-source").textContent=fromFile&&fromFile.checked?(file&&file.files&&file.files[0]?file.files[0].name:""):(u?u.value:"");
-	var docs={0:{last:null,parent:null}};
-	function progress(e){
-		var c=e.counts,parts=[n(c.validated)+" validated"];
-		if(c.waiting>0)parts.push(n(c.waiting)+" waiting");
-		if(c.skipped>0)parts.push(n(c.skipped)+" skipped (document or depth limit)");
-		parts.push(duration(c.durationMs));
-		if(c.requests>0)parts.push(n(c.requests)+" requests");
-		if(c.timeouts>0)parts.push(n(c.timeouts)+" timeouts");
-		status.textContent=parts.join(" \\u00b7 ");
-		count.textContent=n(c.validated);
-		e.documents.forEach(function(d){
-			var doc=docs[d.id];
-			if(!doc){
-				var parent=docs[d.parent]?d.parent:0,tr=el("tr"),first=el("td");
-				first.appendChild(document.createTextNode(d.description));first.appendChild(el("span","url",d.url));
-				tr.appendChild(first);tr.appendChild(el("td"));tr.appendChild(el("td"));
-				var after=docs[parent].last;if(after)after.after(tr);else rows.appendChild(tr);
-				doc=docs[d.id]={row:tr,last:tr,parent:parent};
-				for(var q=parent;q!=null;q=docs[q].parent)docs[q].last=tr;
-			}
-			var td=doc.row.children[1];td.textContent="";
-			if(d.state=="done"){
-				doc.row.className=SEV[d.severity]+" d"+Math.min(d.depth,10);
-				Object.keys(LIST).forEach(function(list){var codes=(d.codes||{})[list]||{};Object.keys(codes).forEach(function(code){td.appendChild(el("span","c "+LIST[list],code+(codes[code]>1?" \\u00d7"+codes[code]:"")))})});
-			}else{doc.row.className="s-pending d"+Math.min(d.depth,10);td.appendChild(el("span","pending","validating\\u2026"))}
-		});
-	}
-	function rootEvent(e){
-		root.innerHTML=e.html;
-		if(e.market){var m=out.querySelector(".live-market"),a=el("a",null,e.market.name+" ("+e.market.id+")");a.href="/markets#"+encodeURIComponent(e.market.id);if(e.market.flag){var i=el("img","flag",null);i.src=e.market.flag;i.alt="";i.title=e.market.name;a.insertBefore(document.createTextNode(" "),a.firstChild);a.insertBefore(i,a.firstChild)}m.textContent="for the market ";m.appendChild(a);m.hidden=false}
-	}
-	function failed(){status.textContent="The validation could not be completed. Try again, or without traversal.";status.className="meta alert s-error";done()}
-	function finish(html){out.innerHTML=html;showFilters(out);scrollable();done()}
-	fetch(f.action||location.href,{method:"POST",body:new FormData(f),headers:{Accept:"application/x-ndjson"},credentials:"same-origin"}).then(function(r){
-		if(!r.ok||!r.body||(r.headers.get("Content-Type")||"").indexOf("application/x-ndjson")<0){HTMLFormElement.prototype.submit.call(f);return}
-		var reader=r.body.getReader(),dec=new TextDecoder(),buf="",html=null;
-		function line(l){if(!l)return;var e=JSON.parse(l);if(e.event=="results")html=[];else if(e.event=="root")rootEvent(e);else if(e.event=="progress")progress(e)}
-		function pump(){return reader.read().then(function(x){
-			if(x.done){if(html){html.push(dec.decode());finish(html.join(""))}else failed();return}
-			var t=dec.decode(x.value,{stream:true});
-			if(html){html.push(t);return pump()}
-			buf+=t;var i;
-			while(html===null&&(i=buf.indexOf("\\n"))>=0){var l=buf.slice(0,i);buf=buf.slice(i+1);line(l)}
-			if(html!==null){html.push(buf);buf=""}
-			return pump()})}
-		return pump();
-	}).catch(failed);
-});
-})();
-`
+const SCRIPT_SETTINGS = "const SETTINGS = /* settings */ {}"
+const SCRIPT_FILE = readFileSync(join(import.meta.dirname, "ui.js"), "utf8")
+if (!SCRIPT_FILE.includes(SCRIPT_SETTINGS)) throw new Error(`ui.js has no ${SCRIPT_SETTINGS}, in place of which the settings of the pages are put`)
+const PAGE_SCRIPT = SCRIPT_FILE.replace(
+	SCRIPT_SETTINGS,
+	`const SETTINGS = ${JSON.stringify({
+		narrowScreen: NARROW_SCREEN, // the screens on which the form is compact
+		traversingTypes: [MODE_SL, MODE_SLR], // the types of document that can traverse, which the live view is for
+		marketTypes: MARKET_MODES, // the types of document that the market applies to
+		severityClasses: SEVERITY_CLASS, // the class of a traversed document's row, by its severity
+		listClasses: LIST_CLASS, // the class of a code, by the list of findings it is in
+		liveView: LIVE_VIEW, // the markup of the live view
+		hint: SUBMIT_HINT, // the hint beside the button, when no validation is running
+	})}`
+)
 
-/**
- * the theme script (issue #275), loaded from the head of every page without defer, so that the theme the user chose is set
- * (as data-theme on the html element) before the page is first drawn. It also shows the theme choice of the masthead and
- * keeps the choice in localStorage: nothing is sent to the server. System, the default, follows the browser's setting
- */
-const THEME_SCRIPT = `(function(){
-"use strict";
-var KEY="dvbi-theme",root=document.documentElement;
-function stored(){try{var t=localStorage.getItem(KEY);return t=="light"||t=="dark"?t:"system"}catch(e){return "system"}}
-function apply(t){if(t=="light"||t=="dark")root.dataset.theme=t;else delete root.dataset.theme}
-apply(stored());
-function choice(){
-	var s=document.getElementById("theme");if(!s)return;
-	s.value=stored();s.closest(".theme").hidden=false;
-	s.addEventListener("change",function(){apply(s.value);try{if(s.value=="system")localStorage.removeItem(KEY);else localStorage.setItem(KEY,s.value)}catch(e){}});
-	window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){s.value=stored();apply(s.value)}});
-}
-if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",choice);else choice();
-})();
-`
+// the theme script (issue #275), theme.js beside this module (issue #276)
+const THEME_SCRIPT = readFileSync(join(import.meta.dirname, "theme.js"), "utf8")
 
 // a file that the pages load from the validator. Its address has a hash of its content, so it can be cached for a long time
 export type PageAsset = { path: string; href: string; type: string; body: string }

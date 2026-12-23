@@ -1,9 +1,10 @@
 import js from "@eslint/js"
 import globals from "globals"
 import tseslint from "typescript-eslint"
-import { defineConfig } from "eslint/config"
+import { defineConfig, globalIgnores } from "eslint/config"
 
 export default defineConfig([
+	globalIgnores(["coverage/"]), // the report of npm run code-coverage (issue #276)
 	{
 		files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
 		extends: [js.configs.recommended, tseslint.configs.recommended],

@@ -43,28 +43,12 @@ export const isJPEGmime = (mime: string): boolean => mediaType(mime) == JPEG_MIM
 export const isPNGmime = (mime: string): boolean => mediaType(mime) == PNG_MIME
 
 /**
- * determines if the value is a valid WebP MIME type
- *
- * @param {string} mime the MIME type
- * @returns {boolean} true if the MIME type represents a WebP image, otherwise false
- */
-export const isWebPmime = (mime: string): boolean => mediaType(mime) == WebP_MIME
-
-/**
  * determines if the value is a DVB-I permitted image MIME type
  *
  * @param {string} mime the MIME type
  * @returns {boolean} true if the MIME type is permitted by DVB-I, otherwise false
  */
 export const isAllowedImageMime = (mime: string): boolean => allowedImageTypes.includes(mediaType(mime))
-
-/**
- * determines if the value is a DVB-I required image MIME type
- *
- * @param {string} mime the MIME type
- * @returns {boolean} true if the MIME type is required by DVB-I, otherwise false
- */
-export const isRequiredImageMime = (mime: string): boolean => REQUIRED_MIMES.includes(mediaType(mime))
 
 /**
  * the image format a media type represents, for comparison with the format of a retrieved image
