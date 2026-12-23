@@ -1,0 +1,66 @@
+# Deletes the old runs of the repository's workflows every week (issue #311), modelled on tsduck's cleanup-issues.yml: the
+# completed runs created more than KEEP_DAYS days ago, except the newest run of each workflow, which keeps its last result.
+# GitHub removes the logs and artifacts of a run after the retention period, but not the run itself. A manual run can
+# choose the number of days, and only list the runs that it would delete (dry run)
+name: Clean up old workflow runs
+
+on:
+  schedule:
+    - cron: "41 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Delete the completed runs created more than this number of days ago"
+        type: number
+        default: 30
+      dry_run:
+        description: "Only list the runs that would be deleted"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-runs
+
+jobs:
+  cleanup:
+    # not in a fork
+    if: github.repository == 'paulhiggs/dvb-i-tools'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      KEEP_DAYS: ${{ inputs.days || 30 }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - name: Delete the old runs
+        run: |
+          case "$KEEP_DAYS" in
+            '' | *[!0-9]*) echo "::error::days must be a whole number, not '$KEEP_DAYS'"; exit 1 ;;
+          esac
+          cutoff=$(date -u -d "-$KEEP_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
+          echo "deleting the completed runs created before $cutoff, except the newest run of each workflow (dry run: $DRY_RUN)"
+          total=0
+          for workflow in $(gh api --paginate "repos/$REPO/actions/workflows?per_page=100" --jq '.workflows[].id'); do
+            name=$(gh api "repos/$REPO/actions/workflows/$workflow" --jq .name)
+            newest=$(gh api "repos/$REPO/actions/workflows/$workflow/runs?per_page=1" --jq '.workflow_runs[0].id // empty')
+            # all the runs are listed before any is deleted, as deleting one moves the later pages
+            runs=$(gh api --paginate "repos/$REPO/actions/workflows/$workflow/runs?per_page=100&status=completed&created=<$cutoff" \
+              --jq '.workflow_runs[].id' | grep -vx "${newest:-none}" || true)
+            count=$(printf '%s' "$runs" | grep -c . || true)
+            echo "$name: $count old runs"
+            for run in $runs; do
+              if [ "$DRY_RUN" = "true" ]; then
+                echo "  would delete run $run"
+              else
+                gh api -X DELETE "repos/$REPO/actions/runs/$run" --silent || echo "::warning::run $run of $name was not deleted"
+              fi
+            done
+            total=$((total + count))
+          done
+          if [ "$DRY_RUN" = "true" ]; then verb="would be deleted"; else verb="deleted"; fi
+          echo "$total runs $verb" | tee -a "$GITHUB_STEP_SUMMARY"
