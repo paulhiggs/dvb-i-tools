@@ -17,3 +17,15 @@ eaccb609af2197757cbc4a4f15e10072c14ea19d
 
 # Move the ProgramInformation rules to cg_program_information_checks.ts (#333)
 e26fc62df8476bef0e34c0d17b80378e3d036251
+
+# Move the GroupInformation and pagination rules to their own modules (#334)
+b8016197ab016ff6edd91ebbe1e2e3809520b3f3
+
+# Move the InstanceDescription and ProgramLocation rules to their own modules (#328)
+9802321eb9133cdbfc5c248551071af1b9907be2
+
+# Move the service, service instance, region and related material rules of a service list to their own modules (#328)
+e664b6c36eb51b77b6ce4bfb49b83ad7c7a59415
+
+# Move the required image variants of a service list to their own module (#328)
+e998176f921c3022e61958dd054318238fc1a7d7
