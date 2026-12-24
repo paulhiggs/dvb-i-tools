@@ -15,6 +15,7 @@ import ErrorList, { WARNING } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
 import type ClassificationScheme from "./classification_scheme.ts"
 import type ISOcountries from "./ISO_countries.ts"
+import type IANAlanguages from "./IANA_languages.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
 import { keys } from "./common_errors.ts"
@@ -33,6 +34,14 @@ export type ContentGuideReferences = Readonly<{
 	allowedRatings: ClassificationScheme
 	allowedCreditItemRoles: ClassificationScheme
 	knownCountries: ISOcountries
+	knownLanguages: IANAlanguages
+	accessibilityPurposes: ClassificationScheme
+	allowedAudioSchemes: ClassificationScheme
+	allowedVideoSchemes: ClassificationScheme
+	audioPresentations: ClassificationScheme
+	subtitleCarriages: ClassificationScheme
+	subtitleCodings: ClassificationScheme
+	subtitlePurposes: ClassificationScheme
 	// validate an XML AIT that the document refers to, when the request asks for it
 	validateReferencedAit: (element: XmlElement, role: string, errs: ErrorList, reference?: AIT_Reference) => void
 	// validate a content guide document that the document refers to, when the request asks for traversal
