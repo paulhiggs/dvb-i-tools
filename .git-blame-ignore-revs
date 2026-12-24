@@ -14,3 +14,6 @@ dd9aa6a575e785073ec7f6da378762ecbed1209a
 
 # Move the BasicDescription rules to cg_basic_description_checks.ts (#331)
 eaccb609af2197757cbc4a4f15e10072c14ea19d
+
+# Move the ProgramInformation rules to cg_program_information_checks.ts (#333)
+e26fc62df8476bef0e34c0d17b80378e3d036251
