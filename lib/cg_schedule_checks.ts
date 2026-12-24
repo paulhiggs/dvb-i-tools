@@ -7,7 +7,7 @@
  *
  * The rules of a <Schedule> and its <ScheduleEvent> elements, and of a <BroadcastEvent>, in the <ProgramLocationTable> of a
  * content guide response (A177r8 clause 6.10.6 and 6.10.7, issue #328, from cg_check.ts). The <InstanceDescription> of an
- * event is checked by the rules that ContentGuideCheck gives, which need its classification schemes
+ * event is checked by ValidateInstanceDescription() in cg_instance_description_checks.ts
  */
 
 import type { XmlElement } from "libxml2-wasm"
@@ -20,6 +20,8 @@ import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks
 import { GetNodeLanguage } from "./multilingual_element.ts"
 import type { CaseInsensitiveSet } from "./case_insensitive_set.ts"
 import { BooleanValue, checkTAGUri, NotCRIDFormat } from "./cg_common.ts"
+import type { ContentGuideReferences } from "./cg_common.ts"
+import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts"
 
 // initialise string formatting extensions
 import {} from "./string_extensions.ts"
@@ -50,28 +52,25 @@ function eventStart(Event: XmlElement): Temporal.Instant | undefined {
 	}
 }
 
-/** the rules of the <InstanceDescription> of an event, which ContentGuideCheck gives */
-export type InstanceDescriptionRule = (VerifyType: string, InstanceDescription: XmlElement, timing: EventTiming, errs: ErrorList) => void
-
 /**
  * validate any <ScheduleEvent> or <BroadcastEvent> elements
  *
+ * @param {ContentGuideReferences} refs  what the checker loads, and its rules that are not moved
  * @param {XmlElement} Event               the <BroadcastEvent> or <ScheduleEvent> element to be checked
  * @param {CaseInsensitiveSet}   programCRIDs        array of program crids defined in <ProgramInformationTable>
  * @param {CaseInsensitiveSet}   plCRIDs             array of program crids defined in <ProgramLocationTable>
  * @param {string}     currentProgramCRID  CRID of the currently airing program
  * @param {XmlElement | null} Schedule            the parent node of a <ScheduleEvent>
  * @param {ErrorList}  errs                errors found in validaton
- * @param {InstanceDescriptionRule} validateInstanceDescription  the rules of the <InstanceDescription> of an event
  */
 function ValidateEvent(
+	refs: ContentGuideReferences,
 	Event: XmlElement,
 	programCRIDs: CaseInsensitiveSet,
 	plCRIDs: CaseInsensitiveSet,
 	currentProgramCRID: string | null,
 	Schedule: XmlElement | null,
-	errs: ErrorList,
-	validateInstanceDescription: InstanceDescriptionRule
+	errs: ErrorList
 ): void {
 	if (!parameterCheck("ValidateEvent", Event, [tva.e_BroadcastEvent, tva.e_ScheduleEvent], errs, "VE000")) return
 
@@ -218,7 +217,7 @@ function ValidateEvent(
 	const timing: EventTiming = isCurrentProgram ? "current" : start && Temporal.Instant.compare(start, Temporal.Now.instant()) == 1 ? "future" : "other"
 	const serviceIDs = new Set<string>()
 	Event.forEachNamedChildElement(tva.e_InstanceDescription, (thisInstanceDescription) => {
-		validateInstanceDescription(Event.name, thisInstanceDescription, timing, errs)
+		ValidateInstanceDescription(refs, Event.name, thisInstanceDescription, timing, errs)
 		const instanceServiceID = thisInstanceDescription.attrAnyNsValueOr(tva.a_serviceInstanceID, "dflt")!
 		if (DuplicatedValue(serviceIDs, instanceServiceID))
 			errs.addError({
@@ -336,73 +335,71 @@ function ValidateEvent(
 /**
  * validate a <BroadcastEvent> elements in the <ProgramLocationTable>
  *
+ * @param {ContentGuideReferences} refs  what the checker loads, and its rules that are not moved
  * @param {XmlElement} BroadcastEvent       the node containing the <BroadcastEvent> being checked
  * @param {CaseInsensitiveSet}   programCRIDs         array of program crids defined in <ProgramInformationTable>
  * @param {CaseInsensitiveSet}   plCRIDs              array of program crids defined in <ProgramLocationTable>
  * @param {string}     currentProgramCRID   CRID of the currently airing program
  * @param {string}     requestType          the type of content guide request being checked
  * @param {ErrorList}  errs                 errors found in validaton
- * @param {InstanceDescriptionRule} validateInstanceDescription  the rules of the <InstanceDescription> of an event
  */
 export function ValidateBroadcastEvent(
+	refs: ContentGuideReferences,
 	BroadcastEvent: XmlElement,
 	programCRIDs: CaseInsensitiveSet,
 	plCRIDs: CaseInsensitiveSet,
 	currentProgramCRID: string | null,
 	requestType: string,
-	errs: ErrorList,
-	validateInstanceDescription: InstanceDescriptionRule
+	errs: ErrorList
 ): void {
 	if (!parameterCheck("ValidateBroadcastEvent", BroadcastEvent, tva.e_BroadcastEvent, errs, "BE000")) return
 	checkTAGUri(BroadcastEvent, errs, "BE999")
-	ValidateEvent(BroadcastEvent, programCRIDs, plCRIDs, currentProgramCRID, null, errs, validateInstanceDescription)
+	ValidateEvent(refs, BroadcastEvent, programCRIDs, plCRIDs, currentProgramCRID, null, errs)
 }
 
 /**
  * validate any <ScheduleEvent> elements in the <ProgramLocationTable.Schedule>
  *
+ * @param {ContentGuideReferences} refs  what the checker loads, and its rules that are not moved
  * @param {XmlElement} Schedule            the <Schedule> node containing the <ScheduleEvent> element to be checked
  * @param {CaseInsensitiveSet}   programCRIDs        array of program crids defined in <ProgramInformationTable>
  * @param {CaseInsensitiveSet}   plCRIDs             array of program crids defined in <ProgramLocationTable>
  * @param {string}     currentProgramCRID  CRID of the currently airing program
  * @param {ErrorList}  errs                errors found in validaton
- * @param {InstanceDescriptionRule} validateInstanceDescription  the rules of the <InstanceDescription> of an event
  */
 function ValidateScheduleEvents(
+	refs: ContentGuideReferences,
 	Schedule: XmlElement,
 	programCRIDs: CaseInsensitiveSet,
 	plCRIDs: CaseInsensitiveSet,
 	currentProgramCRID: string | null,
-	errs: ErrorList,
-	validateInstanceDescription: InstanceDescriptionRule
+	errs: ErrorList
 ): void {
 	if (!parameterCheck("ValidateScheduleEvents", Schedule, tva.e_Schedule, errs, "SE000")) return
 
-	Schedule.forEachNamedChildElement(tva.e_ScheduleEvent, (ScheduleEvent) =>
-		ValidateEvent(ScheduleEvent, programCRIDs, plCRIDs, currentProgramCRID, Schedule, errs, validateInstanceDescription)
-	)
+	Schedule.forEachNamedChildElement(tva.e_ScheduleEvent, (ScheduleEvent) => ValidateEvent(refs, ScheduleEvent, programCRIDs, plCRIDs, currentProgramCRID, Schedule, errs))
 }
 
 /**
  * validate a <Schedule> elements in the <ProgramLocationTable>
  *
+ * @param {ContentGuideReferences} refs  what the checker loads, and its rules that are not moved
  * @param {XmlElement} Schedule             the node containing the <Schedule> being checked
  * @param {CaseInsensitiveSet}   programCRIDs         array of program crids defined in <ProgramInformationTable>
  * @param {CaseInsensitiveSet}   plCRIDs              array of program crids defined in <ProgramLocationTable>
  * @param {string}     currentProgramCRID   CRID of the currently airing program
  * @param {string}     requestType          the type of content guide request being checked
  * @param {ErrorList}  errs                 errors found in validaton
- * @param {InstanceDescriptionRule} validateInstanceDescription  the rules of the <InstanceDescription> of an event
  * @returns {string | null}	the serviceIdRef for this <Schedule> element
  */
 export function ValidateSchedule(
+	refs: ContentGuideReferences,
 	Schedule: XmlElement,
 	programCRIDS: CaseInsensitiveSet,
 	plCRIDs: CaseInsensitiveSet,
 	currentProgramCRID: string | null,
 	requestType: string,
-	errs: ErrorList,
-	validateInstanceDescription: InstanceDescriptionRule
+	errs: ErrorList
 ): string | null {
 	if (!parameterCheck("ValidateSchedule", Schedule, tva.e_Schedule, errs, "VS000")) return null
 
@@ -437,7 +434,7 @@ export function ValidateSchedule(
 				fragment: Schedule,
 			})
 
-	ValidateScheduleEvents(Schedule, programCRIDS, plCRIDs, currentProgramCRID, errs, validateInstanceDescription)
+	ValidateScheduleEvents(refs, Schedule, programCRIDS, plCRIDs, currentProgramCRID, errs)
 
 	return serviceIdRef
 }

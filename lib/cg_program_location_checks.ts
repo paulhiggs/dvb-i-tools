@@ -39,7 +39,6 @@ import {
 import { BooleanValue, checkTAGUri } from "./cg_common.ts"
 import { ValidateBroadcastEvent, ValidateSchedule } from "./cg_schedule_checks.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
-import type { InstanceDescriptionRule } from "./cg_schedule_checks.ts"
 import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts"
 import { CG_SchemaVersion } from "./cg_check.ts"
 
@@ -58,17 +57,6 @@ const onDemandProgramClause = (requestType: string): string =>
 		: requestType == CG_REQUEST_BS_CONTENTS
 			? "A177r8 clause 6.10.8.4, table 54"
 			: "A177r8 clause 6.10.8.2, table 52"
-
-/**
- * the rules of an <InstanceDescription>, for the rules of the events in cg_schedule_checks.ts
- *
- * @param {ContentGuideReferences} refs  what the checker loads, and its rules that are not moved
- * @returns {InstanceDescriptionRule} the rules of an <InstanceDescription> with these references
- */
-const instanceDescriptionRule =
-	(refs: ContentGuideReferences): InstanceDescriptionRule =>
-	(VerifyType, InstanceDescription, timing, errs) =>
-		ValidateInstanceDescription(refs, VerifyType, InstanceDescription, timing, errs)
 
 /**
  * validate a <ProgramURL> or <AuxiliaryURL> element to see if it signals a Template XML AIT
@@ -415,11 +403,11 @@ export function CheckProgramLocation(
 				cntODP++
 				break
 			case tva.e_BroadcastEvent:
-				ValidateBroadcastEvent(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs, instanceDescriptionRule(refs))
+				ValidateBroadcastEvent(refs, child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs)
 				break
 			case tva.e_Schedule:
 				// eslint-disable-next-line no-case-declarations
-				const thisServiceIdRef = ValidateSchedule(child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs, instanceDescriptionRule(refs))
+				const thisServiceIdRef = ValidateSchedule(refs, child, programCRIDs, plCRIDs, currentProgramCRID, requestType, errs)
 				if (thisServiceIdRef?.length)
 					if (DuplicatedValue(foundServiceIds, thisServiceIdRef))
 						errs.addError({
