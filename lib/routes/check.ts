@@ -36,7 +36,7 @@ import { marketSummary } from "../market_checks.ts"
 import { flagAsset } from "../market_images.ts"
 import type { LiveMarket } from "../progress.ts"
 import archiveDocument from "../document_archive.ts"
-import { createPrefix } from "../logger.ts"
+import { createPrefix } from "../archive_prefix.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
 import {

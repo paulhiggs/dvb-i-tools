@@ -8,7 +8,7 @@
  * archive a validated document, and its findings, in the archive folder
  *
  * The checkers call this, so it uses neither Express nor the user interface (issue #313). The location of the archive
- * (the prefix) is made from the request by createPrefix() in logger.ts.
+ * (the prefix) is made from the request by createPrefix() in archive_prefix.ts.
  */
 
 import chalk from "chalk"

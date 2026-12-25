@@ -55,7 +55,7 @@ export const fetch_options: Record<string, unknown> /* SyncRequestInit */ = {
 // the settings of the process that its modules read when they need them, set once from the configuration (issue #147)
 type SystemSettings = {
 	shutdownGraceMs: number // how long a shutdown waits for the requests in progress
-	archiveFolder?: string // where the documents validated are archived, when the folder exists (createPrefix() in logger.ts)
+	archiveFolder?: string // where the documents validated are archived, when the folder exists (createPrefix() in archive_prefix.ts)
 	logFolder?: string // where the request log is written, when the folder exists (request_logging.ts)
 }
 const systemSettings: SystemSettings = { shutdownGraceMs: SHUTDOWN_GRACE_MS }
