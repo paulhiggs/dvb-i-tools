@@ -17,6 +17,7 @@ import { existsSync, readdirSync, readFileSync } from "fs"
 import { join } from "path"
 
 import { __dirname } from "./data_locations.ts"
+import { FLAG_NAME } from "./markets.ts"
 
 // a file that the pages load from the validator (the same as PageAsset of ui.ts)
 export type ImageAsset = { path: string; href: string; type: string; body: string }
@@ -26,7 +27,6 @@ const imageAsset = (path: string, body: string): ImageAsset => ({ path, type: SV
 
 // the folder of the flags, and the name of a flag: the file name without .svg
 export const flagsPath: string = join(__dirname, "icon", "flags")
-export const FLAG_NAME = /^[A-Za-z0-9-]+$/
 export const flagFileExists = (name: string): boolean => FLAG_NAME.test(name) && existsSync(join(flagsPath, `${name}.svg`))
 
 const flags = new Map<string, ImageAsset>(

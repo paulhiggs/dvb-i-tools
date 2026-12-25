@@ -24,7 +24,6 @@ import { Markets, schemaURL, schemasPath } from "./data_locations.ts"
 import { fetch_options } from "./globals.ts"
 import type { LoadOptions } from "./globals.ts"
 import { readmyfile } from "./utils.ts"
-import { FLAG_NAME, flagFileExists, flagsPath } from "./market_images.ts"
 import { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.ts"
 import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.ts"
 import type { UserAgentNames } from "./user_agent.ts"
@@ -213,6 +212,9 @@ const MARKET_KEYS = ["id", "name", "description", "flag", "references", "notes",
 	RANGE_KEYS = ["from", "to", "schemas", "parameters", "severity", "images", "rules"]
 
 // the value that asks for no market, the A177 baseline, in any case (issue #209). No market can have it as its id
+// the name of a flag: the name of its file in icon/flags, without .svg (issue #265)
+export const FLAG_NAME = /^[A-Za-z0-9-]+$/
+
 export const NO_MARKET = "none"
 export const isNoMarket = (value: string): boolean => value.trim().toLowerCase() == NO_MARKET
 
@@ -283,11 +285,9 @@ export function parseMarkets(text: string, source: string): readonly Market[] {
 			.forEach((k) => problems.push(`${where}: unknown property ${k.quote()}`))
 		if (typeof m.name != "string" || m.name.length == 0) problems.push(`${where}: name must be given`)
 		if (m.description != undefined && typeof m.description != "string") problems.push(`${where}: description must be text`)
-		// the flag that shows the market in the pages: a file of icon/flags (issue #265)
-		if (m.flag != undefined) {
-			if (typeof m.flag != "string" || !FLAG_NAME.test(m.flag)) problems.push(`${where}: flag must be the name of a file of icon/flags, without .svg`)
-			else if (!flagFileExists(m.flag)) problems.push(`${where}: the flag ${m.flag.quote()} is not in ${flagsPath}`)
-		}
+		// the flag that shows the market in the pages: a file of icon/flags (issue #265). The pages are the server's, so whether
+		// the file is there is checked by the server (checkMarkets() in config.ts), not here (issue #313)
+		if (m.flag != undefined && (typeof m.flag != "string" || !FLAG_NAME.test(m.flag))) problems.push(`${where}: flag must be the name of a file of icon/flags, without .svg`)
 		// the documents the market comes from: each with a title and an http(s) URL
 		const referenced = new Map<string, MarketReference>() // by id
 		if (m.references != undefined) {
