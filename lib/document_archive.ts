@@ -11,10 +11,9 @@
  * (the prefix) is made from the request by createPrefix() in archive_prefix.ts.
  */
 
-import chalk from "chalk"
-
 import { writeFile } from "fs"
 import ErrorList from "./error_list.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 /**
  * writes the lines of the document validated to `<filebase>.raw.txt`, or, with markup, to `<filebase>.mkup.txt` with its
@@ -41,6 +40,6 @@ export default function archiveDocument(errs: ErrorList, filebase: string | unde
 	})
 	const filename = markup ? `${filebase}.mkup.txt` : `${filebase}.raw.txt`
 	writeFile(filename, outputLines.join("\n"), (err) => {
-		if (err) console.log(chalk.red(err))
+		if (err) reportProblem(err)
 	})
 }

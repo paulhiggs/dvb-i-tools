@@ -22,6 +22,7 @@ import type { LoadOptions } from "./globals.ts"
 import { dvb } from "./DVB_definitions.ts"
 import { isHTTPURL } from "./pattern_checks.ts"
 import { datatypeIs, handleErrors } from "./utils.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 export const CS_URI_DELIMITER: string = ":"
 
@@ -139,21 +140,21 @@ export default class ClassificationScheme {
 					res.vals.forEach((e: CSnode) => this.add(e))
 					this.#schemes.add(res.uri as string)
 				})
-				.catch((error: Error) => console.log(chalk.red(`error (${error}) retrieving ${csURL}`)))
+				.catch((error: Error) => reportProblem(`error (${error}) retrieving ${csURL}`))
 		else {
 			let resp = null
 			try {
 				resp = fetchS(csURL, fetch_options)
 			} catch (err) {
 				const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-				console.log(chalk.red(err_message))
+				reportProblem(err_message)
 			}
 			if (resp) {
 				if (resp.ok) {
 					const CStext = loadClassificationScheme(XmlDocument.fromString(resp.text()))
 					CStext.vals.forEach((e: CSnode) => this.add(e))
 					this.#schemes.add(CStext.uri as string)
-				} else if (verbose) console.log(chalk.red(`error (${resp.status}:${resp.statusText}) handling ${csURL}`))
+				} else reportProblem(`error (${resp.status}:${resp.statusText}) handling ${csURL}`)
 			}
 		}
 	}
@@ -174,7 +175,7 @@ export default class ClassificationScheme {
 					const res = loadClassificationScheme(XmlDocument.fromString(data.replace(/(\r\n|\n|\r|\t)/gm, "")))
 					res.vals.forEach((e: CSnode) => this.add(e))
 					this.#schemes.add(res.uri as string)
-				} else console.log(chalk.red(err))
+				} else reportProblem(err)
 			})
 		else {
 			const buff = readFileSync(classificationScheme, read_string_options)

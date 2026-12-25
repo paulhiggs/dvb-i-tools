@@ -23,6 +23,7 @@ import { handleErrors } from "./utils.ts"
 import { CMCD_CustomKeys } from "./data_locations.ts"
 import { fetch_options, read_string_options } from "./globals.ts"
 import type { LoadOptions, StatsType } from "./globals.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 // the major version of the registry format that this module reads: a major version is a breaking change of the format
 const KNOWN_MAJOR_VERSION = 1
@@ -48,25 +49,24 @@ export function parseCustomKeysRegistry(text: string, source: string): CustomKey
 	try {
 		json = JSON.parse(text)
 	} catch (error) {
-		console.log(chalk.red(`the CMCD custom keys registry ${source} is not JSON: ${error instanceof Error ? error.message : error}`))
+		reportProblem(`the CMCD custom keys registry ${source} is not JSON: ${error instanceof Error ? error.message : error}`)
 		return undefined
 	}
 	if (!isRecord(json) || !Array.isArray(json.keys)) {
-		console.log(chalk.red(`the CMCD custom keys registry ${source} has no "keys" array`))
+		reportProblem(`the CMCD custom keys registry ${source} has no "keys" array`)
 		return undefined
 	}
 
 	const version = typeof json.version == "string" ? json.version : undefined
 	const major = version ? parseInt(version.split(".")[0], 10) : NaN
-	if (major != KNOWN_MAJOR_VERSION)
-		console.log(chalk.red(`the CMCD custom keys registry ${source} has version ${version ?? "(none)"}: only version ${KNOWN_MAJOR_VERSION}.x.x is known`))
+	if (major != KNOWN_MAJOR_VERSION) reportProblem(`the CMCD custom keys registry ${source} has version ${version ?? "(none)"}: only version ${KNOWN_MAJOR_VERSION}.x.x is known`)
 
 	const keys = new Map<string, CustomKey>()
 	let leftOut = 0
 	for (const key of json.keys as unknown[])
 		if (isCustomKey(key)) keys.set(key.keyName, { keyName: key.keyName, valueDefinition: key.valueDefinition })
 		else leftOut++
-	if (leftOut > 0) console.log(chalk.red(`${leftOut} keys of the CMCD custom keys registry ${source} have no "keyName" or "valueDefinition", and are left out`))
+	if (leftOut > 0) reportProblem(`${leftOut} keys of the CMCD custom keys registry ${source} have no "keyName" or "valueDefinition", and are left out`)
 
 	return Object.freeze({ version, keys })
 }
@@ -75,7 +75,7 @@ function loadFromFile(file: string, async: boolean): void {
 	if (async)
 		readFile(file, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
 			if (!err) registry = parseCustomKeysRegistry(data, file)
-			else console.log(chalk.red(err.message))
+			else reportProblem(err.message)
 		})
 	// a file that cannot be read stops the start-up, as for the other reference data
 	else registry = parseCustomKeysRegistry(readFileSync(file, read_string_options).toString(), file)
@@ -87,17 +87,17 @@ function loadFromURL(url: string, async: boolean): void {
 			.then(handleErrors)
 			.then((response) => response.text())
 			.then((responseText) => (registry = parseCustomKeysRegistry(responseText, url)))
-			.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${url}`)))
+			.catch((error) => reportProblem(`error (${error}) retrieving ${url}`))
 	else {
 		let resp = null
 		try {
 			resp = fetchS(url, fetch_options)
 		} catch (error) {
-			console.log(chalk.red(error instanceof Error ? error.message : error))
+			reportProblem(error instanceof Error ? error.message : error)
 		}
 		if (resp) {
 			if (resp.ok) registry = parseCustomKeysRegistry(resp.text(), url)
-			else console.log(chalk.red(`error (${resp.status} ${resp.statusText}) retrieving ${url}`))
+			else reportProblem(`error (${resp.status} ${resp.statusText}) retrieving ${url}`)
 		}
 	}
 }

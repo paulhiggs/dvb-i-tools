@@ -193,7 +193,7 @@ if (cluster.isPrimary) {
 		}
 	}
 
-	const csr = new SLEPR(options.urls, options.SLRmode, knownLanguages, knownCountries, knownGenres)
+	const csr = new SLEPR(options.SLRmode, { useURLs: options.urls, async: true, verbose: true, languages: knownLanguages, countries: knownCountries, genres: knownGenres })
 	csr.loadServiceListRegistry(options.CSRfile)
 
 	const LOG_FORMAT = ":pid :remote-addr :protocol :method :url :status :res[content-length] - :response-time ms :agent :parseErr :vary :redirect"
@@ -249,7 +249,7 @@ if (cluster.isPrimary) {
 							: { files: [TVA_ContentCS.file, TVA_FormatCS.file, DVBI_ContentSubject.file] },
 						{ useURLs: options.urls, async: true, verbose: false }
 					)
-					csr.loadDataFiles(options.urls, knownLanguages, knownCountries, knownGenres)
+					csr.loadDataFiles({ useURLs: options.urls, languages: knownLanguages, countries: knownCountries, genres: knownGenres })
 					csr.loadServiceListRegistry(options.CSRfile)
 					break
 			}

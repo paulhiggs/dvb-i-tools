@@ -150,7 +150,7 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 
 	let csr: SLEPR | undefined = undefined
 	if (offerCSR) {
-		csr = new SLEPR(config.useURLs, config.slrMode, knownLanguages, isoCountries, knownGenres)
+		csr = new SLEPR(config.slrMode, { ...load, languages: knownLanguages, countries: isoCountries, genres: knownGenres })
 		csr.loadServiceListRegistry(config.csrFile)
 	}
 

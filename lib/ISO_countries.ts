@@ -18,6 +18,7 @@ import { isHTTPURL } from "./pattern_checks.ts"
 import { fetch_options, read_string_options } from "./globals.ts"
 import type { FileLocations } from "./classification_scheme.ts"
 import type { LoadOptions } from "./globals.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 type CountryDeclaration = {
 	country: string
@@ -75,7 +76,7 @@ export default class ISOcountries {
 		if (async)
 			readFile(countriesFile, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
 				if (!err) this.#countriesList = loadCountryData(data)
-				else console.log(chalk.red(err.message))
+				else reportProblem(err.message)
 			})
 		else {
 			const langs = readFileSync(countriesFile, read_string_options).toString()
@@ -102,17 +103,17 @@ export default class ISOcountries {
 				.then(handleErrors)
 				.then((response) => response.text())
 				.then((responseText) => (this.#countriesList = loadCountryData(responseText)))
-				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${countriesURL}`)))
+				.catch((error) => reportProblem(`error (${error}) retrieving ${countriesURL}`))
 		else {
 			let resp = null
 			try {
 				resp = fetchS(countriesURL, fetch_options)
 			} catch (error) {
-				console.log(chalk.red(error))
+				reportProblem(error)
 			}
 			if (resp) {
 				if (resp.ok) this.#countriesList = loadCountryData(resp.text())
-				else console.log(chalk.red(`error (${resp.status} ${resp.statusText}) retrieving ${countriesURL}`))
+				else reportProblem(`error (${resp.status} ${resp.statusText}) retrieving ${countriesURL}`)
 			}
 		}
 	}
