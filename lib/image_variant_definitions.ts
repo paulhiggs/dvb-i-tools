@@ -6,10 +6,14 @@
  *  BSD-2-Clause license, see LICENSE.txt file
  *
  * The image variants of table 8 of A177r8 clause 5.2.8.2.1 (issue #153). They are in a module of their own, which imports
- * only the revisions, so that the markets (markets.ts) can check the variants a market requires
+ * only the revisions, so that the markets (markets.ts) can check the variants a market requires, and the service list registry
+ * (slr_query.ts) can check the image_variant of a query without the validation (issue #313)
  */
 
 import { A177Revision } from "./revisions.ts"
+
+// the query parameter of a request for a service list, a registry response or a content guide (A177r8 clause 5.2.8.2.1)
+export const IMAGE_VARIANT_PARAMETER = "image_variant"
 
 /**
  * the image variants of table 8 of A177r8 clause 5.2.8.2.1, each with the first revision of A177 that has it (issue #153):

@@ -32,7 +32,7 @@ Node ≥ 26.9 runs the `.ts` sources directly through type stripping. There is n
 
 ```sh
 npm start                 # node all-in-one.ts (HTTP :3030, HTTPS :3031 if selfsigned.crt/.key exist)
-npm run lint              # eslint
+npm run lint              # eslint, then the boundaries of the packages (tools/boundaries.ts)
 npm run format            # prettier --write (format:check is the CI check)
 npm run typecheck         # tsc --noEmit
 npm test                  # testsuite/test-runner.ts runs all the test files
@@ -43,6 +43,8 @@ npm run code-coverage     # the lines and branches of lib/ that the testsuite ru
 npm run tests-index       # regenerate testsuite/TESTS.md (-- --missing lists the documents without a description)
 npm run coverage -- --a177 "<A177r8 draft>.docx"   # regenerate COVERAGE.md (runs the testsuite; --raised <folder> reuses a run)
 ```
+
+The boundaries of the packages that #313 publishes are checked by [tools/boundaries.ts](tools/boundaries.ts), part of `npm run lint`, from the imports of every module (`import type` too): a module of `dvb-i-common` (its `COMMON` list) imports only common modules, `slepr.ts` only common modules, and what `createValidator()` reaches neither `slepr.ts` nor the server (its `SERVER` list), and each uses only the npm packages listed for it. A new module that `createValidator()` does not reach is added to `COMMON` or `SERVER`, and a common module that needs one of the validator is a sign that the code belongs in the validator (as `parameterCheck()` and `ValidateLanguage()` did).
 
 CI ([.github/workflows](.github/workflows)) runs lint, the formatting check, typecheck, knip and test on every push, so all five must pass, and the `ui` job runs `test-ui` in Chromium. An export that nothing else uses is removed or kept private (`knip.json` ignores an export its own module uses). `code-coverage.yml` measures the coverage of `lib/` on each push to `main` (a report only, with the HTML report as an artifact), and `links.yml` checks the links of the documentation with lychee (`lychee.toml`) on a change to it and every week (#276). For a PR, `dependency-review.yml` fails on a dependency added or changed with a known high or critical vulnerability, or a licence not in its `allow-licenses` (a new licence is decided, then added there). GitHub's CodeQL default setup (the extended queries) and secret scanning with push protection are turned on in the repository's settings, and `scorecard.yml` publishes the OpenSSF Scorecard every week (#276). `cleanup-runs.yml` deletes the completed workflow runs more than 30 days old every week, except the newest of each workflow (#311); a manual run can choose the days, or only list them.
 

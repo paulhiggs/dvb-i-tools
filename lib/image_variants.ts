@@ -19,14 +19,13 @@ import ErrorList, { INFORMATION, WARNING } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
 import type { ImageInfo, PixelMeasures } from "./image_format.ts"
 import type { A177Revision } from "./revisions.ts"
-import { IMAGE_VARIANTS, isImageVariant, variantNamed } from "./image_variant_definitions.ts"
-export { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.ts"
+import { IMAGE_VARIANT_PARAMETER, IMAGE_VARIANTS, isImageVariant, variantNamed } from "./image_variant_definitions.ts"
+export { IMAGE_VARIANT_PARAMETER, IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.ts"
 import { currentRequest, isOutermostDocument, safeFetch } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
 import {} from "./string_extensions.ts"
 
-export const IMAGE_VARIANT_PARAMETER = "image_variant"
 const CLAUSE = "A177r8 clause 5.2.8.2.1"
 const KEY = "image variant"
 

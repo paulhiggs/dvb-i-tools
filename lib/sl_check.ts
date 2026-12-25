@@ -19,13 +19,12 @@ import type { AIT_Reference } from "./ait_check.ts"
 import ErrorList, { WARNING, APPLICATION, INFORMATION } from "./error_list.ts"
 import { traversalFinished, traversalSkipped, traversalStarted } from "./traversal.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { DuplicatedValue, parameterCheck, DefaultProperty } from "./utils.ts"
+import { DuplicatedValue, DefaultProperty } from "./utils.ts"
 import { isHTTPURL } from "./pattern_checks.ts"
-import { DeprecatedElement, keys } from "./common_errors.ts"
-import { checkLanguage, checkXMLLangs, GetNodeLanguage } from "./multilingual_element.ts"
+import { DeprecatedElement, keys, parameterCheck } from "./common_errors.ts"
+import { checkLanguage, checkXMLLangs, GetNodeLanguage, ValidateLanguage } from "./multilingual_element.ts"
 import { checkAttributes, SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
 import archiveDocument from "./document_archive.ts"
-import { ValidateLanguage } from "./IANA_languages.ts"
 import {
 	LoadGenres,
 	LoadVideoCodecCS,

@@ -10,10 +10,7 @@
 
 import { readFileSync } from "fs"
 import type { ReadFileSyncOptions } from "fs"
-import { XmlElement } from "libxml2-wasm"
 
-import { APPLICATION } from "./error_list.ts"
-import ErrorList from "./error_list.ts"
 import { reportProblem } from "./problem_reporter.ts"
 
 // initialise string formatting extensions
@@ -79,46 +76,6 @@ export function readmyfile(filename: string, options: ReadFileSyncOptions): stri
 		if ((err as NodeJS.ErrnoException).code != "EISDIR") reportProblem(err)
 	}
 	return null
-}
-
-/**
- * Check the argument passed to a validation function.
- * Likely not needed in a TypeScript based solution but we need to ensure that we are "checking" the properly named XmlElement
- *
- * @param {string} functionName  the name of the function that is calling this check
- * @param {XmlElement | null} node  the XmlElement being used in validation
- * @param {string[] | string | null} expectedType  the name of names that the @node needs to be
- * @param {ErrorList} errs  the class where errors and warnings relating to the service list processing are stored
- * @param {string} errCode  the prefix to use for any errors found
- * @returns {boolean} true if @node is an XmlElement and has the correct name, else false
- */
-export function parameterCheck(functionName: string, node: XmlElement | null, expectedType: string | string[] | null, errs: ErrorList, errCode: string): boolean {
-	if (!node) {
-		errs.addError({
-			type: APPLICATION,
-			code: `${errCode}-a`,
-			message: `${functionName}() called with ${expectedType}==null`,
-		})
-		return false
-	}
-	if (!(node instanceof XmlElement)) {
-		errs.addError({
-			type: APPLICATION,
-			code: `${errCode}-b`,
-			message: `${functionName}() called with type ${(node as XmlElement).constructor.name} instead of XmlElement`,
-		})
-		return false
-	}
-	if (expectedType)
-		if (Array.isArray(expectedType) ? !expectedType.includes(node.name) : node.name != expectedType) {
-			errs.addError({
-				type: APPLICATION,
-				code: `${errCode}-c`,
-				message: `${functionName}() called with wrong element type ${node.name}, expected ${expectedType}`,
-			})
-			return false
-		}
-	return true
 }
 
 /**
