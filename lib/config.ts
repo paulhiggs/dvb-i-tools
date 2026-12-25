@@ -16,6 +16,8 @@ import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } fro
 import { Default_SLEPR } from "./data_locations.ts"
 import { configureFetchPolicy } from "./safe_fetch.ts"
 import { chooseMarket, definedMarkets, findMarket, isNoMarket } from "./markets.ts"
+import type { Market } from "./markets.ts"
+import { flagFileExists, flagsPath } from "./market_images.ts"
 import { HasProperty } from "./utils.ts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.ts"
 import { spamEndpoints } from "./spam_disruptions.ts"
@@ -187,7 +189,8 @@ export function loadConfig(options: commandLineArgs.CommandLineOptions): Validat
 
 /**
  * check the markets of the configuration once the markets are loaded (LoadMarkets()): that each market it allows is defined
- * (issue #213), and that its default market is defined (issue #209) and allowed
+ * (issue #213), and that its default market is defined (issue #209) and allowed. Also that the flag of each market that has
+ * one is in icon/flags, for the pages (issue #265), which only the server has (issue #313)
  *
  * @param {ValidatorConfig} config  the configuration
  * @throws {ConfigError} when one is not
@@ -202,7 +205,19 @@ export function checkMarkets(config: ValidatorConfig): void {
 		)
 	const { parseErr } = chooseMarket(undefined, config)
 	if (parseErr) throw new ConfigError(`markets.default: ${parseErr.join("\n")}`)
+	const missing = flagProblems(definedMarkets())
+	if (missing.length > 0) throw new ConfigError(missing.join("\n"))
 }
+
+/**
+ * the markets whose flag is not in icon/flags (issue #265). The pages show each market by its flag, and only the server has
+ * the pages, so this is checked by the server and not by parseMarkets() (issue #313)
+ *
+ * @param markets  the markets
+ * @returns a problem for each market whose flag is not there
+ */
+export const flagProblems = (markets: readonly Market[]): string[] =>
+	markets.filter((m) => m.flag != undefined && !flagFileExists(m.flag)).map((m) => `market ${m.id.quote()}: the flag ${m.flag!.quote()} is not in ${flagsPath}`)
 
 /**
  * set the fetch policy for the validations made through the server, and the settings of the process (the plain User-Agent and
