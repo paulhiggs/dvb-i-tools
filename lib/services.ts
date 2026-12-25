@@ -10,22 +10,7 @@
  * schemas, and shared by every request
  */
 
-import {
-	LoadDeviceTypes,
-	LoadGenres,
-	LoadRatings,
-	LoadVideoCodecCS,
-	LoadAudioCodecCS,
-	LoadAudioPresentationCS,
-	LoadAccessibilityPurpose,
-	LoadAudioPurpose,
-	LoadSubtitleCodings,
-	LoadSubtitlePurposes,
-	LoadLanguages,
-	LoadCountries,
-	LoadSubtitleCarriages,
-	LoadLinkedApplicationCS,
-} from "./classification_scheme_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "./classification_scheme_loaders.ts"
 import { LoadMarkets } from "./markets.ts"
 import ServiceListCheck from "./sl_check.ts"
 import PlaylistCheck from "./playlist_check.ts"
@@ -34,6 +19,7 @@ import ServiceListRegistryCheck from "./slr_check.ts"
 import XmlAitCheck from "./ait_check.ts"
 import ImageValidator from "./image_validator.ts"
 import SLEPR from "./slepr.ts"
+import { createValidator } from "./create_validator.ts"
 import { checkMarkets } from "./config.ts"
 import type { ValidatorConfig } from "./config.ts"
 
@@ -61,98 +47,34 @@ export function createServices(config: ValidatorConfig): ValidatorServices {
 	// and so does a default market that is not defined or allowed (issue #209), or an allowed market that is not defined (issue #213)
 	LoadMarkets(load)
 	checkMarkets(config)
-	const knownLanguages = LoadLanguages(load)
-	const isoCountries = LoadCountries(load)
-	const knownGenres = LoadGenres(load)
+	// the reference data that the checkers and the registry share
+	const languages = LoadLanguages(load)
+	const countries = LoadCountries(load)
+	const genres = LoadGenres(load)
 
-	// the XML AIT checker needs only its schemas. The service list and content guide checkers use it for the AITs that
-	// their documents refer to
-	const aitcheck = ait ? new XmlAitCheck(load) : undefined
-	const imagecheck = image ? new ImageValidator() : undefined
-
-	let slcheck: ServiceListCheck | undefined = undefined,
-		plcheck: PlaylistCheck | undefined = undefined,
-		cgcheck: ContentGuideCheck | undefined = undefined,
-		slrcheck: ServiceListRegistryCheck | undefined = undefined
-
-	if (sl || pl || cg || slr) {
-		const knownRatings = LoadRatings(load)
-		const accessibilityPurposes = LoadAccessibilityPurpose(load)
-		const audioPurposes = LoadAudioPurpose(load)
-		const subtitleCarriages = LoadSubtitleCarriages(load)
-		const subtitleCodings = LoadSubtitleCodings(load)
-		const subtitlePurposes = LoadSubtitlePurposes(load)
-		const videoFormats = LoadVideoCodecCS(load)
-		const audioFormats = LoadAudioCodecCS(load)
-		const audioPresentation = LoadAudioPresentationCS(load)
-		const linkedApplicationTypes = LoadLinkedApplicationCS(load)
-		const deviceTypes = LoadDeviceTypes(load)
-
-		if (cg)
-			cgcheck = new ContentGuideCheck({
-				...load,
-				accessibilities: accessibilityPurposes,
-				audiofmts: audioFormats,
-				audiopres: audioPresentation,
-				audiopurps: audioPurposes,
-				countries: isoCountries,
-				genres: knownGenres,
-				languages: knownLanguages,
-				ratings: knownRatings,
-				stcarriage: subtitleCarriages,
-				stcodings: subtitleCodings,
-				stpurposes: subtitlePurposes,
-				videofmts: videoFormats,
-				devicetypes: deviceTypes,
-				aitcheck,
-			})
-
-		if (pl) plcheck = new PlaylistCheck(load)
-
-		// the service list checker traverses into content guide documents with the content guide checker, and into playlists with
-		// the playlist checker (issue #174)
-		if (sl)
-			slcheck = new ServiceListCheck(
-				{
-					...load,
-					accessibilities: accessibilityPurposes,
-					audiofmts: audioFormats,
-					audiopres: audioPresentation,
-					audiopurps: audioPurposes,
-					countries: isoCountries,
-					genres: knownGenres,
-					languages: knownLanguages,
-					stcarriage: subtitleCarriages,
-					stcodings: subtitleCodings,
-					stpurposes: subtitlePurposes,
-					videofmts: videoFormats,
-					appfmts: linkedApplicationTypes,
-					devicetypes: deviceTypes,
-					aitcheck,
-					plcheck,
-				},
-				cgcheck
-			)
-
-		// the registry checker traverses into service lists with the service list checker
-		if (slr)
-			slrcheck = new ServiceListRegistryCheck(
-				{
-					...load,
-					countries: isoCountries,
-					genres: knownGenres,
-					languages: knownLanguages,
-					appfmts: linkedApplicationTypes,
-				},
-				slcheck
-			)
-	}
+	// the checkers, connected so that they traverse into each other's documents (issue #313)
+	const validator = createValidator({
+		useURLs: config.useURLs,
+		verbose: true,
+		checkers: { serviceList: sl, contentGuide: cg, playlist: pl, registry: slr, ait, image },
+		languages,
+		countries,
+		genres,
+	})
 
 	let csr: SLEPR | undefined = undefined
 	if (offerCSR) {
-		csr = new SLEPR(config.slrMode, { ...load, languages: knownLanguages, countries: isoCountries, genres: knownGenres })
+		csr = new SLEPR(config.slrMode, { ...load, languages, countries, genres })
 		csr.loadServiceListRegistry(config.csrFile)
 	}
 
-	return Object.freeze({ slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr })
+	return Object.freeze({
+		slcheck: validator.serviceList,
+		plcheck: validator.playlist,
+		cgcheck: validator.contentGuide,
+		slrcheck: validator.registry,
+		aitcheck: validator.ait,
+		imagecheck: validator.image,
+		csr,
+	})
 }
