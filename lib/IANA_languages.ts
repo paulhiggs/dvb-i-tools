@@ -17,9 +17,7 @@ import { fetch_options, read_string_options } from "./globals.ts"
 
 import { datatypeIs, DefaultProperty, handleErrors } from "./utils.ts"
 
-import { tva } from "./TVA_definitions.ts"
-import { isHTTPURL, BCP47_Language_Tag } from "./pattern_checks.ts"
-import ErrorList, { WARNING } from "./error_list.ts"
+import { isHTTPURL } from "./pattern_checks.ts"
 
 import type { FileLocations } from "./classification_scheme.ts"
 import type { StatsType, LoadOptions } from "./globals.ts"
@@ -341,46 +339,4 @@ export default class IANAlanguages {
 		if (res == this.languageUnknown) res = this.checkSignLanguage(`sgn-${lcValue}`)
 		return res
 	}
-}
-
-// return true is @lang is formatted according to BCP47 Language-Tag
-const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`)
-const isValidLangFormat = (lang: string): boolean => BCP47langaugetag_exp.test(lang)
-
-/**
- * check the format of a language code
- *
- * @param {string}    lang     the language code
- * @param {ErrorList} errs     where findings are reported
- * @param {string}    errCode  the error code prefix
- * @param {number}    errLoc   the line of the element that holds the language
- * @param {string}    what     what holds the language, such as "the <CaptionLanguage> value" (the default is an @xml:lang)
- * @returns {boolean} true if the language code is a valid primary language subtag
- */
-export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string, errLoc: number, what?: string): boolean {
-	// language format check
-	let valid = isValidLangFormat(lang)
-	if (!valid)
-		errs.addError({
-			code: `${errCode}a`,
-			clause: "IETF BCP 47 clause 2.1",
-			description: `The value of ${what ? "a language" : "an @xml:lang attribute"} shall be a language code as defined by IETF RFC 5646, which has the syntax of the Language-Tag of IETF BCP 47.`,
-			key: "invalid language format",
-			line: errLoc,
-			message: `${what ?? `xml:${tva.a_lang} value`} ${lang.quote()} does not match format for Language-Tag in BCP47`,
-		})
-	if (valid && lang.indexOf("-") != -1) {
-		errs.addError({
-			code: `${errCode}b`,
-			type: WARNING,
-			key: "invalid language format",
-			line: errLoc,
-			message: `${what ? `${what} ${lang.quote()}: language` : "Language"} code should only include the primary language subtag`,
-			clause: "A184 clause 4.14",
-			description: "Language codes should only include the primary language subtag as defined in IETF RFC 5646",
-		})
-		valid = false
-	}
-
-	return valid
 }

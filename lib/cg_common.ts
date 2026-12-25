@@ -18,9 +18,8 @@ import type ISOcountries from "./ISO_countries.ts"
 import type IANAlanguages from "./IANA_languages.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
-import { keys } from "./common_errors.ts"
+import { keys, parameterCheck } from "./common_errors.ts"
 import { isTAGURI } from "./pattern_checks.ts"
-import { parameterCheck } from "./utils.ts"
 
 // initialise string formatting extensions
 import {} from "./string_extensions.ts"

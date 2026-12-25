@@ -35,7 +35,7 @@
 	},
 	"scripts": {
 		"start": "node all-in-one.ts",
-		"lint": "eslint .",
+		"lint": "eslint . && node tools/boundaries.ts",
 		"knip": "knip",
 		"lint:fix": "eslint . --fix ",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,ts,mts,cts,json,css}\"",

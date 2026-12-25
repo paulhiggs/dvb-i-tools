@@ -8,10 +8,9 @@
  * Check Extension elements in DVB-I Service Lists and Service List Registry responses
  */
 
-import { keys } from "./common_errors.ts"
+import { keys, parameterCheck } from "./common_errors.ts"
 import { dvbi } from "./DVB-I_definitions.ts"
 import { WARNING } from "./error_list.ts"
-import { parameterCheck } from "./utils.ts"
 import { hbbtv } from "./HbbTV_definitions.ts"
 import { dvbhb } from "./DVB-HB_definitions.ts"
 import ErrorList from "./error_list.ts"

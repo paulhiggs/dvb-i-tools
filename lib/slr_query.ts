@@ -20,7 +20,7 @@ import type { XmlElement } from "libxml2-wasm"
 import { dvbi, dvbisld } from "./DVB-I_definitions.ts"
 import { tva } from "./TVA_definitions.ts"
 import { isTVAAudioLanguageType } from "./pattern_checks.ts"
-import { IMAGE_VARIANT_PARAMETER, isImageVariant } from "./image_variants.ts"
+import { IMAGE_VARIANT_PARAMETER, isImageVariant } from "./image_variant_definitions.ts"
 import { asText } from "./utils.ts"
 
 const DVB_DASH_DELIVERY = "dvb-dash",
