@@ -21,13 +21,13 @@ import { allowedMarkets, chooseMarket } from "../markets.ts"
 import { describeMarket } from "../market_description.ts"
 import { read_string_options } from "../globals.ts"
 import type { StatsType } from "../globals.ts"
-import { __dirname } from "../data_locations.ts"
+import { SERVER_ROOT } from "../server_root.ts"
 import type { ValidatorServices } from "../services.ts"
 import type { ValidatorConfig } from "../config.ts"
 import { ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.ts"
 import type { SpamBlocker } from "../spam_disruptions.ts"
 
-const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
+const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_string_options).toString())
 
 /**
  * the /stats and /langs pages

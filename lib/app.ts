@@ -18,7 +18,7 @@ import helmet from "helmet"
 import favicon from "serve-favicon"
 
 import { CORSlibrary } from "./globals.ts"
-import { __dirname } from "./data_locations.ts"
+import { SERVER_ROOT } from "./server_root.ts"
 import { SpamBlocker } from "./spam_disruptions.ts"
 import { requestLoggers } from "./request_logging.ts"
 import type { ValidatorConfig } from "./config.ts"
@@ -106,7 +106,7 @@ export function createApp(config: ValidatorConfig, services: ValidatorServices):
 
 	// no static file serving: the pages are generated, and the installation directory holds keys, logs and configuration.
 	// The form's body parsers (file upload and URL encoded fields) are only on the /check route (routes/check.ts)
-	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")))
+	app.use(favicon(join(SERVER_ROOT, "icon", "ph-icon.ico")))
 	app.use(...requestLoggers())
 	app.get(ROBOTS_ROUTE, sendRobots)
 

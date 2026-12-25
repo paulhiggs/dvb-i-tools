@@ -26,7 +26,6 @@ import { checkLanguage, checkXMLLangs, GetNodeLanguage, ValidateLanguage } from 
 import { checkAttributes, SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
 import archiveDocument from "./document_archive.ts"
 import {
-	LoadGenres,
 	LoadVideoCodecCS,
 	LoadAudioCodecCS,
 	LoadAccessibilityPurpose,
@@ -41,11 +40,10 @@ import {
 	LoadPictureFormatCS,
 	LoadColorimetryCS,
 	LoadServiceTypeCS,
-	LoadLanguages,
-	LoadCountries,
 	LoadLinkedApplicationCS,
 	LoadDeviceTypes,
 } from "./classification_scheme_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
 import { KnownDRMScheme } from "./identifiers.ts"
 import { CheckDelivery } from "./slr_check.ts"
 import { LoadMarkets, MARKET_DEFAULTS } from "./markets.ts"

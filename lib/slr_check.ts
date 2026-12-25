@@ -11,7 +11,8 @@
 import chalk from "chalk"
 
 import { DeprecatedAttribute, parameterCheck } from "./common_errors.ts"
-import { LoadGenres, LoadCountries, LoadLinkedApplicationCS } from "./classification_scheme_loaders.ts"
+import { LoadLinkedApplicationCS } from "./classification_scheme_loaders.ts"
+import { LoadGenres, LoadCountries } from "./reference_data_loaders.ts"
 import { keys, InvalidCountryCode, InvalidURL, CStermUsage } from "./common_errors.ts"
 import { slVersions, dvbi, dvbiEA, dvbiEC, dvbisld, validApplicationTypes, DvbIApplicationTypes, XMLdocumentType } from "./DVB-I_definitions.ts"
 import type { A177Revision } from "./revisions.ts"

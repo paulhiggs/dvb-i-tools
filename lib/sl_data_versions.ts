@@ -18,7 +18,7 @@ import type { LoadOptions } from "./globals.ts"
 
 import { slVersions, dvbi, CONTENT_FINISHED_TERM, OUTSIDE_AVAILABILITY_TERM } from "./DVB-I_definitions.ts"
 import type { A177Revision } from "./revisions.ts"
-import { DVBI_ServiceListSchema, schemaURL } from "./data_locations.ts"
+import { DVBI_ServiceListSchema, schemaURL } from "./validator_data_locations.ts"
 import { SLR_SchemaVersion } from "./slr_data_versions.ts"
 import type { LoadedVersionInfo } from "./slr_data_versions.ts"
 import { readmyfile } from "./utils.ts"

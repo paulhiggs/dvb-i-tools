@@ -20,7 +20,7 @@ import { XmlDocument } from "libxml2-wasm"
 
 import { A177Revision } from "./revisions.ts"
 import { dvbi } from "./DVB-I_definitions.ts"
-import { Markets, schemaURL, schemasPath } from "./data_locations.ts"
+import { Markets, schemaURL, schemasPath } from "./validator_data_locations.ts"
 import { fetch_options } from "./globals.ts"
 import type { LoadOptions } from "./globals.ts"
 import { readmyfile } from "./utils.ts"

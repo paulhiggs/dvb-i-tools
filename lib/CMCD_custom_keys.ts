@@ -20,7 +20,7 @@ import chalk from "chalk"
 import fetchS from "sync-fetch"
 
 import { handleErrors } from "./utils.ts"
-import { CMCD_CustomKeys } from "./data_locations.ts"
+import { CMCD_CustomKeys } from "./validator_data_locations.ts"
 import { fetch_options, read_string_options } from "./globals.ts"
 import type { LoadOptions, StatsType } from "./globals.ts"
 import { reportProblem } from "./problem_reporter.ts"

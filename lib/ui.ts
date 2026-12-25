@@ -14,7 +14,7 @@ import { readFileSync } from "fs"
 import { join } from "path"
 import type { UploadedFile } from "express-fileupload"
 
-import { __dirname } from "./data_locations.ts"
+import { SERVER_ROOT } from "./server_root.ts"
 
 import { APPLICATION, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
@@ -70,7 +70,7 @@ export const MARKET_MODES: readonly string[] = [MODE_SL, MODE_SLR, MODE_IMAGE]
 const MESSAGES_IN_ORDER = true // when true outputs the errors, warnings and informations in the 'document order'. false==ouotput in order found
 const SHOW_LINE_NUMBER = false // include the line number in the XML document where the error was found
 
-const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
+const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_string_options).toString())
 
 export const BREAK = "<br/>"
 const BR = raw(BREAK)

@@ -19,7 +19,7 @@ import ErrorList, { APPLICATION, INFORMATION, WARNING } from "./error_list.ts"
 import { mhp, DVBI_APPLICATION_TYPES, AIT_ROLES, AIT_TYPE_PREFIX, AIT_ROLE_LINKED, AIT_ROLE_DEEPLINK, AIT_ROLE_TEMPLATE } from "./MHP_definitions.ts"
 import { keys } from "./common_errors.ts"
 import { SchemaCheck, SchemaLoad } from "./schema_checks.ts"
-import { XMLAIT_Schema, schemaURL } from "./data_locations.ts"
+import { XMLAIT_Schema, schemaURL } from "./validator_data_locations.ts"
 import archiveDocument from "./document_archive.ts"
 import { isHTTPURL, isHTTSPURL } from "./pattern_checks.ts"
 import {

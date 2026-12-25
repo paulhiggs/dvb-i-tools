@@ -16,7 +16,7 @@ import { createHash } from "crypto"
 import { existsSync, readdirSync, readFileSync } from "fs"
 import { join } from "path"
 
-import { __dirname } from "./data_locations.ts"
+import { SERVER_ROOT } from "./server_root.ts"
 import { FLAG_NAME } from "./markets.ts"
 
 // a file that the pages load from the validator (the same as PageAsset of ui.ts)
@@ -26,7 +26,7 @@ const SVG = "image/svg+xml"
 const imageAsset = (path: string, body: string): ImageAsset => ({ path, type: SVG, body, href: `${path}?v=${createHash("sha256").update(body).digest("hex").slice(0, 12)}` })
 
 // the folder of the flags, and the name of a flag: the file name without .svg
-export const flagsPath: string = join(__dirname, "icon", "flags")
+export const flagsPath: string = join(SERVER_ROOT, "icon", "flags")
 export const flagFileExists = (name: string): boolean => FLAG_NAME.test(name) && existsSync(join(flagsPath, `${name}.svg`))
 
 const flags = new Map<string, ImageAsset>(
@@ -39,7 +39,7 @@ const flags = new Map<string, ImageAsset>(
 export const flagAsset = (name: string | undefined): ImageAsset | undefined => (name == undefined ? undefined : flags.get(name))
 
 // the DVB-I logo, when the deployment supplies it
-const LOGO_FILE = join(__dirname, "icon", "dvb-i-logo.svg")
+const LOGO_FILE = join(SERVER_ROOT, "icon", "dvb-i-logo.svg")
 export const NO_MARKET_LOGO: ImageAsset | undefined = existsSync(LOGO_FILE) ? imageAsset("/ui/dvb-i-logo.svg", readFileSync(LOGO_FILE, "utf8")) : undefined
 
 // every image, served by app.ts
