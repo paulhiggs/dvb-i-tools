@@ -10,11 +10,11 @@
 
 import { readFileSync } from "fs"
 import type { ReadFileSyncOptions } from "fs"
-import chalk from "chalk"
 import { XmlElement } from "libxml2-wasm"
 
 import { APPLICATION } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 // initialise string formatting extensions
 import {} from "./string_extensions.ts"
@@ -76,7 +76,7 @@ export function readmyfile(filename: string, options: ReadFileSyncOptions): stri
 		return readFileSync(filename, options)
 	} catch (err) {
 		// a folder is not a file to read, and is not reported, as before
-		if ((err as NodeJS.ErrnoException).code != "EISDIR") console.log(chalk.magenta(err))
+		if ((err as NodeJS.ErrnoException).code != "EISDIR") reportProblem(err)
 	}
 	return null
 }

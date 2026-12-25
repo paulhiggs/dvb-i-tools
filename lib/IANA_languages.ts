@@ -23,6 +23,7 @@ import ErrorList, { WARNING } from "./error_list.ts"
 
 import type { FileLocations } from "./classification_scheme.ts"
 import type { StatsType, LoadOptions } from "./globals.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 type RedundntLanguageType = {
 	tag?: string
@@ -239,7 +240,7 @@ export default class IANAlanguages {
 			readFile(languagesFile, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
 				if (!err) {
 					this.#processLanguageData(data)
-				} else console.log(chalk.red(`error loading languages ${err}`))
+				} else reportProblem(`error loading languages ${err}`)
 			})
 		} else {
 			const langs = readFileSync(languagesFile, read_string_options).toString()
@@ -268,18 +269,18 @@ export default class IANAlanguages {
 				.then(handleErrors)
 				.then((response) => response.text())
 				.then((responseText) => this.#processLanguageData(responseText))
-				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${languagesURL}`)))
+				.catch((error) => reportProblem(`error (${error}) retrieving ${languagesURL}`))
 		else {
 			let resp = null
 			try {
 				resp = fetchS(languagesURL, fetch_options)
 			} catch (err) {
 				const err_message = err instanceof TypeError || err instanceof RangeError ? err.message : "no message"
-				console.log(chalk.red(err_message))
+				reportProblem(err_message)
 			}
 			if (resp) {
 				if (resp.ok) this.#processLanguageData(resp.text())
-				else console.log(chalk.red(`status (${resp.status}) retrieving ${languagesURL}`))
+				else reportProblem(`status (${resp.status}) retrieving ${languagesURL}`)
 			}
 		}
 	}

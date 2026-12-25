@@ -25,6 +25,7 @@ import ISOcountries from "./ISO_countries.ts"
 import ClassificationScheme from "./classification_scheme.ts"
 import { isInlineImage, offeringMismatch, parseRegistryQuery, providerMatches, registryQueryProblems, wantsInlineImages } from "./slr_query.ts"
 import type { RegistryQueryValues } from "./slr_query.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 let masterSLEPR = ""
 const EMPTY_SLEPR = (err?: string) =>
@@ -89,6 +90,16 @@ export type RegistryResponse = {
 	parseErr?: string[] // why the query is not valid (status 400)
 }
 
+// how a registry loads its reference data (issue #313). The defaults load it synchronously and quietly, from the local files
+export type SLEPROptions = {
+	useURLs?: boolean // load from the network locations, instead of the local files
+	async?: boolean // load asynchronously, so that the data is only there some time after the constructor returns
+	verbose?: boolean // report the progress of the loading, and of loadServiceListRegistry(), on the console
+	languages?: IANAlanguages // the reference data already loaded, which is then not loaded again
+	countries?: ISOcountries
+	genres?: ClassificationScheme
+}
+
 export default class SLEPR {
 	#numRequests: number
 	#knownLanguages: IANAlanguages
@@ -97,12 +108,18 @@ export default class SLEPR {
 	#processingMode: string
 	#registryFilename: string | undefined
 	#readError: string | undefined
+	#verbose: boolean
 
-	constructor(useURLs: boolean, SLRmode: string, preloadedLanguageValidator?: IANAlanguages, preloadedCountries?: ISOcountries, preloadedGenres?: ClassificationScheme) {
+	/**
+	 * @param SLRmode  how the registry is pruned (SLR_Processing_Modes)
+	 * @param options  how the reference data is loaded, or the reference data already loaded (issue #313)
+	 */
+	constructor(SLRmode: string, options: SLEPROptions = {}) {
 		this.#numRequests = 0
 		this.#processingMode = SLRmode
 		this.#registryFilename = undefined
-		this.loadDataFiles(useURLs, preloadedLanguageValidator, preloadedCountries, preloadedGenres)
+		this.#verbose = options.verbose ?? false
+		this.loadDataFiles(options)
 	}
 
 	stats(): StatsType {
@@ -118,10 +135,17 @@ export default class SLEPR {
 		return res
 	}
 
-	/* public */ loadDataFiles(useURLs: boolean, preloadedLanguageValidator?: IANAlanguages, preloadedCountries?: ISOcountries, preloadedGenres?: ClassificationScheme) {
-		this.#knownLanguages = preloadedLanguageValidator || LoadLanguages({ useURLs: useURLs, async: true, verbose: true })
-		this.#knownCountries = preloadedCountries || LoadCountries({ useURLs: useURLs, async: true, verbose: true })
-		this.#knownGenres = preloadedGenres || LoadGenres({ useURLs: useURLs, async: true, verbose: true })
+	/**
+	 * loads the reference data that a query is checked against: the languages, the countries and the genres. Those given are
+	 * used, and the others are loaded synchronously and quietly unless the options say otherwise
+	 *
+	 * @param options  how the reference data is loaded, or the reference data already loaded
+	 */
+	/* public */ loadDataFiles(options: SLEPROptions = {}) {
+		const load = { useURLs: options.useURLs ?? false, async: options.async ?? false, verbose: options.verbose ?? false }
+		this.#knownLanguages = options.languages ?? LoadLanguages(load)
+		this.#knownCountries = options.countries ?? LoadCountries(load)
+		this.#knownGenres = options.genres ?? LoadGenres(load)
 	}
 
 	/**
@@ -130,7 +154,7 @@ export default class SLEPR {
 	 * @param {string} filename   filename or URL of the master XML document
 	 */
 	/* public */ loadServiceListRegistry(filename: string) {
-		console.log(chalk.yellow(`loading SLR from ${filename}`))
+		if (this.#verbose) console.log(chalk.yellow(`loading SLR from ${filename}`))
 		this.#readError = undefined
 
 		if (isHTTPURL(filename)) {
@@ -140,7 +164,7 @@ export default class SLEPR {
 				.then((responseText) => (masterSLEPR = responseText.replace(/(\r\n|\n|\r|\t)/gm, "")))
 				.catch((error) => {
 					this.#readError = `error (${error}) retrieving ${filename}`
-					console.log(chalk.red(this.#readError))
+					reportProblem(this.#readError)
 					masterSLEPR = EMPTY_SLEPR(this.#readError)
 				})
 		} else
@@ -148,7 +172,7 @@ export default class SLEPR {
 				if (!err) masterSLEPR = data
 				else {
 					this.#readError = `readfile error: errno=${err.errno}, code=${err.code}`
-					console.log(chalk.red(this.#readError))
+					reportProblem(this.#readError)
 					masterSLEPR = EMPTY_SLEPR(this.#readError)
 				}
 			})
@@ -196,7 +220,7 @@ export default class SLEPR {
 			parsed = XmlDocument.fromString(masterSLEPR)
 		} catch (err) {
 			const message = err instanceof XmlError ? err.message : "something bad happened"
-			console.log(chalk.red(`unable to parse the service list registry (${this.#registryFilename}): ${message}`))
+			reportProblem(`unable to parse the service list registry (${this.#registryFilename}): ${message}`)
 			return { status: 500, contentType: "application/xml", body: REGISTRY_ERROR(`the service list registry could not be parsed: ${message}`), vary: [] }
 		}
 		// 'using' disposes the document (WASM memory) however this method exits, including exceptions while filtering

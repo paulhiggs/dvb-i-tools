@@ -55,6 +55,7 @@ xmlRegisterFsInputProviders()
 import ClassificationScheme from "./classification_scheme.ts"
 import type { FileLocations } from "./classification_scheme.ts"
 import type { LoadOptions } from "./globals.ts"
+import { reportProblem } from "./problem_reporter.ts"
 
 /**
  * a classification scheme of a flat list of roles, one on each line of a file or of the response of a URL
@@ -89,13 +90,13 @@ class Role extends ClassificationScheme {
 						this.#addRole(role)
 					})
 				)
-				.catch((error) => console.log(chalk.red(`error (${error}) retrieving ${rolesURL}`)))
+				.catch((error) => reportProblem(`error (${error}) retrieving ${rolesURL}`))
 		} else {
 			let resp = null
 			try {
 				resp = fetchS(rolesURL, fetch_options)
 			} catch (err) {
-				console.log(chalk.red(err))
+				reportProblem(err)
 			}
 			if (resp) {
 				if (resp.ok) {
@@ -105,7 +106,7 @@ class Role extends ClassificationScheme {
 						.forEach((role: string) => {
 							this.#addRole(role)
 						})
-				} else console.log(chalk.red(`error (${resp.status}:${resp.statusText}) handling ${rolesURL}`))
+				} else reportProblem(`error (${resp.status}:${resp.statusText}) handling ${rolesURL}`)
 			}
 		}
 	}
@@ -126,7 +127,7 @@ class Role extends ClassificationScheme {
 					data.split("\n").forEach((role: string) => {
 						this.#addRole(role)
 					})
-				else console.log(chalk.red(err))
+				else reportProblem(err)
 			})
 		else {
 			const data = readFileSync(rolesFile, read_string_options)
