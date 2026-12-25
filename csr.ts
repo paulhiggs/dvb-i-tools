@@ -26,7 +26,8 @@ import { createStream } from "rotating-file-stream"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import { Default_SLEPR, IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "./lib/data_locations.ts"
+import { IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "./lib/data_locations.ts"
+import { Default_SLEPR } from "./lib/validator_data_locations.ts"
 import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "./lib/globals.ts"
 import type { StatsType } from "./lib/globals.ts"
 import { readmyfile } from "./lib/utils.ts"
@@ -34,7 +35,7 @@ import { readmyfile } from "./lib/utils.ts"
 import IANAlanguages from "./lib/IANA_languages.ts"
 import ISOcountries from "./lib/ISO_countries.ts"
 import ClassificationScheme from "./lib/classification_scheme.ts"
-import { __dirname } from "./lib/data_locations.ts"
+import { SERVER_ROOT } from "./lib/server_root.ts"
 import { restartWorkersOnExit } from "./lib/cluster_restart.ts"
 import { commandLineOptions } from "./lib/command_line.ts"
 import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.ts"
@@ -42,7 +43,7 @@ import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.ts"
 import {} from "./lib/string_extensions.ts"
 
 const numCPUs = cpus().length
-const pkg = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options).toString())
+const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_string_options).toString())
 
 // SLEPR == Service List Entry Point Registry
 import SLEPR from "./lib/slepr.ts"
@@ -209,7 +210,7 @@ if (cluster.isPrimary) {
 		app.use(morgan(LOG_FORMAT, { stream: logStream }))
 	}
 
-	app.use(favicon(join(__dirname, "icon", "ph-icon.ico")))
+	app.use(favicon(join(SERVER_ROOT, "icon", "ph-icon.ico")))
 	app.get(ROBOTS_ROUTE, sendRobots)
 	// in library mode, cors() is already applied to all routes by app.use() above
 	if (options.CORSmode == CORSmanual) app.options(SLEPR_query_route, manualCORS)

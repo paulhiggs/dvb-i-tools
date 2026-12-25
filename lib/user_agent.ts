@@ -23,7 +23,7 @@ import { join } from "path"
 
 import { A177Revision } from "./revisions.ts"
 import { NODE_PRODUCT, read_string_options, userAgent } from "./globals.ts"
-import { __dirname } from "./data_locations.ts"
+import { VALIDATOR_ROOT } from "./validator_data_locations.ts"
 import type { Market } from "./markets.ts"
 
 // initialise string formatting extensions
@@ -37,7 +37,7 @@ export type UserAgentSettings = Readonly<UserAgentNames & { revision: string }> 
 // the revision that asks for a User-Agent that does not identify a DVB-I client
 export const NO_REVISION = "none"
 
-const SOFTWARE_VERSION: string = JSON.parse(readFileSync(join(__dirname, "package.json"), read_string_options)).version
+const SOFTWARE_VERSION: string = JSON.parse(readFileSync(join(VALIDATOR_ROOT, "package.json"), read_string_options)).version
 
 // the CPU architecture and the name of the operating system. Its version is not given, so that the servers are not told it
 const HARDWARE_VERSION = `${os.arch()} ${os.type()}`.replace(/[^\x20-\x7e]|[;()]/g, "").trim() || "unknown"

@@ -21,7 +21,8 @@ import { existsSync, readFileSync } from "fs"
 import { basename, dirname, resolve } from "path"
 import chalk from "chalk"
 
-import { __dirname, Default_SLEPR } from "./data_locations.ts"
+import { Default_SLEPR } from "./validator_data_locations.ts"
+import { SERVER_ROOT } from "./server_root.ts"
 import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.ts"
 import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.ts"
 import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.ts"
@@ -72,8 +73,8 @@ const MB = 1024 * 1024
 const commonSettings = (port: number, workers: { default: number; description: string }): SettingDefinition[] => [
 	{ path: "server.httpPort", option: "port", type: "port", default: port, description: "the HTTP port to listen on" },
 	{ path: "server.httpsPort", option: "sport", type: "port", default: port + 1, description: "the HTTPS port to listen on, when the key and certificate exist" },
-	{ path: "server.tls.key", option: "tls_key", type: "path", default: resolve(__dirname, "selfsigned.key"), description: "the private key of the HTTPS server" },
-	{ path: "server.tls.certificate", option: "tls_certificate", type: "path", default: resolve(__dirname, "selfsigned.crt"), description: "the certificate of the HTTPS server" },
+	{ path: "server.tls.key", option: "tls_key", type: "path", default: resolve(SERVER_ROOT, "selfsigned.key"), description: "the private key of the HTTPS server" },
+	{ path: "server.tls.certificate", option: "tls_certificate", type: "path", default: resolve(SERVER_ROOT, "selfsigned.crt"), description: "the certificate of the HTTPS server" },
 	{ path: "server.workers", option: "workers", type: "count", ...workers },
 	{ path: "server.corsMode", option: "CORSmode", type: "string", values: CORSoptions, default: CORSlibrary, description: "the CORS handling" },
 	{
@@ -94,7 +95,7 @@ const commonSettings = (port: number, workers: { default: number; description: s
 	{ path: "slr.file", option: "CSRfile", type: "path", default: Default_SLEPR.file, description: "the master SLEPR document" },
 	{ path: "slr.mode", option: "SLRmode", type: "string", values: SLR_Processing_Modes, default: DEFAULT_PROCESSING, description: "the processing of the SLR response" },
 	{ path: "referenceData.useURLs", option: "urls", type: "boolean", default: false, description: "load the reference data from the network" },
-	{ path: "files.logs", option: "logs", type: "path", default: resolve(__dirname, "logs"), description: "the folder of the request log, used when it exists" },
+	{ path: "files.logs", option: "logs", type: "path", default: resolve(SERVER_ROOT, "logs"), description: "the folder of the request log, used when it exists" },
 	{ path: "spamBlocker.enabled", option: "spam_blocker", type: "boolean", default: false, description: "enable the frustrator for network scanners" },
 	{
 		path: "spamBlocker.endpoints",
@@ -209,7 +210,7 @@ export const ALL_IN_ONE_SETTINGS: readonly SettingDefinition[] = Object.freeze([
 		path: "files.archive",
 		option: "archive",
 		type: "path",
-		default: resolve(__dirname, "arch"),
+		default: resolve(SERVER_ROOT, "arch"),
 		description: "the folder the documents validated are archived in, used when it exists",
 	},
 ])
@@ -220,10 +221,10 @@ export const CSR_SETTINGS: readonly SettingDefinition[] = Object.freeze(
 )
 
 // the configuration files of each server, in the program's folder: the repository's, and the deployment's own (issue #190)
-export const ALL_IN_ONE_CONFIG: string = resolve(__dirname, "all-in-one.json"),
-	CSR_CONFIG: string = resolve(__dirname, "csr.json"),
-	ALL_IN_ONE_LOCAL_CONFIG: string = resolve(__dirname, "all-in-one.local.json"),
-	CSR_LOCAL_CONFIG: string = resolve(__dirname, "csr.local.json")
+export const ALL_IN_ONE_CONFIG: string = resolve(SERVER_ROOT, "all-in-one.json"),
+	CSR_CONFIG: string = resolve(SERVER_ROOT, "csr.json"),
+	ALL_IN_ONE_LOCAL_CONFIG: string = resolve(SERVER_ROOT, "all-in-one.local.json"),
+	CSR_LOCAL_CONFIG: string = resolve(SERVER_ROOT, "csr.local.json")
 
 // the settings that have been removed, and why, so that a file that still has one says so (issue #198)
 const REMOVED_SETTINGS: Readonly<Record<string, string>> = {

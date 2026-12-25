@@ -23,7 +23,6 @@
 
 import {
 	LoadDeviceTypes,
-	LoadGenres,
 	LoadRatings,
 	LoadVideoCodecCS,
 	LoadAudioCodecCS,
@@ -32,11 +31,10 @@ import {
 	LoadAudioPurpose,
 	LoadSubtitleCodings,
 	LoadSubtitlePurposes,
-	LoadLanguages,
-	LoadCountries,
 	LoadSubtitleCarriages,
 	LoadLinkedApplicationCS,
 } from "./classification_scheme_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
 import { LoadMarkets } from "./markets.ts"
 import ServiceListCheck from "./sl_check.ts"
 import PlaylistCheck from "./playlist_check.ts"

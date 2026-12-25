@@ -13,7 +13,7 @@
 import commandLineArgs from "command-line-args"
 
 import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.ts"
-import { Default_SLEPR } from "./data_locations.ts"
+import { Default_SLEPR } from "./validator_data_locations.ts"
 import { configureFetchPolicy } from "./safe_fetch.ts"
 import { chooseMarket, definedMarkets, findMarket, isNoMarket } from "./markets.ts"
 import type { Market } from "./markets.ts"

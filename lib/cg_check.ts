@@ -19,7 +19,7 @@ import { DefaultProperty } from "./utils.ts"
 import { tva, tvaEC } from "./TVA_definitions.ts"
 import { cgVersions, dvbi } from "./DVB-I_definitions.ts"
 
-import { TVAschema, schemaURL } from "./data_locations.ts"
+import { TVAschema, schemaURL } from "./validator_data_locations.ts"
 
 import ErrorList, { WARNING, APPLICATION } from "./error_list.ts"
 import { TRAVERSAL_LIMITS, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.ts"
@@ -38,7 +38,6 @@ import { GetNodeLanguage } from "./multilingual_element.ts"
 import archiveDocument from "./document_archive.ts"
 import { StandardStatus } from "./globals.ts"
 import {
-	LoadGenres,
 	LoadRatings,
 	LoadVideoCodecCS,
 	LoadAudioCodecCS,
@@ -48,10 +47,9 @@ import {
 	LoadSubtitleCarriages,
 	LoadSubtitleCodings,
 	LoadSubtitlePurposes,
-	LoadLanguages,
-	LoadCountries,
 	LoadCredits,
 } from "./classification_scheme_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
 import { CaseInsensitiveSet } from "./case_insensitive_set.ts"
 import type { ValidatorOptions } from "./sl_check.ts"
 import type XmlAitCheck from "./ait_check.ts"
