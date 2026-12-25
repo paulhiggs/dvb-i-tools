@@ -24,7 +24,7 @@ import { isHTTPURL } from "./pattern_checks.ts"
 import { DeprecatedElement, keys } from "./common_errors.ts"
 import { checkLanguage, checkXMLLangs, GetNodeLanguage } from "./multilingual_element.ts"
 import { checkAttributes, SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
-import document_logger from "./logger.ts"
+import archiveDocument from "./document_archive.ts"
 import { ValidateLanguage } from "./IANA_languages.ts"
 import {
 	LoadGenres,
@@ -357,7 +357,7 @@ export default class ServiceListCheck {
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
 		using SL = SchemaLoad(SLtext, errs, "SL001")
 		if (!SL) return
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
+		archiveDocument(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (SL.root.name !== dvbi.e_ServiceList) {
 			errs.addError({

@@ -20,7 +20,7 @@ import { mhp, DVBI_APPLICATION_TYPES, AIT_ROLES, AIT_TYPE_PREFIX, AIT_ROLE_LINKE
 import { keys } from "./common_errors.ts"
 import { SchemaCheck, SchemaLoad } from "./schema_checks.ts"
 import { XMLAIT_Schema, schemaURL } from "./data_locations.ts"
-import document_logger from "./logger.ts"
+import archiveDocument from "./document_archive.ts"
 import { isHTTPURL, isHTTSPURL } from "./pattern_checks.ts"
 import {
 	allowTraversal,
@@ -508,7 +508,7 @@ export default class XmlAitCheck {
 		// 'using' disposes the document (WASM memory) on every exit from this method
 		using AIT = SchemaLoad(AITtext, errs, "AIT001")
 		if (!AIT) return
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
+		archiveDocument(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (AIT.root.name !== mhp.e_ServiceDiscovery) {
 			errs.addError({

@@ -1,21 +1,21 @@
 /**
- * logger.ts
+ * archive_prefix.ts
  *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * log stuff from the validator
+ * the location in the archive folder of a document validated by the server
+ *
+ * The archive itself is written by archiveDocument() in document_archive.ts, which the checkers call (issue #313).
  */
 
 import express from "express"
 import fileupload from "express-fileupload"
-import chalk from "chalk"
 
-import { existsSync, writeFile } from "fs"
+import { existsSync } from "fs"
 import { basename, join } from "path"
 import { MODE_URL, MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT } from "./ui.ts"
-import ErrorList from "./error_list.ts"
 import { archiveFolder } from "./globals.ts"
 
 // the validation types whose documents are archived
@@ -68,24 +68,4 @@ export function createPrefix(req: express.Request, testtype?: string): string | 
 		.replace(/^\.+/, "-")
 		.slice(0, 100)
 	return join(logDir, basename(`${getDate(Temporal.Now.instant())} (${mode}) ${safeName}`))
-}
-
-export default function document_logger(errs: ErrorList, filebase: string | undefined, markup: boolean, req?: express.Request): void {
-	if (!filebase || !errs.markupXML?.length) return
-
-	const outputLines = []
-	if (markup && req?.body?.XMLurl) outputLines.push(`<!-- source: ${req.body.XMLurl} -->`)
-	if (markup && errs.market) outputLines.push(`<!-- market: ${errs.market.id} (${errs.market.name}) -->`)
-	if (markup && errs.imageVariant) outputLines.push(`<!-- image variant: ${errs.imageVariant} -->`)
-	errs.markupXML?.forEach((line) => {
-		outputLines.push(line.value)
-		if (markup && line.validationErrors)
-			line.validationErrors.forEach((error) => {
-				outputLines.push(`<!--${error.replace(/[\n]/g, "")}-->`)
-			})
-	})
-	const filename = markup ? `${filebase}.mkup.txt` : `${filebase}.raw.txt`
-	writeFile(filename, outputLines.join("\n"), (err) => {
-		if (err) console.log(chalk.red(err))
-	})
 }

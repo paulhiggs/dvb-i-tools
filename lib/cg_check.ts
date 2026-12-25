@@ -35,7 +35,7 @@ import { boxSetFormat } from "./box_set_format.ts"
 import type { BoxSetFormat } from "./box_set_format.ts"
 import { checkOutermostUrlLength } from "./URL_length.ts"
 import { GetNodeLanguage } from "./multilingual_element.ts"
-import document_logger from "./logger.ts"
+import archiveDocument from "./document_archive.ts"
 import { StandardStatus } from "./globals.ts"
 import {
 	LoadGenres,
@@ -346,7 +346,7 @@ export default class ContentGuideCheck {
 		using CG = SchemaLoad(CGtext, errs, "CG001")
 		if (!CG) return
 
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
+		archiveDocument(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (CG.root.name != tva.e_TVAMain) {
 			errs.addError({

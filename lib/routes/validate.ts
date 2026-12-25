@@ -16,7 +16,8 @@ import { CG_REQUEST_BS_CONTENTS } from "../request_checks.ts"
 import { boxSetRequest } from "../box_set_format.ts"
 import ErrorList from "../error_list.ts"
 import type { ValidationOptions } from "../safe_fetch.ts"
-import document_logger, { createPrefix } from "../logger.ts"
+import archiveDocument from "../document_archive.ts"
+import { createPrefix } from "../archive_prefix.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
 import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, recordUserAgent, report, requestFromQuery } from "./request_handling.ts"
@@ -98,7 +99,7 @@ async function validateDocument(
 	recordOutcome(res, errs, parseErr)
 	if (request.parseErr && request.status) res.status(request.status)
 	await report(req, res, jsonResponse, errs, config.motd, parseErr)
-	document_logger(errs, log_prefix, true, req)
+	archiveDocument(errs, log_prefix, true)
 	res.end()
 }
 
