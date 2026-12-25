@@ -61,8 +61,9 @@ export function sleprRouter(config: ValidatorConfig, services: ValidatorServices
 	router.get(SLEPR_query_route, cors, (req: express.Request, res: express.Response) => {
 		sendRegistryResponse(res, csr.processServiceListRequest(req.query, req.get("user-agent")))
 	})
-	router.get(SLEPR_reload_route, (req: express.Request, res: express.Response) => {
-		csr.loadServiceListRegistry(config.csrFile)
+	// answered once the registry document has been read, or has failed (issue #313)
+	router.get(SLEPR_reload_route, async (req: express.Request, res: express.Response) => {
+		await csr.loadServiceListRegistry(config.csrFile)
 		res.status(200).end()
 	})
 	return router

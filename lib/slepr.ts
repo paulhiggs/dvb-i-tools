@@ -8,7 +8,7 @@
  * SLEPR - Service List End Point Resolver
  */
 
-import { readFile } from "fs"
+import { readFile } from "fs/promises"
 import chalk from "chalk"
 import { XmlDocument, XmlError } from "libxml2-wasm"
 
@@ -27,7 +27,6 @@ import { isInlineImage, offeringMismatch, parseRegistryQuery, providerMatches, r
 import type { RegistryQueryValues } from "./slr_query.ts"
 import { reportProblem } from "./problem_reporter.ts"
 
-let masterSLEPR = ""
 const EMPTY_SLEPR = (err?: string) =>
 	`<ServiceListEntryPoints xmlns="urn:dvb:metadata:servicelistdiscovery:2024">${err ? `\n<!--${err} -->\n` : ""}<ServiceListRegistryEntity><Name>EMPTY</Name></ServiceListRegistryEntity></ServiceListEntryPoints>`
 // the registry document itself is not returned to the client, the problem is logged on the server
@@ -109,6 +108,8 @@ export default class SLEPR {
 	#registryFilename: string | undefined
 	#readError: string | undefined
 	#verbose: boolean
+	#registry: string // the registry document that queries are answered from, as text (each registry has its own, issue #313)
+	#loads: number // the number of loads started, so that only the last one is kept
 
 	/**
 	 * @param SLRmode  how the registry is pruned (SLR_Processing_Modes)
@@ -118,6 +119,8 @@ export default class SLEPR {
 		this.#numRequests = 0
 		this.#processingMode = SLRmode
 		this.#registryFilename = undefined
+		this.#registry = ""
+		this.#loads = 0
 		this.#verbose = options.verbose ?? false
 		this.loadDataFiles(options)
 	}
@@ -149,34 +152,56 @@ export default class SLEPR {
 	}
 
 	/**
-	 * read in the master XML document as text
+	 * reads the registry document that queries are answered from, as text, from a file or an http(s) URL. A document that
+	 * cannot be read is reported (problem_reporter.ts), and queries are then answered from an empty registry
 	 *
-	 * @param {string} filename   filename or URL of the master XML document
+	 * Only the last load started is kept: a load that finishes after a later one has started is ignored (issue #313)
+	 *
+	 * @param filename  the file name or URL of the registry document
+	 * @returns whether the document was read, once it has been read or has failed
 	 */
-	/* public */ loadServiceListRegistry(filename: string) {
+	/* public */ loadServiceListRegistry(filename: string): Promise<boolean> {
 		if (this.#verbose) console.log(chalk.yellow(`loading SLR from ${filename}`))
-		this.#readError = undefined
-
-		if (isHTTPURL(filename)) {
-			fetch(filename, fetch_options)
-				.then(handleErrors)
-				.then((response) => response.text())
-				.then((responseText) => (masterSLEPR = responseText.replace(/(\r\n|\n|\r|\t)/gm, "")))
-				.catch((error) => {
-					this.#readError = `error (${error}) retrieving ${filename}`
-					reportProblem(this.#readError)
-					masterSLEPR = EMPTY_SLEPR(this.#readError)
-				})
-		} else
-			readFile(filename, read_string_options, (err: NodeJS.ErrnoException | null, data: string) => {
-				if (!err) masterSLEPR = data
-				else {
-					this.#readError = `readfile error: errno=${err.errno}, code=${err.code}`
-					reportProblem(this.#readError)
-					masterSLEPR = EMPTY_SLEPR(this.#readError)
-				}
-			})
+		const load = ++this.#loads
 		this.#registryFilename = filename
+		const read: Promise<string> = isHTTPURL(filename)
+			? fetch(filename, fetch_options)
+					.then(handleErrors)
+					.then((response) => response.text())
+					.then((responseText) => responseText.replace(/(\r\n|\n|\r|\t)/gm, ""))
+					.catch((error) => Promise.reject(new Error(`error (${error}) retrieving ${filename}`)))
+			: readFile(filename, read_string_options).then(
+					(data) => data.toString(),
+					(err: NodeJS.ErrnoException) => Promise.reject(new Error(`readfile error: errno=${err.errno}, code=${err.code}`))
+				)
+		return read.then(
+			(document) => {
+				if (load != this.#loads) return false
+				this.#registry = document
+				this.#readError = undefined
+				return true
+			},
+			(error: Error) => {
+				if (load != this.#loads) return false
+				this.#readError = error.message
+				reportProblem(this.#readError)
+				this.#registry = EMPTY_SLEPR(this.#readError)
+				return false
+			}
+		)
+	}
+
+	/**
+	 * uses the registry document given, instead of reading it from a file or URL. It replaces any load in progress
+	 *
+	 * @param document  the registry document (a ServiceListEntryPoints element)
+	 * @param name      the name of the document for the statistics and the problems reported, if any
+	 */
+	/* public */ useServiceListRegistry(document: string, name?: string): void {
+		this.#loads++
+		this.#registry = document
+		this.#registryFilename = name
+		this.#readError = undefined
 	}
 
 	/* private */ #parseQuery(query: RegistryQuery): { values: RegistryQueryValues; parseErr: string[] } {
@@ -186,10 +211,10 @@ export default class SLEPR {
 	}
 
 	/**
-	 * whether the master registry document has been read (it is read asynchronously, see loadServiceListRegistry())
+	 * whether a registry document has been read or given (it is read asynchronously, see loadServiceListRegistry())
 	 */
 	get loaded(): boolean {
-		return masterSLEPR.length > 0
+		return this.#registry.length > 0
 	}
 
 	/**
@@ -217,7 +242,7 @@ export default class SLEPR {
 
 		let parsed: XmlDocument
 		try {
-			parsed = XmlDocument.fromString(masterSLEPR)
+			parsed = XmlDocument.fromString(this.#registry)
 		} catch (err) {
 			const message = err instanceof XmlError ? err.message : "something bad happened"
 			reportProblem(`unable to parse the service list registry (${this.#registryFilename}): ${message}`)

@@ -526,7 +526,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
 | `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
 | `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, default, description, references, notes, findings, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |
-| `GET /reload` | reads the master registry again, after `registries/slepr-main.xml` is changed |
+| `GET /reload` | reads the master registry again, after `registries/slepr-main.xml` is changed, and answers `200` once it has been read (or could not be) |
 
 ## Errors a client will meet
 
