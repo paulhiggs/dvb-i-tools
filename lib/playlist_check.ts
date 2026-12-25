@@ -16,7 +16,7 @@ import { dvbi, slVersions } from "./DVB-I_definitions.ts"
 import { InvalidURL, keys } from "./common_errors.ts"
 import { SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
 import { LoadSLschemas, SL_GetSchema, SL_SchemaVersion } from "./sl_data_versions.ts"
-import document_logger from "./logger.ts"
+import archiveDocument from "./document_archive.ts"
 import { isHTTPURL } from "./pattern_checks.ts"
 import { allowTraversal, currentRequest, deferRetrieval, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.ts"
 import { checkReferencedResource } from "./resource_checks.ts"
@@ -83,7 +83,7 @@ export default class PlaylistCheck {
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
 		using PL = SchemaLoad(PLtext, errs, "PL001")
 		if (!PL) return
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
+		archiveDocument(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (PL.root.name !== dvbi.e_Playlist) {
 			errs.addError({

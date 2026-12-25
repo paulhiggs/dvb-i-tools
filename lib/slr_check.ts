@@ -28,7 +28,7 @@ import { offeringValues } from "./offering_checks.ts"
 import { checkDocumentUrlLength, checkOutermostUrlLength } from "./URL_length.ts"
 import { CheckExtension, EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS, EXTENSION_LOCATION_SERVICE_LIST_REGISTRY } from "./extension_check.ts"
 import { ValidateLanguage } from "./IANA_languages.ts"
-import document_logger from "./logger.ts"
+import archiveDocument from "./document_archive.ts"
 import { mpeg7 } from "./MPEG7_definitions.ts"
 import { isMIME } from "./MIME_checks.ts"
 import { checkXMLLangs } from "./multilingual_element.ts"
@@ -510,7 +510,7 @@ export default class ServiceListRegistryCheck {
 		// 'using' disposes the document (WASM memory) on every exit from this method, including early returns and exceptions
 		using SLR = SchemaLoad(SLRtext, errs, "SR001")
 		if (!SLR) return
-		document_logger(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
+		archiveDocument(errs, scope.depth == 0 ? request.log_prefix : undefined, false)
 
 		if (SLR.root.name !== dvbisld.e_ServiceListEntryPoints) {
 			errs.addError({

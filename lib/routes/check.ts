@@ -35,7 +35,8 @@ import type { MarketChoice } from "../markets.ts"
 import { marketSummary } from "../market_checks.ts"
 import { flagAsset } from "../market_images.ts"
 import type { LiveMarket } from "../progress.ts"
-import document_logger, { createPrefix } from "../logger.ts"
+import archiveDocument from "../document_archive.ts"
+import { createPrefix } from "../logger.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
 import {
@@ -315,7 +316,7 @@ async function DVB_I_check(
 
 		recordOutcome(res, errs, parseErr)
 
-		document_logger(errs, log_prefix, true, req)
+		archiveDocument(errs, log_prefix, true, XMLurl)
 	}
 	res.end()
 }
