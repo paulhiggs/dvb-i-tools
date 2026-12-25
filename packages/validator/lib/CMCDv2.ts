@@ -40,14 +40,14 @@
 	</DASHDeliveryParameters> 
  */
 
-import { dvbi } from "./DVB-I_definitions.ts"
-import { CMCD_MODE_REQUEST, CMCD_MODE_EVENT } from "./DVB-I_definitions.ts"
-import { CMCD_METHOD_HTTP_HEADER, CMCD_METHOD_QUERY_ARGUMENT, CMCD_METHOD_BODY } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
+import { CMCD_MODE_REQUEST, CMCD_MODE_EVENT } from "dvb-i-common/internal/DVB-I_definitions.ts"
+import { CMCD_METHOD_HTTP_HEADER, CMCD_METHOD_QUERY_ARGUMENT, CMCD_METHOD_BODY } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { WARNING } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { HasProperty } from "./utils.ts"
-import { isObjectEmpty } from "./utils.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
+import { HasProperty } from "dvb-i-common/internal/utils.ts"
+import { isObjectEmpty } from "dvb-i-common/internal/utils.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { InvalidURL, keys, parameterCheck } from "./common_errors.ts"
 import { isKnownCMCDCustomKey } from "./CMCD_custom_keys.ts"
 

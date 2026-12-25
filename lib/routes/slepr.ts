@@ -11,10 +11,10 @@
 
 import express from "express"
 
-import { CORSmanual } from "../globals.ts"
+import { CORSmanual } from "dvb-i-common/internal/globals.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
-import type { RegistryResponse } from "../slepr.ts"
+import type { RegistryResponse } from "dvb-i-slepr"
 
 export const SLEPR_query_route = "/query",
 	SLEPR_reload_route = "/reload"

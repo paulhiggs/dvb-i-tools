@@ -10,8 +10,8 @@
 
 import chalk from "chalk"
 
-import { tva, tvaEA } from "./TVA_definitions.ts"
-import { slVersions, dvbi, dvbisld, dvbiEA } from "./DVB-I_definitions.ts"
+import { tva, tvaEA } from "dvb-i-common/internal/TVA_definitions.ts"
+import { slVersions, dvbi, dvbisld, dvbiEA } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import type XmlAitCheck from "./ait_check.ts"
 import type PlaylistCheck from "./playlist_check.ts"
 import type { AIT_Reference } from "./ait_check.ts"
@@ -19,8 +19,8 @@ import type { AIT_Reference } from "./ait_check.ts"
 import ErrorList, { WARNING, APPLICATION, INFORMATION } from "./error_list.ts"
 import { traversalFinished, traversalSkipped, traversalStarted } from "./traversal.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { DuplicatedValue, DefaultProperty } from "./utils.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
+import { DuplicatedValue, DefaultProperty } from "dvb-i-common/internal/utils.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { DeprecatedElement, keys, parameterCheck } from "./common_errors.ts"
 import { checkLanguage, checkXMLLangs, GetNodeLanguage, ValidateLanguage } from "./multilingual_element.ts"
 import { checkAttributes, SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
@@ -43,7 +43,7 @@ import {
 	LoadLinkedApplicationCS,
 	LoadDeviceTypes,
 } from "./classification_scheme_loaders.ts"
-import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "dvb-i-common/internal/reference_data_loaders.ts"
 import { KnownDRMScheme } from "./identifiers.ts"
 import { CheckDelivery } from "./slr_check.ts"
 import { LoadMarkets, MARKET_DEFAULTS } from "./markets.ts"
@@ -120,11 +120,11 @@ export class FoundDocumentItems {
 	}
 }
 
-import ISOCountries from "./ISO_countries.ts"
-import IANAlanguages from "./IANA_languages.ts"
-import ClassificationScheme from "./classification_scheme.ts"
+import ISOCountries from "dvb-i-common/internal/ISO_countries.ts"
+import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
+import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 
-import type { LoadOptions, StatsType } from "./globals.ts"
+import type { LoadOptions, StatsType } from "dvb-i-common/internal/globals.ts"
 export type ValidatorOptions = LoadOptions & {
 	accessibilities?: ClassificationScheme
 	appfmts?: ClassificationScheme

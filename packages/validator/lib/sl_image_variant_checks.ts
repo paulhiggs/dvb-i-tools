@@ -12,10 +12,10 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { WARNING } from "./error_list.ts"
-import { isDataURI, isHTTPURL } from "./pattern_checks.ts"
+import { isDataURI, isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { SchemaLoad } from "./schema_checks.ts"
 import { SL_SchemaVersion } from "./sl_data_versions.ts"
 import { validServiceLogo } from "./sl_data_versions.ts"
@@ -28,7 +28,7 @@ import { checkImagePixels, inlineDataOf } from "./image_checks.ts"
 import { reportNoRequest } from "./request_checks.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * the image variants that the market of the validation requires for service logos (parameter imageVariants.required,

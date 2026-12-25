@@ -9,9 +9,9 @@
  */
 
 import { keys, parameterCheck } from "./common_errors.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { WARNING } from "./error_list.ts"
-import { hbbtv } from "./HbbTV_definitions.ts"
+import { hbbtv } from "dvb-i-common/internal/HbbTV_definitions.ts"
 import { dvbhb } from "./DVB-HB_definitions.ts"
 import ErrorList from "./error_list.ts"
 

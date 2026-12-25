@@ -16,7 +16,7 @@ import ErrorList, { WARNING } from "./error_list.ts"
 import { isOutermostDocument } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 export const MAX_URL_LENGTH = 2048
 

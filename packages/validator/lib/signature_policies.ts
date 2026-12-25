@@ -8,7 +8,7 @@
  * Validate and check defined sigmature policies
  */
 
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { keys } from "./common_errors.ts"
 import ErrorList from "./error_list.ts"
 import { normaliseFingerprint } from "./certificate_utils.ts"

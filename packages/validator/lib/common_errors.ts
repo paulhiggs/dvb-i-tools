@@ -10,8 +10,8 @@
 
 import { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { APPLICATION, WARNING } from "./error_list.ts"
 import type ErrorList from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"

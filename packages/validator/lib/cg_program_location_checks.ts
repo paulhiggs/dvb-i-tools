@@ -12,11 +12,11 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
-import { cgVersions, dvbi } from "./DVB-I_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { cgVersions, dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { APPLICATION } from "./error_list.ts"
-import { DuplicatedValue } from "./utils.ts"
-import { isHTTPURL, isCRIDURI } from "./pattern_checks.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
+import { isHTTPURL, isCRIDURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { checkReferencedResource } from "./resource_checks.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
@@ -43,7 +43,7 @@ import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts
 import { CG_SchemaVersion } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * the clause and table of A177r8 that profile the OnDemandProgram of a response (clause 6.10.8, issue #273)

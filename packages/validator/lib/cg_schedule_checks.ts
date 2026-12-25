@@ -12,11 +12,11 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
 import ErrorList, { APPLICATION } from "./error_list.ts"
-import { DuplicatedValue } from "./utils.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
 import { parameterCheck } from "./common_errors.ts"
-import { isDVBLocator, isUTCDateTime, isCRIDURI } from "./pattern_checks.ts"
+import { isDVBLocator, isUTCDateTime, isCRIDURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
 import { GetNodeLanguage } from "./multilingual_element.ts"
 import type { CaseInsensitiveSet } from "./case_insensitive_set.ts"
@@ -25,7 +25,7 @@ import type { ContentGuideReferences } from "./cg_common.ts"
 import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * when a program event is, for the restart signalling in its <InstanceDescription> (A177r8 clause 6.5.5.3, issue #224):

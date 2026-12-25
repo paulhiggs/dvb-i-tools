@@ -17,7 +17,7 @@ import fileupload from "express-fileupload"
 import { createStream } from "rotating-file-stream"
 
 import { MODE_CG, MODE_FILE } from "./ui.ts"
-import { logFolder } from "./globals.ts"
+import { logFolder } from "dvb-i-common/internal/globals.ts"
 
 export const LOGGING_TEMPLATE = ":pid :remote-addr :protocol :method :url :status :res[content-length] :counts - :response-time ms :agent :parseErr :location :vary :redirect"
 

@@ -12,15 +12,15 @@
 
 import { XmlDocument } from "libxml2-wasm"
 import type { XmlElement } from "libxml2-wasm"
-import {} from "../libxml2-wasm-extensions.ts"
+import {} from "dvb-i-common/internal/libxml2-wasm-extensions.ts"
 
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { INFORMATION, WARNING } from "./error_list.ts"
 import { safeFetch, sharedRetrieval, normaliseURL } from "./safe_fetch.ts"
 import type { ValidationHandle } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the parental rating scheme of DVB-DASH (ETSI TS 103 285 clause 9.1.2.3): "the id is a decimal number representing the
 // minimum recommended age encoded as per ETSI EN 300 468", where the minimum age is the encoded value plus three

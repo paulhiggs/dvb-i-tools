@@ -14,7 +14,7 @@
 import { BlockList, isIP } from "node:net"
 import { AsyncLocalStorage } from "node:async_hooks"
 
-import { DEFAULT_IMAGE_TIMEOUT_MS, fetch_options } from "./globals.ts"
+import { DEFAULT_IMAGE_TIMEOUT_MS, fetch_options } from "dvb-i-common/internal/globals.ts"
 import type { SignaturePolicy } from "./certificate_utils.ts"
 import type ErrorList from "./error_list.ts"
 import type { ImageDetails } from "./image_details.ts"
@@ -22,7 +22,7 @@ import { findMarket, marketSettings, marketSeverity } from "./markets.ts"
 import type { MarketFinding, MarketSettings, MarketSeverity } from "./markets.ts"
 import { DEFAULT_USER_AGENT_SETTINGS, chooseUserAgentRevision, validationUserAgent } from "./user_agent.ts"
 import type { UserAgentSettings } from "./user_agent.ts"
-import type { A177Revision } from "./revisions.ts"
+import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 
 // the most documents a validation traverses, unless the validation sets its own limit. The server sets its own with
 // traversal.maxDocuments of the configuration file (maxTraversalDocuments of the fetch policy, issue #147)

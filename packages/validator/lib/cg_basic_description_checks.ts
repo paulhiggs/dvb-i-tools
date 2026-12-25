@@ -12,12 +12,12 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
-import { mpeg7 } from "./MPEG7_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { mpeg7 } from "dvb-i-common/internal/MPEG7_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { WARNING, APPLICATION } from "./error_list.ts"
 import { keys, NoChildElement, parameterCheck } from "./common_errors.ts"
-import { unEntity, DuplicatedValue } from "./utils.ts"
+import { unEntity, DuplicatedValue } from "dvb-i-common/internal/utils.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
 import { checkLanguage, checkXMLLangs, GetNodeLanguage, mlLanguage, NO_DOCUMENT_LANGUAGE } from "./multilingual_element.ts"
 import {
@@ -40,7 +40,7 @@ import {
 import type { ContentGuideReferences } from "./cg_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * @param {string} label the synopsis length type

@@ -12,14 +12,14 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
-import { sats } from "./DVB_definitions.ts"
-import { slVersions, dvbi, dvbiEC, dvbiEA } from "./DVB-I_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
+import { sats } from "dvb-i-common/internal/DVB_definitions.ts"
+import { slVersions, dvbi, dvbiEC, dvbiEA } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { WARNING, APPLICATION } from "./error_list.ts"
 import { nestedTraversal, PLAYLIST_TYPE } from "./traversal.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { DuplicatedValue, HexOrDecValue } from "./utils.ts"
-import { isHTTPURL, isRTSPURL, isUUIDformat, isDomainName } from "./pattern_checks.ts"
+import { DuplicatedValue, HexOrDecValue } from "dvb-i-common/internal/utils.ts"
+import { isHTTPURL, isRTSPURL, isUUIDformat, isDomainName } from "dvb-i-common/internal/pattern_checks.ts"
 import { InvalidURL, DeprecatedElement, keys, InvalidCountryCode, CStermUsage, parameterCheck } from "./common_errors.ts"
 import { mlLanguage, checkLanguage, checkXMLLangs } from "./multilingual_element.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
@@ -39,7 +39,7 @@ import { localizedSubscriptionPackage, SERVICE_INSTANCE_RM } from "./sl_common.t
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * Construct an error message for missing <xxxDeliveryParameters>

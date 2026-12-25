@@ -11,20 +11,20 @@
 
 import express from "express"
 
-import ErrorList from "../error_list.ts"
-import type { Image_Validator_Options } from "../image_validator.ts"
-import { IMAGE_VARIANTS, isImageVariant } from "../image_variants.ts"
-import { IMAGE_KINDS } from "../markets.ts"
-import type { MarketChoice, MarketImageKind } from "../markets.ts"
-import { isHTTPURL } from "../pattern_checks.ts"
-import { IMAGE_CHECKING } from "../safe_fetch.ts"
-import type { ImageChecking } from "../safe_fetch.ts"
+import ErrorList from "dvb-i-validator/internal/error_list.ts"
+import type { Image_Validator_Options } from "dvb-i-validator/internal/image_validator.ts"
+import { IMAGE_VARIANTS, isImageVariant } from "dvb-i-validator/internal/image_variants.ts"
+import { IMAGE_KINDS } from "dvb-i-validator/internal/markets.ts"
+import type { MarketChoice, MarketImageKind } from "dvb-i-validator/internal/markets.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
+import { IMAGE_CHECKING } from "dvb-i-validator/internal/safe_fetch.ts"
+import type { ImageChecking } from "dvb-i-validator/internal/safe_fetch.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
 import { checkMethod, getMarket, getUserAgentRevision, recordOutcome, recordUserAgent, report } from "./request_handling.ts"
 
 // initialise string formatting extensions
-import {} from "../string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the parameters of the endpoint. Any other is refused: it is most likely part of an image URL that is not percent-encoded,
 // and the image requested would not be the one that was meant

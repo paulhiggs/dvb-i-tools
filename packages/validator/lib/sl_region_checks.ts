@@ -11,10 +11,10 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { slVersions, dvbi } from "./DVB-I_definitions.ts"
+import { slVersions, dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList from "./error_list.ts"
-import { DuplicatedValue } from "./utils.ts"
-import { isPostcode } from "./pattern_checks.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
+import { isPostcode } from "dvb-i-common/internal/pattern_checks.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
 import { checkXMLLangs } from "./multilingual_element.ts"
 import { checkMarketPostcodes } from "./market_checks.ts"
@@ -23,7 +23,7 @@ import { FoundDocumentItems } from "./sl_check.ts"
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * parses the region element, checks the values and adds it and its children (through recursion) to the linear list of region ids

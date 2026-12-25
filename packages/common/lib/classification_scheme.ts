@@ -15,7 +15,7 @@ import { AvlTree, AvlTreeNode } from "@datastructures-js/binary-search-tree"
 import fetchS from "sync-fetch"
 
 import { XmlDocument } from "libxml2-wasm"
-import {} from "../libxml2-wasm-extensions.ts"
+import {} from "./libxml2-wasm-extensions.ts"
 
 import { fetch_options, read_string_options } from "./globals.ts"
 import type { LoadOptions } from "./globals.ts"

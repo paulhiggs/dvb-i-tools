@@ -17,14 +17,14 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
 
 import ErrorList, { WARNING } from "./error_list.ts"
 import { isOutermostDocument } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 export const REQUEST_KEY = "request"
 

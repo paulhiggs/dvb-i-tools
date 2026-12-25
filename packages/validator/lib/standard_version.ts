@@ -12,14 +12,14 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { INFORMATION, WARNING } from "./error_list.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
-import type { A177Revision } from "./revisions.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
+import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 import { a177versionFromURN, isA177specification_URN } from "./sl_data_versions.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 const STANDARD_VERSION_URN = "urn:dvb:metadata:dvbi:standardversion"
 

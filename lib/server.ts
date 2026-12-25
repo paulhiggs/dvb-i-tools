@@ -18,12 +18,12 @@ import { cpus } from "os"
 import chalk from "chalk"
 import express from "express"
 
-import { readmyfile } from "./utils.ts"
+import { readmyfile } from "dvb-i-common/internal/utils.ts"
 import { restartWorkersOnExit } from "./cluster_restart.ts"
 import { consoleLogger } from "./request_logging.ts"
 import type { ValidatorConfig } from "./config.ts"
-import { SHUTDOWN_SIGNALS, shutdownGraceMs } from "./globals.ts"
-import { stopAllValidations } from "./safe_fetch.ts"
+import { SHUTDOWN_SIGNALS, shutdownGraceMs } from "dvb-i-common/internal/globals.ts"
+import { stopAllValidations } from "dvb-i-validator/internal/safe_fetch.ts"
 
 /**
  * in the primary process of a cluster, fork the workers (each runs the validator), and restart any that exit

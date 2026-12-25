@@ -41,9 +41,9 @@ import { join } from "path"
 import chalk from "chalk"
 import express from "express"
 
-import type { StatsType } from "./globals.ts"
+import type { StatsType } from "dvb-i-common/internal/globals.ts"
 import { MARKET_IMAGE_ASSETS } from "./market_images.ts"
-import { forLog } from "./utils.ts"
+import { forLog } from "dvb-i-common/internal/utils.ts"
 
 // the settings of the spam blocker, from the configuration (config_file.ts)
 export type SpamBlockerSettings = {

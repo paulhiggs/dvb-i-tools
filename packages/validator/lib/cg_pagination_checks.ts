@@ -12,8 +12,8 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList from "./error_list.ts"
 import { currentRequest } from "./safe_fetch.ts"
 import { nestedTraversal } from "./traversal.ts"
@@ -24,7 +24,7 @@ import type { CG_Validator_Options } from "./cg_check.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * Extract the HowRelated@href value from a RelatedMaterial element

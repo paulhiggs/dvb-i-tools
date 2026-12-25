@@ -8,7 +8,7 @@
  * Manages errors and warnings for the application
  */
 
-import { datatypeIs, DefaultProperty, HasProperty } from "./utils.ts"
+import { datatypeIs, DefaultProperty, HasProperty } from "dvb-i-common/internal/utils.ts"
 import type { ValidationTiming } from "./safe_fetch.ts"
 import { marketFindingOf, marketSeverityOf } from "./safe_fetch.ts"
 import type { ServiceCoverage } from "./schedule_coverage.ts"

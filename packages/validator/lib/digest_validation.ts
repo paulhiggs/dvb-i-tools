@@ -10,12 +10,12 @@
  */
 
 import type { Digests } from "./resource_checks.ts"
-import { tva } from "./TVA_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import { APPLICATION, INFORMATION, WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
 import { keys } from "./common_errors.ts"
-import { isDataURI } from "./pattern_checks.ts"
-import "./string_extensions.ts"
+import { isDataURI } from "dvb-i-common/internal/pattern_checks.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * a content digest algorithm of A177r8 clause 7.5.2

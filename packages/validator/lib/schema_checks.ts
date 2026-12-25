@@ -15,15 +15,15 @@ xmlRegisterFsInputProviders()
 import xmlFormatter from "xml-formatter"
 const formatXml = xmlFormatter as unknown as typeof xmlFormatter.default
 
-import { elementize } from "./utils.ts"
+import { elementize } from "dvb-i-common/internal/utils.ts"
 
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { FATAL, APPLICATION, INFORMATION, WARNING, DEBUG } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
-import { StandardStatus } from "./globals.ts"
+import { StandardStatus } from "dvb-i-common/internal/globals.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 import { decodeXmlDocument, withUtf8Declaration } from "./document_encoding.ts"
 import type { EncodingProblem } from "./document_encoding.ts"
 

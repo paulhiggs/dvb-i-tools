@@ -10,16 +10,16 @@
  * schemas, and shared by every request
  */
 
-import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
-import { LoadMarkets } from "./markets.ts"
-import ServiceListCheck from "./sl_check.ts"
-import PlaylistCheck from "./playlist_check.ts"
-import ContentGuideCheck from "./cg_check.ts"
-import ServiceListRegistryCheck from "./slr_check.ts"
-import XmlAitCheck from "./ait_check.ts"
-import ImageValidator from "./image_validator.ts"
-import SLEPR from "./slepr.ts"
-import { createValidator } from "./create_validator.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "dvb-i-common/internal/reference_data_loaders.ts"
+import { LoadMarkets } from "dvb-i-validator/internal/markets.ts"
+import ServiceListCheck from "dvb-i-validator/internal/sl_check.ts"
+import PlaylistCheck from "dvb-i-validator/internal/playlist_check.ts"
+import ContentGuideCheck from "dvb-i-validator/internal/cg_check.ts"
+import ServiceListRegistryCheck from "dvb-i-validator/internal/slr_check.ts"
+import XmlAitCheck from "dvb-i-validator/internal/ait_check.ts"
+import ImageValidator from "dvb-i-validator/internal/image_validator.ts"
+import SLEPR from "dvb-i-slepr"
+import { createValidator } from "dvb-i-validator"
 import { checkMarkets } from "./config.ts"
 import type { ValidatorConfig } from "./config.ts"
 

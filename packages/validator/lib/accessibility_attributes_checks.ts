@@ -9,25 +9,25 @@
  * values provided in DVB A177.
  */
 
-import { datatypeIs } from "./utils.ts"
+import { datatypeIs } from "dvb-i-common/internal/utils.ts"
 
-import { tva, tvaEA, tvaEC, BaseAccessibilityAttributesType } from "./TVA_definitions.ts"
-import { dvbi, cgVersions } from "./DVB-I_definitions.ts"
+import { tva, tvaEA, tvaEC, BaseAccessibilityAttributesType } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi, cgVersions } from "dvb-i-common/internal/DVB-I_definitions.ts"
 
 import { keys, parameterCheck } from "./common_errors.ts"
 
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
 import type { ElementCardinalityType } from "./schema_checks.ts"
-import { CS_URI_DELIMITER } from "./classification_scheme.ts"
+import { CS_URI_DELIMITER } from "dvb-i-common/internal/classification_scheme.ts"
 import { CG_SchemaVersion } from "./cg_check.ts"
 import { SL_SchemaVersion } from "./sl_data_versions.ts"
-import type { TVARevision } from "./revisions.ts"
+import type { TVARevision } from "dvb-i-common/internal/revisions.ts"
 
-import IANAlanguages from "./IANA_languages.ts"
+import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import { ValidateLanguage } from "./multilingual_element.ts"
 import { APPLICATION, WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
-import ClassificationScheme from "./classification_scheme.ts"
+import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 import { CStermUsage } from "./common_errors.ts"
 
 const mediaAccessibilityElements: ElementCardinalityType[] = [

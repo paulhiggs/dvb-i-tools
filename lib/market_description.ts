@@ -12,9 +12,9 @@
 
 import { basename } from "path"
 
-import { A177Revision } from "./revisions.ts"
-import { IMAGE_KINDS, MARKET_DEFAULTS, MARKET_RULE_DESCRIPTIONS, MARKET_RULES } from "./markets.ts"
-import type { Market, MarketFinding, MarketImage, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "./markets.ts"
+import { A177Revision } from "dvb-i-common/internal/revisions.ts"
+import { IMAGE_KINDS, MARKET_DEFAULTS, MARKET_RULE_DESCRIPTIONS, MARKET_RULES } from "dvb-i-validator/internal/markets.ts"
+import type { Market, MarketFinding, MarketImage, MarketImageKind, MarketParameters, MarketReference, MarketSettings } from "dvb-i-validator/internal/markets.ts"
 
 // a value a market changes, with A177's
 export type ParameterDescription = { name: string; text: string; value: string; a177: string }

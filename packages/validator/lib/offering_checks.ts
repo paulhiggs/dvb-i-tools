@@ -12,14 +12,14 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { dvbi, dvbisld } from "./DVB-I_definitions.ts"
+import { dvbi, dvbisld } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList from "./error_list.ts"
 import { mlLanguage, NO_DOCUMENT_LANGUAGE } from "./multilingual_element.ts"
-import type { A177Revision } from "./revisions.ts"
+import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 import { a177versionFromURN, isA177specification_URN } from "./sl_data_versions.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the values of a ServiceListOffering that the service list it refers to is compared with
 export type ServiceListOfferingValues = Readonly<{

@@ -20,10 +20,10 @@ import type { Section } from "command-line-usage"
 
 import { ALL_IN_ONE_CONFIG, ALL_IN_ONE_LOCAL_CONFIG, ALL_IN_ONE_SETTINGS, CSR_CONFIG, CSR_LOCAL_CONFIG, CSR_SETTINGS, ConfigError, serverOptions } from "./config_file.ts"
 import type { SettingDefinition } from "./config_file.ts"
-import { CORSlibrary, CORSmanual, CORSnone } from "./globals.ts"
-import { SLR_Processing_Modes } from "./slepr.ts"
+import { CORSlibrary, CORSmanual, CORSnone } from "dvb-i-common/internal/globals.ts"
+import { SLR_Processing_Modes } from "dvb-i-slepr"
 
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // command-line-args Boolean options cannot be turned off, so options that default to true take an explicit value
 export function parseBooleanOption(value: string): boolean {

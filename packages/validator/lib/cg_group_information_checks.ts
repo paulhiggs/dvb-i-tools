@@ -13,12 +13,12 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { APPLICATION } from "./error_list.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
-import { DuplicatedValue } from "./utils.ts"
-import { isCRIDURI } from "./pattern_checks.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
+import { isCRIDURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
 import { GetNodeLanguage } from "./multilingual_element.ts"
 import { currentRequest } from "./safe_fetch.ts"
@@ -41,7 +41,7 @@ import type { CG_Validator_Options } from "./cg_check.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the name of a category group in a message
 const CATEGORY_GROUP_NAME = '"category group"'

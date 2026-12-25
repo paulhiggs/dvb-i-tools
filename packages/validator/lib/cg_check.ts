@@ -14,10 +14,10 @@ import { readFileSync } from "fs"
 import chalk from "chalk"
 import { XmlDocument } from "libxml2-wasm"
 
-import { DefaultProperty } from "./utils.ts"
+import { DefaultProperty } from "dvb-i-common/internal/utils.ts"
 
-import { tva, tvaEC } from "./TVA_definitions.ts"
-import { cgVersions, dvbi } from "./DVB-I_definitions.ts"
+import { tva, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { cgVersions, dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 
 import { TVAschema, schemaURL } from "./validator_data_locations.ts"
 
@@ -25,7 +25,7 @@ import ErrorList, { WARNING, APPLICATION } from "./error_list.ts"
 import { TRAVERSAL_LIMITS, traversalFinished, traversalSkipped, traversalStarted } from "./traversal.ts"
 import { collectScheduleEvents } from "./schedule_coverage.ts"
 import type { ScheduleWindow } from "./schedule_coverage.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { checkSignedResponse, signaturePolicyOf } from "./resource_checks.ts"
 import type { ValidationOptions } from "./safe_fetch.ts"
 import { keys } from "./common_errors.ts"
@@ -36,7 +36,7 @@ import type { BoxSetFormat } from "./box_set_format.ts"
 import { checkOutermostUrlLength } from "./URL_length.ts"
 import { GetNodeLanguage } from "./multilingual_element.ts"
 import archiveDocument from "./document_archive.ts"
-import { StandardStatus } from "./globals.ts"
+import { StandardStatus } from "dvb-i-common/internal/globals.ts"
 import {
 	LoadRatings,
 	LoadVideoCodecCS,
@@ -49,12 +49,12 @@ import {
 	LoadSubtitlePurposes,
 	LoadCredits,
 } from "./classification_scheme_loaders.ts"
-import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "dvb-i-common/internal/reference_data_loaders.ts"
 import { CaseInsensitiveSet } from "./case_insensitive_set.ts"
 import type { ValidatorOptions } from "./sl_check.ts"
 import type XmlAitCheck from "./ait_check.ts"
 import type { AIT_Reference } from "./ait_check.ts"
-import type { StatsType, LoadOptions } from "./globals.ts"
+import type { StatsType, LoadOptions } from "dvb-i-common/internal/globals.ts"
 
 import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.ts"
 import {
@@ -97,7 +97,7 @@ const supportedRequests: CGRequestType[] = [
 ]
 
 import type { LoadedVersionInfo } from "./slr_data_versions.ts"
-import type { TVARevision } from "./revisions.ts"
+import type { TVARevision } from "dvb-i-common/internal/revisions.ts"
 const CG_SchemaVersions: LoadedVersionInfo<TVARevision>[] = [
 	{
 		namespace: TVAschema.v2027.namespace,

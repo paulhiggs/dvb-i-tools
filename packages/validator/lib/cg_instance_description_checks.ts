@@ -13,27 +13,27 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { elementize } from "./utils.ts"
-import { mpeg7 } from "./MPEG7_definitions.ts"
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
-import { cgVersions, slVersions, dvbi } from "./DVB-I_definitions.ts"
+import { elementize } from "dvb-i-common/internal/utils.ts"
+import { mpeg7 } from "dvb-i-common/internal/MPEG7_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { cgVersions, slVersions, dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { WARNING, APPLICATION } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { DuplicatedValue } from "./utils.ts"
-import { isCRIDURI } from "./pattern_checks.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
+import { isCRIDURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { keys, CStermUsage, parameterCheck } from "./common_errors.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
 import { checkLanguage } from "./multilingual_element.ts"
 import CheckAccessibilityAttributes from "./accessibility_attributes_checks.ts"
 import { AIT_ROLE_DEEPLINK, AIT_ROLE_TEMPLATE } from "./MHP_definitions.ts"
-import type ClassificationScheme from "./classification_scheme.ts"
+import type ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 import { BooleanValue, FalseValue } from "./cg_common.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 import type { EventTiming } from "./cg_schedule_checks.ts"
 import { CG_SchemaVersion } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * @param {string} genre the value to check as being a restart availability genre

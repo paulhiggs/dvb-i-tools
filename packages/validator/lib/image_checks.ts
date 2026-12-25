@@ -13,8 +13,8 @@
 
 import { readImageInfo } from "./image_format.ts"
 import type { ImageInfo, PixelMeasures } from "./image_format.ts"
-import { imageFormatOf } from "./MIME_checks.ts"
-import { tva } from "./TVA_definitions.ts"
+import { imageFormatOf } from "dvb-i-common/internal/MIME_checks.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import { INFORMATION, WARNING } from "./error_list.ts"
 import { currentFetchPolicy, currentRequest } from "./safe_fetch.ts"
 import ErrorList from "./error_list.ts"

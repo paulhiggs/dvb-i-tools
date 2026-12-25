@@ -36,19 +36,19 @@ import {
 	DVBIv2_CreditsItemRoles,
 	DVBI_LinkedApplicationCS,
 } from "./validator_data_locations.ts"
-import { MPEG1_layer_2 } from "./MPEG7_definitions.ts"
+import { MPEG1_layer_2 } from "dvb-i-common/internal/MPEG7_definitions.ts"
 
-import { isHTTPURL } from "./pattern_checks.ts"
-import { fetch_options, read_string_options } from "./globals.ts"
-import { handleErrors } from "./utils.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
+import { fetch_options, read_string_options } from "dvb-i-common/internal/globals.ts"
+import { handleErrors } from "dvb-i-common/internal/utils.ts"
 
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import ClassificationScheme from "./classification_scheme.ts"
-import type { FileLocations } from "./classification_scheme.ts"
-import type { LoadOptions } from "./globals.ts"
-import { reportProblem } from "./problem_reporter.ts"
+import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
+import type { FileLocations } from "dvb-i-common/internal/classification_scheme.ts"
+import type { LoadOptions } from "dvb-i-common/internal/globals.ts"
+import { reportProblem } from "dvb-i-common/internal/problem_reporter.ts"
 
 /**
  * a classification scheme of a flat list of roles, one on each line of a file or of the response of a URL

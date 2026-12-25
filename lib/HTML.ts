@@ -15,10 +15,10 @@
  * An interpolated array is joined, and undefined, null and false give nothing, so ${cond && html`...`} can be used
  */
 
-import { escapeHTML } from "./utils.ts"
+import { escapeHTML } from "dvb-i-common/internal/utils.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * a fragment of HTML. It is an object rather than a string, so html`` can tell it from text that is to be escaped

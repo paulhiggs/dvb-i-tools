@@ -12,7 +12,7 @@
  */
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 export const FORMAT_PARAMETER = "format"
 export const FORMAT_PAGINATED = "paginated",

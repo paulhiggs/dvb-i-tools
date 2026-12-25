@@ -17,7 +17,7 @@ import commandLineArgs from "command-line-args"
 import { ConfigError, applyFetchPolicy, checkMarkets, loadConfig } from "./config.ts"
 import type { ValidatorConfig } from "./config.ts"
 import { createServices } from "./services.ts"
-import { LoadMarkets, MarketsError } from "./markets.ts"
+import { LoadMarkets, MarketsError } from "dvb-i-validator/internal/markets.ts"
 import { createApp } from "./app.ts"
 import { startServer, startWorkers } from "./server.ts"
 

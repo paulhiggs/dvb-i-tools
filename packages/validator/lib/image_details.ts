@@ -12,7 +12,7 @@
 
 import type { ImageInfo, PixelMeasures } from "./image_format.ts"
 import type { ResourceOutcome } from "./resource_checks.ts"
-import { IMAGE_VARIANTS } from "./image_variant_definitions.ts"
+import { IMAGE_VARIANTS } from "dvb-i-common/internal/image_variant_definitions.ts"
 import { recordImageDetails } from "./safe_fetch.ts"
 
 // the response an image came in, or why there was none

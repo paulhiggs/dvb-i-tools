@@ -21,7 +21,7 @@ import { keys } from "./common_errors.ts"
 import { SchemaCheck, SchemaLoad } from "./schema_checks.ts"
 import { XMLAIT_Schema, schemaURL } from "./validator_data_locations.ts"
 import archiveDocument from "./document_archive.ts"
-import { isHTTPURL, isHTTSPURL } from "./pattern_checks.ts"
+import { isHTTPURL, isHTTSPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import {
 	allowTraversal,
 	claimTraversal,
@@ -41,13 +41,13 @@ import { nestedTraversal, traversalFinished, traversalSkipped, traversalStarted 
 import { checkSignedLocation, retrieveResource, SECURE_SIGNATURE_CLAUSE, SECURE_SIGNATURE_DESCRIPTION, SIGNATURE_POLICY_CLAUSE } from "./resource_checks.ts"
 import type { DocumentResponse } from "./request_checks.ts"
 import type { ResourceOutcome } from "./resource_checks.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
-import { StandardStatus } from "./globals.ts"
-import type { StatsType, LoadOptions } from "./globals.ts"
-import { readmyfile } from "./utils.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
+import { StandardStatus } from "dvb-i-common/internal/globals.ts"
+import type { StatsType, LoadOptions } from "dvb-i-common/internal/globals.ts"
+import { readmyfile } from "dvb-i-common/internal/utils.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the choices of an XML AIT validation (see ValidationRequest), and for an AIT given by URL, the URL and the response it
 // came in (issue #172), which are values of this document

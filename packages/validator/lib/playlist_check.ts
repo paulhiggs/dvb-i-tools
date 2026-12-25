@@ -12,12 +12,12 @@
 import type { XmlDocument, XmlElement } from "libxml2-wasm"
 
 import ErrorList, { APPLICATION, WARNING } from "./error_list.ts"
-import { dvbi, slVersions } from "./DVB-I_definitions.ts"
+import { dvbi, slVersions } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { InvalidURL, keys } from "./common_errors.ts"
 import { SchemaCheck, SchemaVersionCheck, SchemaLoad } from "./schema_checks.ts"
 import { LoadSLschemas, SL_GetSchema, SL_SchemaVersion } from "./sl_data_versions.ts"
 import archiveDocument from "./document_archive.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { allowTraversal, currentRequest, deferRetrieval, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.ts"
 import { checkReferencedResource } from "./resource_checks.ts"
 import { checkPlaylistResponse, documentResponseOf } from "./request_checks.ts"
@@ -28,7 +28,7 @@ import { marketSummary, newestPermitted, refusedRevision } from "./market_checks
 import { LoadMarkets } from "./markets.ts"
 import type { ValidationOptions } from "./safe_fetch.ts"
 
-import type { StatsType, LoadOptions } from "./globals.ts"
+import type { StatsType, LoadOptions } from "dvb-i-common/internal/globals.ts"
 
 // the choices of a playlist validation (see ValidationRequest), and the values of this playlist: the URL and the response it
 // was retrieved from, and for a traversed playlist the @contentType of the UriBasedLocation that refers to it (issue #174)

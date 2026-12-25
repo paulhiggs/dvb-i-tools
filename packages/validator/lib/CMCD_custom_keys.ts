@@ -19,11 +19,11 @@ import { readFile, readFileSync } from "fs"
 import chalk from "chalk"
 import fetchS from "sync-fetch"
 
-import { handleErrors } from "./utils.ts"
+import { handleErrors } from "dvb-i-common/internal/utils.ts"
 import { CMCD_CustomKeys } from "./validator_data_locations.ts"
-import { fetch_options, read_string_options } from "./globals.ts"
-import type { LoadOptions, StatsType } from "./globals.ts"
-import { reportProblem } from "./problem_reporter.ts"
+import { fetch_options, read_string_options } from "dvb-i-common/internal/globals.ts"
+import type { LoadOptions, StatsType } from "dvb-i-common/internal/globals.ts"
+import { reportProblem } from "dvb-i-common/internal/problem_reporter.ts"
 
 // the major version of the registry format that this module reads: a major version is a breaking change of the format
 const KNOWN_MAJOR_VERSION = 1

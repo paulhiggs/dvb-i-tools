@@ -21,13 +21,13 @@ import { readFileSync } from "fs"
 import os from "node:os"
 import { join } from "path"
 
-import { A177Revision } from "./revisions.ts"
-import { NODE_PRODUCT, read_string_options, userAgent } from "./globals.ts"
+import { A177Revision } from "dvb-i-common/internal/revisions.ts"
+import { NODE_PRODUCT, read_string_options, userAgent } from "dvb-i-common/internal/globals.ts"
 import { VALIDATOR_ROOT } from "./validator_data_locations.ts"
 import type { Market } from "./markets.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // the parts that the configuration and a market can give. The others are fixed: the capabilities and the last field are
 // reserved for future use, and the software version is that of the validator

@@ -12,12 +12,12 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA } from "./TVA_definitions.ts"
-import { slVersions, dvbi, dvbiEC, dvbiEA, XMLdocumentType } from "./DVB-I_definitions.ts"
+import { tva, tvaEA } from "dvb-i-common/internal/TVA_definitions.ts"
+import { slVersions, dvbi, dvbiEC, dvbiEA, XMLdocumentType } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import ErrorList, { WARNING, INFORMATION } from "./error_list.ts"
 import { nestedTraversal } from "./traversal.ts"
-import { unEntity, DuplicatedValue, HasProperty } from "./utils.ts"
-import { isASCII, isHTTPURL, isHTTPPathURL, isTAGURI } from "./pattern_checks.ts"
+import { unEntity, DuplicatedValue, HasProperty } from "dvb-i-common/internal/utils.ts"
+import { isASCII, isHTTPURL, isHTTPPathURL, isTAGURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { InvalidURL, keys, InvalidCountryCode, parameterCheck } from "./common_errors.ts"
 import { checkLanguage, checkXMLLangs } from "./multilingual_element.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
@@ -40,7 +40,7 @@ import type { ServiceListReferences } from "./sl_common.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 const synopsisLengthError = (ElementName: string, label: string, length: number): string =>
 	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} exceeds ${length} characters`

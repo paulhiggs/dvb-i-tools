@@ -14,7 +14,7 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import type { ValidationHandle } from "./safe_fetch.ts"
 
 const MINUTE_MS = 60_000

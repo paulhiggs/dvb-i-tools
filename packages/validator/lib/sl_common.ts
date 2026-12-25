@@ -11,20 +11,20 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { dvbi } from "./DVB-I_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import { isTAGURI } from "./pattern_checks.ts"
+import { isTAGURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { mlLanguage } from "./multilingual_element.ts"
 import type ErrorList from "./error_list.ts"
-import type IANAlanguages from "./IANA_languages.ts"
-import type ISOCountries from "./ISO_countries.ts"
-import type ClassificationScheme from "./classification_scheme.ts"
+import type IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
+import type ISOCountries from "dvb-i-common/internal/ISO_countries.ts"
+import type ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 import type ContentGuideCheck from "./cg_check.ts"
 import type PlaylistCheck from "./playlist_check.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * what the rules of a service list in other modules get from ServiceListCheck (issue #328): the classification schemes and

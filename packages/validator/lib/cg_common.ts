@@ -10,19 +10,19 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva } from "./TVA_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import ErrorList, { WARNING } from "./error_list.ts"
 import type { ReportedErrorType } from "./error_list.ts"
-import type ClassificationScheme from "./classification_scheme.ts"
-import type ISOcountries from "./ISO_countries.ts"
-import type IANAlanguages from "./IANA_languages.ts"
+import type ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
+import type ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
+import type IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
-import { isTAGURI } from "./pattern_checks.ts"
+import { isTAGURI } from "dvb-i-common/internal/pattern_checks.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * what the content guide rules that moved out of ContentGuideCheck get from it (issue #328): the classification schemes and

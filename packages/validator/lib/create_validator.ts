@@ -34,7 +34,7 @@ import {
 	LoadSubtitleCarriages,
 	LoadLinkedApplicationCS,
 } from "./classification_scheme_loaders.ts"
-import { LoadGenres, LoadLanguages, LoadCountries } from "./reference_data_loaders.ts"
+import { LoadGenres, LoadLanguages, LoadCountries } from "dvb-i-common/internal/reference_data_loaders.ts"
 import { LoadMarkets } from "./markets.ts"
 import ServiceListCheck from "./sl_check.ts"
 import PlaylistCheck from "./playlist_check.ts"
@@ -42,9 +42,9 @@ import ContentGuideCheck from "./cg_check.ts"
 import ServiceListRegistryCheck from "./slr_check.ts"
 import XmlAitCheck from "./ait_check.ts"
 import ImageValidator from "./image_validator.ts"
-import IANAlanguages from "./IANA_languages.ts"
-import ISOcountries from "./ISO_countries.ts"
-import ClassificationScheme from "./classification_scheme.ts"
+import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
+import ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
+import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 
 // the checkers that a validator can have
 export const CHECKERS = ["serviceList", "contentGuide", "playlist", "registry", "ait", "image"] as const

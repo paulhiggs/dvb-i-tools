@@ -21,7 +21,7 @@ The application works by reading in a reference/master XML document and then pru
 - _inlineImages_ default is "false"
 - image_variant: one of the image variants of A177r8 clause 5.2.8.2.1 (table 8), such as `16x9_colour_dark`. It is accepted, and the response is the same as without it, as the registry has no images of other variants. Another value, or more than one, is answered with 400
 
-These parameter names are case sensitive. Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter. `TargetCountry` and `Language` are compared without regard to case (so "AUT" matches "aut"), and `Genre` (the `@href` of a `<Genre>`), `ProviderName` and the other values exactly. The same matching (`lib/slr_query.ts`) checks a registry response against its query when it is validated (`REQ010`-`REQ012`, see [GET and POST](#get-and-post)).
+These parameter names are case sensitive. Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter. `TargetCountry` and `Language` are compared without regard to case (so "AUT" matches "aut"), and `Genre` (the `@href` of a `<Genre>`), `ProviderName` and the other values exactly. The same matching (`packages/common/lib/slr_query.ts`) checks a registry response against its query when it is validated (`REQ010`-`REQ012`, see [GET and POST](#get-and-post)).
 
 ### Installation
 
@@ -35,7 +35,7 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 ### Operation
 
 1. Edit the Service List Entry Point Registry XML document (`slepr-master.xml`) as needed
-1. run it - `node csr.ts [--port 3000] [--sport 3001] [--file ./slepr-master.xml] [--CORSmode library]`
+1. run it - `node --conditions=source csr.ts [--port 3000] [--sport 3001] [--file ./slepr-master.xml] [--CORSmode library]`
 
 The server can be reloaded with an updated `slepr-master.xml` file by invoking it with /reload, i.e. `http://localhost:3000/reload`
 
@@ -88,7 +88,7 @@ Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/rel
 
 1. Unpack it, and go into its folder `dvb-i-tools-<version>`
 1. Install the runtime dependencies `npm ci --omit=dev` (Node.js ≥ 26.9)
-1. Run it `npm start`, or `node all-in-one.ts [options]`
+1. Run it `npm start`, or `node --conditions=source all-in-one.ts [options]`
 
 `SHA256SUMS` has the checksum of each archive, and `gh attestation verify dvb-i-tools-<version>.tar.gz -R paulhiggs/dvb-i-tools` shows that it was built from this repository by its workflow. The same provenance is attached to the release as `dvb-i-tools-<version>.intoto.jsonl`, to verify it without GitHub's attestation store (`--bundle dvb-i-tools-<version>.intoto.jsonl`). The release notes list the pull requests merged since the previous release.
 
@@ -96,7 +96,9 @@ Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/rel
 
 1. Clone this repository `git clone https://github.com/paulhiggs/dvb-i-tools.git`
 1. Install the dependencies `npm install`
-1. run it - `node all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
+1. run it - `npm start`, or `node --conditions=source all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
+
+The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with `--conditions=source`, which the scripts of `package.json` and the Docker image give.
 
 If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
 
@@ -504,7 +506,7 @@ Response signature (`JWS`):
 
 ### Markets
 
-A validation can be made for a **market**: the settings of a market deployment of DVB-I, which differ from A177 itself (issue #119). The markets are defined in [markets.json](markets.json), which is loaded at start-up (from the repository with `--urls`, like the other reference data). A file that is not valid stops the start-up, with a message for each problem. Three markets are defined:
+A validation can be made for a **market**: the settings of a market deployment of DVB-I, which differ from A177 itself (issue #119). The markets are defined in [markets.json](packages/validator/markets.json), which is loaded at start-up (from the repository with `--urls`, like the other reference data). A file that is not valid stops the start-up, with a message for each problem. Three markets are defined:
 
 | Id | Name | Settings |
 |---|---|---|
@@ -543,7 +545,7 @@ A market that is not defined, or that the deployment does not offer (`markets.al
   These, and a description of the settings themselves, are shown on the [`/markets` page](#the-markets-page).
 - `permitted` (optional): the A177 revisions the market permits, e.g. `["r6", "r7"]`. A new revision of A177 is not permitted until it is added. Without it every revision is permitted. A service list, service list registry response or playlist of another revision is reported with `MKT001` (an error) and is not validated: no XSD validation and no other rules. This applies to traversed documents too. A content guide document validated on its own is permitted when a permitted A177 revision uses its TV-Anytime revision (for `DE`, TV-Anytime 2024, which A177r6 and r7 use, and TV-Anytime 2027, which A177r8 uses). A document of the newest revision that the market permits is not reported as out of date (`SL005:a`, `SR005:a`, `PL005:a`, `CG003aa`), as the market has no newer one: for `IT`, A177r7. `MKT001` cannot be changed with `severity`, and a revision range that includes no permitted revision is refused
 - `revisions`: a list of ranges of A177 revisions, each with `from` and `to` (`r0` to `r8`, or `latest`), and the settings for the documents of those revisions:
-  - `schemas`: the XSD file (in `schemas/`) used instead of A177's, for `serviceList` and `serviceListRegistry` documents
+  - `schemas`: the XSD file (in `packages/validator/schemas/`) used instead of A177's, for `serviceList` and `serviceListRegistry` documents
   - `parameters`: values that differ from A177's:
 
     | Parameter | Meaning | A177 |
@@ -731,7 +733,7 @@ With the URL, a content guide response is also checked against the parameters of
 
 Without the URL, `checksNotMade` lists those of these checks that the document has something for.
 
-A service list registry response is likewise checked against its query (issue #173, A177r8bis clause 5.1.3.2), with the same matching as the validator's own registry (`/query`, `lib/slr_query.ts`). Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter:
+A service list registry response is likewise checked against its query (issue #173, A177r8bis clause 5.1.3.2), with the same matching as the validator's own registry (`/query`, `packages/common/lib/slr_query.ts`). Several values of one parameter are alternatives, an offering with no value for a parameter matches it, and a parameter that is not in the query does not filter:
 - `REQ010` a `ProviderOffering` that is not for the `ProviderName`, or a `ServiceListOffering` that does not match the `TargetCountry`, `regulatorListFlag` (`false` when not given), `Delivery`, `Language` or `Genre` (its `@href`) of the query. `TargetCountry` and `Language` are compared without regard to case
 - `REQ011` an image given inline, as a `data:` URI, when the query does not have `inlineImages=true`
 - `REQ012` (warning) the query has an undefined parameter or an invalid value, so the registry should have answered it with `400`
@@ -997,7 +999,7 @@ With traversal, the MPD of each DASH service instance of an A177r5 or later serv
 
 `<server>/validate_ait?url=<xml_ait_url>&role=<role>` gives the validation results of the XML AIT in the "url"-parameter as HTML, same format as the /check validation. `<server>/validate_ait_json?url=<xml_ait_url>&role=<role>` gives them as JSON, in the same format as `/validate_sl_json` (with `results=all` for the complete results). Both also accept a POST request with the XML AIT in the request body with content type "application/xml". On the /check form, choose **XML AIT** and how it is used.
 
-An XML AIT in the `urn:dvb:mhp:2026` namespace (the ETSI version, also in the electronic attachments of the A177r8 second edition) or the older `urn:dvb:mhp:2009` namespace (ETSI TS 102 809 v1.2.1 and v1.3.1) is checked against its schema, in `schemas/ts102809/`. The rules of A177 depend on how the AIT is used, given by `<role>`:
+An XML AIT in the `urn:dvb:mhp:2026` namespace (the ETSI version, also in the electronic attachments of the A177r8 second edition) or the older `urn:dvb:mhp:2009` namespace (ETSI TS 102 809 v1.2.1 and v1.3.1) is checked against its schema, in `packages/validator/schemas/ts102809/`. The rules of A177 depend on how the AIT is used, given by `<role>`:
 
 - `linked` (the default) - the application of a service, service instance or service list, signalled in a `<RelatedMaterial>` (A177r8 clause 5.2.3)
 - `deeplink` - a content deep-linked XML AIT, from `<OnDemandProgram><ProgramURL>` or a restart link (A177r8 clause 5.2.4.3)

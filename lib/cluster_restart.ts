@@ -11,7 +11,7 @@
 import cluster from "cluster"
 import chalk from "chalk"
 
-import { SHUTDOWN_SIGNALS, shutdownGraceMs } from "./globals.ts"
+import { SHUTDOWN_SIGNALS, shutdownGraceMs } from "dvb-i-common/internal/globals.ts"
 
 const EARLY_EXIT_MS = 60 * 1000, // a worker that exits within this time of being started counts as a failed start
 	MAX_FAILED_STARTS = 10, // stop restarting after this many consecutive failed starts

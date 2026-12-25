@@ -8,21 +8,21 @@
  * Checks performed in <RelatedMaterial> elements based on their use in DVB-I
  */
 
-import { mpeg7 } from "./MPEG7_definitions.ts"
-import { tva, tvaEA, tvaEC } from "./TVA_definitions.ts"
-import { dvbi, dvbiEA } from "./DVB-I_definitions.ts"
+import { mpeg7 } from "dvb-i-common/internal/MPEG7_definitions.ts"
+import { tva, tvaEA, tvaEC } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi, dvbiEA } from "dvb-i-common/internal/DVB-I_definitions.ts"
 
 import { WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
 import { checkLanguage } from "./multilingual_element.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
-import { isJPEGmime, isPNGmime, validImageSet, isAllowedImageMime } from "./MIME_checks.ts"
-import { isHTTPURL, isInlineImage, isDataURI } from "./pattern_checks.ts"
+import { isJPEGmime, isPNGmime, validImageSet, isAllowedImageMime } from "dvb-i-common/internal/MIME_checks.ts"
+import { isHTTPURL, isInlineImage, isDataURI } from "dvb-i-common/internal/pattern_checks.ts"
 import { cg_InvalidHrefValue, InvalidURL, keys, NoChildElement, parameterCheck } from "./common_errors.ts"
-import { quote } from "./utils.ts"
+import { quote } from "dvb-i-common/internal/utils.ts"
 import { AIT_ROLE_TEMPLATE } from "./MHP_definitions.ts"
 import { CG_SchemaVersion } from "./cg_check.ts"
-import { cgVersions, slVersions } from "./DVB-I_definitions.ts"
+import { cgVersions, slVersions } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { SL_SchemaVersion } from "./sl_data_versions.ts"
 import { SLR_SchemaVersion } from "./slr_data_versions.ts"
 import { checkReferencedResource, ValidateAnySignaturePolicy } from "./resource_checks.ts"

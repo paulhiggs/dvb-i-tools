@@ -21,16 +21,24 @@ import { existsSync, readFileSync } from "fs"
 import { basename, dirname, resolve } from "path"
 import chalk from "chalk"
 
-import { Default_SLEPR } from "./validator_data_locations.ts"
-import { SERVER_ROOT } from "./server_root.ts"
-import { CORSoptions, CORSlibrary, DEFAULT_FETCH_TIMEOUT_MS, DEFAULT_IMAGE_TIMEOUT_MS, DEFAULT_USER_AGENT, HTTPPort, SHUTDOWN_GRACE_MS, read_string_options } from "./globals.ts"
-import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "./slepr.ts"
-import { DEFAULT_MAX_TRAVERSAL } from "./safe_fetch.ts"
-import { NO_MARKET, chooseMarket, isNoMarket } from "./markets.ts"
-import { DEFAULT_USER_AGENT_SETTINGS, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.ts"
-import { HasProperty } from "./utils.ts"
+import { Default_SLEPR, SERVER_ROOT } from "./server_root.ts"
+import {
+	CORSoptions,
+	CORSlibrary,
+	DEFAULT_FETCH_TIMEOUT_MS,
+	DEFAULT_IMAGE_TIMEOUT_MS,
+	DEFAULT_USER_AGENT,
+	HTTPPort,
+	SHUTDOWN_GRACE_MS,
+	read_string_options,
+} from "dvb-i-common/internal/globals.ts"
+import { DEFAULT_PROCESSING, SLR_Processing_Modes } from "dvb-i-slepr"
+import { DEFAULT_MAX_TRAVERSAL } from "dvb-i-validator/internal/safe_fetch.ts"
+import { NO_MARKET, chooseMarket, isNoMarket } from "dvb-i-validator/internal/markets.ts"
+import { DEFAULT_USER_AGENT_SETTINGS, userAgentNameProblem, userAgentRevisionProblem } from "dvb-i-validator/internal/user_agent.ts"
+import { HasProperty } from "dvb-i-common/internal/utils.ts"
 import { DEFAULT_SPAM_ENDPOINTS, endpointProblem } from "./spam_disruptions.ts"
-import type { StatsType } from "./globals.ts"
+import type { StatsType } from "dvb-i-common/internal/globals.ts"
 
 // a problem with the configuration, which stops the validator from starting
 export class ConfigError extends Error {}

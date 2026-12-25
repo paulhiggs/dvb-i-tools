@@ -14,14 +14,15 @@
 import { join } from "path"
 import { pathToFileURL } from "url"
 
-import { DVB_METADATA, REPO_RAW } from "./data_locations.ts"
-import type { DataLocation } from "./data_locations.ts"
+import { DVB_METADATA, REPO_RAW } from "dvb-i-common/internal/data_locations.ts"
+import type { DataLocation } from "dvb-i-common/internal/data_locations.ts"
 
 // the folder of this package: the parent of lib/. Its package.json gives the version of the User-Agent (user_agent.ts)
 export const VALIDATOR_ROOT: string = join(import.meta.dirname, "..")
+// the files of this package in the repository, at the release tag of the version (--urls)
+const VALIDATOR_RAW: string = `${REPO_RAW}packages/validator/`
 
 const resouces_subDir: string = "res"
-const SLEPR_subDir: string = "registries"
 // the folder of the XSD files
 export const schemasPath: string = join(VALIDATOR_ROOT, "schemas")
 
@@ -51,35 +52,30 @@ const path2007CS: string = join(pathDVBCS, "2007"),
 	path2026CS: string = join(pathDVBCS, "2026"),
 	url2026CS: string = "cs/2026"
 
-// SLEPR == Service List Entry Point Registry: an example of a registry document, which the server answers /query from by default
-const SLEPR_Dir: string = join(VALIDATOR_ROOT, SLEPR_subDir),
-	SLEPR_File: string = "slepr-main.xml"
-export const Default_SLEPR: DataLocation = { file: join(SLEPR_Dir, SLEPR_File), url: `${REPO_RAW}${SLEPR_subDir}/${SLEPR_File}` }
-
 const idTVA_PictureCS: string = "PictureFormatCS.xml"
-export const TVA_PictureFormatCS: DataLocation = { file: join(pathTVA, idTVA_PictureCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_PictureCS}` }
+export const TVA_PictureFormatCS: DataLocation = { file: join(pathTVA, idTVA_PictureCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_PictureCS}` }
 
 const idTVA_ContentAlertCS: string = "ContentAlertCS.xml"
-export const TVA_ContentAlertCS: DataLocation = { file: join(pathTVA, idTVA_ContentAlertCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_ContentAlertCS}` }
+export const TVA_ContentAlertCS: DataLocation = { file: join(pathTVA, idTVA_ContentAlertCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_ContentAlertCS}` }
 
 const idTVA_AccessibilityPurposeCS: string = "AccessibilityPurposeCS.xml"
-export const TVA_AccessibilityPurposeCS: DataLocation = { file: join(pathTVA, idTVA_AccessibilityPurposeCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_AccessibilityPurposeCS}` }
+export const TVA_AccessibilityPurposeCS: DataLocation = { file: join(pathTVA, idTVA_AccessibilityPurposeCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_AccessibilityPurposeCS}` }
 
 const idTVA_AudioPurposeCS: string = "AudioPurposeCS.xml"
-export const TVA_AudioPurposeCS: DataLocation = { file: join(pathTVA, idTVA_AudioPurposeCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_AudioPurposeCS}` }
+export const TVA_AudioPurposeCS: DataLocation = { file: join(pathTVA, idTVA_AudioPurposeCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_AudioPurposeCS}` }
 
 const idTVA_SubtitleCarriageCS: string = "SubtitleCarriageCS.xml"
-export const TVA_SubitleCarriageCS: DataLocation = { file: join(pathTVA, idTVA_SubtitleCarriageCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_SubtitleCarriageCS}` }
+export const TVA_SubitleCarriageCS: DataLocation = { file: join(pathTVA, idTVA_SubtitleCarriageCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_SubtitleCarriageCS}` }
 
 const idTVA_SubtitleCodingFormatCS: string = "SubtitleCodingFormatCS.xml"
-export const TVA_SubitleCodingFormatCS: DataLocation = { file: join(pathTVA, idTVA_SubtitleCodingFormatCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_SubtitleCodingFormatCS}` }
+export const TVA_SubitleCodingFormatCS: DataLocation = { file: join(pathTVA, idTVA_SubtitleCodingFormatCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_SubtitleCodingFormatCS}` }
 
 const idTVA_SubtitlePurposeCS: string = "SubtitlePurposeCS.xml"
-export const TVA_SubitlePurposeCS: DataLocation = { file: join(pathTVA, idTVA_SubtitlePurposeCS), url: `${REPO_RAW}${subdirTVA}/${idTVA_SubtitlePurposeCS}` }
+export const TVA_SubitlePurposeCS: DataLocation = { file: join(pathTVA, idTVA_SubtitlePurposeCS), url: `${VALIDATOR_RAW}${subdirTVA}/${idTVA_SubtitlePurposeCS}` }
 
 const idDVBi_DeviceTypeCS: string = "DVBDeviceTypeCS-2026.xml"
 // TODO - change the URL to DVB Metadata once the CS is published there
-export const DVBI_DeviceTypeCS: DataLocation = { file: join(pathDVBI, idDVBi_DeviceTypeCS), url: `${REPO_RAW}${subdirDVBI}/${idDVBi_DeviceTypeCS}` }
+export const DVBI_DeviceTypeCS: DataLocation = { file: join(pathDVBI, idDVBi_DeviceTypeCS), url: `${VALIDATOR_RAW}${subdirDVBI}/${idDVBi_DeviceTypeCS}` }
 
 const idDVB_ServiceTypeCS: string = "DVBServiceTypeCS-2019.xml"
 export const DVBI_ServiceTypeCS: DataLocation = { file: join(pathDVBI, idDVB_ServiceTypeCS), url: `${DVB_METADATA}${url2022CS}/${idDVB_ServiceTypeCS}` }
@@ -108,13 +104,16 @@ export const DVB_ColorimetryCS = new (class {
 })()
 
 const idMPEG7_AudioCodingFormatCS: string = "AudioCodingFormatCS.xml"
-export const MPEG7_AudioCodingFormatCS: DataLocation = { file: join(pathMPEG7, idMPEG7_AudioCodingFormatCS), url: `${REPO_RAW}${subdirMPEG7}/${idMPEG7_AudioCodingFormatCS}` }
+export const MPEG7_AudioCodingFormatCS: DataLocation = { file: join(pathMPEG7, idMPEG7_AudioCodingFormatCS), url: `${VALIDATOR_RAW}${subdirMPEG7}/${idMPEG7_AudioCodingFormatCS}` }
 
 const idMPEG7_VisualCodingFormatCS: string = "VisualCodingFormatCS.xml"
-export const MPEG7_VisualCodingFormatCS: DataLocation = { file: join(pathMPEG7, idMPEG7_VisualCodingFormatCS), url: `${REPO_RAW}${subdirMPEG7}/${idMPEG7_VisualCodingFormatCS}` }
+export const MPEG7_VisualCodingFormatCS: DataLocation = {
+	file: join(pathMPEG7, idMPEG7_VisualCodingFormatCS),
+	url: `${VALIDATOR_RAW}${subdirMPEG7}/${idMPEG7_VisualCodingFormatCS}`,
+}
 
 const idMPEG7_AudioPresentationCS: string = "AudioPresentationCS.xml"
-export const MPEG7_AudioPresentationCS: DataLocation = { file: join(pathMPEG7, idMPEG7_AudioPresentationCS), url: `${REPO_RAW}${subdirMPEG7}/${idMPEG7_AudioPresentationCS}` }
+export const MPEG7_AudioPresentationCS: DataLocation = { file: join(pathMPEG7, idMPEG7_AudioPresentationCS), url: `${VALIDATOR_RAW}${subdirMPEG7}/${idMPEG7_AudioPresentationCS}` }
 
 const idDVB_AudioConformanceCS: string = "AudioConformancePointsCS.xml"
 export const DVB_AudioConformanceCS = new (class {
@@ -132,13 +131,13 @@ export const DVB_VideoConformanceCS = new (class {
 })()
 
 const idDVBI_RecordingInfoCS: string = "DVBRecordingInfoCS-2019.xml"
-export const DVBI_RecordingInfoCS: DataLocation = { file: join(pathDVBI, idDVBI_RecordingInfoCS), url: `${REPO_RAW}${subdirDVBI}/${idDVBI_RecordingInfoCS}` }
+export const DVBI_RecordingInfoCS: DataLocation = { file: join(pathDVBI, idDVBI_RecordingInfoCS), url: `${VALIDATOR_RAW}${subdirDVBI}/${idDVBI_RecordingInfoCS}` }
 
 const v1Credits: string = "CreditsItem@role-values.txt"
-export const DVBI_CreditsItemRoles: DataLocation = { file: join(pathDVBI, v1Credits), url: `${REPO_RAW}${subdirDVBI}/${v1Credits}` }
+export const DVBI_CreditsItemRoles: DataLocation = { file: join(pathDVBI, v1Credits), url: `${VALIDATOR_RAW}${subdirDVBI}/${v1Credits}` }
 
 const v2Credits: string = "CreditsItem@role-values-v2.txt"
-export const DVBIv2_CreditsItemRoles: DataLocation = { file: join(pathDVBI, v2Credits), url: `${REPO_RAW}${subdirDVBI}/${v2Credits}` }
+export const DVBIv2_CreditsItemRoles: DataLocation = { file: join(pathDVBI, v2Credits), url: `${VALIDATOR_RAW}${subdirDVBI}/${v2Credits}` }
 
 const idDVB_ParentalGuidanceCS: string = "ParentalGuidanceCS.xml"
 export const DVB_ParentalGuidanceCS: DataLocation = { file: join(path2007CS, idDVB_ParentalGuidanceCS), url: `${DVB_METADATA}${url2007CS}/${idDVB_ParentalGuidanceCS}` }
@@ -195,7 +194,7 @@ export const CMCD_CustomKeys: DataLocation = { file: join(VALIDATOR_ROOT, resouc
 // the markets: the settings of each market deployment that a validation can be made for (issue #119). They are configuration of
 // this application, not reference data, so the file is in the program's folder beside all-in-one.json, not in res/ (issue #213)
 const marketsFilename: string = "markets.json"
-export const Markets: DataLocation = { file: join(VALIDATOR_ROOT, marketsFilename), url: `${REPO_RAW}${marketsFilename}` }
+export const Markets: DataLocation = { file: join(VALIDATOR_ROOT, marketsFilename), url: `${VALIDATOR_RAW}${marketsFilename}` }
 
 /**
  * the location to give libxml2-wasm for a schema file, so that its <xs:include> and <xs:import> files are found.

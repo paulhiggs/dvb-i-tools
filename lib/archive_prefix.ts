@@ -16,7 +16,7 @@ import fileupload from "express-fileupload"
 import { existsSync } from "fs"
 import { basename, join } from "path"
 import { MODE_URL, MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT } from "./ui.ts"
-import { archiveFolder } from "./globals.ts"
+import { archiveFolder } from "dvb-i-common/internal/globals.ts"
 
 // the validation types whose documents are archived
 const ARCHIVED_MODES = [MODE_CG, MODE_SL, MODE_SLR, MODE_PL, MODE_AIT]

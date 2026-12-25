@@ -2,7 +2,8 @@
 	"include": ["**/*.ts"],
 
 	"compilerOptions": {
-		"types": ["node", "./lib/string_extensions-globals.d.ts"],
+		"types": ["node", "./packages/common/lib/string_extensions-globals.d.ts"],
+		"customConditions": ["source"],
 		"rootDir": "./",
 		"declaration": true,
 		"declarationMap": true,

@@ -17,14 +17,14 @@ import type { ImageInfo } from "./image_format.ts"
 import { currentRequest, documentRevision } from "./safe_fetch.ts"
 import { findMarket, marketSettings } from "./markets.ts"
 import type { Market, MarketImageKind, MarketRule, MarketSettings } from "./markets.ts"
-import { A177Revision, TVARevision } from "./revisions.ts"
-import { tva } from "./TVA_definitions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { A177Revision, TVARevision } from "dvb-i-common/internal/revisions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { mhp } from "./MHP_definitions.ts"
 import { validOutScheduleHours, validServiceLogo } from "./sl_data_versions.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 const MARKET_KEY = "market"
 

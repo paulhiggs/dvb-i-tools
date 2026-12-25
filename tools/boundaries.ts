@@ -5,16 +5,17 @@
  *  Copyright (c) 2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * checks the boundaries of the packages that issue #313 publishes, from the imports of the modules:
- * - dvb-i-common: the modules that the validator and the service list registry share (COMMON)
- * - dvb-i-slepr: the service list registry (lib/slepr.ts)
- * - dvb-i-validator: what createValidator() (lib/create_validator.ts) reaches, apart from the common modules
- * - the server, which is not published (SERVER)
+ * checks the boundaries of the packages that issue #313 publishes, from the imports of their modules:
+ * - dvb-i-common (packages/common): the modules that the validator and the service list registry share
+ * - dvb-i-validator (packages/validator): what createValidator() (lib/create_validator.ts) reaches, apart from the common modules
+ * - dvb-i-slepr (packages/slepr): the service list registry
+ * - the server, which is not published: the modules of the root, lib/ and lib/routes/
  *
- * A common module may only import common modules, the registry only common modules, and the validator neither the registry
- * nor the server. Each package may only use the npm packages listed for it, and every module belongs to one of them: a new
- * module that createValidator() does not reach is added to COMMON or SERVER. An import of a type counts, as the declarations
- * of a published package refer to it.
+ * A module of a package imports the modules of its own package by a relative path, and those of another package by its name
+ * (dvb-i-common/internal/globals.ts), and only of the packages that its package.json depends on: dvb-i-common imports none,
+ * and the validator and the registry only dvb-i-common. Each package uses only the npm packages of its package.json, every
+ * module of the validator is reached by createValidator(), and no module reaches into the folder of a package by a relative
+ * path. An import of a type counts, as the declarations of a published package refer to it.
  *
  * Run by `npm run lint`: node tools/boundaries.ts
  */
@@ -24,72 +25,13 @@ import { builtinModules } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 
 const ROOT = resolve(import.meta.dirname, "..")
+const PACKAGES = ["common", "validator", "slepr"]
+const VALIDATOR_ENTRY = "packages/validator/lib/create_validator.ts"
+// the folders of the server's modules
+const SERVER_FOLDERS = [".", "lib", "lib/routes"]
 
-// the modules of dvb-i-common: the definitions, the reference data that the registry loads too, and the helpers they use
-const COMMON = [
-	"libxml2-wasm-extensions.ts",
-	"libxml2-wasm-extensions-globals.d.ts",
-	"lib/CTA_definitions.ts",
-	"lib/DVB-I_definitions.ts",
-	"lib/DVB_definitions.ts",
-	"lib/HbbTV_definitions.ts",
-	"lib/IANA_languages.ts",
-	"lib/ISO_countries.ts",
-	"lib/MIME_checks.ts",
-	"lib/MPEG7_definitions.ts",
-	"lib/TVA_definitions.ts",
-	"lib/classification_scheme.ts",
-	"lib/reference_data_loaders.ts",
-	"lib/data_locations.ts",
-	"lib/globals.ts",
-	"lib/image_variant_definitions.ts",
-	"lib/pattern_checks.ts",
-	"lib/problem_reporter.ts",
-	"lib/revisions.ts",
-	"lib/slr_query.ts",
-	"lib/string_extensions.ts",
-	"lib/string_extensions-globals.d.ts",
-	"lib/utils.ts",
-]
-const SLEPR = "lib/slepr.ts"
-const VALIDATOR_ENTRY = "lib/create_validator.ts"
-// the modules of the server: its entry points, the configuration, the Express application and its pages
-const SERVER = [
-	"all-in-one.ts",
-	"csr.ts",
-	"check-testsuite.ts",
-	"express-extensions-globals.d.ts",
-	"lib/HTML.ts",
-	"lib/JSON_results.ts",
-	"lib/app.ts",
-	"lib/archive_prefix.ts",
-	"lib/cluster_restart.ts",
-	"lib/command_line.ts",
-	"lib/config.ts",
-	"lib/config_file.ts",
-	"lib/market_description.ts",
-	"lib/market_images.ts",
-	"lib/progress.ts",
-	"lib/request_logging.ts",
-	"lib/robots.ts",
-	"lib/routes/check.ts",
-	"lib/routes/image.ts",
-	"lib/routes/info.ts",
-	"lib/routes/request_handling.ts",
-	"lib/routes/slepr.ts",
-	"lib/routes/validate.ts",
-	"lib/server.ts",
-	"lib/server_root.ts",
-	"lib/services.ts",
-	"lib/spam_disruptions.ts",
-	"lib/ui.ts",
-	"lib/validator.ts",
-]
-// the npm packages that each package may use. The server may use any
-const COMMON_PACKAGES = ["@datastructures-js/binary-search-tree", "chalk", "libxml2-wasm", "sync-fetch"]
-const VALIDATOR_PACKAGES = [...COMMON_PACKAGES, "sharp", "xml-formatter"]
-
-type Imports = { modules: string[]; packages: string[] }
+type PackageFile = { name: string; dependencies?: Record<string, string>; exports?: Record<string, unknown> }
+type Imports = { modules: string[]; packages: string[]; problems: string[] }
 
 const BUILTIN = new Set(builtinModules)
 const IMPORT = /^\s*(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/gm
@@ -98,90 +40,99 @@ const packageName = (specifier: string): string =>
 		.split("/")
 		.slice(0, specifier.startsWith("@") ? 2 : 1)
 		.join("/")
+const posixPath = (path: string): string => path.replace(/\\/g, "/")
+const sourceFiles = (folder: string): string[] =>
+	readdirSync(join(ROOT, folder))
+		.filter((file) => file.endsWith(".ts"))
+		.map((file) => (folder == "." ? file : `${folder}/${file}`))
+
+// the package files, by the name of each package
+const packageFiles = new Map<string, { folder: string; file: PackageFile }>()
+for (const folder of PACKAGES) {
+	const file = JSON.parse(readFileSync(join(ROOT, "packages", folder, "package.json"), "utf8")) as PackageFile
+	packageFiles.set(file.name, { folder, file })
+}
+// the package that a module is in, or undefined for the server
+const packageOf = (module: string): string | undefined => {
+	const folder = module.match(/^packages\/([^/]+)\//)?.[1]
+	return [...packageFiles].find(([, { folder: f }]) => f == folder)?.[0]
+}
 
 const cache = new Map<string, Imports>()
 // the modules (relative to the repository) and the npm packages that a module imports
 function importsOf(module: string): Imports {
 	let found = cache.get(module)
 	if (found) return found
-	found = { modules: [], packages: [] }
+	found = { modules: [], packages: [], problems: [] }
+	const own = packageOf(module)
 	for (const match of readFileSync(join(ROOT, module), "utf8").matchAll(IMPORT)) {
 		const specifier = match[1] ?? match[2]
 		if (specifier.startsWith(".")) {
-			const target = relative(ROOT, resolve(ROOT, dirname(module), specifier)).replace(/\\/g, "/")
-			if (existsSync(join(ROOT, target))) found.modules.push(target)
-		} else if (!specifier.startsWith("node:") && !BUILTIN.has(specifier)) found.packages.push(packageName(specifier))
+			const target = posixPath(relative(ROOT, resolve(ROOT, dirname(module), specifier)))
+			if (!existsSync(join(ROOT, target))) continue
+			const other = packageOf(target)
+			if (other != own)
+				found.problems.push(
+					other
+						? `${module} imports ${specifier}, a module of ${other}, by a relative path: import it as ${other}/internal/...`
+						: `${module} (${own}) imports ${specifier}, a module of the server`
+				)
+			found.modules.push(target)
+		} else if (!specifier.startsWith("node:") && !BUILTIN.has(specifier)) {
+			const name = packageName(specifier)
+			found.packages.push(name)
+			const workspace = packageFiles.get(name)
+			if (workspace) {
+				const internal = specifier.match(new RegExp(`^${name}/internal/(.+)$`))?.[1]
+				const main = (workspace.file.exports?.["."] as { source?: string } | undefined)?.source?.replace(/^\.\//, "")
+				const exported = specifier == name ? main : internal && `lib/${internal}`
+				if (!exported || !existsSync(join(ROOT, "packages", workspace.folder, exported))) found.problems.push(`${module} imports ${specifier}, which ${name} does not export`)
+				else found.modules.push(`packages/${workspace.folder}/${exported}`)
+			}
+		}
 	}
 	cache.set(module, found)
 	return found
 }
 
-// every module that a module reaches, and the module it is first reached from
-function reach(entries: string[]): Map<string, string | undefined> {
-	const from = new Map<string, string | undefined>(entries.map((entry) => [entry, undefined]))
+// every module that a module reaches
+function reach(entries: string[]): Set<string> {
+	const reached = new Set<string>(entries)
 	const queue = [...entries]
-	while (queue.length > 0) {
-		const module = queue.shift()!
-		for (const target of importsOf(module).modules)
-			if (!from.has(target)) {
-				from.set(target, module)
+	while (queue.length > 0)
+		for (const target of importsOf(queue.shift()!).modules)
+			if (!reached.has(target)) {
+				reached.add(target)
 				queue.push(target)
 			}
-	}
-	return from
-}
-
-// the chain of imports from an entry to a module, for the message
-function chain(from: Map<string, string | undefined>, module: string): string {
-	const modules: string[] = []
-	for (let m: string | undefined = module; m != undefined; m = from.get(m)) modules.unshift(m)
-	return modules.join(" -> ")
+	return reached
 }
 
 const problems: string[] = []
-const common = new Set(COMMON),
-	server = new Set(SERVER)
-
-// each import that crosses a boundary is reported once, where it is made, with the chain of imports that reaches it. The
-// modules it brings in are not reported as well
-const crossing = (from: Map<string, string | undefined>, allowed: (target: string) => boolean, what: string) => {
-	for (const module of from.keys())
-		if (allowed(module)) for (const target of importsOf(module).modules) if (!allowed(target)) problems.push(`${what}: ${chain(from, module)} -> ${target}`)
+const counts: string[] = []
+for (const [name, { folder, file }] of packageFiles) {
+	const modules = sourceFiles(`packages/${folder}/lib`)
+	counts.push(`${name} ${modules.length} modules`)
+	const allowed = Object.keys(file.dependencies ?? {})
+	for (const module of modules) {
+		const imports = importsOf(module)
+		problems.push(...imports.problems)
+		for (const used of imports.packages)
+			if (used != name && !allowed.includes(used))
+				problems.push(`${module} (${name}) imports ${JSON.stringify(used)}, which is not a dependency of packages/${folder}/package.json: ${allowed.join(", ")}`)
+	}
 }
-// a common module imports only common modules, and the registry only common modules
-crossing(reach(COMMON), (module) => common.has(module), "a common module imports a module that is not common")
-crossing(reach([SLEPR]), (module) => module == SLEPR || common.has(module), "the registry imports a module that is not common")
-// the validator imports neither the registry nor the server
+// every module of the validator is one that createValidator() reaches
 const fromValidator = reach([VALIDATOR_ENTRY])
-crossing(fromValidator, (module) => module != SLEPR && !server.has(module), "the validator imports the registry or a module of the server")
-const validator = new Set([...fromValidator.keys()].filter((module) => !common.has(module) && !server.has(module) && module != SLEPR))
-
-// the npm packages of each package
-const packageProblems = (modules: Iterable<string>, allowed: string[], what: string) => {
-	for (const module of modules)
-		for (const name of importsOf(module).packages)
-			if (!allowed.includes(name)) problems.push(`${module} (${what}) imports ${JSON.stringify(name)}, which is not one of the packages of ${what}: ${allowed.join(", ")}`)
-}
-packageProblems(common, COMMON_PACKAGES, "dvb-i-common")
-packageProblems([SLEPR], COMMON_PACKAGES, "dvb-i-slepr")
-packageProblems(validator, VALIDATOR_PACKAGES, "dvb-i-validator")
-
-// every module belongs to one package, and to only one
-const sourceFiles = (folder: string): string[] =>
-	readdirSync(join(ROOT, folder))
-		.filter((file) => file.endsWith(".ts"))
-		.map((file) => (folder == "." ? file : `${folder}/${file}`))
-for (const module of [".", "lib", "lib/routes"].flatMap(sourceFiles)) {
-	const packages = [common.has(module) && "dvb-i-common", module == SLEPR && "dvb-i-slepr", validator.has(module) && "dvb-i-validator", server.has(module) && "the server"].filter(
-		(name) => name
-	)
-	if (packages.length == 0) problems.push(`${module} is in no package: add it to COMMON or SERVER of tools/boundaries.ts, or import it from the validator`)
-	else if (packages.length > 1) problems.push(`${module} is in ${packages.join(" and ")}`)
-}
-for (const module of [...COMMON, ...SERVER]) if (!existsSync(join(ROOT, module))) problems.push(`${module}, listed in tools/boundaries.ts, does not exist`)
+for (const module of sourceFiles("packages/validator/lib"))
+	if (!fromValidator.has(module)) problems.push(`${module} is not reached by createValidator(): move it to the server (lib/), or to dvb-i-common`)
+// the server's modules may import any package, but the modules of a package only by its name
+const server = SERVER_FOLDERS.flatMap(sourceFiles)
+for (const module of server) problems.push(...importsOf(module).problems)
+counts.push(`the server ${server.length}`)
 
 if (problems.length > 0) {
-	console.error(problems.join("\n"))
+	console.error([...new Set(problems)].join("\n"))
 	process.exit(1)
 }
-console.log(`package boundaries: dvb-i-common ${common.size} modules, dvb-i-slepr 1, dvb-i-validator ${validator.size}, the server ${server.size}`)
+console.log(`package boundaries: ${counts.join(", ")}`)

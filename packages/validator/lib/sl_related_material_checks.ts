@@ -12,14 +12,14 @@
 
 import type { XmlElement } from "libxml2-wasm"
 
-import { tva, tvaEA } from "./TVA_definitions.ts"
-import { slVersions, dvbi, dvbiEC, validApplicationTypes } from "./DVB-I_definitions.ts"
-import type { A177Revision } from "./revisions.ts"
+import { tva, tvaEA } from "dvb-i-common/internal/TVA_definitions.ts"
+import { slVersions, dvbi, dvbiEC, validApplicationTypes } from "dvb-i-common/internal/DVB-I_definitions.ts"
+import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 import { AIT_ROLE_LINKED } from "./MHP_definitions.ts"
 import ErrorList, { ERROR, WARNING, INFORMATION } from "./error_list.ts"
 import type { ErrorDescriptionType } from "./error_list.ts"
-import { DuplicatedValue } from "./utils.ts"
-import { isASCII, isHTTPURL } from "./pattern_checks.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
+import { isASCII, isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import { checkValidLogos, serviceImageKind } from "./related_material_checks.ts"
 import { sl_InvalidHrefValue, parameterCheck } from "./common_errors.ts"
 import { checkAttributes, checkTopElementsAndCardinality } from "./schema_checks.ts"
@@ -42,7 +42,7 @@ import { SERVICE_LIST_RM, SERVICE_RM, SERVICE_INSTANCE_RM, CONTENT_GUIDE_RM } fr
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 const isValidApplicationType = (type: string): boolean => validApplicationTypes.includes(type)
 

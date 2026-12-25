@@ -13,15 +13,15 @@ import process from "process"
 import chalk from "chalk"
 import { XmlDocument } from "libxml2-wasm"
 
-import { StandardStatus } from "./globals.ts"
-import { slVersions, dvbisld } from "./DVB-I_definitions.ts"
-import type { A177Revision, TVARevision } from "./revisions.ts"
+import { StandardStatus } from "dvb-i-common/internal/globals.ts"
+import { slVersions, dvbisld } from "dvb-i-common/internal/DVB-I_definitions.ts"
+import type { A177Revision, TVARevision } from "dvb-i-common/internal/revisions.ts"
 import { DVBI_ServiceListRegistrySchema, schemaURL } from "./validator_data_locations.ts"
-import { readmyfile } from "./utils.ts"
+import { readmyfile } from "dvb-i-common/internal/utils.ts"
 import { MARKET_DEFAULTS } from "./markets.ts"
 import type { MarketSettings } from "./markets.ts"
 
-import type { LoadOptions } from "./globals.ts"
+import type { LoadOptions } from "dvb-i-common/internal/globals.ts"
 
 // a schema, and the revision of the specification it belongs to (an A177Revision or a TVARevision)
 export type LoadedVersionInfo<V extends A177Revision | TVARevision = A177Revision> = {

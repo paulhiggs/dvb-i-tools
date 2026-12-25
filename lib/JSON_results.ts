@@ -9,9 +9,9 @@
  * it traversed into, and optionally a tree with a node for each traversed document
  */
 
-import ErrorList from "./error_list.ts"
-import type { SeverityList } from "./error_list.ts"
-import { skippedTraversal } from "./traversal.ts"
+import ErrorList from "dvb-i-validator/internal/error_list.ts"
+import type { SeverityList } from "dvb-i-validator/internal/error_list.ts"
+import { skippedTraversal } from "dvb-i-validator/internal/traversal.ts"
 
 const LISTS: SeverityList[] = ["fatals", "errors", "warnings", "informationals", "suppressed"]
 const SEVERITY_NAME = ["none", "debug", "information", "warning", "error", "fatal"]

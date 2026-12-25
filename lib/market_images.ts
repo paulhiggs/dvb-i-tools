@@ -17,7 +17,7 @@ import { existsSync, readdirSync, readFileSync } from "fs"
 import { join } from "path"
 
 import { SERVER_ROOT } from "./server_root.ts"
-import { FLAG_NAME } from "./markets.ts"
+import { FLAG_NAME } from "dvb-i-validator/internal/markets.ts"
 
 // a file that the pages load from the validator (the same as PageAsset of ui.ts)
 export type ImageAsset = { path: string; href: string; type: string; body: string }

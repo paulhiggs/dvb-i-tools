@@ -29,3 +29,6 @@ e664b6c36eb51b77b6ce4bfb49b83ad7c7a59415
 
 # Move the required image variants of a service list to their own module (#328)
 e998176f921c3022e61958dd054318238fc1a7d7
+
+# Move the modules and data of the packages to packages/ (#313)
+7913a137f440dde46520ef4f7055578d447be7f8

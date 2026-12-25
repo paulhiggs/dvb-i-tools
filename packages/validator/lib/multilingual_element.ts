@@ -9,12 +9,12 @@
  */
 
 import { XmlElement as impXmlElement } from "libxml2-wasm"
-import { tva } from "./TVA_definitions.ts"
+import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 
-import { DuplicatedValue } from "./utils.ts"
+import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
 import { parameterCheck } from "./common_errors.ts"
-import { BCP47_Language_Tag } from "./pattern_checks.ts"
-import { slVersions } from "./DVB-I_definitions.ts"
+import { BCP47_Language_Tag } from "dvb-i-common/internal/pattern_checks.ts"
+import { slVersions } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { SL_SchemaVersion } from "./sl_data_versions.ts"
 import ErrorList, { WARNING } from "./error_list.ts"
 

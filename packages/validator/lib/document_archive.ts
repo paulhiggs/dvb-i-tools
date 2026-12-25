@@ -13,7 +13,7 @@
 
 import { writeFile } from "fs"
 import ErrorList from "./error_list.ts"
-import { reportProblem } from "./problem_reporter.ts"
+import { reportProblem } from "dvb-i-common/internal/problem_reporter.ts"
 
 /**
  * writes the lines of the document validated to `<filebase>.raw.txt`, or, with markup, to `<filebase>.mkup.txt` with its

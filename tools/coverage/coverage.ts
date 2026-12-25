@@ -191,7 +191,7 @@ if (!raisedDir) {
 	const preload = pathToFileURL(join(import.meta.dirname, "collect.ts")).href
 	for (const t of TEST_FILES) {
 		console.log(`running testsuite/test-${t}.ts`)
-		const run = spawnSync(process.execPath, ["--import", preload, `testsuite/test-${t}.ts`], {
+		const run = spawnSync(process.execPath, ["--conditions=source", "--import", preload, `testsuite/test-${t}.ts`], {
 			cwd: REPO,
 			stdio: "ignore",
 			env: { ...process.env, COVERAGE_OUT: join(raisedDir, `raised-${t}.json`) },
@@ -281,8 +281,12 @@ function declarationText(file: string, name: string): string {
 function declaringFile(file: string, name: string): string {
 	if (declarationText(file, name)) return file
 	const text = source(file).join("\n")
-	for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"(\.{1,2}\/[^"]+\.ts)"/g))
-		if (m[1].split(",").some((n) => n.replace(/^\s*type\s+/, "").trim() == name)) return posix.join(posix.dirname(file), m[2])
+	for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"((?:\.{1,2}|dvb-i-[a-z]+\/internal)\/[^"]+\.ts)"/g))
+		if (m[1].split(",").some((n) => n.replace(/^\s*type\s+/, "").trim() == name)) {
+			// a module of another package, imported by its name (dvb-i-common/internal/utils.ts), is in packages/<name>/lib/ (#313)
+			const named = m[2].match(/^dvb-i-([a-z]+)\/internal\/(.+)$/)
+			return named ? `packages/${named[1]}/lib/${named[2]}` : posix.join(posix.dirname(file), m[2])
+		}
 	return file
 }
 
@@ -296,7 +300,7 @@ function functionLiterals(file: string, name: string): string {
 
 type Static = { site: string; file: string; line: number; code: string; type: string; clause: string; msg: string }
 const statics: Static[] = []
-const libFiles = ["lib", "lib/routes"].flatMap((d) =>
+const libFiles = ["packages/common/lib", "packages/validator/lib", "packages/slepr/lib", "lib", "lib/routes"].flatMap((d) =>
 	readdirSync(join(REPO, d))
 		.filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))
 		.sort()
@@ -389,7 +393,7 @@ for (const r of raised.values()) {
 	// raised from a place that the scan does not have, such as a helper that builds the finding
 	if ([...r.sites].some((s) => knownSites.has(s))) continue
 	// a finding made up by a test (testsuite/test-app.ts), which the validator does not report
-	if (![...r.sites].some((s) => s.startsWith("lib/"))) continue
+	if (![...r.sites].some((s) => s.startsWith("lib/") || s.startsWith("packages/"))) continue
 	findings.push({
 		codes: [r.code],
 		type: r.type,
@@ -424,7 +428,7 @@ function codesCell(codes: Iterable<string>, limit = 12) {
 }
 type MarketReference = { id?: string; title?: string; url?: string }
 type Market = { id: string; name?: string; references?: MarketReference[]; findings?: Record<string, { reference?: string; clause?: string; page?: number | string }> }
-const markets: Market[] = JSON.parse(readFileSync(join(REPO, "markets.json"), "utf8"))
+const markets: Market[] = JSON.parse(readFileSync(join(REPO, "packages", "validator", "markets.json"), "utf8"))
 const refLink = (r: MarketReference) => (r.url ? `[${r.title ?? ""}](${r.url})` : (r.title ?? ""))
 // the markets whose findings describe a code, with a clause of their own profile (#242)
 const marketsOf = new Map<string, string[]>()

@@ -18,18 +18,18 @@ import chalk from "chalk"
 import fetchS from "sync-fetch"
 import { XmlDocument } from "libxml2-wasm"
 
-import { A177Revision } from "./revisions.ts"
-import { dvbi } from "./DVB-I_definitions.ts"
+import { A177Revision } from "dvb-i-common/internal/revisions.ts"
+import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { Markets, schemaURL, schemasPath } from "./validator_data_locations.ts"
-import { fetch_options } from "./globals.ts"
-import type { LoadOptions } from "./globals.ts"
-import { readmyfile } from "./utils.ts"
-import { IMAGE_VARIANTS, isImageVariant } from "./image_variant_definitions.ts"
+import { fetch_options } from "dvb-i-common/internal/globals.ts"
+import type { LoadOptions } from "dvb-i-common/internal/globals.ts"
+import { readmyfile } from "dvb-i-common/internal/utils.ts"
+import { IMAGE_VARIANTS, isImageVariant } from "dvb-i-common/internal/image_variant_definitions.ts"
 import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAgentRevisionProblem } from "./user_agent.ts"
 import type { UserAgentNames } from "./user_agent.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // a schema that a market uses instead of the one of A177, for the documents of one revision
 export type MarketSchema = Readonly<{ filename: string; schema: XmlDocument }>
