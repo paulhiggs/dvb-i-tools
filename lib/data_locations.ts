@@ -10,12 +10,17 @@
  * folder of its package (the parent of lib/), so it is found whatever the current working directory is
  */
 
+import { readFileSync } from "fs"
 import { join } from "path"
 
 // the folder of this package: the parent of lib/
 const COMMON_ROOT: string = join(import.meta.dirname, "..")
 
-export const REPO_RAW: string = "https://raw.githubusercontent.com/paulhiggs/dvb-i-tools/main/"
+// the files of the repository at the release of this version (v<version>), which --urls reads (issue #313). A release tag is
+// used, not main, so that a version reads the files it was released with, wherever they are in a later version. Between two
+// releases, main has the version of the previous one, so a file added since it is read with --urls once it is released
+const RELEASE_TAG: string = `v${JSON.parse(readFileSync(join(COMMON_ROOT, "package.json"), "utf-8")).version}`
+export const REPO_RAW: string = `https://raw.githubusercontent.com/paulhiggs/dvb-i-tools/${RELEASE_TAG}/`
 export const DVB_METADATA: string = "https://dvb.org/metadata/"
 
 // a file of reference data, and where it is published (loaded with --urls)
