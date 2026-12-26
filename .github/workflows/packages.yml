@@ -7,9 +7,10 @@
 # publishes nothing, and a re-run publishes only what an earlier run did not.
 #
 # It only runs when the repository variable PUBLISH_PACKAGES is true. npm publishes with trusted publishing (OIDC): each package
-# names this workflow and the environment "packages" as its trusted publisher on npmjs.com. npm takes a trusted publisher only
-# for a package that exists, so the first version of each is published with a granular access token in the secret NPM_TOKEN,
-# which is removed once the trusted publishers are set.
+# names this workflow and the environment "packages" as its trusted publisher on npmjs.com, so no token is stored. npm takes a
+# trusted publisher only for a package that exists: the first version of a new package is published with a granular access token
+# (bypassing 2FA) given to this step as NODE_AUTH_TOKEN for that run only, which npm stages (a placeholder 0.0.0-stage, and the
+# version held until it is approved on npmjs.com), then its trusted publisher is added and the token revoked, as for 0.1.0.
 name: Packages
 
 on:
@@ -54,7 +55,6 @@ jobs:
       - name: Publish to npm
         run: npx changeset publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # only for the first version of a package: trusted publishing otherwise
           NPM_CONFIG_PROVENANCE: "true"
 
       - name: Publish to GitHub Packages, and make the releases
