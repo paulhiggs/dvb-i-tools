@@ -48,6 +48,7 @@ import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts
 import ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
 import ServiceListCheck from "./sl_check.ts"
 import type { StatsType } from "dvb-i-common/internal/globals.ts"
+import type { XmlDocument, XmlElement } from "libxml2-wasm"
 
 export function CheckDelivery(Delivery: XmlElement, SchemaVersion: A177Revision, ApplicationTypeCS: ClassificationScheme, errs: ErrorList, errCode: string) {
 	Delivery.forEachNamedChildElement(dvbisld.e_DVBTDelivery, (DVBTDelivery) => {

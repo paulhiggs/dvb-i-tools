@@ -14,6 +14,7 @@ import { WARNING } from "./error_list.ts"
 import { hbbtv } from "dvb-i-common/internal/HbbTV_definitions.ts"
 import { dvbhb } from "./DVB-HB_definitions.ts"
 import ErrorList from "./error_list.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 export const EXTENSION_LOCATION_SERVICE_LIST_REGISTRY: number = 101,
 	EXTENSION_LOCATION_SERVICE_LIST_ENTRY_POINTS: number = 102,

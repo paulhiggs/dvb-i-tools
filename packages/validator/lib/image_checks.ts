@@ -22,6 +22,7 @@ import type { ResourceOutcome } from "./resource_checks.ts"
 import { checkMarketImage } from "./market_checks.ts"
 import { checkImageVariant, checkVariantPixels } from "./image_variants.ts"
 import type { MarketImageKind } from "./markets.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 export const IMAGE_KEY = "image checks"
 const RESPONSE_CLAUSE = "A177r8 clause 5.2.8.3"

@@ -30,6 +30,7 @@ import { checkReferencedResource, ValidateAnySignaturePolicy } from "./resource_
 import { FoundDocumentItems } from "./sl_check.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 import type { MarketImageKind } from "./markets.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 // the signature policy check is with the other checks of referenced resources, and is also available from here
 export { ValidateAnySignaturePolicy }

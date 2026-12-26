@@ -8,7 +8,7 @@
  * error templates used by different validatirs
  */
 
-import { XmlElement } from "libxml2-wasm"
+import { XmlElement, type XmlAttribute } from "libxml2-wasm"
 
 import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
 import { dvbi } from "dvb-i-common/internal/DVB-I_definitions.ts"

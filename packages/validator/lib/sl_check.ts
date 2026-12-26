@@ -125,6 +125,7 @@ import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 
 import type { LoadOptions, StatsType } from "dvb-i-common/internal/globals.ts"
+import type { XmlDocument, XmlElement } from "libxml2-wasm"
 export type ValidatorOptions = LoadOptions & {
 	accessibilities?: ClassificationScheme
 	appfmts?: ClassificationScheme

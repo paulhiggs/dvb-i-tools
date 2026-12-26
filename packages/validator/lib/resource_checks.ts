@@ -48,6 +48,7 @@ import { isDataURI, isHTTPURL, isHTTSPURL } from "dvb-i-common/internal/pattern_
 
 import type { FoundDocumentItems } from "./sl_check.ts"
 import type { SignaturePolicy } from "./certificate_utils.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 /** the digests of a resource in hexadecimal, for each algorithm of A177r8 clause 7.5.2 */
 export type Digests = { sha1: string; sha256: string; sm3: string }

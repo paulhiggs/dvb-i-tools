@@ -10,7 +10,7 @@
  */
 
 import { XmlAttribute, XmlElement, XmlDocument } from "libxml2-wasm"
-import type { XmlAttribute as libXmlAttribute, XmlElement as libXmlElement, XmlDocument as libXmlDocument } from "libxml2-wasm"
+import type { XmlAttribute as libXmlAttribute, XmlElement as libXmlElement } from "libxml2-wasm"
 
 // add the helper methods to the libxml2-wasm classes, so they are available wherever the classes are imported
 declare module "libxml2-wasm" {
@@ -35,13 +35,6 @@ declare module "libxml2-wasm" {
 		forEachChildElement(func: (child: libXmlElement) => void): void
 		forEachNamedChildElement(childName: string | string[], func: (child: libXmlElement) => void): void
 	}
-}
-
-// files that use these names without importing them get the same (augmented) libxml2-wasm types
-declare global {
-	type XmlAttribute = libXmlAttribute
-	type XmlElement = libXmlElement
-	type XmlDocument = libXmlDocument
 }
 
 //console.log(chalk.yellow.underline("initialize libxml2-wasm extensions"));

@@ -29,6 +29,7 @@ import { APPLICATION, WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
 import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 import { CStermUsage } from "./common_errors.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 const mediaAccessibilityElements: ElementCardinalityType[] = [
 	{ name: tva.e_SubtitleAttributes, minOccurs: 0, maxOccurs: Infinity },

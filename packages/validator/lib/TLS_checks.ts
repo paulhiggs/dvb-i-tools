@@ -32,6 +32,7 @@ import type { ValidationHandle } from "./safe_fetch.ts"
 import { chainHasFingerprint, chainProblems, enforcementSeverity, hostPermitted, summariseChain } from "./certificate_utils.ts"
 import type { CertificateSummary, SignaturePolicy } from "./certificate_utils.ts"
 import ErrorList from "./error_list.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 const TLS_KEY = "connection certificates"
 const CLAUSE = "A177r8 table 77d"

@@ -13,6 +13,7 @@ import { WARNING } from "./error_list.ts"
 import { mlLanguage, NO_DOCUMENT_LANGUAGE } from "./multilingual_element.ts"
 import { DuplicatedValue } from "dvb-i-common/internal/utils.ts"
 import ErrorList from "./error_list.ts"
+import type { XmlElement } from "libxml2-wasm"
 import "dvb-i-common/internal/string_extensions.ts"
 
 const TABLE_2 = "A179r2 clause 7.2, table 2"

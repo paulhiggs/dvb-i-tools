@@ -24,6 +24,7 @@ import { chainHasFingerprint, chainProblems, enforcementSeverity, hostPermitted,
 import type { CertificateSummary, SignaturePolicy } from "./certificate_utils.ts"
 import { INFORMATION } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 const JWS_KEY = "response signatures"
 

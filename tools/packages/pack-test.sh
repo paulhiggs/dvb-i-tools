@@ -126,6 +126,10 @@ console.log(errs.errors.length, findings.length)
 const slepr: SLEPR = new SLEPR(SLR_Processing_Modes[0], { verbose: false } satisfies SLEPROptions)
 const response: RegistryResponse = slepr.processServiceListRequest({}, "agent")
 console.log(response.status)
+
+// the packages add no global names of libxml2-wasm's types (dvb-i-tools #313): a project imports them from libxml2-wasm
+// @ts-expect-error XmlElement is not a global name
+export type NotGlobal = XmlElement
 TS
 cat >tsconfig.json <<'JSON'
 { "compilerOptions": { "module": "nodenext", "target": "esnext", "strict": true, "noEmit": true, "skipLibCheck": false, "types": ["node"] }, "files": ["test.ts"] }

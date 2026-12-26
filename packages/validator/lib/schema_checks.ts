@@ -7,7 +7,7 @@
  *
  */
 
-import { XsdValidator, XmlDocument, XmlAttribute, XmlValidateError, XmlParseError } from "libxml2-wasm"
+import { XsdValidator, XmlDocument, XmlAttribute, XmlValidateError, XmlParseError, type XmlElement } from "libxml2-wasm"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 

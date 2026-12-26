@@ -10,7 +10,7 @@
 
 import { readFile } from "fs/promises"
 import chalk from "chalk"
-import { XmlDocument, XmlError } from "libxml2-wasm"
+import { XmlDocument, XmlError, type XmlElement } from "libxml2-wasm"
 import "dvb-i-common/internal/libxml2-wasm-extensions.ts"
 
 import { HasProperty, handleErrors } from "dvb-i-common/internal/utils.ts"
