@@ -1,8 +1,9 @@
 {
 	"include": ["**/*.ts"],
+	"exclude": ["node_modules", "packages/*/dist"],
 
 	"compilerOptions": {
-		"types": ["node", "./packages/common/lib/string_extensions-globals.d.ts"],
+		"types": ["node"],
 		"customConditions": ["source"],
 		"rootDir": "./",
 		"declaration": true,

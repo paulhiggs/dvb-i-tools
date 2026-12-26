@@ -12,6 +12,8 @@
 !LICENSE.txt
 !lib/
 !packages/
+# the build of the packages for publishing (issue #313): the server runs their sources
+packages/*/dist/
 !registries/
 !icon/
 !docker/

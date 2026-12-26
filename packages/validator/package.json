@@ -20,6 +20,16 @@
 	"engines": {
 		"node": ">= 26.9.0"
 	},
+	"files": [
+		"dist",
+		"res",
+		"schemas",
+		"markets.json"
+	],
+	"scripts": {
+		"build": "node ../../tools/packages/build.ts",
+		"prepack": "npm run build"
+	},
 	"exports": {
 		".": {
 			"source": "./lib/create_validator.ts",

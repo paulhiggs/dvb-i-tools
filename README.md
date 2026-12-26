@@ -98,7 +98,7 @@ Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/rel
 1. Install the dependencies `npm install`
 1. run it - `npm start`, or `node --conditions=source all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
 
-The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with `--conditions=source`, which the scripts of `package.json` and the Docker image give.
+The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with `--conditions=source`, which the scripts of `package.json` and the Docker image give. They are built for publishing with `npm run build` (each package's `dist/`), which running dvb-i-tools does not need, and `npm run test-packages` packs them, installs them in an empty project and uses them as an application would.
 
 If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
 

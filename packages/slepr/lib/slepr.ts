@@ -11,6 +11,7 @@
 import { readFile } from "fs/promises"
 import chalk from "chalk"
 import { XmlDocument, XmlError } from "libxml2-wasm"
+import "dvb-i-common/internal/libxml2-wasm-extensions.ts"
 
 import { HasProperty, handleErrors } from "dvb-i-common/internal/utils.ts"
 import { tva } from "dvb-i-common/internal/TVA_definitions.ts"
@@ -26,6 +27,12 @@ import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts
 import { isInlineImage, offeringMismatch, parseRegistryQuery, providerMatches, registryQueryProblems, wantsInlineImages } from "dvb-i-common/internal/slr_query.ts"
 import type { RegistryQueryValues } from "dvb-i-common/internal/slr_query.ts"
 import { reportProblem } from "dvb-i-common/internal/problem_reporter.ts"
+
+// where problems are reported, so that an application does not import the internal modules (issue #313)
+/** @public */
+export { setProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
+/** @public */
+export type { ProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
 
 const EMPTY_SLEPR = (err?: string) =>
 	`<ServiceListEntryPoints xmlns="urn:dvb:metadata:servicelistdiscovery:2024">${err ? `\n<!--${err} -->\n` : ""}<ServiceListRegistryEntity><Name>EMPTY</Name></ServiceListRegistryEntity></ServiceListEntryPoints>`
