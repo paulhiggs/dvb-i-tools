@@ -14,13 +14,13 @@
 import { join } from "path"
 import { pathToFileURL } from "url"
 
-import { DVB_METADATA, REPO_RAW } from "dvb-i-common/internal/data_locations.ts"
+import { DVB_METADATA, packageTag, repositoryFiles } from "dvb-i-common/internal/data_locations.ts"
 import type { DataLocation } from "dvb-i-common/internal/data_locations.ts"
 
 // the folder of this package: the parent of lib/. Its package.json gives the version of the User-Agent (user_agent.ts)
 export const VALIDATOR_ROOT: string = join(import.meta.dirname, "..")
-// the files of this package in the repository, at the release tag of the version (--urls)
-const VALIDATOR_RAW: string = `${REPO_RAW}packages/validator/`
+// the files of this package in the repository, at the release tag of its version (dvb-i-validator@<version>, --urls)
+const VALIDATOR_RAW: string = repositoryFiles(packageTag(VALIDATOR_ROOT), "packages/validator/")
 
 const resouces_subDir: string = "res"
 // the folder of the XSD files

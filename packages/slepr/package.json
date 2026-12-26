@@ -1,12 +1,11 @@
 {
 	"name": "dvb-i-slepr",
-	"version": "1.15.0",
+	"version": "0.1.0",
 	"description": "A DVB-I service list registry (DVB A177 clause 5.1.3): answers the queries of a Service List Entry Points document",
 	"keywords": [
 		"DVB-I"
 	],
 	"type": "module",
-	"private": true,
 	"author": "Paul Higgs <paul_higgs@hotmail.com>",
 	"license": "BSD-2-Clause",
 	"bugs": {
@@ -21,7 +20,8 @@
 		"node": ">= 26.9.0"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"CHANGELOG.md"
 	],
 	"scripts": {
 		"build": "node ../../tools/packages/build.ts",
@@ -39,7 +39,7 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"dvb-i-common": "*",
+		"dvb-i-common": "^0.1.0",
 		"chalk": "^6.0.1",
 		"libxml2-wasm": "^0.7.2"
 	}

@@ -11,14 +11,18 @@
  * module of the server, as the modules of the pages and of the configuration import it, and each other
  */
 
+import { readFileSync } from "fs"
 import { join } from "path"
 
-import { REPO_RAW } from "dvb-i-common/internal/data_locations.ts"
+import { repositoryFiles } from "dvb-i-common/internal/data_locations.ts"
 import type { DataLocation } from "dvb-i-common/internal/data_locations.ts"
 
 export const SERVER_ROOT: string = join(import.meta.dirname, "..")
 
+// the release tag of the server's version, v<version>: the packages have their own (packageTag() in data_locations.ts)
+const SERVER_TAG: string = `v${JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), "utf-8")).version}`
+
 // SLEPR == Service List Entry Point Registry: the registry document of the server, from the repository's files at the release
-// tag of the version with --urls
+// tag of the server's version with --urls
 const SLEPR_File: string = "slepr-main.xml"
-export const Default_SLEPR: DataLocation = { file: join(SERVER_ROOT, "registries", SLEPR_File), url: `${REPO_RAW}registries/${SLEPR_File}` }
+export const Default_SLEPR: DataLocation = { file: join(SERVER_ROOT, "registries", SLEPR_File), url: `${repositoryFiles(SERVER_TAG, "registries/")}${SLEPR_File}` }

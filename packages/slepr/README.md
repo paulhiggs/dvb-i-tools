@@ -2,7 +2,7 @@
 
 A DVB-I service list registry (DVB BlueBook A177 clause 5.1.3): `SLEPR` answers the queries of a Service List Entry Points document that it is given, pruned to the service lists that match.
 
-It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is not published yet ([#313](https://github.com/paulhiggs/dvb-i-tools/issues/313)). It uses [dvb-i-common](../common), and none of the validator.
+It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is published on npm and on GitHub Packages (as `@paulhiggs/dvb-i-slepr`) from its folder, [packages/slepr](https://github.com/paulhiggs/dvb-i-tools/tree/main/packages/slepr) ([#313](https://github.com/paulhiggs/dvb-i-tools/issues/313)). Its changes are in [CHANGELOG.md](https://github.com/paulhiggs/dvb-i-tools/blob/main/packages/slepr/CHANGELOG.md). It uses [dvb-i-common](https://www.npmjs.com/package/dvb-i-common), and none of the validator.
 
 ## Exports
 

@@ -1,12 +1,11 @@
 {
 	"name": "dvb-i-validator",
-	"version": "1.15.0",
+	"version": "0.1.0",
 	"description": "Validators for DVB-I service lists, content guides, playlists, registry responses and XML AITs (DVB A177)",
 	"keywords": [
 		"DVB-I"
 	],
 	"type": "module",
-	"private": true,
 	"author": "Paul Higgs <paul_higgs@hotmail.com>",
 	"license": "BSD-2-Clause",
 	"bugs": {
@@ -24,7 +23,8 @@
 		"dist",
 		"res",
 		"schemas",
-		"markets.json"
+		"markets.json",
+		"CHANGELOG.md"
 	],
 	"scripts": {
 		"build": "node ../../tools/packages/build.ts",
@@ -42,7 +42,7 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"dvb-i-common": "*",
+		"dvb-i-common": "^0.1.0",
 		"chalk": "^6.0.1",
 		"libxml2-wasm": "^0.7.2",
 		"sharp": "^0.35.6",

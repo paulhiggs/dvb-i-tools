@@ -2,7 +2,7 @@
 
 Validators for the DVB-I documents of DVB BlueBook A177 (revisions r0 to r8): service lists, content guide (TV-Anytime) fragments, playlists, service list registry responses, and the XML AIT documents (ETSI TS 102 809) they refer to, and the images they refer to.
 
-It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is not published yet ([#313](https://github.com/paulhiggs/dvb-i-tools/issues/313)). It uses [dvb-i-common](../common), and has the XSD schemas, the classification schemes and the markets (`markets.json`) that the checkers load.
+It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is published on npm and on GitHub Packages (as `@paulhiggs/dvb-i-validator`) from its folder, [packages/validator](https://github.com/paulhiggs/dvb-i-tools/tree/main/packages/validator) ([#313](https://github.com/paulhiggs/dvb-i-tools/issues/313)). Its changes are in [CHANGELOG.md](https://github.com/paulhiggs/dvb-i-tools/blob/main/packages/validator/CHANGELOG.md). It uses [dvb-i-common](https://www.npmjs.com/package/dvb-i-common), and has the XSD schemas, the classification schemes and the markets (`markets.json`) that the checkers load.
 
 ## Use
 

@@ -1,12 +1,11 @@
 {
 	"name": "dvb-i-common",
-	"version": "1.15.0",
+	"version": "0.1.0",
 	"description": "The definitions and reference data that the DVB-I validator and service list registry share",
 	"keywords": [
 		"DVB-I"
 	],
 	"type": "module",
-	"private": true,
 	"author": "Paul Higgs <paul_higgs@hotmail.com>",
 	"license": "BSD-2-Clause",
 	"bugs": {
@@ -22,7 +21,8 @@
 	},
 	"files": [
 		"dist",
-		"res"
+		"res",
+		"CHANGELOG.md"
 	],
 	"scripts": {
 		"build": "node ../../tools/packages/build.ts",
