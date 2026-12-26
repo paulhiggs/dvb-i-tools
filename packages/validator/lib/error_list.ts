@@ -13,6 +13,7 @@ import type { ValidationTiming } from "./safe_fetch.ts"
 import { marketFindingOf, marketSeverityOf } from "./safe_fetch.ts"
 import type { ServiceCoverage } from "./schedule_coverage.ts"
 import type { ImageDetails } from "./image_details.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 export const ERROR: string = "(E)",
 	DEBUG: string = "(D)",

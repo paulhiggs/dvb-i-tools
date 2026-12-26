@@ -15,6 +15,7 @@ import { APPLICATION, INFORMATION, WARNING } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
 import { keys } from "./common_errors.ts"
 import { isDataURI } from "dvb-i-common/internal/pattern_checks.ts"
+import type { XmlElement } from "libxml2-wasm"
 import "dvb-i-common/internal/string_extensions.ts"
 
 /**

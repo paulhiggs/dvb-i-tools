@@ -13,6 +13,7 @@ import { keys } from "./common_errors.ts"
 import ErrorList from "./error_list.ts"
 import { normaliseFingerprint } from "./certificate_utils.ts"
 import type { SignaturePolicy } from "./certificate_utils.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 /**
  * check the <SignaturePolicies> of a service list or service list registry, and collect the policies it defines

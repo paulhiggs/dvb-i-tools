@@ -13,7 +13,7 @@
 import process from "process"
 
 import chalk from "chalk"
-import { XmlDocument } from "libxml2-wasm"
+import { XmlDocument, type XmlElement } from "libxml2-wasm"
 
 import ErrorList, { APPLICATION, INFORMATION, WARNING } from "./error_list.ts"
 import { mhp, DVBI_APPLICATION_TYPES, AIT_ROLES, AIT_TYPE_PREFIX, AIT_ROLE_LINKED, AIT_ROLE_DEEPLINK, AIT_ROLE_TEMPLATE } from "./MHP_definitions.ts"

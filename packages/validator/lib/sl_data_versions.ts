@@ -11,7 +11,7 @@
 import process from "process"
 
 import chalk from "chalk"
-import { XmlDocument } from "libxml2-wasm"
+import { XmlDocument, type XmlElement } from "libxml2-wasm"
 
 import { StandardStatus } from "dvb-i-common/internal/globals.ts"
 import type { LoadOptions } from "dvb-i-common/internal/globals.ts"

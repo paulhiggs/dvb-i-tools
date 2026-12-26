@@ -12,7 +12,7 @@ import process from "process"
 import { readFileSync } from "fs"
 
 import chalk from "chalk"
-import { XmlDocument } from "libxml2-wasm"
+import { XmlDocument, type XmlElement } from "libxml2-wasm"
 
 import { DefaultProperty } from "dvb-i-common/internal/utils.ts"
 

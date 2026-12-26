@@ -52,6 +52,7 @@ import { InvalidURL, keys, parameterCheck } from "./common_errors.ts"
 import { isKnownCMCDCustomKey } from "./CMCD_custom_keys.ts"
 
 import ErrorList from "./error_list.ts"
+import type { XmlElement } from "libxml2-wasm"
 
 const supported_CMCD_versions: number[] = [1, 2]
 

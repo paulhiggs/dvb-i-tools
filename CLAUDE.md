@@ -185,7 +185,7 @@ The public `doValidate…(text, errs, options)` methods keep their option names 
 
 ### libxml2-wasm
 
-XML is handled by `libxml2-wasm`. [packages/common/lib/libxml2-wasm-extensions.ts](packages/common/lib/libxml2-wasm-extensions.ts) adds helper methods (`attrAnyNs`, `attrAnyNsValueOr`, `getAnyNs`, `hasChild`, …) to `XmlElement` and `XmlDocument`, and the code uses these throughout. Documents live in WASM memory and must be disposed, so load them with `using` (e.g. `using SL = SchemaLoad(...)`). Call `xmlRegisterFsInputProviders()` before loading XSDs that use `xs:include`.
+XML is handled by `libxml2-wasm`. [packages/common/lib/libxml2-wasm-extensions.ts](packages/common/lib/libxml2-wasm-extensions.ts) adds helper methods (`attrAnyNs`, `attrAnyNsValueOr`, `getAnyNs`, `hasChild`, …) to `XmlElement` and `XmlDocument`, and the code uses these throughout. A module imports the types it uses from `libxml2-wasm` (`import type { XmlElement } from "libxml2-wasm"`): they are not global names, so that the packages add none to a project that installs them (#313), which `pack-test.sh` checks. Documents live in WASM memory and must be disposed, so load them with `using` (e.g. `using SL = SchemaLoad(...)`). Call `xmlRegisterFsInputProviders()` before loading XSDs that use `xs:include`.
 
 [packages/common/lib/string_extensions.ts](packages/common/lib/string_extensions.ts) adds `String.prototype` helpers such as `.quote()` and `.elementize()`. A module must import it for its side effect before using them.
 
