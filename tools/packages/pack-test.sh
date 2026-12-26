@@ -56,7 +56,9 @@ cat >package.json <<'JSON'
 JSON
 TYPESCRIPT=$(node -p 'require(process.argv[1]).version' "$ROOT/node_modules/typescript/package.json")
 TYPES_NODE=$(node -p 'require(process.argv[1]).version' "$ROOT/node_modules/@types/node/package.json")
-npm install --no-audit --no-fund "$WORK"/packs/*.tgz "typescript@$TYPESCRIPT" "@types/node@$TYPES_NODE" >"$WORK/install.log" 2>&1 || {
+# the dependencies of the packages are resolved as for a user, not pinned (Scorecard's pinned dependencies): the scripts of the
+# packages installed are not run, as packages.yml runs this test in a job that can publish
+npm install --no-audit --no-fund --ignore-scripts "$WORK"/packs/*.tgz "typescript@$TYPESCRIPT" "@types/node@$TYPES_NODE" >"$WORK/install.log" 2>&1 || {
 	cat "$WORK/install.log" >&2
 	fail "npm install failed"
 }

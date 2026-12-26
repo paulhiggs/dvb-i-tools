@@ -305,7 +305,8 @@ export default class ErrorList {
 				return
 			}
 			if (Object.isFrozen(this.codeCounts)) this.codeCounts = { ...this.codeCounts }
-			if (Object.isFrozen(this.codeCounts[list])) this.codeCounts[list] = { ...this.codeCounts[list] }
+			// with no prototype, so that a code named __proto__ (an application gives its own codes) is counted like any other
+			if (Object.isFrozen(this.codeCounts[list])) this.codeCounts[list] = Object.assign(Object.create(null) as Record<string, number>, this.codeCounts[list])
 			const counts = this.codeCounts[list]
 			counts[err.code] = (counts[err.code] ?? 0) + 1
 		} else this[list].push(err)
