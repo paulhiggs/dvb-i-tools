@@ -25,12 +25,12 @@ import { test, describe } from "node:test"
 import assert from "node:assert/strict"
 import * as fc from "fast-check"
 
-import { readImageInfo } from "../lib/image_format.ts"
-import { decodeXmlDocument } from "../lib/document_encoding.ts"
-import { parseRegistryQuery, REGISTRY_QUERY_PARAMETERS } from "../lib/slr_query.ts"
-import { checkFetchURL } from "../lib/safe_fetch.ts"
-import { IMAGE_VARIANT_PARAMETER, withImageVariant } from "../lib/image_variants.ts"
-import { forLog } from "../lib/utils.ts"
+import { readImageInfo } from "dvb-i-validator/internal/image_format.ts"
+import { decodeXmlDocument } from "dvb-i-validator/internal/document_encoding.ts"
+import { parseRegistryQuery, REGISTRY_QUERY_PARAMETERS } from "dvb-i-common/internal/slr_query.ts"
+import { checkFetchURL } from "dvb-i-validator/internal/safe_fetch.ts"
+import { IMAGE_VARIANT_PARAMETER, withImageVariant } from "dvb-i-validator/internal/image_variants.ts"
+import { forLog } from "dvb-i-common/internal/utils.ts"
 import { html } from "../lib/HTML.ts"
 
 const RUNS = Number(process.env.FUZZ_RUNS ?? 100)

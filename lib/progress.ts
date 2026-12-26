@@ -13,10 +13,10 @@
  * The final results are not an event: they are the HTML report, which the caller sends after the validation
  */
 
-import type ErrorList from "./error_list.ts"
-import type { SeverityList } from "./error_list.ts"
-import { validationTiming } from "./safe_fetch.ts"
-import type { ValidationHandle, ValidationObserver } from "./safe_fetch.ts"
+import type ErrorList from "dvb-i-validator/internal/error_list.ts"
+import type { SeverityList } from "dvb-i-validator/internal/error_list.ts"
+import { validationTiming } from "dvb-i-validator/internal/safe_fetch.ts"
+import type { ValidationHandle, ValidationObserver } from "dvb-i-validator/internal/safe_fetch.ts"
 
 const SEVERITY_LISTS: SeverityList[] = ["fatals", "errors", "warnings", "informationals", "suppressed"]
 

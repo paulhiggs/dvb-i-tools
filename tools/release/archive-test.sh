@@ -39,7 +39,7 @@ APP=$(echo "$WORK"/dvb-i-tools-*)
 [ -d "$APP" ] || fail "the archive has no dvb-i-tools-<version> folder"
 
 echo "it has what the server needs, and not the testsuite or development files"
-for f in all-in-one.ts csr.ts package.json package-lock.json markets.json lib schemas res registries/slepr-main.xml LICENSE.txt README.md; do
+for f in all-in-one.ts csr.ts package.json package-lock.json lib packages/common/lib packages/common/res packages/validator/lib packages/validator/schemas packages/validator/res packages/validator/markets.json registries/slepr-main.xml packages/slepr/lib LICENSE.txt README.md; do
 	[ -e "$APP/$f" ] || fail "$f is not in the archive"
 done
 for f in testsuite tools .github CLAUDE.md COVERAGE.md tsconfig.json eslint.config.js; do
@@ -54,7 +54,7 @@ echo "npm ci --omit=dev installs its dependencies"
 }
 
 echo "the server starts, and /healthz is ok"
-(cd "$APP" && exec node all-in-one.ts --port "$PORT" --sport $((PORT + 1)) >"$WORK/server.log" 2>&1) &
+(cd "$APP" && exec node --conditions=source all-in-one.ts --port "$PORT" --sport $((PORT + 1)) >"$WORK/server.log" 2>&1) &
 SERVER=$!
 i=0
 until [ "$(curl -s "http://127.0.0.1:$PORT/healthz" || true)" = "ok" ]; do

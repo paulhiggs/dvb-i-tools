@@ -20,7 +20,7 @@ The results shown are abbreviated, from a local server on 30 November 2026. They
 ## Running a server for the examples
 
 ```sh
-node all-in-one.ts --port 3555 --allow_traversal
+node --conditions=source all-in-one.ts --port 3555 --allow_traversal
 ```
 
 - `--allow_traversal` is needed for the examples that traverse (see [Traversal](README.md#traversal)).

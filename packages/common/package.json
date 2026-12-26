@@ -1,0 +1,36 @@
+{
+	"name": "dvb-i-common",
+	"version": "1.15.0",
+	"description": "The definitions and reference data that the DVB-I validator and service list registry share",
+	"keywords": [
+		"DVB-I"
+	],
+	"type": "module",
+	"private": true,
+	"author": "Paul Higgs <paul_higgs@hotmail.com>",
+	"license": "BSD-2-Clause",
+	"bugs": {
+		"url": "https://github.com/paulhiggs/dvb-i-tools/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/paulhiggs/dvb-i-tools",
+		"directory": "packages/common"
+	},
+	"engines": {
+		"node": ">= 26.9.0"
+	},
+	"exports": {
+		"./internal/*.ts": {
+			"source": "./lib/*.ts",
+			"default": "./dist/*.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"dependencies": {
+		"@datastructures-js/binary-search-tree": "^5.4.0",
+		"chalk": "^6.0.1",
+		"libxml2-wasm": "^0.7.2",
+		"sync-fetch": "^0.7.1"
+	}
+}

@@ -14,9 +14,9 @@ import chalk from "chalk"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import { CORSlibrary, CORSmanual, CORSnone, CORSoptions } from "./lib/globals.ts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions } from "dvb-i-common/internal/globals.ts"
 import validator from "./lib/validator.ts"
-import { SLR_Processing_Modes } from "./lib/slepr.ts"
+import { SLR_Processing_Modes } from "dvb-i-slepr"
 import { commandLineOptions } from "./lib/command_line.ts"
 
 // the options of the command line and the configuration files (all-in-one.json, or the file given with --config, issue #147)

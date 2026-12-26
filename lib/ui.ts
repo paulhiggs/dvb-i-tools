@@ -16,12 +16,12 @@ import type { UploadedFile } from "express-fileupload"
 
 import { SERVER_ROOT } from "./server_root.ts"
 
-import { APPLICATION, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "./error_list.ts"
-import ErrorList from "./error_list.ts"
-import type { ErrorType, SeverityList } from "./error_list.ts"
-import type { ImageChecking, ValidationTiming } from "./safe_fetch.ts"
+import { APPLICATION, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "dvb-i-validator/internal/error_list.ts"
+import ErrorList from "dvb-i-validator/internal/error_list.ts"
+import type { ErrorType, SeverityList } from "dvb-i-validator/internal/error_list.ts"
+import type { ImageChecking, ValidationTiming } from "dvb-i-validator/internal/safe_fetch.ts"
 
-import type { CGRequestType } from "./cg_check.ts"
+import type { CGRequestType } from "dvb-i-validator/internal/cg_check.ts"
 import {
 	CG_REQUEST_SCHEDULE_TIME,
 	CG_REQUEST_SCHEDULE_NOWNEXT,
@@ -31,29 +31,29 @@ import {
 	CG_REQUEST_BS_CATEGORIES,
 	CG_REQUEST_BS_LISTS,
 	CG_REQUEST_BS_CONTENTS,
-} from "./request_checks.ts"
+} from "dvb-i-validator/internal/request_checks.ts"
 
-import { AIT_ROLES, AIT_TYPE_PREFIX } from "./MHP_definitions.ts"
-import { PLAYLIST_TYPE } from "./traversal.ts"
-import { HasProperty } from "./utils.ts"
+import { AIT_ROLES, AIT_TYPE_PREFIX } from "dvb-i-validator/internal/MHP_definitions.ts"
+import { PLAYLIST_TYPE } from "dvb-i-validator/internal/traversal.ts"
+import { HasProperty } from "dvb-i-common/internal/utils.ts"
 import { HTML, html, join as joinHTML, raw, text } from "./HTML.ts"
-import { isHTTPURL } from "./pattern_checks.ts"
-import { read_string_options } from "./globals.ts"
-import type { StatsType } from "./globals.ts"
-import { currentFetchPolicy } from "./safe_fetch.ts"
-import { IMAGE_KINDS, NO_MARKET, findMarket } from "./markets.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
+import { read_string_options } from "dvb-i-common/internal/globals.ts"
+import type { StatsType } from "dvb-i-common/internal/globals.ts"
+import { currentFetchPolicy } from "dvb-i-validator/internal/safe_fetch.ts"
+import { IMAGE_KINDS, NO_MARKET, findMarket } from "dvb-i-validator/internal/markets.ts"
 import { MARKET_IMAGE_ASSETS, NO_MARKET_LOGO, flagAsset } from "./market_images.ts"
-import type { Market } from "./markets.ts"
-import { NO_REVISION, USER_AGENT_REVISIONS, defaultUserAgentRevision, permittedUserAgentRevisions } from "./user_agent.ts"
-import { IMAGE_KIND_NAMES } from "./market_checks.ts"
-import { IMAGE_VARIANTS } from "./image_variant_definitions.ts"
-import { FORMAT_NAME } from "./image_checks.ts"
-import { IMAGE_TYPE } from "./image_validator.ts"
-import type { ImageCharacteristics, ImageDetails, ImageResponse } from "./image_details.ts"
+import type { Market } from "dvb-i-validator/internal/markets.ts"
+import { NO_REVISION, USER_AGENT_REVISIONS, defaultUserAgentRevision, permittedUserAgentRevisions } from "dvb-i-validator/internal/user_agent.ts"
+import { IMAGE_KIND_NAMES } from "dvb-i-validator/internal/market_checks.ts"
+import { IMAGE_VARIANTS } from "dvb-i-common/internal/image_variant_definitions.ts"
+import { FORMAT_NAME } from "dvb-i-validator/internal/image_checks.ts"
+import { IMAGE_TYPE } from "dvb-i-validator/internal/image_validator.ts"
+import type { ImageCharacteristics, ImageDetails, ImageResponse } from "dvb-i-validator/internal/image_details.ts"
 import type { MarketDescription, RevisionDescription } from "./market_description.ts"
-import { skippedTraversal } from "./traversal.ts"
-import { COVERAGE_TOLERANCE_MS, DAY_STATES } from "./schedule_coverage.ts"
-import type { DayState } from "./schedule_coverage.ts"
+import { skippedTraversal } from "dvb-i-validator/internal/traversal.ts"
+import { COVERAGE_TOLERANCE_MS, DAY_STATES } from "dvb-i-validator/internal/schedule_coverage.ts"
+import type { DayState } from "dvb-i-validator/internal/schedule_coverage.ts"
 
 export const MODE_UNSPECIFIED = "none",
 	MODE_SL = "sl",

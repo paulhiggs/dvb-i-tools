@@ -17,7 +17,7 @@ import express from "express"
 import helmet from "helmet"
 import favicon from "serve-favicon"
 
-import { CORSlibrary } from "./globals.ts"
+import { CORSlibrary } from "dvb-i-common/internal/globals.ts"
 import { SERVER_ROOT } from "./server_root.ts"
 import { SpamBlocker } from "./spam_disruptions.ts"
 import { requestLoggers } from "./request_logging.ts"
@@ -30,7 +30,7 @@ import { sleprRouter } from "./routes/slepr.ts"
 import { infoRouter } from "./routes/info.ts"
 import { PAGE_ASSETS } from "./ui.ts"
 import { ROBOTS_ROUTE, sendRobots } from "./robots.ts"
-import { forLog } from "./utils.ts"
+import { forLog } from "dvb-i-common/internal/utils.ts"
 
 export const HEALTH_ROUTE = "/healthz"
 

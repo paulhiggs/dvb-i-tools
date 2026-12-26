@@ -12,20 +12,20 @@
 
 import commandLineArgs from "command-line-args"
 
-import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "./globals.ts"
-import { Default_SLEPR } from "./validator_data_locations.ts"
-import { configureFetchPolicy } from "./safe_fetch.ts"
-import { chooseMarket, definedMarkets, findMarket, isNoMarket } from "./markets.ts"
-import type { Market } from "./markets.ts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, setSystemSettings } from "dvb-i-common/internal/globals.ts"
+import { Default_SLEPR } from "./server_root.ts"
+import { configureFetchPolicy } from "dvb-i-validator/internal/safe_fetch.ts"
+import { chooseMarket, definedMarkets, findMarket, isNoMarket } from "dvb-i-validator/internal/markets.ts"
+import type { Market } from "dvb-i-validator/internal/markets.ts"
 import { flagFileExists, flagsPath } from "./market_images.ts"
-import { HasProperty } from "./utils.ts"
+import { HasProperty } from "dvb-i-common/internal/utils.ts"
 import { ALL_IN_ONE_SETTINGS, CONFIG_FILES, ConfigError, UNLIMITED, checkSetting, optionOrDefault } from "./config_file.ts"
 import { spamEndpoints } from "./spam_disruptions.ts"
-import type { UserAgentSettings } from "./user_agent.ts"
+import type { UserAgentSettings } from "dvb-i-validator/internal/user_agent.ts"
 import type { SpamBlockerSettings } from "./spam_disruptions.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 export { ConfigError }
 

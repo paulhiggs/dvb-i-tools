@@ -7,14 +7,11 @@
 !all-in-one.json
 !csr.ts
 !csr.json
-!markets.json
 !package.json
 !package-lock.json
-!libxml2-wasm-extensions.ts
 !LICENSE.txt
 !lib/
-!schemas/
-!res/
+!packages/
 !registries/
 !icon/
 !docker/

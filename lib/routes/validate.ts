@@ -12,20 +12,20 @@
 import express from "express"
 
 import { MODE_SL, MODE_PL, MODE_CG, MODE_SLR, MODE_AIT } from "../ui.ts"
-import { CG_REQUEST_BS_CONTENTS } from "../request_checks.ts"
-import { boxSetRequest } from "../box_set_format.ts"
-import ErrorList from "../error_list.ts"
-import type { ValidationOptions } from "../safe_fetch.ts"
-import archiveDocument from "../document_archive.ts"
+import { CG_REQUEST_BS_CONTENTS } from "dvb-i-validator/internal/request_checks.ts"
+import { boxSetRequest } from "dvb-i-validator/internal/box_set_format.ts"
+import ErrorList from "dvb-i-validator/internal/error_list.ts"
+import type { ValidationOptions } from "dvb-i-validator/internal/safe_fetch.ts"
+import archiveDocument from "dvb-i-validator/internal/document_archive.ts"
 import { createPrefix } from "../archive_prefix.ts"
 import type { ValidatorConfig } from "../config.ts"
 import type { ValidatorServices } from "../services.ts"
 import { checkMethod, documentUrlOf, getDocument, imageVariantOf, recordOutcome, recordUserAgent, report, requestFromQuery } from "./request_handling.ts"
-import { isHTTPURL } from "../pattern_checks.ts"
-import type { DocumentResponse } from "../request_checks.ts"
+import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
+import type { DocumentResponse } from "dvb-i-validator/internal/request_checks.ts"
 
 // initialise string formatting extensions
-import {} from "../string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 // a document to validate may be sent as the body of a POST, up to the largest document the server accepts (the setting
 // server.maxDocumentBytes, 10 MB by default, issue #147). A larger one is answered with 413

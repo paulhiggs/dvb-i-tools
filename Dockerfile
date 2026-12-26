@@ -13,6 +13,8 @@
 FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
 ENV NODE_ENV=production
+# the packages of packages/ are run from their TypeScript sources, the "source" condition of their exports (issue #313)
+ENV NODE_OPTIONS=--conditions=source
 WORKDIR /usr/src/app
 
 # openssl, for the self-signed certificate that the entrypoint makes when no key and certificate are given
@@ -20,11 +22,15 @@ RUN apt-get update \
 	&& apt-get install -y --no-install-recommends openssl \
 	&& rm -rf /var/lib/apt/lists/*
 
-# the runtime dependencies only, as package-lock.json gives them (the TypeScript sources run through Node's type stripping).
+# the runtime dependencies only, as package-lock.json gives them (the TypeScript sources run through Node's type stripping),
+# with the packages of packages/ (npm workspaces), which are linked in node_modules, so their package.json files are needed.
 # They are installed before the sources are copied, so that a change to the sources does not install them again. npm (and
 # corepack, in an image that has it) is then removed, as the server never runs it: its own dependencies are not the
 # validator's, and they would be vulnerabilities of the image that no update of the validator could fix
 COPY package.json package-lock.json ./
+COPY packages/common/package.json packages/common/
+COPY packages/validator/package.json packages/validator/
+COPY packages/slepr/package.json packages/slepr/
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev \
 	&& rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
 	&& rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack

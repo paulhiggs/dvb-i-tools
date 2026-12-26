@@ -26,28 +26,26 @@ import { createStream } from "rotating-file-stream"
 import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
-import { IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "./lib/data_locations.ts"
-import { Default_SLEPR } from "./lib/validator_data_locations.ts"
-import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "./lib/globals.ts"
-import type { StatsType } from "./lib/globals.ts"
-import { readmyfile } from "./lib/utils.ts"
+import { IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "dvb-i-common/internal/data_locations.ts"
+import { Default_SLEPR, SERVER_ROOT } from "./lib/server_root.ts"
+import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "dvb-i-common/internal/globals.ts"
+import type { StatsType } from "dvb-i-common/internal/globals.ts"
+import { readmyfile } from "dvb-i-common/internal/utils.ts"
 
-import IANAlanguages from "./lib/IANA_languages.ts"
-import ISOcountries from "./lib/ISO_countries.ts"
-import ClassificationScheme from "./lib/classification_scheme.ts"
-import { SERVER_ROOT } from "./lib/server_root.ts"
+import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
+import ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
+import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
 import { restartWorkersOnExit } from "./lib/cluster_restart.ts"
 import { commandLineOptions } from "./lib/command_line.ts"
 import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.ts"
 
-import {} from "./lib/string_extensions.ts"
+import {} from "dvb-i-common/internal/string_extensions.ts"
 
 const numCPUs = cpus().length
 const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_string_options).toString())
 
 // SLEPR == Service List Entry Point Registry
-import SLEPR from "./lib/slepr.ts"
-import { SLR_Processing_Modes } from "./lib/slepr.ts"
+import SLEPR, { SLR_Processing_Modes } from "dvb-i-slepr"
 import { sendRegistryResponse } from "./lib/routes/slepr.ts"
 
 import { SpamBlocker, spamEndpoints } from "./lib/spam_disruptions.ts"
