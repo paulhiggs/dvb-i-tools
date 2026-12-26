@@ -9,3 +9,6 @@ package-lock.json
 
 # the report of npm run code-coverage (issue #276)
 /coverage/
+
+# the build of the packages for publishing (issue #313)
+/packages/*/dist/

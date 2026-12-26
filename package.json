@@ -39,6 +39,7 @@
 	},
 	"scripts": {
 		"start": "node --conditions=source all-in-one.ts",
+		"build": "npm run build --workspaces",
 		"lint": "eslint . && node tools/boundaries.ts",
 		"knip": "knip",
 		"lint:fix": "eslint . --fix ",
@@ -58,6 +59,7 @@
 		"test-limits": "node check-testsuite.ts test-limits.ts && node --conditions=source testsuite/test-limits.ts",
 		"test-fuzz": "node --conditions=source fuzz/test-fuzz.ts",
 		"test-ui": "node check-testsuite.ts test-ui.ts && node --conditions=source testsuite/test-ui.ts",
+		"test-packages": "sh tools/packages/pack-test.sh",
 		"tests-index": "node check-testsuite.ts tests-index.ts && node --conditions=source testsuite/tests-index.ts",
 		"test": "node check-testsuite.ts test-runner.ts && node --conditions=source testsuite/test-runner.ts",
 		"code-coverage": "node check-testsuite.ts test-runner.ts && c8 node --conditions=source testsuite/test-runner.ts",

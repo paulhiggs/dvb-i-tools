@@ -8,6 +8,16 @@
  * Context specific things to do with strings
  */
 
+// the methods this module adds to String, declared here so that the declarations published with the module carry them
+declare global {
+	interface String {
+		quote(): string
+		elementize(): string
+		HTMLize(): string
+		attribute(elemName?: string): string
+	}
+}
+
 /**
  * encapsulate the specified string in quotes
  *
@@ -54,3 +64,5 @@ String.prototype.attribute = function (elemName: string = ""): string {
 String.prototype.elementize = function (): string {
 	return `<${this}>`
 }
+
+export {}

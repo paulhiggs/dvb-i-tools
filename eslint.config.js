@@ -4,7 +4,7 @@ import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 
 export default defineConfig([
-	globalIgnores(["coverage/"]), // the report of npm run code-coverage (issue #276)
+	globalIgnores(["coverage/", "packages/*/dist/"]), // the report of npm run code-coverage (issue #276), and the build of the packages (issue #313)
 	{
 		files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
 		extends: [js.configs.recommended, tseslint.configs.recommended],

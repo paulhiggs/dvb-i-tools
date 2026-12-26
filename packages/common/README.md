@@ -8,4 +8,4 @@ It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is no
 
 - `dvb-i-common/internal/*.ts`: the modules of `lib/`, for the other packages of dvb-i-tools and its server only. They are not an API: a version of this package can change any of them, whatever its semantic version.
 
-In the repository, the packages are run from their TypeScript sources with `node --conditions=source` (the `source` condition of `exports`).
+In the repository, the packages are run from their TypeScript sources with `node --conditions=source` (the `source` condition of `exports`). What is published is built from them: `dist/` has the JavaScript, the declarations and the source maps (`npm run build`), which a project that installs the package uses without any condition.

@@ -1,0 +1,24 @@
+{
+	"//": "the build of the packages for publishing (issue #313): each package's tsconfig.build.json extends it",
+	"compilerOptions": {
+		"types": ["node"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"target": "esnext",
+		"strict": true,
+		"strictPropertyInitialization": false,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+
+		"rewriteRelativeImportExtensions": true,
+		"declaration": true,
+		"sourceMap": true,
+		"inlineSources": true,
+		"noEmitOnError": true,
+		"rootDir": "${configDir}/lib",
+		"outDir": "${configDir}/dist"
+	},
+	"include": ["${configDir}/lib/**/*.ts"]
+}

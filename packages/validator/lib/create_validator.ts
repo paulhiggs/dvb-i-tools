@@ -12,13 +12,16 @@
  * checkers are connected, so that a service list validation traverses into the content guides, playlists and XML AITs it
  * refers to, and a registry validation into its service lists:
  *
+ *     import { createValidator, ErrorList } from "dvb-i-validator"
+ *
  *     const validator = createValidator()
  *     const errs = new ErrorList()
  *     await validator.serviceList.doValidateServiceList(bytes, errs, { market: "DE", traverse: true })
  *
  * What is set for the process, not for one validator: the fetch policy (configureFetchPolicy() in safe_fetch.ts), the markets
  * (loaded once from markets.json, and added to with addMarkets()) and where problems are reported (setProblemReporter() in
- * problem_reporter.ts).
+ * problem_reporter.ts). ErrorList, configureFetchPolicy() and setProblemReporter() are exported here too, the entry point
+ * of the package.
  */
 
 import {
@@ -45,6 +48,21 @@ import ImageValidator from "./image_validator.ts"
 import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
 import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
+
+// what an application needs besides the checkers, so that it does not import the internal modules (issue #313): the list
+// that a validation adds its findings to, and the settings of the process
+/** @public */
+export { default as ErrorList } from "./error_list.ts"
+/** @public */
+export type { ErrorListOptions, ReportedErrorType, SeverityList } from "./error_list.ts"
+/** @public */
+export { configureFetchPolicy } from "./safe_fetch.ts"
+/** @public */
+export type { FetchPolicy, ValidationOptions } from "./safe_fetch.ts"
+/** @public */
+export { setProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
+/** @public */
+export type { ProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
 
 // the checkers that a validator can have
 export const CHECKERS = ["serviceList", "contentGuide", "playlist", "registry", "ait", "image"] as const

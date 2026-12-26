@@ -18,3 +18,7 @@ selfsigned.crt
 
 # the DVB-I logo, which a deployment may supply: it is a trademark of DVB, licensed through DVB Services (issue #265)
 icon/dvb-i-logo.svg
+
+# the build of the packages for publishing, and the copy of LICENSE.txt it puts in each (issue #313)
+packages/*/dist/
+packages/*/LICENSE.txt

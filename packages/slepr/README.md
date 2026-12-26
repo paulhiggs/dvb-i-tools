@@ -6,7 +6,7 @@ It is part of [dvb-i-tools](https://github.com/paulhiggs/dvb-i-tools), and is no
 
 ## Exports
 
-- `dvb-i-slepr`: the `SLEPR` class (its default export).
+- `dvb-i-slepr`: the `SLEPR` class (its default export), and `setProblemReporter()`, where the problems of loading the reference data are reported (the console by default).
 - `dvb-i-slepr/internal/*.ts`: the modules of `lib/`, for the server and the testsuite of dvb-i-tools only. They are not an API: a version of this package can change any of them, whatever its semantic version.
 
-In the repository, the packages are run from their TypeScript sources with `node --conditions=source` (the `source` condition of `exports`).
+In the repository, the packages are run from their TypeScript sources with `node --conditions=source` (the `source` condition of `exports`). What is published is built from them: `dist/` has the JavaScript, the declarations and the source maps (`npm run build`), which a project that installs the package uses without any condition.
