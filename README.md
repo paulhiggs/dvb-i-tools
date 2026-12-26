@@ -163,7 +163,7 @@ With `--workers`, the primary passes the signal on to the workers and does not r
 
 ### Command Line Arguments
 
-- `--urls [-u]` forces the classification scheme, country and language values, and the CMCD custom keys registered by the SVTA, to be read from the internet. Default is to load values from local files. The files of this repository are read at the release tag of the running version (`v<version>` in `package.json`), not from `main`, so a version reads the files it was released with; a file added since the last release is only read once it is released.
+- `--urls [-u]` forces the classification scheme, country and language values, and the CMCD custom keys registered by the SVTA, to be read from the internet. Default is to load values from local files. The files of this repository are read at a release tag, not from `main`: those of each package at the tag of its version (`dvb-i-validator@<version>`), and the registry document at the server's (`v<version>` in `package.json`), so a version reads the files it was released with; a file added since the last release is only read once it is released.
 - `--port [-p] <port>` set the HTTP listening port (default: 3030)
 - `--sport [-s] <port>` set the HTTPS listening port (default: 3031)
 - `--nocsr` flag to disable SLR operation (default: false)
@@ -450,7 +450,7 @@ The requests of a validation, for the document, the documents it traverses into,
 DVB-I/A177r8 (; PaulHiggs; DVB-I-Validator; 1.13.46; x64 Linux; DVB-I Tools;) Node.js/26
 ```
 
-The fields are the capabilities (empty: reserved), the vendor name, model name, software version (always the validator's), hardware version, family name, and a last one that is also reserved. The major version of Node.js follows. The exact versions of Node.js and of the operating system are not sent.
+The fields are the capabilities (empty: reserved), the vendor name, model name, software version (always the validator's: the version of the package `dvb-i-validator`, not of dvb-i-tools), hardware version, family name, and a last one that is also reserved. The major version of Node.js follows. The exact versions of Node.js and of the operating system are not sent.
 
 A server can adapt its response to the **A177 revision**, as a service list registry does. It is the first of these that is given:
 1. the request: `ua_revision=r6` in the query of a `/validate_*` endpoint, for a `GET` or a `POST` (`X-ua-revision` for a `POST` also), or **User-Agent** on the /check form. It is `r0` to `r8`, in any case

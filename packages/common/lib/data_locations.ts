@@ -16,13 +16,31 @@ import { join } from "path"
 // the folder of this package: the parent of lib/
 const COMMON_ROOT: string = join(import.meta.dirname, "..")
 
-// the files of the repository at the release of this version (v<version>), which --urls reads (issue #313). A release tag is
-// used, not main, so that a version reads the files it was released with, wherever they are in a later version. Between two
-// releases, main has the version of the previous one, so a file added since it is read with --urls once it is released
-const RELEASE_TAG: string = `v${JSON.parse(readFileSync(join(COMMON_ROOT, "package.json"), "utf-8")).version}`
-export const REPO_RAW: string = `https://raw.githubusercontent.com/paulhiggs/dvb-i-tools/${RELEASE_TAG}/`
+/**
+ * the files of a folder of the repository at a release tag, which --urls reads (issue #313). A tag is used, not main, so that a
+ * version reads the files it was released with, wherever they are in a later version. Each package reads its own at the tag of
+ * its version (packageTag()), and the server its own at v<version>. Between two releases, main has the version of the previous
+ * one, so a file added or moved since it is read with --urls once it is released
+ *
+ * @param tag     the release tag
+ * @param folder  the folder of the repository, ending with /
+ * @returns the URL that the files of the folder are under
+ */
+export const repositoryFiles = (tag: string, folder: string): string => `https://raw.githubusercontent.com/paulhiggs/dvb-i-tools/${tag}/${folder}`
+
+/**
+ * the release tag of a package: <name>@<version>, which the publishing of its version makes (.github/workflows/packages.yml)
+ *
+ * @param packageRoot  the folder of the package, with its package.json
+ * @returns the tag of the version of the package
+ */
+export function packageTag(packageRoot: string): string {
+	const { name, version } = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf-8"))
+	return `${name}@${version}`
+}
+
 // the files of this package in the repository
-const COMMON_RAW: string = `${REPO_RAW}packages/common/`
+const COMMON_RAW: string = repositoryFiles(packageTag(COMMON_ROOT), "packages/common/")
 export const DVB_METADATA: string = "https://dvb.org/metadata/"
 
 // a file of reference data, and where it is published (loaded with --urls)
