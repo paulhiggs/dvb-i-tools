@@ -10,6 +10,9 @@ exclude = [
 	"^https?://\\[::1\\]",
 	"^https?://([a-z0-9-]+\\.)*example\\.(com|org|net|invalid)",
 	"^https?://([a-z0-9-]+\\.)*\\.invalid",
+	# the image of the OpenSSF Scorecard badge, made on each request, which timed out from the runners while it answered elsewhere
+	# (#355, #356). The link it is in, the Scorecard viewer, is still checked
+	"^https://api\\.scorecard\\.dev/projects/github\\.com/paulhiggs/dvb-i-tools/badge$",
 ]
 
 # a site that limits the rate of requests is not a broken link
