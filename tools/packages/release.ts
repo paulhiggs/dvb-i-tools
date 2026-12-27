@@ -6,12 +6,16 @@
  *  BSD-2-Clause license, see LICENSE.txt file
  *
  * what .github/workflows/packages.yml does once `changeset publish` has published the versions that npm did not have (issue #313):
- * for each package, in the order that they depend on each other (dvb-i-common first), whose version is on npm
+ * for each package, in the order that they depend on each other (dvb-i-common first), once its version is on npm
  * - publishes the same version to GitHub Packages, under the scoped name @paulhiggs/<name>, unless it is there already. Its
  *   dependency on dvb-i-common becomes an alias of the scoped name ("npm:@paulhiggs/dvb-i-common@^0.1.0"), so that its code,
  *   which imports dvb-i-common, is unchanged
  * - makes the tag <name>@<version> and its GitHub Release, with the entry of its CHANGELOG.md as its notes, unless the release
  *   exists. It is made with --latest=false, so that the server's release (v<version>) stays the latest
+ *
+ * A version that changeset publish has just published can take a minute or two to be listed by npm (#313: about 90 s for the
+ * first release by trusted publishing), so one that is not there is looked for again, every NPM_WAIT_INTERVAL_MS for up to
+ * NPM_WAIT_MS, and the run fails if it is still not there: changeset publish succeeded, so every version should be on npm.
  *
  * So a re-run does only what an earlier run did not. node tools/packages/release.ts --dry-run does nothing that changes a
  * registry or the repository: it packs and rewrites each GitHub Packages copy, runs npm publish --dry-run on it, and prints the
@@ -22,25 +26,40 @@
  */
 
 import { spawnSync } from "child_process"
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs"
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
-import { join } from "path"
+import { dirname, join } from "path"
 
 const ROOT: string = join(import.meta.dirname, "..", "..")
 const PACKAGES: string[] = ["common", "validator", "slepr"] // in the order that they depend on each other
 const NPM_REGISTRY: string = "https://registry.npmjs.org"
 const GITHUB_REGISTRY: string = "https://npm.pkg.github.com"
 const SCOPE: string = "@paulhiggs"
+const NPM_WAIT_MS: number = 10 * 60_000
+const NPM_WAIT_INTERVAL_MS: number = 15_000
 
 const dryRun: boolean = process.argv.includes("--dry-run")
 
 type PackageJson = { name: string; version: string; dependencies?: Record<string, string>; publishConfig?: Record<string, string> }
 
 /**
+ * the program and the arguments that run a command without a shell. On Windows npm is a .cmd file, which Node runs only in a
+ * shell (whose arguments it does not quote, DEP0190), so npm's own script is run by this Node instead. gh and tar are programs
+ */
+function program(command: string, args: string[]): [string, string[]] {
+	if (command == "npm" && process.platform == "win32") {
+		const npmCli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")
+		if (existsSync(npmCli)) return [process.execPath, [npmCli, ...args]]
+	}
+	return [command, args]
+}
+
+/**
  * runs a command, and stops the release when it fails, unless asked not to
  */
 function run(command: string, args: string[], options: { cwd?: string; allowFailure?: boolean; quiet?: boolean } = {}): { ok: boolean; stdout: string } {
-	const result = spawnSync(command, args, { cwd: options.cwd ?? ROOT, encoding: "utf-8", shell: process.platform == "win32", stdio: ["ignore", "pipe", "pipe"] })
+	const [file, fileArgs] = program(command, args)
+	const result = spawnSync(file, fileArgs, { cwd: options.cwd ?? ROOT, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] })
 	const ok = result.status == 0
 	if (!ok && !options.allowFailure) {
 		console.error(`${command} ${args.join(" ")} failed (${result.status})\n${result.stdout ?? ""}${result.stderr ?? ""}`)
@@ -50,8 +69,22 @@ function run(command: string, args: string[], options: { cwd?: string; allowFail
 	return { ok, stdout: result.stdout ?? "" }
 }
 
+// --prefer-online, so that a version just published is not hidden by npm's cache of the package's metadata
 const onRegistry = (spec: string, registry: string, userconfig?: string): boolean =>
-	run("npm", ["view", spec, "version", `--registry=${registry}`, ...(userconfig ? [`--userconfig=${userconfig}`] : [])], { allowFailure: true, quiet: true }).ok
+	run("npm", ["view", spec, "version", `--registry=${registry}`, "--prefer-online", ...(userconfig ? [`--userconfig=${userconfig}`] : [])], { allowFailure: true, quiet: true }).ok
+
+/**
+ * whether a version is on npm, looking for it again until NPM_WAIT_MS has passed (see above)
+ */
+function waitForNpm(spec: string): boolean {
+	const deadline = Date.now() + NPM_WAIT_MS
+	for (;;) {
+		if (onRegistry(spec, NPM_REGISTRY)) return true
+		if (Date.now() + NPM_WAIT_INTERVAL_MS > deadline) return false
+		console.log(`  is not on npm yet: looking again in ${NPM_WAIT_INTERVAL_MS / 1000} s`)
+		Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, NPM_WAIT_INTERVAL_MS)
+	}
+}
 
 /**
  * the entry of a version in a changelog that Changesets writes: from its "## <version>" heading to the next
@@ -137,9 +170,9 @@ try {
 		const folder = join(ROOT, "packages", name)
 		const manifest: PackageJson = JSON.parse(readFileSync(join(folder, "package.json"), "utf-8"))
 		console.log(`${manifest.name}@${manifest.version}`)
-		if (!dryRun && !onRegistry(`${manifest.name}@${manifest.version}`, NPM_REGISTRY)) {
-			console.log("  is not on npm: nothing to do")
-			continue
+		if (!dryRun && !waitForNpm(`${manifest.name}@${manifest.version}`)) {
+			console.error(`${manifest.name}@${manifest.version} is not on npm after ${NPM_WAIT_MS / 60_000} minutes, although changeset publish succeeded`)
+			process.exit(1)
 		}
 		publishToGitHubPackages(folder, manifest, work, userconfig)
 		makeRelease(folder, manifest, work)
