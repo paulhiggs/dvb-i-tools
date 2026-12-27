@@ -10,7 +10,7 @@
 #
 # - it unpacks into one folder, dvb-i-tools-<version>/, without the testsuite or the development files
 # - npm ci --omit=dev installs its runtime dependencies from its package-lock.json
-# - node all-in-one.ts starts from it, serves HTTP only (the archive has no key or certificate), and /healthz is ok
+# - node all-in-one.ts starts from it, without --conditions=source (all-in-one.ts adds the condition), serves HTTP only (the archive has no key or certificate), and /healthz is ok
 # - a service list sent to /validate_sl_json is validated without findings
 # - SIGTERM shuts the server down gracefully (exit status 0)
 set -eu
@@ -54,7 +54,7 @@ echo "npm ci --omit=dev installs its dependencies"
 }
 
 echo "the server starts, and /healthz is ok"
-(cd "$APP" && exec node --conditions=source all-in-one.ts --port "$PORT" --sport $((PORT + 1)) >"$WORK/server.log" 2>&1) &
+(cd "$APP" && exec node all-in-one.ts --port "$PORT" --sport $((PORT + 1)) >"$WORK/server.log" 2>&1) &
 SERVER=$!
 i=0
 until [ "$(curl -s "http://127.0.0.1:$PORT/healthz" || true)" = "ok" ]; do
