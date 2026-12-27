@@ -1,8 +1,14 @@
 # dvb-i-tools
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/paulhiggs/dvb-i-tools/badge)](https://scorecard.dev/viewer/?uri=github.com/paulhiggs/dvb-i-tools)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18637/badge)](https://www.bestpractices.dev/projects/18637)
 
-Pauls DVB Tools
+Validators for the documents of DVB-I, the delivery of television services over the internet: service lists, content guide (TV-Anytime) responses, playlists, service list registry responses and the XML AITs they refer to, as defined by DVB Bluebook A177 (revisions r0 to r8). A document is checked against its schema and against the rules of the specification that a schema cannot express, and each finding cites the clause it checks. The validators are used from a web page (`/check`) or by HTTP endpoints that answer in HTML or JSON, and `csr.ts` is a service list registry that answers queries.
+
+- Install it: [On Linux, from a release](#on-linux-from-a-release), or the [Docker image](#docker)
+- Use it: [Use](#use), and the examples of [EXAMPLE_USE.md](EXAMPLE_USE.md)
+- Report a problem or ask for a feature: [issues](https://github.com/paulhiggs/dvb-i-tools/issues), and [CONTRIBUTING.md](CONTRIBUTING.md) to make a change
+- Report a vulnerability privately: [SECURITY.md](SECURITY.md)
 
 ## csr.ts - a DVB-I CSR / SLR
 
