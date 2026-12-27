@@ -39,7 +39,7 @@ APP=$(echo "$WORK"/dvb-i-tools-*)
 [ -d "$APP" ] || fail "the archive has no dvb-i-tools-<version> folder"
 
 echo "it has what the server needs, and not the testsuite or development files"
-for f in all-in-one.ts csr.ts package.json package-lock.json lib packages/common/lib packages/common/res packages/validator/lib packages/validator/schemas packages/validator/res packages/validator/markets.json registries/slepr-main.xml packages/slepr/lib LICENSE.txt README.md; do
+for f in all-in-one.ts csr.ts package.json package-lock.json lib packages/common/lib packages/common/res packages/validator/lib packages/validator/schemas packages/validator/res packages/validator/markets.json registries/slepr-main.xml packages/slepr/lib LICENSE.txt README.md dvb-i-tools.service; do
 	[ -e "$APP/$f" ] || fail "$f is not in the archive"
 done
 for f in testsuite tools .github CLAUDE.md COVERAGE.md tsconfig.json eslint.config.js; do
