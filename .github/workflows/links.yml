@@ -31,7 +31,7 @@ jobs:
       - name: Check the links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config lychee.toml --no-progress README.md EXAMPLE_USE.md CLAUDE.md COVERAGE.md SECURITY.md testsuite/README.md
+          args: --config lychee.toml --no-progress README.md EXAMPLE_USE.md CLAUDE.md COVERAGE.md SECURITY.md CONTRIBUTING.md testsuite/README.md
           fail: true
         env:
           # links to GitHub are checked with the token, so that its rate limit is not reached
