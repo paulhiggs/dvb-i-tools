@@ -25,7 +25,7 @@ These parameter names are case sensitive. Several values of one parameter are al
 
 ### Installation
 
-`csr.ts` is in each release of dvb-i-tools, with `all-in-one.ts`: install it as in [On Linux, from a release](#on-linux-from-a-release), then run `node --conditions=source csr.ts` in its folder, or as the service of that section, with `csr.ts` in place of `all-in-one.ts` (its settings in `csr.local.json`). It is also in the [Docker image](#docker). To work on it, see [From the repository](#from-the-repository-for-development).
+`csr.ts` is in each release of dvb-i-tools, with `all-in-one.ts`: install it as in [On Linux, from a release](#on-linux-from-a-release), then run `node csr.ts` in its folder, or as the service of that section, with `csr.ts` in place of `all-in-one.ts` (its settings in `csr.local.json`). It is also in the [Docker image](#docker). To work on it, see [From the repository](#from-the-repository-for-development).
 
 ### Logging
 
@@ -34,7 +34,7 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 ### Operation
 
 1. Give it the Service List Entry Points document it answers from: `registries/slepr-main.xml` of the release is an example. A deployment keeps its own outside the release (for example `/etc/dvb-i-tools/slepr.xml`), and names it with `--CSRfile` or the setting `slr.file`
-1. run it - `node --conditions=source csr.ts [--port 3000] [--sport 3001] [--CSRfile /etc/dvb-i-tools/slepr.xml] [--CORSmode library]`
+1. run it - `node csr.ts [--port 3000] [--sport 3001] [--CSRfile /etc/dvb-i-tools/slepr.xml] [--CORSmode library]`
 
 The server reads an updated registry document again when it is asked for `/reload`, i.e. `http://localhost:3000/reload`
 
@@ -123,16 +123,16 @@ sudo npm ci --omit=dev --no-audit --no-fund
 sudo ln -sfn "/opt/dvb-i-tools-$VERSION" /opt/dvb-i-tools
 ```
 
-`npm ci` installs the versions of `package-lock.json`, and links the packages of `packages/`. Nothing is built: the server runs its TypeScript sources with `node --conditions=source`.
+`npm ci` installs the versions of `package-lock.json`, and links the packages of `packages/`. Nothing is built: the server runs the TypeScript sources of the packages, which their `exports` give under the condition `source`. `all-in-one.ts` and `csr.ts` add that condition themselves (since 1.16.1), so `node all-in-one.ts` runs them, and `node --conditions=source all-in-one.ts`, as `npm start` and the service run it, does the same. Before 1.16.1, `node` without the option stopped with `ERR_MODULE_NOT_FOUND` for `node_modules/dvb-i-common/dist/globals.js`.
 
 ##### 4. Run it from the command line
 
 ```sh
 cd /opt/dvb-i-tools
-node --conditions=source all-in-one.ts --port 3030
+node all-in-one.ts --port 3030
 ```
 
-or `npm start` (the same with the default ports). It answers on `http://localhost:3030/check`. `csr.ts`, the service list registry on its own, is in the same release: `node --conditions=source csr.ts`. See [Command Line Arguments](#command-line-arguments) for the options, and `--help`. Ctrl-C stops it (see [Stopping](#stopping)).
+or `npm start` (the same with the default ports). It answers on `http://localhost:3030/check`. `csr.ts`, the service list registry on its own, is in the same release: `node csr.ts`. See [Command Line Arguments](#command-line-arguments) for the options, and `--help`. Ctrl-C stops it (see [Stopping](#stopping)).
 
 Run like this, the server reads its settings, the key and certificate of HTTPS (`selfsigned.key` and `selfsigned.crt`), the request log (`logs/`) and the archive (`arch/`) in its own folder, when they exist. A deployment that runs it as a service keeps them outside the release instead, as below.
 
@@ -204,9 +204,9 @@ To work on dvb-i-tools, or to run a commit that is not released yet:
 
 1. Clone this repository, with its testsuite: `git clone --recurse-submodules https://github.com/paulhiggs/dvb-i-tools.git`
 1. Install the dependencies, development ones included: `npm install`
-1. Run it: `npm start`, or `node --conditions=source all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
+1. Run it: `npm start`, or `node all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
 
-The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with `--conditions=source`, which the scripts of `package.json` and the Docker image give. They are built for publishing with `npm run build` (each package's `dist/`), which running dvb-i-tools does not need, and `npm run test-packages` packs them, installs them in an empty project and uses them as an application would.
+The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with the condition `source`, which `all-in-one.ts` and `csr.ts` add themselves (`lib/source_condition.ts`), and the scripts of `package.json`, the tests and the Docker image give with `--conditions=source`. They are built for publishing with `npm run build` (each package's `dist/`), which running dvb-i-tools does not need, and `npm run test-packages` packs them, installs them in an empty project and uses them as an application would.
 
 If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
 

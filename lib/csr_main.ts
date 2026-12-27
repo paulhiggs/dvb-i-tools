@@ -1,11 +1,12 @@
 /**
- * csr.ts
+ * csr_main.ts
  *
  *  DVB-I-tools
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * An standalone runner for a service list entry point registry (SLEPR) that can be used as a Central Service List Registry (CSR)
+ * A standalone runner for a service list entry point registry (SLEPR) that can be used as a Central Service List Registry (CSR):
+ * what csr.ts runs, once the packages are resolved from their sources
  */
 import { join } from "path"
 import { createServer } from "https"
@@ -27,7 +28,7 @@ import { xmlRegisterFsInputProviders } from "libxml2-wasm/lib/nodejs.mjs"
 xmlRegisterFsInputProviders()
 
 import { IANA_Subtag_Registry, ISO3166, TVA_ContentCS, TVA_FormatCS, DVBI_ContentSubject } from "dvb-i-common/internal/data_locations.ts"
-import { Default_SLEPR, SERVER_ROOT } from "./lib/server_root.ts"
+import { Default_SLEPR, SERVER_ROOT } from "./server_root.ts"
 import { CORSlibrary, CORSmanual, CORSnone, CORSoptions, read_string_options, setSystemSettings } from "dvb-i-common/internal/globals.ts"
 import type { StatsType } from "dvb-i-common/internal/globals.ts"
 import { readmyfile } from "dvb-i-common/internal/utils.ts"
@@ -35,9 +36,9 @@ import { readmyfile } from "dvb-i-common/internal/utils.ts"
 import IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import ISOcountries from "dvb-i-common/internal/ISO_countries.ts"
 import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts"
-import { restartWorkersOnExit } from "./lib/cluster_restart.ts"
-import { commandLineOptions } from "./lib/command_line.ts"
-import { ROBOTS_ROUTE, sendRobots } from "./lib/robots.ts"
+import { restartWorkersOnExit } from "./cluster_restart.ts"
+import { commandLineOptions } from "./command_line.ts"
+import { ROBOTS_ROUTE, sendRobots } from "./robots.ts"
 
 import {} from "dvb-i-common/internal/string_extensions.ts"
 
@@ -46,9 +47,9 @@ const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_stri
 
 // SLEPR == Service List Entry Point Registry
 import SLEPR, { SLR_Processing_Modes } from "dvb-i-slepr"
-import { sendRegistryResponse } from "./lib/routes/slepr.ts"
+import { sendRegistryResponse } from "./routes/slepr.ts"
 
-import { SpamBlocker, spamEndpoints } from "./lib/spam_disruptions.ts"
+import { SpamBlocker, spamEndpoints } from "./spam_disruptions.ts"
 
 // the options of the command line and the configuration files (csr.json, then csr.local.json, issues #147, #190)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
