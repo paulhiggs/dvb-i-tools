@@ -522,7 +522,7 @@ curl "<server>/query?TargetCountry=DEU&regulatorListFlag=true"
 |---|---|
 | `GET /healthz` | `200`, `text/plain` `ok` (or `stopping` while the server shuts down): for a load balancer or a container's health check |
 | `GET /robots.txt` | `200`, `text/plain`: asks crawlers not to request the endpoints, only `/markets` |
-| `GET /stats` | `200`, an HTML page of the server's counts and its running configuration (without the values that are not to be published) |
+| `GET /stats` | `200`, an HTML page of the server's counts, the versions of its packages and of the npm packages they use, and its running configuration (without the values that are not to be published) |
 | `GET /langs` | `200`, an HTML page of the languages the validator knows |
 | `GET /markets` | `200`, an HTML page that describes each market: what it is, its references and considerations, and what it changes from A177 ([The /markets page](README.md#the-markets-page)). `/markets#DE` is the German market |
 | `GET /markets?format=json` | `200`, the same as JSON: an array of `{ id, name, default, description, references, notes, findings, permitted, revisions }`, where each of `revisions` has the `parameters`, `schemas`, `images`, `severity` and `rules` that differ from A177 for a range of A177 revisions |

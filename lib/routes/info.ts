@@ -5,7 +5,7 @@
  *  Copyright (c) 2021-2026, Paul Higgs
  *  BSD-2-Clause license, see LICENSE.txt file
  *
- * Information pages: /stats (the system, the application, the running configuration, the spam blocker and the request counts of each
+ * Information pages: /stats (the system, the application with the versions of its packages, the running configuration, the spam blocker and the request counts of each
  * checker), /langs (the languages known to the service list checker) and /markets (the markets, issue #119). The pages are
  * drawn by ui.ts
  */
@@ -22,6 +22,7 @@ import { describeMarket } from "../market_description.ts"
 import { read_string_options } from "dvb-i-common/internal/globals.ts"
 import type { StatsType } from "dvb-i-common/internal/globals.ts"
 import { SERVER_ROOT } from "../server_root.ts"
+import { packageVersions } from "../package_versions.ts"
 import type { ValidatorServices } from "../services.ts"
 import type { ValidatorConfig } from "../config.ts"
 import { ALL_IN_ONE_SETTINGS, runningConfiguration } from "../config_file.ts"
@@ -39,6 +40,8 @@ const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_stri
  */
 export function infoRouter(config: ValidatorConfig, services: ValidatorServices, spamBlocker?: SpamBlocker): express.Router {
 	const configuration = runningConfiguration(ALL_IN_ONE_SETTINGS, config.settings, config.configFiles)
+	// the server's version, then those of its packages and the npm packages they use, as installed (issue #313)
+	const application = { version: pkg?.version ? pkg.version : "unknown", ...packageVersions() }
 	const router = express.Router()
 	const { slcheck, plcheck, cgcheck, slrcheck, aitcheck, imagecheck, csr } = services
 
@@ -60,7 +63,7 @@ export function infoRouter(config: ValidatorConfig, services: ValidatorServices,
 					node: process.version,
 				},
 			],
-			["Application", { version: pkg?.version ? pkg.version : "unknown" }],
+			["Application", application],
 			["Configuration", configuration],
 			...(spamBlocker ? [["Spam blocker", spamBlocker.stats()] as [string, StatsType]] : []),
 			["CSR", csr ? csr.stats() : InactiveFeatureStats],
