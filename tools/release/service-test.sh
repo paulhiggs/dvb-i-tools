@@ -12,8 +12,8 @@
 # - the archive is unpacked in /opt, its runtime dependencies installed, and /opt/dvb-i-tools linked to it
 # - the system user dvb-i-tools, the settings /etc/dvb-i-tools/all-in-one.local.json (linked into the release) with a
 #   self-signed key and certificate, and dvb-i-tools.service of the archive
-# - the service starts, /healthz is ok over HTTP and HTTPS, a service list is validated, and the request log is written in
-#   /var/lib/dvb-i-tools/logs, the only folder it can write
+# - the service starts, /healthz is ok over HTTPS, HTTP redirects to HTTPS (as it does with a key and certificate), a
+#   service list is validated, and the request log is written in /var/lib/dvb-i-tools/logs, the only folder it can write
 # - systemctl stop stops it gracefully
 #
 # It changes the machine (a user, /opt, /etc, a service), so it is run on a runner, not on a machine in use. Node is where
@@ -59,18 +59,22 @@ sudo systemd-analyze verify /etc/systemd/system/dvb-i-tools.service || fail "sys
 sudo systemctl daemon-reload
 sudo systemctl enable --now dvb-i-tools
 
-echo "it starts, and /healthz is ok over HTTP and HTTPS"
+echo "it starts, /healthz is ok over HTTPS, and HTTP redirects to HTTPS"
 i=0
-until [ "$(curl -s http://127.0.0.1:3030/healthz || true)" = "ok" ]; do
+until [ "$(curl -sk https://127.0.0.1:3031/healthz || true)" = "ok" ]; do
 	[ "$(systemctl is-active dvb-i-tools || true)" != "failed" ] || fail "the service failed"
 	i=$((i + 1))
 	[ $i -lt 60 ] || fail "/healthz was not ok within 2 minutes"
 	sleep 2
 done
-[ "$(curl -sk https://127.0.0.1:3031/healthz)" = "ok" ] || fail "/healthz is not ok over HTTPS"
+redirect=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" http://127.0.0.1:3030/healthz)
+case "$redirect" in
+"302 https://"*) ;;
+*) fail "HTTP does not redirect to HTTPS: $redirect" ;;
+esac
 
 echo "a service list is validated"
-result=$(curl -s -X POST -H "Content-Type: application/xml" "http://127.0.0.1:3030/validate_sl_json?images=no" --data-binary \
+result=$(curl -sk -X POST -H "Content-Type: application/xml" "https://127.0.0.1:3031/validate_sl_json?images=no" --data-binary \
 	'<?xml version="1.0" encoding="UTF-8"?><ServiceList xmlns="urn:dvb:metadata:servicediscovery:2026" id="tag:dvb.org,2026:A177r8" version="1" xml:lang="en"><StandardVersion>urn:dvb:metadata:dvbi:standardversion:8</StandardVersion><Name>Service test</Name><ProviderName>Service test</ProviderName></ServiceList>')
 case "$result" in
 '{"fatals":0,"errors":0,'*) ;;

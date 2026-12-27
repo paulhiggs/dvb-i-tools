@@ -167,7 +167,7 @@ sudo systemctl enable --now dvb-i-tools
 systemctl status dvb-i-tools
 ```
 
-It answers on `http://<host>:3030/check` and `https://<host>:3031/check`. `journalctl -u dvb-i-tools -f` shows its output, and `/var/lib/dvb-i-tools/logs/access.log` its requests. `sudo systemctl stop dvb-i-tools` stops it gracefully, and systemd restarts it if it fails. Other settings (such as `server.motd`, `traversal` or `markets`, see [Configuration files](#configuration-files)) go in the same local file, followed by `sudo systemctl restart dvb-i-tools`.
+It answers on `https://<host>:3031/check`, and `http://<host>:3030` redirects to it (without a key and certificate, it serves HTTP on 3030 only). `journalctl -u dvb-i-tools -f` shows its output, and `/var/lib/dvb-i-tools/logs/access.log` its requests. `sudo systemctl stop dvb-i-tools` stops it gracefully, and systemd restarts it if it fails. Other settings (such as `server.motd`, `traversal` or `markets`, see [Configuration files](#configuration-files)) go in the same local file, followed by `sudo systemctl restart dvb-i-tools`.
 
 The unit file is kept as it is released. Changes go in a drop-in, `sudo systemctl edit dvb-i-tools`, such as another place of `node` (`command -v node`), command line options, or `csr.ts` instead of `all-in-one.ts` (with its settings in `csr.local.json`):
 
