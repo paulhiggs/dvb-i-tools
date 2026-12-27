@@ -9,7 +9,7 @@
 # Makes the archives of a release (issue #297): sh tools/release/archive.sh <folder>
 #
 # The archives hold the files that the server needs, which are those that .dockerignore copies into the image, and the
-# README and EXAMPLE_USE documents. They are made with git archive from the commit that is checked out, so nothing that is
+# README and EXAMPLE_USE documents, and dvb-i-tools.service for systemd. They are made with git archive from the commit that is checked out, so nothing that is
 # not committed (local settings files, specification drafts, logs, keys) can be in them, and the testsuite submodule is not.
 # Each archive has the folder dvb-i-tools-<version>/, and <folder>/SHA256SUMS gives the checksum of each.
 set -eu
@@ -26,7 +26,7 @@ paths=$(sed -n 's/^!\(.*\)$/\1/p' .dockerignore | sed 's,/$,,')
 	echo "no paths are allowed in .dockerignore" >&2
 	exit 1
 }
-paths="$paths README.md EXAMPLE_USE.md"
+paths="$paths README.md EXAMPLE_USE.md dvb-i-tools.service"
 
 mkdir -p "$OUT"
 # shellcheck disable=SC2086 # the paths are split into arguments on purpose

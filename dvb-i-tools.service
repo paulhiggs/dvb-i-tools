@@ -1,29 +1,66 @@
 #
-# *  DVB-I-tools
-# *  Copyright (c) 2021-2026, Paul Higgs
-# *  BSD-2-Clause license, see LICENSE.txt file
+# dvb-i-tools.service
 #
-# run as a Service
+#  DVB-I-tools
+#  Copyright (c) 2021-2026, Paul Higgs
+#  BSD-2-Clause license, see LICENSE.txt file
 #
-# link this file to /usr/lib/systemd/system/dvb-i-tools.service
-# $sudo ln -s dvb-i-tools.service  /usr/lib/systemd/system/dvb-i-tools.service
+# Runs the validator (all-in-one.ts) as a systemd service, from a release unpacked in /opt (README.md, "On Linux, from a
+# release"):
+# - /opt/dvb-i-tools is a link to the release in use, /opt/dvb-i-tools-<version>
+# - the server runs as the system user dvb-i-tools, which can write only to /var/lib/dvb-i-tools (its logs/ and arch/,
+#   made by StateDirectory)
+# - the deployment's settings are /etc/dvb-i-tools/all-in-one.local.json, linked into the folder of each release
 #
-# modify the ExecStart location to the install directory 
+#   sudo cp /opt/dvb-i-tools/dvb-i-tools.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now dvb-i-tools
+#   journalctl -u dvb-i-tools -f
 #
-# start it
-# #sudo service dvb-i-tools start
-#
-# get the status with 
-# $journalctl -lf -u dvb-i-tools
+# Another location of node, or other options, go in a drop-in (sudo systemctl edit dvb-i-tools), which keeps this file as
+# it is released:
+#   [Service]
+#   ExecStart=
+#   ExecStart=/usr/local/bin/node --conditions=source /opt/dvb-i-tools/all-in-one.ts --workers 4
 
 [Unit]
-Description=DVB-I validator
+Description=DVB-I validator (dvb-i-tools)
+Documentation=https://github.com/paulhiggs/dvb-i-tools#on-linux-from-a-release
+Wants=network-online.target
 After=network-online.target
 
 [Service]
+Type=simple
+User=dvb-i-tools
+Group=dvb-i-tools
+WorkingDirectory=/opt/dvb-i-tools
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --conditions=source /opt/dvb-i-tools/all-in-one.ts
 Restart=on-failure
-WorkingDirectory=/home/paul/dvb-i-tools/
-ExecStart=/usr/bin/node --conditions=source /home/paul/dvb-i-tools/all-in-one.ts --port 3030
+RestartSec=5
+# SIGTERM stops the server gracefully within server.shutdownGraceMs (8 s)
+TimeoutStopSec=15
+StateDirectory=dvb-i-tools dvb-i-tools/logs dvb-i-tools/arch
+
+# the server needs no privilege, and writes only to its state folder
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# not MemoryDenyWriteExecute=true: the JIT of Node, and WebAssembly (libxml2-wasm), need memory that is written and run
 
 [Install]
 WantedBy=multi-user.target

@@ -25,8 +25,7 @@ These parameter names are case sensitive. Several values of one parameter are al
 
 ### Installation
 
-1. Clone this repository `git clone https://github.com/paulhiggs/dvb-i-tools.git`
-1. Install necessary libraries (express, libxmljs, morgan) `npm install`
+`csr.ts` is in each release of dvb-i-tools, with `all-in-one.ts`: install it as in [On Linux, from a release](#on-linux-from-a-release), then run `node --conditions=source csr.ts` in its folder, or as the service of that section, with `csr.ts` in place of `all-in-one.ts` (its settings in `csr.local.json`). It is also in the [Docker image](#docker). To work on it, see [From the repository](#from-the-repository-for-development).
 
 ### Logging
 
@@ -34,10 +33,10 @@ If a subdirectory named `./logs` exists (`files.logs` of the configuration file,
 
 ### Operation
 
-1. Edit the Service List Entry Point Registry XML document (`slepr-master.xml`) as needed
-1. run it - `node --conditions=source csr.ts [--port 3000] [--sport 3001] [--file ./slepr-master.xml] [--CORSmode library]`
+1. Give it the Service List Entry Points document it answers from: `registries/slepr-main.xml` of the release is an example. A deployment keeps its own outside the release (for example `/etc/dvb-i-tools/slepr.xml`), and names it with `--CSRfile` or the setting `slr.file`
+1. run it - `node --conditions=source csr.ts [--port 3000] [--sport 3001] [--CSRfile /etc/dvb-i-tools/slepr.xml] [--CORSmode library]`
 
-The server can be reloaded with an updated `slepr-master.xml` file by invoking it with /reload, i.e. `http://localhost:3000/reload`
+The server reads an updated registry document again when it is asked for `/reload`, i.e. `http://localhost:3000/reload`
 
 #### Server arguments
 
@@ -82,27 +81,134 @@ Validates the syntax and semantic value space of DVB-I service list registry, se
 
 ### Installation
 
-#### From a release
+#### On Linux, from a release
 
-Each release has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/releases) (issue #297), made once its Docker image is published. A release is made when the work merged since the previous one is worth it, not for every change. Its archive, `dvb-i-tools-<version>.tar.gz` (or `.zip`), has the files that the server needs, and none of the testsuite or development files:
+Each release of the server has a [GitHub Release](https://github.com/paulhiggs/dvb-i-tools/releases) `v<version>` (issue #297), made once its Docker image is published. A release is made when the work merged since the previous one is worth it, not for every change, and its notes list the pull requests merged since the previous one. Its archive, `dvb-i-tools-<version>.tar.gz` (or `.zip`), has the files that the server needs, with the packages it runs (`dvb-i-common`, `dvb-i-validator` and `dvb-i-slepr`, issue #313) in `packages/`, and `dvb-i-tools.service` for systemd. It has none of the testsuite or development files, and no key, certificate or local settings. The releases of the packages themselves (`dvb-i-validator@<version>` and the others) are for applications that use the checkers as a library, from npm: they are never marked as the latest release, so the latest release is always the server's.
 
-1. Unpack it, and go into its folder `dvb-i-tools-<version>`
-1. Install the runtime dependencies `npm ci --omit=dev` (Node.js ≥ 26.9)
-1. Run it `npm start`, or `node --conditions=source all-in-one.ts [options]`
+The steps below install the latest release in `/opt`, check it, and run it from the command line or as a systemd service. They are tested on every pull request (`tools/release/archive-test.sh` and `tools/release/service-test.sh`, on Ubuntu). They need `curl`, `tar`, and `openssl` for a self-signed certificate.
 
-`SHA256SUMS` has the checksum of each archive, and `gh attestation verify dvb-i-tools-<version>.tar.gz -R paulhiggs/dvb-i-tools` shows that it was built from this repository by its workflow. The same provenance is attached to the release as `dvb-i-tools-<version>.intoto.jsonl`, to verify it without GitHub's attestation store (`--bundle dvb-i-tools-<version>.intoto.jsonl`). The release notes list the pull requests merged since the previous release.
+##### 1. Node.js
 
-#### node.js
+The server needs Node.js 26.9 or later, with npm. On Debian or Ubuntu, for example from [NodeSource](https://github.com/nodesource/distributions):
 
-1. Clone this repository `git clone https://github.com/paulhiggs/dvb-i-tools.git`
-1. Install the dependencies `npm install`
-1. run it - `npm start`, or `node --conditions=source all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
+```sh
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -
+sudo apt-get install -y nodejs
+node --version
+```
+
+Other ways are on [nodejs.org](https://nodejs.org/en/download). The service below expects `node` at `/usr/bin/node`, which is where NodeSource puts it (see step 5 for another place).
+
+##### 2. Download the latest release, and check it
+
+```sh
+VERSION=$(curl -fsSL https://api.github.com/repos/paulhiggs/dvb-i-tools/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
+echo "$VERSION"
+cd /tmp
+curl -fLO "https://github.com/paulhiggs/dvb-i-tools/releases/download/v$VERSION/dvb-i-tools-$VERSION.tar.gz"
+curl -fLO "https://github.com/paulhiggs/dvb-i-tools/releases/download/v$VERSION/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+With the [GitHub CLI](https://cli.github.com/), `gh release download -R paulhiggs/dvb-i-tools -p "dvb-i-tools-*.tar.gz" -p SHA256SUMS` downloads the same files, and `gh attestation verify dvb-i-tools-$VERSION.tar.gz -R paulhiggs/dvb-i-tools` shows that the archive was built from this repository by its workflow. The same provenance is attached to the release as `dvb-i-tools-<version>.intoto.jsonl`, to verify it without GitHub's attestation store (`--bundle dvb-i-tools-$VERSION.intoto.jsonl`).
+
+##### 3. Install it
+
+Each release is unpacked in a folder of its own, `/opt/dvb-i-tools-<version>`, with its runtime dependencies, and `/opt/dvb-i-tools` is a link to the one in use, so that an update can be undone:
+
+```sh
+sudo tar -xzf "dvb-i-tools-$VERSION.tar.gz" -C /opt
+cd "/opt/dvb-i-tools-$VERSION"
+sudo npm ci --omit=dev --no-audit --no-fund
+sudo ln -sfn "/opt/dvb-i-tools-$VERSION" /opt/dvb-i-tools
+```
+
+`npm ci` installs the versions of `package-lock.json`, and links the packages of `packages/`. Nothing is built: the server runs its TypeScript sources with `node --conditions=source`.
+
+##### 4. Run it from the command line
+
+```sh
+cd /opt/dvb-i-tools
+node --conditions=source all-in-one.ts --port 3030
+```
+
+or `npm start` (the same with the default ports). It answers on `http://localhost:3030/check`. `csr.ts`, the service list registry on its own, is in the same release: `node --conditions=source csr.ts`. See [Command Line Arguments](#command-line-arguments) for the options, and `--help`. Ctrl-C stops it (see [Stopping](#stopping)).
+
+Run like this, the server reads its settings, the key and certificate of HTTPS (`selfsigned.key` and `selfsigned.crt`), the request log (`logs/`) and the archive (`arch/`) in its own folder, when they exist. A deployment that runs it as a service keeps them outside the release instead, as below.
+
+##### 5. Run it as a service
+
+`dvb-i-tools.service` runs `/opt/dvb-i-tools/all-in-one.ts` as the system user `dvb-i-tools`, which can write only to `/var/lib/dvb-i-tools` (with its `logs/` and `arch/`, which systemd makes), with the other protections of systemd. The deployment's settings are in `/etc/dvb-i-tools/all-in-one.local.json`, linked into the release.
+
+```sh
+# the user that the server runs as
+sudo useradd --system --home-dir /var/lib/dvb-i-tools --shell /usr/sbin/nologin dvb-i-tools
+
+# a key and certificate for HTTPS: a self-signed one here, or the deployment's own (leave them out to serve only HTTP)
+sudo mkdir -p /etc/dvb-i-tools/tls
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=$(hostname)" \
+  -keyout /etc/dvb-i-tools/tls/server.key -out /etc/dvb-i-tools/tls/server.crt
+sudo chgrp dvb-i-tools /etc/dvb-i-tools/tls/server.key
+sudo chmod 640 /etc/dvb-i-tools/tls/server.key
+
+# the deployment's settings: only those that differ from all-in-one.json
+sudo tee /etc/dvb-i-tools/all-in-one.local.json >/dev/null <<'JSON'
+{
+	"server": { "tls": { "key": "/etc/dvb-i-tools/tls/server.key", "certificate": "/etc/dvb-i-tools/tls/server.crt" } },
+	"files": { "logs": "/var/lib/dvb-i-tools/logs", "archive": "/var/lib/dvb-i-tools/arch" }
+}
+JSON
+sudo ln -sfn /etc/dvb-i-tools/all-in-one.local.json /opt/dvb-i-tools/all-in-one.local.json
+
+# the service
+sudo cp /opt/dvb-i-tools/dvb-i-tools.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now dvb-i-tools
+systemctl status dvb-i-tools
+```
+
+It answers on `http://<host>:3030/check` and `https://<host>:3031/check`. `journalctl -u dvb-i-tools -f` shows its output, and `/var/lib/dvb-i-tools/logs/access.log` its requests. `sudo systemctl stop dvb-i-tools` stops it gracefully, and systemd restarts it if it fails. Other settings (such as `server.motd`, `traversal` or `markets`, see [Configuration files](#configuration-files)) go in the same local file, followed by `sudo systemctl restart dvb-i-tools`.
+
+The unit file is kept as it is released. Changes go in a drop-in, `sudo systemctl edit dvb-i-tools`, such as another place of `node` (`command -v node`), command line options, or `csr.ts` instead of `all-in-one.ts` (with its settings in `csr.local.json`):
+
+```ini
+[Service]
+ExecStart=
+ExecStart=/usr/local/bin/node --conditions=source /opt/dvb-i-tools/all-in-one.ts --workers 4
+```
+
+Behind a reverse proxy that terminates TLS, leave the key and certificate out, so that the server serves only HTTP on 3030.
+
+##### Updating
+
+A new release is installed beside the one in use, with the same local settings, and the link is moved to it:
+
+```sh
+VERSION=<the new version>
+cd /tmp   # download and check it as in step 2
+sudo tar -xzf "dvb-i-tools-$VERSION.tar.gz" -C /opt
+cd "/opt/dvb-i-tools-$VERSION" && sudo npm ci --omit=dev --no-audit --no-fund
+sudo ln -sfn /etc/dvb-i-tools/all-in-one.local.json "/opt/dvb-i-tools-$VERSION/all-in-one.local.json"
+sudo ln -sfn "/opt/dvb-i-tools-$VERSION" /opt/dvb-i-tools
+sudo cp /opt/dvb-i-tools/dvb-i-tools.service /etc/systemd/system/ && sudo systemctl daemon-reload   # in case it changed
+sudo systemctl restart dvb-i-tools
+```
+
+To go back, link `/opt/dvb-i-tools` to the previous folder and restart. Once the new release works, the folder of the old one can be removed. The logs and the archive in `/var/lib/dvb-i-tools` are kept.
+
+Occasionally, the language-subtag-registry file can be updated from https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
+
+#### From the repository (for development)
+
+To work on dvb-i-tools, or to run a commit that is not released yet:
+
+1. Clone this repository, with its testsuite: `git clone --recurse-submodules https://github.com/paulhiggs/dvb-i-tools.git`
+1. Install the dependencies, development ones included: `npm install`
+1. Run it: `npm start`, or `node --conditions=source all-in-one.ts [--urls] [--port 3030] [--sport 3031]`
 
 The validator, the service list registry and the modules they share are packages in `packages/` (`dvb-i-validator`, `dvb-i-slepr` and `dvb-i-common`, npm workspaces, issue #313), which `npm install` links. They are run from their TypeScript sources with `--conditions=source`, which the scripts of `package.json` and the Docker image give. They are built for publishing with `npm run build` (each package's `dist/`), which running dvb-i-tools does not need, and `npm run test-packages` packs them, installs them in an empty project and uses them as an application would.
 
-If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
-
-Occassionally, the language-subtag-registry file can be updated from https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
+If you want to start an HTTPS server, make sure you have `selfsigned.crt` and `selfsigned.key` files in the same directory (or set `server.tls` of the [configuration file](#configuration-files)). These can be generated (on Linux) with `openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout ./selfsigned.key -out selfsigned.crt`
 
 #### Docker
 

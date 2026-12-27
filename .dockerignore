@@ -1,7 +1,8 @@
 # Only the files that the server needs are copied into the image (issue #297). Everything else is left out: the testsuite, the
 # tools, the documentation, local settings files (*.local.json, which a deployment mounts instead), logs, archives, keys and
 # anything that is not in git. A new file or folder that the server reads at run time is added here. The archive of a
-# release has the same files (tools/release/archive.sh reads the lines below that start with !), and README.md and EXAMPLE_USE.md.
+# release has the same files (tools/release/archive.sh reads the lines below that start with !), and README.md, EXAMPLE_USE.md
+# and dvb-i-tools.service.
 *
 !all-in-one.ts
 !all-in-one.json
