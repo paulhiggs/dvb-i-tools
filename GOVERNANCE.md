@@ -11,7 +11,7 @@ dvb-i-tools is a project with a single maintainer. This page says who decides wh
   - handles the vulnerability reports ([SECURITY.md](SECURITY.md))
   - enforces the [code of conduct](CODE_OF_CONDUCT.md)
   - owns the project's accounts: the GitHub repository and its testsuite, the npm packages (`dvb-i-common`, `dvb-i-validator`, `dvb-i-slepr`), the Docker image on GHCR, and the OpenSSF Best Practices entry
-- **Contributors:** anyone who opens an issue, comments, or offers a pull request, as [CONTRIBUTING.md](CONTRIBUTING.md) explains. A contributor's change is accepted once the maintainer has reviewed it and the required checks pass.
+- **Contributors:** anyone who opens an issue, comments, or offers a pull request, as [CONTRIBUTING.md](CONTRIBUTING.md) explains. A contributor signs off each commit, which certifies the [Developer Certificate of Origin](DCO.txt). A contributor's change is accepted once the maintainer has reviewed it and the required checks pass.
 - **Users:** those who run the validator or the registry, or use the packages. Their reports and questions are made as issues, and their vulnerability reports privately.
 - **AI assistance:** the maintainer develops the project with Claude (see the README's Acknowledgements). Claude proposes and makes changes, and records the work in the issues. The decisions, and the acceptance of every change, stay with the maintainer.
 

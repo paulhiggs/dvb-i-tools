@@ -4,6 +4,7 @@
 	"extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests", ":semanticCommitsDisabled"],
 	"schedule": ["before 6am on monday"],
 	"labels": ["dependencies"],
+	"commitBody": "Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
 	"automerge": false,
 	"prConcurrentLimit": 5,
 	"lockFileMaintenance": {
