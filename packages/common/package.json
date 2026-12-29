@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-common",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"description": "The definitions and reference data that the DVB-I validator and service list registry share",
 	"keywords": [
 		"DVB-I"

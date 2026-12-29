@@ -1,5 +1,11 @@
 # dvb-i-common
 
+## 0.4.0
+
+### Minor Changes
+
+- [#376](https://github.com/paulhiggs/dvb-i-tools/pull/376) [`67e7155`](https://github.com/paulhiggs/dvb-i-tools/commit/67e7155df77c344095f5a419e4385994ceafc6bc) Thanks [@paulhiggs](https://github.com/paulhiggs)! - Check language tags against the IANA Language Subtag Registry as IETF BCP 47 defines it ([#375](https://github.com/paulhiggs/dvb-i-tools/issues/375)). dvb-i-common: `IANAlanguages.checkTag()` (with the types `LanguageTagCheck` and `LanguageTagFinding`) gives whether a tag is well formed and valid, and its subtags that are not registered, repeated variants and singletons, variants and extended languages without their prefixes, and deprecated tags and subtags with their preferred values. `isKnown()` uses it, so that a tag with a region (`de-AT`), in another case (`en-gb`), with private use or a grandfathered tag is no longer unknown. dvb-i-validator: a language that is not a valid tag is warned (`LANG001`), and a deprecated or grandfathered tag, or one with a preferred value, is reported as information (`LANG002`). A177 only requires the form of a language, so neither is an error.
+
 ## 0.3.0
 
 ### Minor Changes
