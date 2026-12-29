@@ -25,6 +25,19 @@ Changes are made by pull request to `main`:
 
 The maintainer reviews every pull request, and merges it once its checks pass. The ruleset of `main` requires them.
 
+### Sign your work
+
+Every commit of a pull request is signed off by its author, to certify the [Developer Certificate of Origin](DCO.txt) (DCO). The DCO says that you have the right to submit the change under the project's licence: that you wrote it, or that it is based on work whose licence allows it. The sign-off is a line at the end of the commit message, with the name and email address of the commit's author:
+
+```text
+Signed-off-by: Your Name <your.email@example.com>
+```
+
+- **Adding it:** `git commit -s` adds the line, with the name and email address of your git configuration.
+- **Forgotten:** `git commit --amend -s` adds it to the last commit, and `git rebase --signoff origin/main` to every commit of the branch. Push again afterwards (with `--force-with-lease`).
+- **The check:** the DCO check of each pull request refuses a commit without it. `tools/dco/check.sh origin/main HEAD` makes the same check before you push.
+- **Who signs:** a commit made with the help of a tool, including an AI assistant, is signed off by the person who submits it, who makes the certification.
+
 ### Getting the code
 
 ```sh
@@ -70,7 +83,7 @@ Run `npm run test-ui` for a change to the web pages, and `npm run test-packages`
 - **Documentation:** a changed command-line option or endpoint is documented in [README.md](README.md) and [EXAMPLE_USE.md](EXAMPLE_USE.md). [CLAUDE.md](CLAUDE.md) describes the architecture and the conventions in more detail.
 - **Packages:** a change to a package in `packages/` adds a changeset (`npx changeset`), as [.changeset/README.md](.changeset/README.md) explains.
 - **Versions:** a pull request does not change the version of the server. Releases are pull requests of their own.
-- **Commits:** write short commit messages in the imperative.
+- **Commits:** write short commit messages in the imperative, signed off (see [Sign your work](#sign-your-work)).
 
 ## Licence
 
