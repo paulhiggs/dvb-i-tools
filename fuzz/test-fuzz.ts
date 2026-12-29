@@ -14,6 +14,7 @@
  * - the URL of a retrieval (checkFetchURL()), the addresses it connects to (lookupPermittedAddress(), #364), and the image
  *   variant added to a URL (withImageVariant())
  * - a value written to the log (forLog()) and a value put in a page (html)
+ * - a language tag checked against the IANA Language Subtag Registry (checkTag(), #375)
  *
  * FUZZ_RUNS sets the number of values of each property (100 by default, as fast-check gives): a larger number, such as 100000,
  * searches further.
@@ -32,6 +33,7 @@ import { parseRegistryQuery, REGISTRY_QUERY_PARAMETERS } from "dvb-i-common/inte
 import { checkFetchURL, configureFetchPolicy, isPrivateHost, lookupPermittedAddress, resolveHostsWith } from "dvb-i-validator/internal/safe_fetch.ts"
 import { IMAGE_VARIANT_PARAMETER, withImageVariant } from "dvb-i-validator/internal/image_variants.ts"
 import { forLog } from "dvb-i-common/internal/utils.ts"
+import { LoadLanguages } from "dvb-i-common"
 import { html } from "../lib/HTML.ts"
 
 const RUNS = Number(process.env.FUZZ_RUNS ?? 100)
@@ -156,4 +158,25 @@ describe("Fuzzing (property-based tests)", () => {
 				assert.doesNotMatch(markup.slice("<td>".length, -"</td>".length), /[<>"'`]/)
 			})
 		))
+
+	test("any language tag is checked without an exception, and a valid tag is well formed and has no subtag that is not registered", () => {
+		const languages = LoadLanguages({ useURLs: false, async: false, verbose: false })
+		// tags made of subtags of the right lengths, which reach the lookups, as well as any string
+		const subtag = fc.stringMatching(/^[a-zA-Z0-9]{1,8}$/)
+		const tag = fc.oneof(
+			fc.string({ unit: "binary" }),
+			fc.array(subtag, { minLength: 1, maxLength: 8 }).map((parts) => parts.join("-"))
+		)
+		check(
+			fc.property(tag, (value) => {
+				const result = languages.checkTag(value)
+				if (result.valid) assert.equal(result.wellFormed, true)
+				if (result.valid) assert.ok(!result.findings.some((f) => f.kind == "unregistered" || f.kind == "repeated"))
+				if (!result.wellFormed) assert.deepEqual(result.findings, [])
+				// the case of a tag does not change the result (RFC 5646 clause 2.1.1): of a tag of ASCII, as the case of another
+				// character can change its length (ß, SS)
+				if ([...value].every((c) => c.charCodeAt(0) < 0x80)) assert.equal(languages.checkTag(value.toUpperCase()).valid, result.valid)
+			})
+		)
+	})
 })

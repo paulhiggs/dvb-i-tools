@@ -22,6 +22,10 @@ import { isHTTPURL } from "./pattern_checks.ts"
 import type { FileLocations } from "./classification_scheme.ts"
 import type { StatsType, LoadOptions } from "./globals.ts"
 import { reportProblem } from "./problem_reporter.ts"
+import { LanguageTagIndex } from "./language_tags.ts"
+import type { LanguageRecordType, LanguageTagCheck } from "./language_tags.ts"
+
+const RECORD_TYPES: readonly string[] = ["language", "extlang", "script", "region", "variant", "grandfathered", "redundant"]
 
 type RedundntLanguageType = {
 	tag?: string
@@ -52,12 +56,13 @@ export default class IANAlanguages {
 	#signLanguagesList
 	#regionsList
 	#languageFileDate?: string
+	#tags = new LanguageTagIndex() // every record of the registry, for checkTag() (issue #375)
 
 	/** the language is not in the registry */
 	languageUnknown: number
 	/** the language is in the registry */
 	languageKnown: number
-	/** the language is a redundant tag of the registry: LanguageLookupResponse.pref gives its preferred value, if any */
+	/** the language is a grandfathered or redundant tag of the registry: LanguageLookupResponse.pref gives its preferred value, if any */
 	languageRedundant: number
 	/** no language was given */
 	languageNotSpecified: number
@@ -89,6 +94,7 @@ export default class IANAlanguages {
 		this.#signLanguagesList = new Set<string>()
 		this.#regionsList = new Set<string>() // we parse regions from the source location but dont use them in DVB-I validation
 		this.#languageFileDate = undefined
+		this.#tags.clear()
 	}
 
 	/**
@@ -187,6 +193,7 @@ export default class IANAlanguages {
 				const tl = items[0].split(":")
 				this.#languageFileDate = tl[1]
 			}
+			this.#indexRecord(items)
 			if (items.includes("Type: language") || items.includes("Type: extlang")) {
 				for (let i = 0; i < items.length; i++)
 					if (items[i].startsWith("Subtag:")) {
@@ -300,6 +307,47 @@ export default class IANAlanguages {
 		}
 	}
 
+	/**
+	 * adds a record of the registry to the index of checkTag(): its fields, of which a line that starts with a space continues
+	 * the one before (RFC 5646 clause 3.1.1)
+	 *
+	 * @param {string[]} lines  the lines of the record
+	 */
+	#indexRecord(lines: string[]): void {
+		const fields: { name: string; value: string }[] = []
+		for (const line of lines)
+			if (line.startsWith(" ") && fields.length > 0) fields.at(-1)!.value += line
+			else {
+				const colon = line.indexOf(":")
+				if (colon > 0) fields.push({ name: line.slice(0, colon).trim(), value: line.slice(colon + 1).trim() })
+			}
+		const field = (name: string) => fields.find((f) => f.name == name)?.value
+		const type = field("Type")
+		const value = field("Subtag") ?? field("Tag")
+		if (!type || !value || !RECORD_TYPES.includes(type)) return
+		this.#tags.add({
+			type: type as LanguageRecordType,
+			value,
+			prefixes: fields.filter((f) => f.name == "Prefix").map((f) => f.value),
+			deprecated: field("Deprecated") != undefined,
+			preferred: field("Preferred-Value"),
+		})
+	}
+
+	/**
+	 * checks a language tag as IETF BCP 47 (RFC 5646) defines it (issue #375): its form, and each of its subtags against the
+	 * registry, without regard to case. A tag is valid when it is well formed, each of its language, extended language,
+	 * script, region and variant subtags is registered (or it is a grandfathered tag), and no variant or singleton is
+	 * repeated (clause 2.2.9). The findings also give an extended language or variant subtag used without one of its
+	 * prefixes, and the deprecated tags and subtags with their preferred values
+	 *
+	 * @param {string} tag  the language tag
+	 * @returns {LanguageTagCheck} whether it is well formed and valid, and what was found
+	 */
+	checkTag(tag: string): LanguageTagCheck {
+		return this.#tags.checkTag(tag)
+	}
+
 	loadLanguages(source: FileLocations, options: LoadOptions) {
 		DefaultProperty(source, "purge", false)
 
@@ -308,36 +356,25 @@ export default class IANAlanguages {
 	}
 
 	/**
-	 * determines if a language is known
+	 * determines if a language is known: whether it is a valid language tag (checkTag()), and whether the registry has it as
+	 * a whole, as a grandfathered or redundant tag
 	 *
 	 * @param {string} value The value to check for existance
-	 * @returns {LanguageLookupResponse} indicating the "known" state of the language
+	 * @returns {LanguageLookupResponse} languageKnown for a valid tag, languageRedundant for a grandfathered or redundant tag
+	 * (with its preferred value, if the registry gives one), languageUnknown for any other tag
 	 */
 	isKnown(value: string): LanguageLookupResponse {
 		if (value === null || value === undefined) return { resp: this.languageNotSpecified }
+		if (!datatypeIs(value, "string")) return { resp: this.languageInvalidType }
 
-		if (datatypeIs(value, "string")) {
-			if (this.#languageRanges.find((range) => range.start <= value && value <= range.end)) return { resp: this.languageKnown }
-
-			const found = this.#redundantLanguagesList.find((e) => e.tag!.toLowerCase() == value.toLowerCase())
-			if (found) {
-				const res: LanguageLookupResponse = { resp: this.languageRedundant }
-				if (found?.preferred) res.pref = found.preferred
-				return res
-			}
-
-			if (value.indexOf("-") != -1) {
-				let matches = true
-				const parts = value.split("-")
-				parts.forEach((part) => {
-					matches &&= this.#languagesList.has(part)
-				})
-				if (matches) return { resp: this.languageKnown }
-			}
-
-			return { resp: this.#languagesList.has(value) ? this.languageKnown : this.languageUnknown }
+		const check = this.checkTag(value)
+		if (check.registeredTag) {
+			const res: LanguageLookupResponse = { resp: this.languageRedundant }
+			const preferred = check.findings.find((f) => f.type == check.registeredTag)?.preferred
+			if (preferred) res.pref = preferred
+			return res
 		}
-		return { resp: this.languageInvalidType }
+		return { resp: check.valid ? this.languageKnown : this.languageUnknown }
 	}
 
 	/**

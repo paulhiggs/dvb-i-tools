@@ -12,13 +12,14 @@ import chalk from "chalk"
 
 import { DeprecatedAttribute, parameterCheck } from "./common_errors.ts"
 import { LoadLinkedApplicationCS } from "./classification_scheme_loaders.ts"
-import { LoadGenres, LoadCountries } from "dvb-i-common/internal/reference_data_loaders.ts"
+import { LoadGenres, LoadCountries, LoadLanguages } from "dvb-i-common/internal/reference_data_loaders.ts"
+import type IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 import { keys, InvalidCountryCode, InvalidURL, CStermUsage } from "./common_errors.ts"
 import { slVersions, dvbi, dvbiEA, dvbiEC, dvbisld, validApplicationTypes, DvbIApplicationTypes, XMLdocumentType } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 import ErrorList, { APPLICATION, WARNING } from "./error_list.ts"
 import { nestedTraversal } from "./traversal.ts"
-import { currentMarket, currentRequest, isOutermostDocument, setDocumentRevision, setSignaturePolicies, ValidationScope } from "./safe_fetch.ts"
+import { currentMarket, currentRequest, isOutermostDocument, setDocumentRevision, setLanguageRegistry, setSignaturePolicies, ValidationScope } from "./safe_fetch.ts"
 import { checkImageVariantRevision, withImageVariant } from "./image_variants.ts"
 import { checkRegistryResponse, reportNoRequest, REQUEST_KEY } from "./request_checks.ts"
 import { isInlineImage, offeringMismatch, providerMatches, registryQueryOfURL, registryQueryProblems, wantsInlineImages } from "dvb-i-common/internal/slr_query.ts"
@@ -177,6 +178,7 @@ function inlineImages(element: XmlElement): XmlElement[] {
 export default class ServiceListRegistryCheck {
 	#numRequests: number
 	#knownCountries: ISOcountries
+	#knownLanguages: IANAlanguages
 	#allowedGenres: ClassificationScheme
 	#allowedApplicationTypes: ClassificationScheme
 	#service_list_validator?: ServiceListCheck
@@ -194,6 +196,7 @@ export default class ServiceListRegistryCheck {
 		this.#numRequests = 0
 
 		this.#knownCountries = opts?.countries || LoadCountries(opts)
+		this.#knownLanguages = opts?.languages || LoadLanguages(opts)
 
 		if (opts.verbose) console.log(chalk.yellow.underline("loading classification schemes..."))
 		this.#allowedGenres = opts?.genres || LoadGenres(opts)
@@ -497,6 +500,8 @@ export default class ServiceListRegistryCheck {
 		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options)
+		// the language tags of the registry, and of the service lists it traverses into, are checked against its registry
+		setLanguageRegistry(this.#knownLanguages)
 		const request = currentRequest()
 
 		if (!SLRtext) {

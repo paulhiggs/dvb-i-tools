@@ -56,7 +56,17 @@ import type XmlAitCheck from "./ait_check.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 import type { StatsType, LoadOptions } from "dvb-i-common/internal/globals.ts"
 
-import { allowTraversal, currentRequest, currentValidation, deferRetrieval, documentRevision, retrieveTraversal, setDocumentRevision, ValidationScope } from "./safe_fetch.ts"
+import {
+	allowTraversal,
+	currentRequest,
+	currentValidation,
+	deferRetrieval,
+	documentRevision,
+	retrieveTraversal,
+	setDocumentRevision,
+	setLanguageRegistry,
+	ValidationScope,
+} from "./safe_fetch.ts"
 import {
 	checkAgainstRequest,
 	checkContentGuideResponse,
@@ -331,6 +341,7 @@ export default class ContentGuideCheck {
 		options = documentOptions
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options, nextPage)
+		setLanguageRegistry(this.#knownLanguages)
 		// the choices of the whole validation: for a traversed document, those of the validation that traversed into it
 		const request = currentRequest()
 

@@ -172,6 +172,7 @@ The URL a document was requested with is also checked for the DVB-I standard ver
 
 Other context is also carried by the scope:
 - **Signature policies:** `setSignaturePolicies()` / `signaturePoliciesInEffect()`
+- **The IANA Language Subtag Registry** that language tags are checked against (#375): `setLanguageRegistry()` / `languageRegistryInEffect()`, set by the service list, content guide and registry checkers. `ValidateLanguage()` (`multilingual_element.ts`) checks the form of a tag, and with the registry `checkTag()` of `IANAlanguages` (`language_tags.ts` of dvb-i-common): `LANG001` (a warning) for a tag that is not valid, and `LANG002` (information) for a deprecated or grandfathered tag or one with a preferred value. A177 only requires the form of a language, so these are never errors
 - **Retrievals shared within a validation:** `sharedRetrieval()`, `firstReference()`
 - **Timing:** `ValidationScope.timing()`, or `validationTiming(handle)` while the validation runs
 - **Progress:**

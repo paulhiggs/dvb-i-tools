@@ -29,6 +29,7 @@ import type { MarketFinding, MarketSettings, MarketSeverity } from "./markets.ts
 import { DEFAULT_USER_AGENT_SETTINGS, chooseUserAgentRevision, validationUserAgent } from "./user_agent.ts"
 import type { UserAgentSettings } from "./user_agent.ts"
 import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
+import type IANAlanguages from "dvb-i-common/internal/IANA_languages.ts"
 
 // the most documents a validation traverses, unless the validation sets its own limit. The server sets its own with
 // traversal.maxDocuments of the configuration file (maxTraversalDocuments of the fetch policy, issue #147)
@@ -717,6 +718,9 @@ export class ValidationScope {
 	// the A177 revision whose market settings apply to the document being validated (issue #119): its own, or else that of
 	// the document that traversed into it (a content guide document takes that of its service list)
 	revision: A177Revision | undefined
+	// the IANA Language Subtag Registry that the language tags of the document are checked against (issue #375): that of the
+	// checker of the document, or else that of the document that traversed into it
+	languages: IANAlanguages | undefined
 	#tasks: DeferredTask[] = []
 	#open = true
 
@@ -725,6 +729,7 @@ export class ValidationScope {
 		this.traversalDepth = parent ? parent.traversalDepth + (nextPage ? 0 : 1) : 0
 		this.signaturePolicies = parent?.signaturePolicies
 		this.revision = parent?.revision
+		this.languages = parent?.languages
 		if (parent) this.budget = parent.budget
 		else {
 			this.budget = {
@@ -1055,6 +1060,27 @@ export function recordImageDetails(url: string | undefined, details: () => Image
 export function setSignaturePolicies(policies: ReadonlyMap<string, SignaturePolicy>): void {
 	const scope = openScopes.at(-1)
 	if (scope) scope.signaturePolicies = policies
+}
+
+/**
+ * set the IANA Language Subtag Registry that the language tags of the document whose rules are being checked, and of the
+ * documents it traverses into, are checked against (issue #375). Each checker that checks languages sets its own
+ *
+ * @param {IANAlanguages} languages  the registry, as LoadLanguages() loads it
+ */
+export function setLanguageRegistry(languages: IANAlanguages): void {
+	const scope = openScopes.at(-1)
+	if (scope) scope.languages = languages
+}
+
+/**
+ * the IANA Language Subtag Registry in effect for the document whose rules are being checked
+ *
+ * @returns {IANAlanguages | undefined} the registry, or undefined when none was set (the language tags are then only
+ * checked for their form)
+ */
+export function languageRegistryInEffect(): IANAlanguages | undefined {
+	return (openScopes.at(-1) ?? runningScope.getStore())?.languages
 }
 
 /**

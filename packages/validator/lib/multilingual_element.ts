@@ -16,7 +16,9 @@ import { parameterCheck } from "./common_errors.ts"
 import { BCP47_Language_Tag } from "dvb-i-common/internal/pattern_checks.ts"
 import { slVersions } from "dvb-i-common/internal/DVB-I_definitions.ts"
 import { SL_SchemaVersion } from "./sl_data_versions.ts"
-import ErrorList, { WARNING } from "./error_list.ts"
+import ErrorList, { INFORMATION, WARNING } from "./error_list.ts"
+import { languageRegistryInEffect } from "./safe_fetch.ts"
+import type { LanguageTagFinding } from "dvb-i-common/internal/language_tags.ts"
 
 // moved from IANA_languages.ts, which the service list registry (dvb-i-slepr) uses without the findings (issue #313)
 // return true is @lang is formatted according to BCP47 Language-Tag
@@ -45,6 +47,7 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 			line: errLoc,
 			message: `${what ?? `xml:${tva.a_lang} value`} ${lang.quote()} does not match format for Language-Tag in BCP47`,
 		})
+	if (valid) checkLanguageRegistry(lang, errs, errLoc, what)
 	if (valid && lang.indexOf("-") != -1) {
 		errs.addError({
 			code: `${errCode}b`,
@@ -59,6 +62,70 @@ export function ValidateLanguage(lang: string, errs: ErrorList, errCode: string,
 	}
 
 	return valid
+}
+
+// how each finding about a subtag is described
+const subtagName = (f: LanguageTagFinding): string =>
+	`${f.type == "singleton" ? "extension singleton" : f.type == "extlang" ? "extended language subtag" : f.type == "grandfathered" || f.type == "redundant" ? `${f.type} tag` : `${f.type} subtag`} ${f.subtag.quote()}`
+const describe = (f: LanguageTagFinding): string => {
+	switch (f.kind) {
+		case "unregistered":
+			return `the ${subtagName(f)} is not in the IANA Language Subtag Registry`
+		case "repeated":
+			return `the ${subtagName(f)} is repeated`
+		case "prefix":
+			return `the ${subtagName(f)} is not used after ${f.prefixes!.length == 1 ? "its prefix" : "one of its prefixes"} ${f.prefixes!.map((p) => p.quote()).join(", ")}`
+		case "deprecated":
+			return `the ${subtagName(f)} is deprecated${f.preferred ? `: use ${f.preferred.quote()}` : ""}`
+		case "preferred":
+			return `${f.subtag.quote()} has the preferred value ${f.preferred!.quote()}`
+		case "grandfathered":
+			return `${f.subtag.quote()} is a grandfathered tag${f.preferred ? `, whose preferred value is ${f.preferred.quote()}` : ""}`
+	}
+}
+
+/**
+ * check a well formed language tag against the IANA Language Subtag Registry of the validation, if it has one (issue
+ * #375). A177 requires no more than the form of a language, so these are warnings and information, never errors:
+ * - LANG001 (warning): the tag is not valid (IETF BCP 47 clause 2.2.9): a subtag is not registered, or a variant or
+ *   singleton is repeated, or an extended language or variant subtag is not used after its prefix (clauses 2.2.2, 2.2.5)
+ * - LANG002 (information): the tag or a subtag is deprecated, or the registry gives a preferred value for it, or it is a
+ *   grandfathered tag (clauses 3.1.6, 3.1.7, 2.2.8)
+ *
+ * @param {string}    lang    the language tag
+ * @param {ErrorList} errs    where findings are reported
+ * @param {number}    errLoc  the line of the element that holds the language
+ * @param {string}    what    what holds the language (the default is an @xml:lang)
+ */
+function checkLanguageRegistry(lang: string, errs: ErrorList, errLoc: number, what?: string): void {
+	const registry = languageRegistryInEffect()
+	if (!registry) return
+	const { findings } = registry.checkTag(lang)
+	const which = `${what ?? `xml:${tva.a_lang} value`} ${lang.quote()}`
+	const invalid = findings.filter((f) => f.kind == "unregistered" || f.kind == "repeated" || f.kind == "prefix")
+	if (invalid.length > 0)
+		errs.addError({
+			code: "LANG001",
+			type: WARNING,
+			key: "language tag not valid",
+			line: errLoc,
+			message: `${which}: ${invalid.map(describe).join("; ")}`,
+			clause: `IETF BCP 47 clause ${invalid.some((f) => f.kind != "prefix") ? "2.2.9" : invalid.some((f) => f.type == "extlang") ? "2.2.2" : "2.2.5"}`,
+			description:
+				"A language tag is valid when each of its subtags is in the IANA Language Subtag Registry, no variant or extension singleton is repeated, and each extended language or variant subtag follows its prefix.",
+		})
+	const notes = findings.filter((f) => f.kind == "deprecated" || f.kind == "preferred" || f.kind == "grandfathered")
+	if (notes.length > 0)
+		errs.addError({
+			code: "LANG002",
+			type: INFORMATION,
+			key: "language tag deprecated",
+			line: errLoc,
+			message: `${which}: ${notes.map(describe).join("; ")}`,
+			clause: `IETF BCP 47 clause ${notes.some((f) => f.kind == "grandfathered") ? "2.2.8" : notes.some((f) => f.kind == "deprecated") ? "3.1.6" : "3.1.7"}`,
+			description:
+				"Deprecated tags and subtags should not be used, and the preferred value that the IANA Language Subtag Registry gives for a tag or subtag is the recommended one.",
+		})
 }
 
 export const NO_DOCUMENT_LANGUAGE: string = "**" // this should not be needed as @xml:lang is required in <ServiceList> and <TVAMain> root elements
