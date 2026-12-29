@@ -2,6 +2,8 @@
 
 Thank you for helping. dvb-i-tools validates DVB-I documents (DVB Bluebook A177) and runs a service list registry. Reports and changes are welcome in English.
 
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). [GOVERNANCE.md](GOVERNANCE.md) says who decides, [ROADMAP.md](ROADMAP.md) where the project is going, and [ARCHITECTURE.md](ARCHITECTURE.md) how it is built.
+
 ## Reporting a problem or asking for a feature
 
 - **Bugs and feature requests:** open an [issue](https://github.com/paulhiggs/dvb-i-tools/issues). For a finding that you think is wrong, say:
