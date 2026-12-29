@@ -11,7 +11,8 @@
  * - the header of an image (readImageInfo()), from a retrieved image or an upload
  * - the encoding of a document (decodeXmlDocument()), before it is parsed
  * - the query of a registry request (parseRegistryQuery())
- * - the URL of a retrieval (checkFetchURL()), and the image variant added to a URL (withImageVariant())
+ * - the URL of a retrieval (checkFetchURL()), the addresses it connects to (lookupPermittedAddress(), #364), and the image
+ *   variant added to a URL (withImageVariant())
  * - a value written to the log (forLog()) and a value put in a page (html)
  *
  * FUZZ_RUNS sets the number of values of each property (100 by default, as fast-check gives): a larger number, such as 100000,
@@ -28,7 +29,7 @@ import * as fc from "fast-check"
 import { readImageInfo } from "dvb-i-validator/internal/image_format.ts"
 import { decodeXmlDocument } from "dvb-i-validator/internal/document_encoding.ts"
 import { parseRegistryQuery, REGISTRY_QUERY_PARAMETERS } from "dvb-i-common/internal/slr_query.ts"
-import { checkFetchURL } from "dvb-i-validator/internal/safe_fetch.ts"
+import { checkFetchURL, configureFetchPolicy, isPrivateHost, lookupPermittedAddress, resolveHostsWith } from "dvb-i-validator/internal/safe_fetch.ts"
 import { IMAGE_VARIANT_PARAMETER, withImageVariant } from "dvb-i-validator/internal/image_variants.ts"
 import { forLog } from "dvb-i-common/internal/utils.ts"
 import { html } from "../lib/HTML.ts"
@@ -100,6 +101,31 @@ describe("Fuzzing (property-based tests)", () => {
 				if (refused === null) assert.match(String(url), /^https?:/i)
 			})
 		))
+
+	test("the addresses of any host name are connected to only when none of them is private, unless private addresses are allowed", async () => {
+		const address = fc.oneof(
+			fc.ipV4().map((ip) => ({ address: ip, family: 4 })),
+			fc.ipV6().map((ip) => ({ address: ip, family: 6 }))
+		)
+		try {
+			await fc.assert(
+				fc.asyncProperty(fc.array(address, { maxLength: 6 }), fc.boolean(), async (addresses, allowPrivate) => {
+					configureFetchPolicy({ allowPrivateAddresses: allowPrivate })
+					resolveHostsWith(async () => addresses)
+					const { error, found } = await new Promise<{ error: NodeJS.ErrnoException | null; found: unknown }>((resolve) =>
+						lookupPermittedAddress("host.test", { all: true }, (error, found) => resolve({ error, found }))
+					)
+					if (addresses.length == 0) assert.equal(error?.code, "ENOTFOUND")
+					else if (!allowPrivate && addresses.some((a) => isPrivateHost(a.address))) assert.equal(error?.code, "EPRIVATEADDRESS")
+					else assert.deepEqual([error, found], [null, addresses])
+				}),
+				{ numRuns: RUNS }
+			)
+		} finally {
+			resolveHostsWith()
+			configureFetchPolicy({ allowPrivateAddresses: false })
+		}
+	})
 
 	test("an image variant is added to any URL once, before its fragment, and the rest of the URL is kept", () =>
 		check(

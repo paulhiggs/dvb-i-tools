@@ -20,6 +20,7 @@ import { isIP } from "node:net"
 
 import {
 	checkFetchURL,
+	lookupPermittedAddress,
 	connectionCertificatesChecked,
 	currentFetchPolicy,
 	currentValidation,
@@ -73,7 +74,7 @@ function readChain(host: string, port: number, validation?: ValidationHandle): P
 					socket.destroy()
 					resolve(result)
 				}
-				const socket = connect({ host, port, servername: isIP(host) ? undefined : host, rejectUnauthorized: false })
+				const socket = connect({ host, port, servername: isIP(host) ? undefined : host, rejectUnauthorized: false, lookup: lookupPermittedAddress })
 				socket.setTimeout(currentFetchPolicy().timeout, () => finish({ error: `timeout after ${currentFetchPolicy().timeout}ms connecting to ${host}:${port}` }))
 				socket.once("error", (err) => finish({ error: `connection to ${host}:${port} failed: ${err.message}` }))
 				socket.once("secureConnect", () => {

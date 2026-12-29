@@ -42,11 +42,12 @@
 		"./package.json": "./package.json"
 	},
 	"dependencies": {
-		"dvb-i-common": "^0.2.0",
 		"chalk": "^6.0.1",
+		"dvb-i-common": "^0.2.0",
 		"libxml2-wasm": "^0.7.2",
 		"sharp": "^0.35.6",
 		"sync-fetch": "^0.7.1",
+		"undici": "^8.14.1",
 		"xml-formatter": "^3.8.1"
 	}
 }
