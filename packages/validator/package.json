@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-validator",
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"description": "Validators for DVB-I service lists, content guides, playlists, registry responses and XML AITs (DVB A177)",
 	"keywords": [
 		"DVB-I"
@@ -43,7 +43,7 @@
 	},
 	"dependencies": {
 		"chalk": "^6.0.1",
-		"dvb-i-common": "^0.3.0",
+		"dvb-i-common": "^0.4.0",
 		"libxml2-wasm": "^0.7.2",
 		"sharp": "^0.35.6",
 		"sync-fetch": "^0.7.1",

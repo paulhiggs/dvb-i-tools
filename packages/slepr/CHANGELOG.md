@@ -1,5 +1,12 @@
 # dvb-i-slepr
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`67e7155`](https://github.com/paulhiggs/dvb-i-tools/commit/67e7155df77c344095f5a419e4385994ceafc6bc)]:
+  - dvb-i-common@0.4.0
+
 ## 0.1.2
 
 ### Patch Changes
