@@ -46,6 +46,7 @@ function loadCountryData(countryData: string): CountryDeclaration[] {
 	})
 }
 
+/** the countries of ISO 3166-1, loaded by LoadCountries(), with their two and three letter codes */
 export default class ISOcountries {
 	#countriesList: CountryDeclaration[]
 	#use2CharCountries: boolean
@@ -125,10 +126,16 @@ export default class ISOcountries {
 		else if (source.url) this.#loadCountriesFromURL(source.url, options.purge, options.async, options.verbose)
 	}
 
+	/** removes all the countries loaded */
 	reset(): void {
 		this.#countriesList.length = 0
 	}
 
+	/**
+	 * the number of countries loaded
+	 *
+	 * @returns {number} the number of countries
+	 */
 	count(): number {
 		return this.#countriesList.length
 	}
@@ -154,6 +161,12 @@ export default class ISOcountries {
 		return found
 	}
 
+	/**
+	 * determine if the argument is a known country code, in the case of ISO 3166 (upper case)
+	 *
+	 * @param {string} countryCode  the country code to be checked
+	 * @returns {boolean} true if countryCode is known else false
+	 */
 	has(countryCode: string): boolean {
 		return this.isISO3166code(countryCode)
 	}

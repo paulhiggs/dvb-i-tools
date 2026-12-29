@@ -24,7 +24,7 @@ import type { CG_Validator_Options } from "./cg_check.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * Extract the HowRelated@href value from a RelatedMaterial element

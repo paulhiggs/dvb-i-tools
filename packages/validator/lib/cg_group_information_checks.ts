@@ -41,7 +41,7 @@ import type { CG_Validator_Options } from "./cg_check.ts"
 import type { ContentGuideReferences } from "./cg_common.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // the name of a category group in a message
 const CATEGORY_GROUP_NAME = '"category group"'

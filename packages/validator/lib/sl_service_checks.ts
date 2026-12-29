@@ -40,7 +40,7 @@ import type { ServiceListReferences } from "./sl_common.ts"
 import type { CG_Validator_Options } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 const synopsisLengthError = (ElementName: string, label: string, length: number): string =>
 	`length of ${`${tva.a_length.attribute(ElementName)}=${label.quote()}`.elementize()} exceeds ${length} characters`

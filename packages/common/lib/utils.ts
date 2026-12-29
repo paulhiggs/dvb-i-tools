@@ -14,7 +14,7 @@ import type { ReadFileSyncOptions } from "fs"
 import { reportProblem } from "./problem_reporter.ts"
 
 // initialise string formatting extensions
-import {} from "./string_extensions.ts"
+import "./string_extensions.ts"
 
 /**
  * replace ENTITY strings with a generic characterSet

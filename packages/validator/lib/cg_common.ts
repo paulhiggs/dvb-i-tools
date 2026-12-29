@@ -22,7 +22,7 @@ import { keys, parameterCheck } from "./common_errors.ts"
 import { isTAGURI } from "dvb-i-common/internal/pattern_checks.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * what the content guide rules that moved out of ContentGuideCheck get from it (issue #328): the classification schemes and

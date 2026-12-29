@@ -27,7 +27,7 @@ import { documentResponseOf } from "dvb-i-validator/internal/request_checks.ts"
 import type { DocumentResponse } from "dvb-i-validator/internal/request_checks.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // a document to validate, or why it could not be obtained
 // a document to validate, or why it could not be obtained, and for a document retrieved by URL, the response it came in

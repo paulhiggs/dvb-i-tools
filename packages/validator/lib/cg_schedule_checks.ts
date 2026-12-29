@@ -25,7 +25,7 @@ import type { ContentGuideReferences } from "./cg_common.ts"
 import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * when a program event is, for the restart signalling in its <InstanceDescription> (A177r8 clause 6.5.5.3, issue #224):

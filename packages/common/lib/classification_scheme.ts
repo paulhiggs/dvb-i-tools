@@ -15,7 +15,7 @@ import { AvlTree, AvlTreeNode } from "@datastructures-js/binary-search-tree"
 import fetchS from "sync-fetch"
 
 import { XmlDocument, type XmlElement } from "libxml2-wasm"
-import {} from "./libxml2-wasm-extensions.ts"
+import "./libxml2-wasm-extensions.ts"
 
 import { fetch_options, read_string_options } from "./globals.ts"
 import type { LoadOptions } from "./globals.ts"
@@ -88,6 +88,11 @@ function loadClassificationScheme(xmlCS: XmlDocument): CSData {
 	return rc
 }
 
+/**
+ * the terms of one or more classification schemes (such as the genres that LoadGenres() loads: TV-Anytime ContentCS and
+ * FormatCS, and the DVB-I ContentSubject), each by its URI, the scheme's URI and its term id, e.g.
+ * "urn:tva:metadata:cs:ContentCS:2011:3.1.1"
+ */
 export default class ClassificationScheme {
 	#values: AvlTree<CSnode>
 	#schemes: Set<string>
@@ -98,6 +103,11 @@ export default class ClassificationScheme {
 		loadClassificationScheme.bind(this)
 	}
 
+	/**
+	 * the number of terms loaded
+	 *
+	 * @returns {number} the number of terms
+	 */
 	count(): number {
 		return this.#values.count()
 	}

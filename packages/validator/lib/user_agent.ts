@@ -27,7 +27,7 @@ import { VALIDATOR_ROOT } from "./validator_data_locations.ts"
 import type { Market } from "./markets.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // the parts that the configuration and a market can give. The others are fixed: the capabilities and the last field are
 // reserved for future use, and the software version is that of the validator

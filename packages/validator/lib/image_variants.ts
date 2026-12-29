@@ -24,7 +24,7 @@ export { IMAGE_VARIANT_PARAMETER, IMAGE_VARIANTS, isImageVariant } from "dvb-i-c
 import { currentRequest, isOutermostDocument, safeFetch } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 const CLAUSE = "A177r8 clause 5.2.8.2.1"
 const KEY = "image variant"

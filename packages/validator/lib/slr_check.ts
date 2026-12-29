@@ -483,15 +483,15 @@ export default class ServiceListRegistryCheck {
 	}
 
 	/**
-	 * validate the service list and record any errors
+	 * validate a service list registry response, a Service List Entry Points document, and add the findings
+	 * to errs. With traverse, the service lists it offers are retrieved and validated too
 	 *
-	 * @param {string}    SLRtext     The service list registry text to be validated
-	 * @param {ErrorList} errs        Errors found in validaton
-	 * @param {Object}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 *                      market                the id of the market to validate for (issue #119)
-	 *                      traverse              validate referenced DVB-I documents
+	 * @param {string | Uint8Array} SLRtext  the response: its bytes, which are decoded in the encoding that XML gives them
+	 * @param {ErrorList} errs               where the findings are added. Use a new list for each document
+	 * @param {SLR_Validator_Options} options  the choices of the validation (ValidationOptions), and what is known about this
+	 *                                       document: documentUrl, the URL of the query, which the response is checked against,
+	 *                                       and documentResponse
+	 * @returns {Promise<void>} once the document, and any it traverses into, are validated
 	 */
 	/*public*/ async doValidateServiceListRegistry(SLRtext: string | Uint8Array, errs: ErrorList, options: SLR_Validator_Options = {}): Promise<void> {
 		this.#numRequests++

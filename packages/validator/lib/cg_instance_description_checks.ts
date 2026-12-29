@@ -33,7 +33,7 @@ import type { EventTiming } from "./cg_schedule_checks.ts"
 import { CG_SchemaVersion } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * @param {string} genre the value to check as being a restart availability genre

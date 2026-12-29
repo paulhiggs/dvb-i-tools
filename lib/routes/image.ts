@@ -24,7 +24,7 @@ import type { ValidatorServices } from "../services.ts"
 import { checkMethod, getMarket, getUserAgentRevision, recordOutcome, recordUserAgent, report } from "./request_handling.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // the parameters of the endpoint. Any other is refused: it is most likely part of an image URL that is not percent-encoded,
 // and the image requested would not be the one that was meant

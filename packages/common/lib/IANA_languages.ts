@@ -33,11 +33,18 @@ type LanguageRangeType = {
 	end: string
 }
 
+/** whether a language is known (IANAlanguages.isKnown()) */
 export type LanguageLookupResponse = {
+	/** languageKnown, languageUnknown, languageRedundant, languageNotSpecified or languageInvalidType of the IANAlanguages */
 	resp: number
+	/** the preferred value of a redundant language, when the registry gives one */
 	pref?: string
 }
 
+/**
+ * the languages of the IANA language subtag registry (BCP 47), loaded by LoadLanguages(): the language subtags, the ranges
+ * of private use, the redundant tags (with their preferred values) and the sign languages
+ */
 export default class IANAlanguages {
 	#languagesList
 	#redundantLanguagesList: RedundntLanguageType[]
@@ -46,10 +53,15 @@ export default class IANAlanguages {
 	#regionsList
 	#languageFileDate?: string
 
+	/** the language is not in the registry */
 	languageUnknown: number
+	/** the language is in the registry */
 	languageKnown: number
+	/** the language is a redundant tag of the registry: LanguageLookupResponse.pref gives its preferred value, if any */
 	languageRedundant: number
+	/** no language was given */
 	languageNotSpecified: number
+	/** the value given is not a string */
 	languageInvalidType: number
 
 	constructor() {
@@ -79,6 +91,11 @@ export default class IANAlanguages {
 		this.#languageFileDate = undefined
 	}
 
+	/**
+	 * the numbers of languages, sign languages and redundant tags loaded
+	 *
+	 * @returns {string} the numbers, e.g. "lang=8263,sign=..."
+	 */
 	count(): string {
 		return `lang=${this.#languagesList.size},sign=${this.#signLanguagesList.size},redun=${this.#redundantLanguagesList.length}`
 	}
@@ -333,6 +350,12 @@ export default class IANAlanguages {
 		return this.#signLanguagesList.has(language.toLowerCase()) ? this.languageKnown : this.languageUnknown
 	}
 
+	/**
+	 * determines if a sign language is known, as its subtag or with the prefix "sgn-"
+	 *
+	 * @param {string} value  the sign language, in any case
+	 * @returns {number} languageKnown or languageUnknown
+	 */
 	isKnownSignLanguage(value: string): number {
 		const lcValue = value.toLowerCase()
 		let res = this.checkSignLanguage(lcValue)

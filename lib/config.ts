@@ -25,7 +25,7 @@ import type { UserAgentSettings } from "dvb-i-validator/internal/user_agent.ts"
 import type { SpamBlockerSettings } from "./spam_disruptions.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 export { ConfigError }
 

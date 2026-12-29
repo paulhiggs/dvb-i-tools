@@ -327,15 +327,18 @@ export default class ServiceListCheck {
 	}
 
 	/**
-	 * validate the service list and record any errors
+	 * validate a service list, and add the findings to errs. Its rules are those of the A177 revision of its
+	 * namespace, and of the market of the validation, if any. With traverse, the content guides, playlists and XML AITs (with
+	 * aits) that it refers to are retrieved and validated too, and their results added to errs.nestedErrors
 	 *
-	 * @param {string}    SLtext      The service list text to be validated
-	 * @param {ErrorList} errs        Errors found in validaton
-	 * @param {SL_Validator_Options}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 *                      market                the id of the market to validate for (issue #119)
-	 *                      traverse              validate referenced DVB-I documents
+	 * @param {string | Uint8Array} SLtext  the service list: its bytes, which are decoded in the encoding that XML gives them (a
+	 *                                      string is taken as UTF-8)
+	 * @param {ErrorList} errs              where the findings are added. Use a new list for each document
+	 * @param {SL_Validator_Options} options  the choices of the validation (ValidationOptions: traverse, images, market…), and
+	 *                                      what is known about this document: documentUrl, the URL it was requested with, for
+	 *                                      the checks of the request and of the image variants, and documentResponse, the
+	 *                                      headers it came with
+	 * @returns {Promise<void>} once the document, and any it traverses into, are validated
 	 */
 	/*public*/ async doValidateServiceList(SLtext: string | Uint8Array, errs: ErrorList, options: SL_Validator_Options = {}): Promise<void> {
 		this.#numRequests++

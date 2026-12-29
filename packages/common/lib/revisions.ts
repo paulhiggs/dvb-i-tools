@@ -34,7 +34,9 @@ const INSPECT = Symbol.for("nodejs.util.inspect.custom")
  * a class derived from this one, which makes its own revisions, from r0 up to its latest: no other revision can be made
  */
 abstract class Revision {
+	/** the level: 0 for the first revision, -1 when it is not known */
 	readonly level: number
+	/** the name of the revision, e.g. "A177r8" or "TV-Anytime r3" */
 	readonly label: string
 
 	protected constructor(level: number, label: string) {

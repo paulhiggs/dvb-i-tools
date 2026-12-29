@@ -23,7 +23,7 @@ import { FoundDocumentItems } from "./sl_check.ts"
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * parses the region element, checks the values and adds it and its children (through recursion) to the linear list of region ids

@@ -24,7 +24,7 @@ import ErrorList, { WARNING } from "./error_list.ts"
 import { isOutermostDocument } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 export const REQUEST_KEY = "request"
 
@@ -37,6 +37,17 @@ export const CG_REQUEST_MORE_EPISODES = "MoreEpisodes"
 export const CG_REQUEST_BS_CATEGORIES = "bsCategories"
 export const CG_REQUEST_BS_LISTS = "bsLists"
 export const CG_REQUEST_BS_CONTENTS = "bsContents"
+/** the types of content guide request, one of which doValidateContentGuide() is given (A177r8 clause 6) */
+export const CG_REQUEST_TYPES: readonly string[] = Object.freeze([
+	CG_REQUEST_SCHEDULE_TIME,
+	CG_REQUEST_SCHEDULE_NOWNEXT,
+	CG_REQUEST_SCHEDULE_WINDOW,
+	CG_REQUEST_PROGRAM,
+	CG_REQUEST_MORE_EPISODES,
+	CG_REQUEST_BS_CATEGORIES,
+	CG_REQUEST_BS_LISTS,
+	CG_REQUEST_BS_CONTENTS,
+])
 
 /** the clause of A177r8 that defines the request of each type */
 const REQUEST_CLAUSES: Record<string, string> = {
