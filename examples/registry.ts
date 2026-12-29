@@ -31,14 +31,14 @@ const registry = new SLEPR(DEFAULT_PROCESSING)
 if (!(await registry.loadServiceListRegistry(source))) process.exit(1)
 
 // a query is the parameters of A177 clause 5.1.3.2, as URLSearchParams gives them: a parameter given more than once is an array
-const queryOf = (params: URLSearchParams): RegistryQuery => {
-	const query: Record<string, string | string[]> = {}
-	for (const key of new Set(params.keys())) {
-		const values = params.getAll(key)
-		query[key] = values.length == 1 ? values[0] : values
-	}
-	return query
-}
+// (Object.fromEntries() defines each parameter as a property of its own, so that one named __proto__ is not the prototype)
+const queryOf = (params: URLSearchParams): RegistryQuery =>
+	Object.fromEntries(
+		[...new Set(params.keys())].map((key) => {
+			const values = params.getAll(key)
+			return [key, values.length == 1 ? values[0] : values]
+		})
+	)
 
 if (port) {
 	createServer((req, res) => {
