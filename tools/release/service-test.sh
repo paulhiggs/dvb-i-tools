@@ -92,4 +92,17 @@ sudo systemctl stop dvb-i-tools
 [ "$(systemctl show -p Result --value dvb-i-tools)" = "success" ] || fail "the service did not stop cleanly"
 [ "$(systemctl show -p ExecMainStatus --value dvb-i-tools)" = "0" ] || fail "the server exited with $(systemctl show -p ExecMainStatus --value dvb-i-tools)"
 
+echo "it is uninstalled as the README says, which keeps the settings and the data"
+sudo systemctl disable --now dvb-i-tools
+sudo rm -rf /etc/systemd/system/dvb-i-tools.service /etc/systemd/system/dvb-i-tools.service.d
+sudo systemctl daemon-reload
+sudo rm -rf /opt/dvb-i-tools /opt/dvb-i-tools-*
+[ "$(systemctl list-unit-files dvb-i-tools.service --no-legend | wc -l)" = "0" ] || fail "the unit is still installed"
+[ -e /opt/dvb-i-tools ] && fail "the release is still in /opt"
+sudo test -s /var/lib/dvb-i-tools/logs/access.log || fail "the logs were not kept"
+sudo test -s /etc/dvb-i-tools/all-in-one.local.json || fail "the settings were not kept"
+sudo rm -rf /etc/dvb-i-tools /var/lib/dvb-i-tools
+sudo userdel dvb-i-tools
+id dvb-i-tools >/dev/null 2>&1 && fail "the user is still there"
+
 echo "all the service tests passed"
