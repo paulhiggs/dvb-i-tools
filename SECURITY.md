@@ -22,9 +22,25 @@ In scope: the validator server (`all-in-one.ts`), the service list registry serv
 
 Out of scope: a deployment run by someone else (report it to them), the content of the documents it validates, and the findings that a validation reports about them.
 
+## What to expect
+
+dvb-i-tools validates documents that it is given or that it retrieves, and treats them, and every request, as untrusted. [ASSURANCE.md](ASSURANCE.md) gives the threat model, the trust boundaries and how the common weaknesses are countered.
+
+**You can expect:**
+- **Pages:** a value from a document or a request is never shown as markup in a page, and the pages run only the server's own scripts.
+- **Retrievals:** the server retrieves only http(s) URLs, within a size limit, a timeout and the limits of a traversal. It refuses the URLs of literal private and loopback addresses unless the deployment allows them.
+- **Files:** the server writes only to its log and archive folders, with names it makes.
+- **Releases:** the archives, the image and the npm packages are built by CI from the repository, with attestations and provenance that can be verified.
+
+**You cannot expect:**
+- **Access control:** the server has no user accounts or authentication. Anyone who can reach it can use every endpoint, including `/reload`. A deployment limits that itself, for example with a reverse proxy.
+- **Encryption:** without a key and certificate, or a reverse proxy, the server serves HTTP only.
+- **Every private address blocked:** a host name that resolves to a private address, or a redirect to one, is not detected (see ASSURANCE.md). Block the server's outgoing connections to services that must not be reached.
+- **A security assessment:** a validation reports whether a document follows DVB-I. The signature and TLS checks report what they find; they do not make a document or a server trustworthy.
+
 ## Running a deployment securely
 
-- Keep `fetch.allowPrivateAddresses` off (the default), so that a client cannot use the server to reach the addresses of its network.
+- Keep `fetch.allowPrivateAddresses` off (the default), so that a client cannot use the server to reach the private addresses of its network, and block its outgoing connections to services that must not be reached (see [What to expect](#what-to-expect)).
 - Keep traversal (`traversal.allowed`) off unless it is needed, as it lets one request make many retrievals.
 - Put the server behind a reverse proxy that terminates TLS, or give it a key and certificate of its own, and turn on the spam blocker (`spamBlocker.enabled`) on a public address.
 - Run the Docker image as published: as a user that is not root, with a read-only root file system and no capabilities ([docker-compose.yml](docker-compose.yml)).

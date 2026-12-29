@@ -8,7 +8,8 @@ Validators for the documents of DVB-I, the delivery of television services over 
 - Install it: [On Linux, from a release](#on-linux-from-a-release), or the [Docker image](#docker)
 - Use it: [Use](#use), and the examples of [EXAMPLE_USE.md](EXAMPLE_USE.md)
 - Report a problem or ask for a feature: [issues](https://github.com/paulhiggs/dvb-i-tools/issues), and [CONTRIBUTING.md](CONTRIBUTING.md) to make a change
-- Report a vulnerability privately: [SECURITY.md](SECURITY.md)
+- Report a vulnerability privately: [SECURITY.md](SECURITY.md), and the security it gives in [ASSURANCE.md](ASSURANCE.md)
+- How the project is run: [GOVERNANCE.md](GOVERNANCE.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md) and the [code of conduct](CODE_OF_CONDUCT.md)
 
 ## csr.ts - a DVB-I CSR / SLR
 
