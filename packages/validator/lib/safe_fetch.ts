@@ -12,7 +12,13 @@
  */
 
 import { BlockList, isIP } from "node:net"
+import type { LookupFunction } from "node:net"
 import { AsyncLocalStorage } from "node:async_hooks"
+import { lookup as dnsLookup } from "node:dns/promises"
+import type { LookupAddress } from "node:dns"
+
+import { Agent, fetch } from "undici"
+import type { Response } from "undici"
 
 import { DEFAULT_IMAGE_TIMEOUT_MS, fetch_options } from "dvb-i-common/internal/globals.ts"
 import type { SignaturePolicy } from "./certificate_utils.ts"
@@ -148,7 +154,8 @@ const IPV4_MAPPED = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i,
 
 /**
  * determine if the host part of a URL names this machine or a private/local network address.
- * Only literal addresses and "localhost" are recognised - names that resolve to private addresses through DNS are not detected.
+ * Only literal addresses and "localhost" are recognised here: a name that resolves to a private address is refused when it is
+ * connected to, by lookupPermittedAddress() (issue #364)
  *
  * @param {string} hostname  the hostname from a URL object (IPv6 addresses may be enclosed in [])
  * @returns {boolean} true if the host is a local or private address
@@ -193,6 +200,93 @@ export function checkFetchURL(url: unknown): string | null {
 	if (!["http:", "https:"].includes(parsed.protocol)) return `${url} is not an HTTP(S) URL`
 	if (!policy.allowPrivateAddresses && isPrivateHost(parsed.hostname)) return `retrieval from local or private addresses is not permitted (${parsed.hostname})`
 	return null
+}
+
+/*
+ * The addresses that a retrieval connects to (issue #364). checkFetchURL() refuses a URL whose host is written as a private
+ * address. A host name is resolved when the connection is made, and the connection is refused if any of its addresses is
+ * private, so that a name that resolves to one (or that resolves to a public address when it is checked and to a private one
+ * when it is connected to) is not reached. A redirect is followed by safeFetch() one hop at a time, and each URL is checked
+ * with checkFetchURL(), as the connection to an address written in the URL makes no lookup.
+ */
+
+// the addresses a host name resolves to: DNS, or what a test gives with resolveHostsWith()
+type HostResolver = (hostname: string) => Promise<LookupAddress[]>
+const DNS_RESOLVER: HostResolver = (hostname) => dnsLookup(hostname, { all: true, verbatim: true })
+let resolveHost: HostResolver = DNS_RESOLVER
+
+/**
+ * resolve host names with resolver instead of DNS, for the tests (issue #364), or with DNS again when it is not given
+ *
+ * @param {HostResolver} resolver  gives the addresses of a host name
+ */
+export function resolveHostsWith(resolver?: HostResolver): void {
+	resolveHost = resolver ?? DNS_RESOLVER
+}
+
+// a connection refused because the host name resolves to a private address
+class PrivateAddressError extends Error {
+	readonly code = "EPRIVATEADDRESS"
+}
+
+/**
+ * the lookup of the connections of a retrieval (the agent of safeFetch(), and the TLS connections of TLS_checks.ts): the
+ * addresses of the host name, refused when one of them is private and the policy does not allow private addresses
+ */
+export const lookupPermittedAddress: LookupFunction = (hostname, options, callback) => {
+	resolveHost(hostname)
+		.then((found) => {
+			if (!policy.allowPrivateAddresses) {
+				const blocked = found.find((address) => isPrivateHost(address.address))
+				if (blocked) throw new PrivateAddressError(`retrieval from local or private addresses is not permitted (${hostname} is ${blocked.address})`)
+			}
+			const family = options.family == "IPv4" ? 4 : options.family == "IPv6" ? 6 : Number(options.family) || 0
+			const addresses = family ? found.filter((address) => address.family == family) : found
+			if (addresses.length == 0) throw Object.assign(new Error(`getaddrinfo ENOTFOUND ${hostname}`), { code: "ENOTFOUND", hostname })
+			if (options.all) callback(null, addresses)
+			else callback(null, addresses[0].address, addresses[0].family)
+		})
+		.catch((error: NodeJS.ErrnoException) => callback(error, ""))
+}
+
+// the connections of safeFetch(), each made with lookupPermittedAddress(). It is made when the module is loaded, outside
+// every validation (see networkWork())
+const dispatcher = new Agent({ connect: { lookup: lookupPermittedAddress } })
+
+// the redirects that safeFetch() follows, and how many it follows for one retrieval, as fetch() does
+const REDIRECT_STATUSES = [301, 302, 303, 307, 308]
+const MAX_REDIRECTS = 20
+
+/**
+ * retrieve a URL, following its redirects one at a time, each checked with checkFetchURL() (issue #364)
+ *
+ * @param {string} url  the URL, already checked with checkFetchURL()
+ * @returns the response, and the URL it came from
+ */
+async function fetchFollowingRedirects(url: string, headers: Record<string, string>, signal: AbortSignal): Promise<{ resp: Response; finalUrl: string }> {
+	let current = url
+	for (let redirects = 0; ; redirects++) {
+		const resp = await fetch(current, { headers, signal, redirect: "manual", dispatcher })
+		const location = REDIRECT_STATUSES.includes(resp.status) ? resp.headers.get("location") : null
+		if (location == null) return { resp, finalUrl: current }
+		await resp.body?.cancel()
+		if (redirects == MAX_REDIRECTS) throw new Error(`more than ${MAX_REDIRECTS} redirects retrieving ${url}`)
+		let next: string
+		try {
+			next = new URL(location, current).href
+		} catch {
+			throw new Error(`${current} redirects to ${location}, which is not a valid URL`)
+		}
+		const refused = checkFetchURL(next)
+		if (refused) throw new Error(`${current} redirects to ${next}: ${refused}`)
+		current = next
+	}
+}
+
+// the message of a failed retrieval: the reason a connection was refused, rather than the "fetch failed" that wraps it
+function failureMessage(error: unknown): string {
+	for (let cause: unknown = error; cause instanceof Error; cause = cause.cause) if (cause instanceof PrivateAddressError) return cause.message
+	return `${error instanceof Error ? error.message : error}`
 }
 
 export type FetchedResponse = {
@@ -289,9 +383,9 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
 	let outcome: "ok" | "timeout" | "error" = "error"
 	const timeout = timeoutMs ?? policy.timeout
 	try {
-		const { resp, body } = await networkWork(async () => {
-			const resp = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) })
-			return { resp, body: await readLimitedBody(resp, url) }
+		const { resp, finalUrl, body } = await networkWork(async () => {
+			const { resp, finalUrl } = await fetchFollowingRedirects(url, headers, AbortSignal.timeout(timeout))
+			return { resp, finalUrl, body: await readLimitedBody(resp, finalUrl) }
 		})
 		outcome = "ok"
 		return {
@@ -300,7 +394,7 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
 				status: resp.status,
 				statusText: resp.statusText,
 				contentType: resp.headers.get("content-type"),
-				url: resp.url || url,
+				url: finalUrl,
 				jwsSignature: resp.headers.get("x-jws-signature"),
 				reportingEndpoints: resp.headers.get("reporting-endpoints"),
 				expires: resp.headers.get("expires"),
@@ -314,7 +408,7 @@ export async function safeFetch(url: string, validation?: ValidationHandle, time
 		const timedOut = error instanceof Error && error.name == "TimeoutError"
 		if (timedOut) outcome = "timeout"
 		return {
-			error: timedOut ? `timeout after ${timeout}ms retrieving ${url}` : `${error instanceof Error ? error.message : error}`,
+			error: timedOut ? `timeout after ${timeout}ms retrieving ${url}` : failureMessage(error),
 			timedOut,
 			elapsedMs: performance.now() - started,
 		}

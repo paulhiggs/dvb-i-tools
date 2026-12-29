@@ -59,7 +59,7 @@ The attackers considered:
 | Weakness | Counter | Evidence |
 |---|---|---|
 | Cross-site scripting (CWE-79) | Every value in a page is escaped by the `html` template. `raw()` is only used for the server's own markup. The content security policy (helmet) allows only the server's own scripts and styles, with no inline script, style or handler. | `lib/HTML.ts`, `lib/app.ts`. The browser tests check the policy and that the console has no violations. CodeQL. |
-| Server-side request forgery (CWE-918) | `safe_fetch.ts` refuses URLs that are not http(s), and the URLs of literal private, loopback and link-local addresses and `localhost`, unless allowed. See the limitations below. | `safe_fetch.ts`, `test-traversal.ts`, `test-app.ts` |
+| Server-side request forgery (CWE-918) | `safe_fetch.ts` refuses URLs that are not http(s), and private, loopback and link-local addresses, unless allowed. A host name is checked when it is connected to: it is refused if any of its addresses is private, which also counters DNS rebinding. Redirects are followed one at a time, and each is checked as a URL is. The TLS connections of the certificate checks use the same lookup. | `safe_fetch.ts` (`lookupPermittedAddress()`), `TLS_checks.ts`, `test-app.ts`, the fuzz tests (#364) |
 | XML external entities (CWE-611) | libxml2 parses with its defaults, which do not load external entities or the network. The XSDs are loaded from the package's own files. | libxml2-wasm. The fuzz tests. |
 | Uncontrolled resource consumption (CWE-400) | Size limits on uploads and retrieved documents (10 MB). Timeouts. A concurrency limit shared by all validations. The traversal's limits of depth and documents. Validations are stopped on shutdown. | `test-limits.ts` (documents near the limits, and a long tag that is not well formed refused quickly), `test-traversal.ts` |
 | Path traversal (CWE-22) | The name of an archived document is made from the date, a known validation type and the document's name. Characters that could leave the folder or be read as a path are replaced, and the name is limited to 100 characters. | `lib/archive_prefix.ts`. CodeQL. |
@@ -71,11 +71,7 @@ The attackers considered:
 
 ## Known limitations
 
-- **Names and redirects:** the private-address check is made on the host of the URL as written. It does not detect:
-  - a host name that resolves to a private address through DNS
-  - a redirect to a private address, which `fetch()` follows without the check ([#364](https://github.com/paulhiggs/dvb-i-tools/issues/364))
-
-  A deployment on a network with services that must not be reached should also block the server's outgoing connections to them, for example with a firewall or a proxy.
+- **Public addresses:** the private-address check refuses private, loopback and link-local addresses only ([#364](https://github.com/paulhiggs/dvb-i-tools/issues/364)). A service on a public address that answers only the server (by a firewall that trusts the server's address) is reached like any other. A deployment with such services should also block the server's outgoing connections to them, for example with a firewall or a proxy.
 - **The registry:** the server has no authentication. `/reload` re-reads the deployment's own registry document, and the deployment decides who can reach it.
 
 ## How the case is kept true

@@ -28,14 +28,14 @@ dvb-i-tools validates documents that it is given or that it retrieves, and treat
 
 **You can expect:**
 - **Pages:** a value from a document or a request is never shown as markup in a page, and the pages run only the server's own scripts.
-- **Retrievals:** the server retrieves only http(s) URLs, within a size limit, a timeout and the limits of a traversal. It refuses the URLs of literal private and loopback addresses unless the deployment allows them.
+- **Retrievals:** the server retrieves only http(s) URLs, within a size limit, a timeout and the limits of a traversal. It refuses private, loopback and link-local addresses unless the deployment allows them, whether a URL gives the address, a host name resolves to it, or a redirect leads to it.
 - **Files:** the server writes only to its log and archive folders, with names it makes.
 - **Releases:** the archives, the image and the npm packages are built by CI from the repository, with attestations and provenance that can be verified.
 
 **You cannot expect:**
 - **Access control:** the server has no user accounts or authentication. Anyone who can reach it can use every endpoint, including `/reload`. A deployment limits that itself, for example with a reverse proxy.
 - **Encryption:** without a key and certificate, or a reverse proxy, the server serves HTTP only.
-- **Every private address blocked:** a host name that resolves to a private address, or a redirect to one, is not detected (see ASSURANCE.md). Block the server's outgoing connections to services that must not be reached.
+- **Every internal service protected:** only private, loopback and link-local addresses are refused. A service on a public address that trusts the server's address is reached like any other (see ASSURANCE.md). Block the server's outgoing connections to services that must not be reached.
 - **A security assessment:** a validation reports whether a document follows DVB-I. The signature and TLS checks report what they find; they do not make a document or a server trustworthy.
 
 ## Running a deployment securely
