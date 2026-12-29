@@ -64,6 +64,7 @@ import {
 	setDocumentRevision,
 	deferRetrieval,
 	retrieveTraversal,
+	setLanguageRegistry,
 	setSignaturePolicies,
 	ValidationScope,
 } from "./safe_fetch.ts"
@@ -344,6 +345,8 @@ export default class ServiceListCheck {
 		this.#numRequests++
 		// collects the network work (traversal, referenced resources) that is performed once the rules below have been checked
 		using scope = ValidationScope.open(options)
+		// the registry that the language tags are checked against (issue #375)
+		setLanguageRegistry(this.#knownLanguages)
 		// the choices of the whole validation: for a traversed service list, those of the validation that traversed into it
 		const request = currentRequest()
 		if (!SLtext) {

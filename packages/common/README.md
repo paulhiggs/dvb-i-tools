@@ -21,6 +21,7 @@ const countries = LoadCountries(load, false, true) // by their three letter code
 const genres = LoadGenres(load)
 
 languages.isKnown("zh-yue") // { resp: languages.languageRedundant, pref: "yue" }
+languages.checkTag("en-UK") // { wellFormed: true, valid: false, findings: [{ kind: "unregistered", type: "region", subtag: "UK" }] }
 countries.isISO3166code("DEU") // true
 genres.has("urn:tva:metadata:cs:ContentCS:2011:3.1.1") // true
 A177Revision.r6 >= A177Revision.r5 // true
@@ -34,7 +35,10 @@ const registry = new SLEPR(DEFAULT_PROCESSING, { languages, countries, genres })
 
 ## The reference data
 
-- `LoadLanguages(options)` gives the `IANAlanguages` of the IANA language subtag registry: `isKnown(language)` returns `{ resp, pref? }`, where `resp` is one of its `languageKnown`, `languageUnknown`, `languageRedundant` (with the preferred value in `pref`, when the registry gives one), `languageNotSpecified` and `languageInvalidType`, and `isKnownSignLanguage(language)` returns `languageKnown` or `languageUnknown`.
+- `LoadLanguages(options)` gives the `IANAlanguages` of the IANA language subtag registry:
+  - `checkTag(tag)` checks a language tag as IETF BCP 47 (RFC 5646) defines it, without regard to case, and returns a `LanguageTagCheck`: whether it is well formed (clause 2.1) and valid (clause 2.2.9: each of its language, extended language, script, region and variant subtags is registered, or it is a grandfathered tag, and no variant or singleton is repeated), whether it is a grandfathered or redundant tag of the registry as a whole, and its `findings` (`LanguageTagFinding`): a subtag that is not registered, a repeated variant or singleton, an extended language or variant subtag used without one of its prefixes, a deprecated tag or subtag and its preferred value, the preferred value of an extended language, and a grandfathered tag. Extensions and private use subtags are not looked up.
+  - `isKnown(language)` returns `{ resp, pref? }`, where `resp` is one of its `languageKnown` (a valid tag), `languageUnknown`, `languageRedundant` (a grandfathered or redundant tag, with its preferred value in `pref`, when the registry gives one), `languageNotSpecified` and `languageInvalidType`.
+  - `isKnownSignLanguage(language)` returns `languageKnown` or `languageUnknown`.
 - `LoadCountries(options, allow2char = false, allow3char = true)` gives the `ISOcountries` of ISO 3166-1: `isISO3166code(code, caseSensitive = true)` and `has(code)`.
 - `LoadGenres(options)` gives the `ClassificationScheme` of TV-Anytime ContentCS and FormatCS and DVB-I ContentSubject, whose terms are their URIs: `has(term)`, `isLeaf(term)` and `hasScheme(term)`.
 
@@ -46,7 +50,7 @@ The options (`LoadOptions`) are `useURLs`, to load from the network locations of
 
 ## Exports
 
-- `dvb-i-common`: `LoadLanguages()`, `LoadCountries()`, `LoadGenres()` and `LoadOptions`, the classes they return (`IANAlanguages` and `LanguageLookupResponse`, `ISOcountries`, `ClassificationScheme`), `A177Revision` and `TVARevision`, and `setProblemReporter()` and `ProblemReporter`. Each is described in the declarations (`dist/*.d.ts`).
+- `dvb-i-common`: `LoadLanguages()`, `LoadCountries()`, `LoadGenres()` and `LoadOptions`, the classes they return (`IANAlanguages`, with `LanguageLookupResponse`, `LanguageTagCheck` and `LanguageTagFinding`, `ISOcountries`, `ClassificationScheme`), `A177Revision` and `TVARevision`, and `setProblemReporter()` and `ProblemReporter`. Each is described in the declarations (`dist/*.d.ts`).
 - `dvb-i-common/internal/*.ts`: the modules of `lib/`, for the other packages of dvb-i-tools and its server only. They are not an API: a version of this package can change any of them, whatever its semantic version.
 
 In the repository, the packages are run from their TypeScript sources with `node --conditions=source` (the `source` condition of `exports`). What is published is built from them: `dist/` has the JavaScript, the declarations and the source maps (`npm run build`), which a project that installs the package uses without any condition.

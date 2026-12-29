@@ -38,6 +38,12 @@ for (const language of ["en", "fr", "xx", "zh-yue"]) {
 	const state = { [languages.languageKnown]: "known", [languages.languageUnknown]: "unknown", [languages.languageRedundant]: "redundant" }[known.resp]
 	console.log(`language ${language}: ${state ?? known.resp}${known.pref ? `, use ${known.pref}` : ""}`)
 }
+// a tag checked as BCP 47 defines it: whether it is valid, and what was found about each of its subtags
+for (const tag of ["en-UK", "de-CH-1996", "en-1996", "sgn-GB"]) {
+	const check = languages.checkTag(tag)
+	const found = check.findings.map((f) => `${f.kind} ${f.type} ${f.subtag}${f.preferred ? ` (use ${f.preferred})` : ""}${f.prefixes ? ` (after ${f.prefixes.join(" or ")})` : ""}`)
+	console.log(`tag ${tag}: ${check.valid ? "valid" : "not valid"}${found.length > 0 ? `, ${found.join(", ")}` : ""}`)
+}
 console.log(`sign language bfi: ${languages.isKnownSignLanguage("bfi") == languages.languageKnown ? "known" : "unknown"}`)
 
 // a country, by its code (in upper case, or in any case)

@@ -23,6 +23,8 @@ export { default as IANAlanguages } from "./IANA_languages.ts"
 /** @public */
 export type { LanguageLookupResponse } from "./IANA_languages.ts"
 /** @public */
+export type { LanguageTagCheck, LanguageTagFinding } from "./language_tags.ts"
+/** @public */
 export { default as ISOcountries } from "./ISO_countries.ts"
 /** @public */
 export { default as ClassificationScheme } from "./classification_scheme.ts"
