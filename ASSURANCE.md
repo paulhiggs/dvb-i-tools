@@ -73,7 +73,7 @@ The attackers considered:
 
 - **Names and redirects:** the private-address check is made on the host of the URL as written. It does not detect:
   - a host name that resolves to a private address through DNS
-  - a redirect to a private address, which `fetch()` follows without the check
+  - a redirect to a private address, which `fetch()` follows without the check ([#364](https://github.com/paulhiggs/dvb-i-tools/issues/364))
 
   A deployment on a network with services that must not be reached should also block the server's outgoing connections to them, for example with a firewall or a proxy.
 - **The registry:** the server has no authentication. `/reload` re-reads the deployment's own registry document, and the deployment decides who can reach it.
