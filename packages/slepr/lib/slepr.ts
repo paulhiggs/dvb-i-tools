@@ -39,8 +39,14 @@ const EMPTY_SLEPR = (err?: string) =>
 // the registry document itself is not returned to the client, the problem is logged on the server
 const REGISTRY_ERROR = (message: string) => `<Error><Message>${message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Message></Error>`
 
+/** the processing of a registry that answers queries as A177 says */
 export const DEFAULT_PROCESSING = "default"
 const ITALY_PROCESSING = "italy"
+/**
+ * how a registry prunes its document for the A177 revision in the User-Agent of a DVB-I client: "default" leaves out a service
+ * list that has no ServiceListURI for that revision, and "italy" leaves out each ServiceListURI of another revision (and,
+ * without a DVB-I User-Agent, each that names a revision)
+ */
 export const SLR_Processing_Modes = [DEFAULT_PROCESSING, ITALY_PROCESSING]
 
 //function parse_UAS_strict(uas) {
@@ -84,28 +90,49 @@ export function parse_UAS_loose(uas?: string): parsedUAS {
 		: { ok: false }
 }
 
-// the query parameters of a request to the registry, as Express parses them
+/**
+ * the query parameters of a request to the registry, as Express parses them (or URLSearchParams with Object.fromEntries()): a
+ * value is a string, or an array of strings for a parameter given more than once. The parameters are those of A177 clause
+ * 5.1.3.2: TargetCountry, regulatorListFlag, Delivery, Language, Genre, ProviderName, inlineImages and image_variant
+ */
 export type RegistryQuery = Record<string, unknown>
 
-// the registry's answer to a query
+/** the registry's answer to a query, for the caller to send */
 export type RegistryResponse = {
+	/** the HTTP status: 200, or 400 for a query that is not valid */
 	status: number
+	/** the Content-Type of the body */
 	contentType: string
+	/** the body: the pruned registry document (a ServiceListEntryPoints document), or an error */
 	body: string
-	vary: string[] // the request headers the response depends on
-	parseErr?: string[] // why the query is not valid (status 400)
+	/** the request headers the response depends on */
+	vary: string[]
+	/** why the query is not valid (status 400) */
+	parseErr?: string[]
 }
 
-// how a registry loads its reference data (issue #313). The defaults load it synchronously and quietly, from the local files
+/** how a registry loads its reference data (issue #313). The defaults load it synchronously and quietly, from the local files */
 export type SLEPROptions = {
-	useURLs?: boolean // load from the network locations, instead of the local files
-	async?: boolean // load asynchronously, so that the data is only there some time after the constructor returns
-	verbose?: boolean // report the progress of the loading, and of loadServiceListRegistry(), on the console
-	languages?: IANAlanguages // the reference data already loaded, which is then not loaded again
+	/** load from the network locations, instead of the local files */
+	useURLs?: boolean
+	/** load asynchronously, so that the data is only there some time after the constructor returns */
+	async?: boolean
+	/** report the progress of the loading, and of loadServiceListRegistry(), on the console */
+	verbose?: boolean
+	/** the languages already loaded (LoadLanguages() of dvb-i-common), which are then not loaded again */
+	languages?: IANAlanguages
+	/** the countries already loaded (LoadCountries()) */
 	countries?: ISOcountries
+	/** the genres already loaded (LoadGenres()) */
 	genres?: ClassificationScheme
 }
 
+/**
+ * a DVB-I service list registry (A177 clause 5.1.3): it answers each query with its registry document, a Service List Entry
+ * Points document, pruned to the providers and service lists that match the query. The registry is given its document with
+ * loadServiceListRegistry() or useServiceListRegistry(), and answers queries with processServiceListRequest(), which returns
+ * the response, so that the caller sends it as it chooses
+ */
 export default class SLEPR {
 	#numRequests: number
 	#knownLanguages: IANAlanguages
@@ -132,6 +159,11 @@ export default class SLEPR {
 		this.loadDataFiles(options)
 	}
 
+	/**
+	 * the statistics of the registry: the number of queries answered, its document, and the reference data loaded
+	 *
+	 * @returns {StatsType} the statistics, by name
+	 */
 	stats(): StatsType {
 		const res = {
 			numRequests: this.#numRequests,

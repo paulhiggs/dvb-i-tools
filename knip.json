@@ -3,8 +3,8 @@
 	"ignoreExportsUsedInFile": true,
 	"workspaces": {
 		".": {
-			"entry": ["csr.ts", "docker/healthcheck.ts", "testsuite/test-*.ts", "fuzz/*.ts", "tools/**/*.ts"],
-			"project": ["*.ts", "lib/**/*.ts", "docker/**/*.ts", "testsuite/*.ts", "fuzz/*.ts"]
+			"entry": ["csr.ts", "docker/healthcheck.ts", "testsuite/test-*.ts", "fuzz/*.ts", "tools/**/*.ts", "examples/*.ts"],
+			"project": ["*.ts", "lib/**/*.ts", "docker/**/*.ts", "testsuite/*.ts", "fuzz/*.ts", "examples/*.ts"]
 		},
 		"packages/*": {
 			"project": ["lib/**/*.ts"],

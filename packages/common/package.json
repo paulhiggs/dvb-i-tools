@@ -29,6 +29,10 @@
 		"prepack": "npm run build"
 	},
 	"exports": {
+		".": {
+			"source": "./lib/index.ts",
+			"default": "./dist/index.js"
+		},
 		"./internal/*.ts": {
 			"source": "./lib/*.ts",
 			"default": "./dist/*.js"

@@ -35,20 +35,34 @@ import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 export const DEFAULT_MAX_TRAVERSAL = 100
 
 export type FetchPolicy = {
-	allowPrivateAddresses: boolean // when false, URLs whose host is a loopback, private, link-local etc. address are refused
-	userAgent: UserAgentSettings // the parts of the User-Agent of the retrievals that the request and its market do not give (issue #208)
-	maxResponseBytes: number // responses larger than this are rejected
-	timeout: number // milliseconds
-	imageTimeout: number // milliseconds, for the retrieval of an image, which can be large (issue #192)
-	maxTraversalDepth: number // maximum nesting of documents traversed from the document being validated
-	maxTraversalDocuments: number // maximum number of documents traversed during a single validation
-	fetchConcurrency: number // maximum number of retrievals in progress at once (across all validations), and how far each validation retrieves ahead
-	checkImages: boolean // retrieve referenced images and check them (format, dimensions, server scaling). Each image is checked once per validation
-	fetchesPerHost: number // maximum number of retrievals in progress at once from one host (within fetchConcurrency)
-	checkConnectionCertificates: boolean // check the certificate chain of an HTTPS connection against a signature policy (TLS_checks.ts)
-	checkResponseSignatures: boolean // check the X-JWS-Signature of a response against a signature policy (JWS_checks.ts)
-	// retrieve the resources that a document refers to, for their content digests, signature policies and image checks
-	// (checkReferencedResource()). The test documents turn it off, as the URLs in them are made up (issue #123)
+	/** when false, URLs whose host is a loopback, private, link-local etc. address are refused */
+	allowPrivateAddresses: boolean
+	/** the parts of the User-Agent of the retrievals that the request and its market do not give (issue #208) */
+	userAgent: UserAgentSettings
+	/** responses larger than this are rejected */
+	maxResponseBytes: number
+	/** milliseconds */
+	timeout: number
+	/** milliseconds, for the retrieval of an image, which can be large (issue #192) */
+	imageTimeout: number
+	/** maximum nesting of documents traversed from the document being validated */
+	maxTraversalDepth: number
+	/** maximum number of documents traversed during a single validation */
+	maxTraversalDocuments: number
+	/** maximum number of retrievals in progress at once (across all validations), and how far each validation retrieves ahead */
+	fetchConcurrency: number
+	/** retrieve referenced images and check them (format, dimensions, server scaling). Each image is checked once per validation */
+	checkImages: boolean
+	/** maximum number of retrievals in progress at once from one host (within fetchConcurrency) */
+	fetchesPerHost: number
+	/** check the certificate chain of an HTTPS connection against a signature policy (TLS_checks.ts) */
+	checkConnectionCertificates: boolean
+	/** check the X-JWS-Signature of a response against a signature policy (JWS_checks.ts) */
+	checkResponseSignatures: boolean
+	/**
+	 * retrieve the resources that a document refers to, for their content digests, signature policies and image checks
+	 * (checkReferencedResource()). The test documents turn it off, as the URLs in them are made up (issue #123)
+	 */
 	retrieveReferencedResources: boolean
 }
 
@@ -293,12 +307,18 @@ export type FetchedResponse = {
 	ok: boolean
 	status: number
 	statusText: string
-	contentType: string | null // the Content-Type response header
-	url: string // the URL the response came from, after any redirects
-	jwsSignature: string | null // the X-JWS-Signature response header (A177r8 clause 7.7.1.2)
-	reportingEndpoints: string | null // the Reporting-Endpoints response header (A177r8 clause 7.6.2.5)
-	expires: string | null // the Expires response header (A177r8 clause 5.2.4.4.5)
-	cacheControl: string | null // the Cache-Control response header (A177r8 clause 5.2.4.4.5)
+	/** the Content-Type response header */
+	contentType: string | null
+	/** the URL the response came from, after any redirects */
+	url: string
+	/** the X-JWS-Signature response header (A177r8 clause 7.7.1.2) */
+	jwsSignature: string | null
+	/** the Reporting-Endpoints response header (A177r8 clause 7.6.2.5) */
+	reportingEndpoints: string | null
+	/** the Expires response header (A177r8 clause 5.2.4.4.5) */
+	expires: string | null
+	/** the Cache-Control response header (A177r8 clause 5.2.4.4.5) */
+	cacheControl: string | null
 	text(): string
 	buffer(): Buffer
 }
@@ -478,7 +498,12 @@ export type ValidationTiming = {
 // how referenced images are checked: not at all, retrieved and checked (the default), also requested scaled to check that
 // the server scales them (A177r8 clause 5.2.8.2.2, which doubles the image requests), and either with their pixels decoded
 // for the colour checks (issue #179)
+/** how the images of a document are checked (ValidationOptions.images): see IMAGE_CHECKING */
 export type ImageChecking = "no" | "yes" | "scaled" | "colour" | "scaled-colour"
+/**
+ * the ways the images of a document can be checked: no (not retrieved), yes (retrieved, and their format and size checked),
+ * scaled (also requested scaled), colour (also their pixels decoded for the colour checks) and scaled-colour (both)
+ */
 export const IMAGE_CHECKING: ImageChecking[] = ["no", "yes", "scaled", "colour", "scaled-colour"]
 // whether a choice asks for the scaled request, and for the colour checks
 export const imageScaling = (images: ImageChecking): boolean => images == "scaled" || images == "scaled-colour"
@@ -490,22 +515,37 @@ export const imageColours = (images: ImageChecking): boolean => images == "colou
  * validators' options (e.g. SL_Validator_Options), which are the way a caller gives them
  */
 export type ValidationRequest = {
-	traverse: boolean // validate the documents referenced from the document (default false)
-	maxTraversal: number // the most documents to traverse (Infinity for no limit; default the fetch policy's)
-	maxTraversalDepth: number // the deepest level of documents to traverse into: at most, and by default, the fetch policy's
-	connectionCertificates: boolean // check HTTPS certificate chains against signature policies, when the server does (default true)
-	responseSignatures: boolean // check X-JWS-Signature of responses against signature policies, when the server does (default true)
-	images: ImageChecking // how referenced images are checked (default "yes")
-	imageDetails: boolean // keep the details of each image checked, for the results (default false, issue #203)
-	aits: boolean // retrieve and validate the XML AITs that the documents refer to (default false, issue #134)
-	market?: string // the id of the market the documents are validated for (default none: the A177 baseline, issue #119)
-	uaRevision: string // the A177 revision in the User-Agent of every retrieval, or "none" (default the market's or the configuration's, issue #208)
-	// the id of the market whose User-Agent is used, when it is not the market of the validation: the default market of the
-	// deployment, for a document of /check that the form's market does not apply to (issue #208)
+	/** validate the documents referenced from the document (default false) */
+	traverse: boolean
+	/** the most documents to traverse (Infinity for no limit; default the fetch policy's) */
+	maxTraversal: number
+	/** the deepest level of documents to traverse into: at most, and by default, the fetch policy's */
+	maxTraversalDepth: number
+	/** check HTTPS certificate chains against signature policies, when the server does (default true) */
+	connectionCertificates: boolean
+	/** check X-JWS-Signature of responses against signature policies, when the server does (default true) */
+	responseSignatures: boolean
+	/** how referenced images are checked (default "yes") */
+	images: ImageChecking
+	/** keep the details of each image checked, for the results (default false, issue #203) */
+	imageDetails: boolean
+	/** retrieve and validate the XML AITs that the documents refer to (default false, issue #134) */
+	aits: boolean
+	/** the id of the market the documents are validated for (default none: the A177 baseline, issue #119) */
+	market?: string
+	/** the A177 revision in the User-Agent of every retrieval, or "none" (default the market's or the configuration's, issue #208) */
+	uaRevision: string
+	/**
+	 * the id of the market whose User-Agent is used, when it is not the market of the validation: the default market of the
+	 * deployment, for a document of /check that the form's market does not apply to (issue #208)
+	 */
 	uaMarket?: string
-	imageVariant?: string // the image_variant added to each request for a document (default none, issue #153): a value of image_variants.ts
-	report_schema_version: boolean // report the state of each document's schema (default true)
-	log_prefix?: string // where the outermost document is archived (default none); traversed documents are not archived
+	/** the image_variant added to each request for a document (default none, issue #153): a value of image_variants.ts */
+	imageVariant?: string
+	/** report the state of each document's schema (default true) */
+	report_schema_version: boolean
+	/** where the outermost document is archived (default none); traversed documents are not archived */
+	log_prefix?: string
 }
 
 // the choices of a request, as a caller gives them: any that are left out take their default

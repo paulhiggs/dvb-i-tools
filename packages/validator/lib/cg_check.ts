@@ -307,18 +307,17 @@ export default class ContentGuideCheck {
 	}
 
 	/**
-	 * validate the content guide and record any errors
+	 * validate a content guide response (A177 clause 6), and add the findings to errs. Its rules are those of the TV-Anytime
+	 * revision of its namespace, and of the request it answers
 	 *
-	 * @param {string}    CGtext          the service list text to be validated
-	 * @param {string}    requestType     the type of CG request/response (specified in the form/query as not possible to deduce from metadata)
-	 * @param {ErrorList} errs            errors found in validaton
-	 * @param {CG_Validator_Options}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 *                      traverse              validate referenced DVB-I documents
-	 *                      progInfo_ep           URL to the detailed program information endpoint
-	 *                      grpInfo_ep            URL to the group information endpoint
-	 *                      nextPage              the document is the next page of a paginated response (A177 clause 6.9)
+	 * @param {string | Uint8Array} CGtext  the response: its bytes, which are decoded in the encoding that XML gives them
+	 * @param {string} requestType          the request it answers, which the document does not say: one of CG_REQUEST_TYPES, such
+	 *                                      as "Time" (a schedule for a time window), "NowNext", "ProgInfo" or "MoreEpisodes"
+	 * @param {ErrorList} errs              where the findings are added. Use a new list for each document
+	 * @param {CG_Validator_Options} options  the choices of the validation (ValidationOptions), and what is known about this
+	 *                                      document: documentUrl, the URL of the request, which its parameters are checked
+	 *                                      against, and the endpoints of the service list that refers to it
+	 * @returns {Promise<void>} once the document, and any it traverses into, are validated
 	 */
 	async doValidateContentGuide(CGtext: string | Uint8Array, requestType: string, errs: ErrorList, options: CG_Validator_Options = {}): Promise<void> {
 		this.#numRequests++

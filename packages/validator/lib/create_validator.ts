@@ -54,7 +54,24 @@ import ClassificationScheme from "dvb-i-common/internal/classification_scheme.ts
 /** @public */
 export { default as ErrorList } from "./error_list.ts"
 /** @public */
-export type { ErrorListOptions, ReportedErrorType, SeverityList } from "./error_list.ts"
+export type { CodeCounts, ErrorDescriptionType, ErrorListOptions, ErrorType, ReportedErrorType, SeverityList } from "./error_list.ts"
+// the type of each finding (ErrorType.type)
+/** @public */
+export { APPLICATION, DEBUG, ERROR, FATAL, INFORMATION, SUPPRESSED, WARNING } from "./error_list.ts"
+// the values that the checkers are given: the request of a content guide response, the role of an XML AIT, how images are
+// checked, and the markets that a validation can be made for (their ids, for ValidationOptions.market)
+/** @public */
+export { CG_REQUEST_TYPES } from "./request_checks.ts"
+/** @public */
+export { AIT_ROLES } from "./MHP_definitions.ts"
+/** @public */
+export { IMAGE_CHECKING } from "./safe_fetch.ts"
+/** @public */
+export type { ImageChecking } from "./safe_fetch.ts"
+/** @public */
+export { definedMarkets } from "./markets.ts"
+/** @public */
+export type { Market } from "./markets.ts"
 /** @public */
 export { configureFetchPolicy } from "./safe_fetch.ts"
 /** @public */
@@ -64,20 +81,36 @@ export { setProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
 /** @public */
 export type { ProblemReporter } from "dvb-i-common/internal/problem_reporter.ts"
 
-// the checkers that a validator can have
+/** the checkers that a validator can have, the names of CreateValidatorOptions.checkers */
 export const CHECKERS = ["serviceList", "contentGuide", "playlist", "registry", "ait", "image"] as const
+/** the name of a checker */
 export type CheckerName = (typeof CHECKERS)[number]
 
 export type CreateValidatorOptions = {
-	checkers?: Partial<Record<CheckerName, boolean>> // the checkers to create (default all of them). One not named is not created
-	useURLs?: boolean // load the reference data and the markets from their network locations, instead of the local files (default false)
-	verbose?: boolean // report the progress of the loading on the console (default false). Problems are always reported
-	languages?: IANAlanguages // the reference data already loaded (e.g. for a SLEPR, slepr.ts), which is then not loaded again
+	/** the checkers to create (default all of them). One not named is not created */
+	checkers?: Partial<Record<CheckerName, boolean>>
+	/** load the reference data and the markets from their network locations, instead of the local files (default false) */
+	useURLs?: boolean
+	/** report the progress of the loading on the console (default false). Problems are always reported */
+	verbose?: boolean
+	/** the languages already loaded (LoadLanguages() of dvb-i-common, e.g. for a SLEPR), which are then not loaded again */
+	languages?: IANAlanguages
+	/** the countries already loaded (LoadCountries() of dvb-i-common), which are then not loaded again */
 	countries?: ISOcountries
+	/** the genres already loaded (LoadGenres() of dvb-i-common), which are then not loaded again */
 	genres?: ClassificationScheme
 }
 
-// the checkers of a validator. Each is constructed once, and validates any number of documents
+/**
+ * the checkers of a validator. Each is constructed once, and validates any number of documents, one after another or at
+ * the same time:
+ * - serviceList: doValidateServiceList(), a service list
+ * - contentGuide: doValidateContentGuide(), a content guide response, of one of CG_REQUEST_TYPES
+ * - playlist: doValidatePlaylist(), a playlist of a DASH service instance
+ * - registry: doValidateServiceListRegistry(), a service list entry points document (a registry response)
+ * - ait: doValidateXmlAit(), an XML AIT (ETSI TS 102 809), in one of AIT_ROLES
+ * - image: doValidateImage() and doValidateImageFile(), an image on its own
+ */
 export type Validator = Readonly<{
 	serviceList?: ServiceListCheck
 	contentGuide?: ContentGuideCheck
@@ -87,7 +120,7 @@ export type Validator = Readonly<{
 	image?: ImageValidator
 }>
 
-// a validator with every checker
+/** a validator with every checker */
 export type CompleteValidator = Readonly<Required<Validator>>
 
 /**

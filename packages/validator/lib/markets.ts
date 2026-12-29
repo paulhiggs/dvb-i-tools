@@ -148,16 +148,27 @@ export const MARKET_DEFAULTS: MarketSettings = deepFreeze({
 	rules: {},
 })
 
+/** a market: the settings of a deployment of DVB-I, such as a country's profile of A177 (issue #119) */
 export type Market = Readonly<{
+	/** its id, which ValidationOptions.market names, such as "DE" */
 	id: string
+	/** its name */
 	name: string
-	description?: string // what the market is, in a sentence or two
-	flag?: string // the image that shows the market in the pages, a file of icon/flags without .svg (issue #265)
-	references?: readonly MarketReference[] // the documents the market's settings come from
-	notes?: readonly string[] // the considerations behind the settings, which the settings do not say themselves
-	findings: Readonly<Record<string, MarketFinding>> // what a code means for the market, and where its documents say so
-	permitted?: readonly A177Revision[] // the A177 revisions the market permits, in order (decision 29), or undefined for all
+	/** what the market is, in a sentence or two */
+	description?: string
+	/** the image that shows the market in the pages, a file of icon/flags without .svg (issue #265) */
+	flag?: string
+	/** the documents the market's settings come from */
+	references?: readonly MarketReference[]
+	/** the considerations behind the settings, which the settings do not say themselves */
+	notes?: readonly string[]
+	/** what a code means for the market, and where its documents say so */
+	findings: Readonly<Record<string, MarketFinding>>
+	/** the A177 revisions the market permits, in order (decision 29), or undefined for all */
+	permitted?: readonly A177Revision[]
+	/** whether the market permits a document of the A177 revision */
 	permits: (revision: A177Revision) => boolean
+	/** the settings of the market for a document of the A177 revision */
 	settings: (revision: A177Revision) => MarketSettings
 }>
 
@@ -543,7 +554,11 @@ export function LoadMarkets(opts: LoadOptions): void {
 	if (opts.verbose) console.log(chalk.yellow(`..${loadedMarkets.map((m) => m.id).join(", ") || "no markets"} ${chalk.green("OK")}`))
 }
 
-// the markets that are defined (none until LoadMarkets() has been called)
+/**
+ * the markets that are defined: those of markets.json, once createValidator() has loaded them (none before)
+ *
+ * @returns {readonly Market[]} the markets
+ */
 export const definedMarkets = (): readonly Market[] => loadedMarkets ?? []
 
 /**

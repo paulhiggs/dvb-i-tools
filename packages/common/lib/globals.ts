@@ -78,10 +78,14 @@ export const archiveFolder = (): string | undefined => systemSettings.archiveFol
 export const logFolder = (): string | undefined => systemSettings.logFolder
 
 export type LoadOptions = {
-	useURLs: boolean // when true, load from network locations, else use local files
-	async: boolean // load asynchronously - OK for service, not NOT for command line validator
-	verbose: boolean // display verbose output
-	purge?: boolean // clear the storage before loading/reloading
+	/** when true, load from network locations, else use local files */
+	useURLs: boolean
+	/** load asynchronously - OK for service, not NOT for command line validator */
+	async: boolean
+	/** display verbose output */
+	verbose: boolean
+	/** clear the storage before loading/reloading */
+	purge?: boolean
 }
 
 export type StatsType = Record<string, string | number>

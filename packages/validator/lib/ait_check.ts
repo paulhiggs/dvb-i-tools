@@ -56,7 +56,8 @@ export type AIT_Validator_Options = ValidationOptions & { documentUrl?: string; 
 // what is known about an XML AIT from the document that refers to it (values for this one document, not choices of the
 // request)
 export type AIT_Reference = {
-	linkedApplicationType?: string // HowRelated@href of the linked application (LinkedApplicationCS:2019) that refers to it
+	/** HowRelated@href of the linked application (LinkedApplicationCS:2019) that refers to it */
+	linkedApplicationType?: string
 }
 
 // the linked applications that may have a name and icons in their XML AIT (A177r8 clause 5.2.3.1)
@@ -471,15 +472,16 @@ export default class XmlAitCheck {
 	}
 
 	/**
-	 * validate an XML AIT and record any errors
+	 * validate an XML AIT (ETSI TS 102 809), and add the findings to errs, with the rules of A177 for its role
 	 *
-	 * @param {string}    AITtext  the XML AIT to be validated
-	 * @param {string}    role     how the AIT is used: "linked" (the default), "deeplink" or "template" (see AIT_ROLES)
-	 * @param {ErrorList} errs     errors found in validaton
-	 * @param {AIT_Validator_Options} options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
-	 * @param {AIT_Reference} reference  what the document that refers to the AIT says about it, when it is traversed into
+	 * @param {string | Uint8Array} AITtext  the XML AIT: its bytes, which are decoded in the encoding that XML gives them
+	 * @param {string} role                  how the AIT is used, one of AIT_ROLES: "linked" (the default), the application of a
+	 *                                       service or service list, "deeplink", a content deep link, or "template"
+	 * @param {ErrorList} errs               where the findings are added. Use a new list for each document
+	 * @param {AIT_Validator_Options} options  the choices of the validation (ValidationOptions), and documentUrl and
+	 *                                       documentResponse
+	 * @param {AIT_Reference} reference      what the document that refers to the AIT says about it, when it is traversed into
+	 * @returns {Promise<void>} once the document is validated
 	 */
 	/*public*/ async doValidateXmlAit(
 		AITtext: string | Uint8Array,

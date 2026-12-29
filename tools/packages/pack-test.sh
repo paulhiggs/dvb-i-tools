@@ -13,6 +13,7 @@
 # - a JavaScript program, run without the source condition, creates the checkers with createValidator(), validates a service list
 #   that is valid and one that is not, and queries a SLEPR given the registry document of the repository
 # - a TypeScript program that uses the same exports is type checked against the declarations of the packages, theirs included
+# - the example programs of examples/ (the snippets of the packages' READMEs) are type checked in the same way, and run
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -131,9 +132,23 @@ console.log(response.status)
 // @ts-expect-error XmlElement is not a global name
 export type NotGlobal = XmlElement
 TS
+cp -R "$ROOT/examples" examples
 cat >tsconfig.json <<'JSON'
-{ "compilerOptions": { "module": "nodenext", "target": "esnext", "strict": true, "noEmit": true, "skipLibCheck": false, "types": ["node"] }, "files": ["test.ts"] }
+{ "compilerOptions": { "module": "nodenext", "target": "esnext", "strict": true, "noEmit": true, "skipLibCheck": false, "types": ["node"] }, "files": ["test.ts"], "include": ["examples/*.ts"] }
 JSON
-npx tsc -p tsconfig.json || fail "the TypeScript program does not type check"
+npx tsc -p tsconfig.json || fail "the TypeScript program or the examples do not type check"
+
+echo "the examples run"
+for example in examples/*.ts; do
+	case "$example" in
+	examples/registry.ts) set -- "$ROOT/registries/slepr-main.xml" ;;
+	*) set -- ;;
+	esac
+	env -u NODE_OPTIONS node "$example" "$@" >"$WORK/example.log" 2>&1 || {
+		cat "$WORK/example.log" >&2
+		fail "$example failed"
+	}
+	echo "  $example"
+done
 
 echo "all the package tests passed"

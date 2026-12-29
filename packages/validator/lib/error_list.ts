@@ -15,6 +15,12 @@ import type { ServiceCoverage } from "./schedule_coverage.ts"
 import type { ImageDetails } from "./image_details.ts"
 import type { XmlElement } from "libxml2-wasm"
 
+/**
+ * the type of a finding (ErrorType.type, ReportedErrorType.type): ERROR, WARNING and INFORMATION are the findings about the
+ * document, FATAL a document that cannot be validated (not XML, not a DVB-I document, or of a revision a market refuses),
+ * APPLICATION a problem of the validator itself, reported with the errors, DEBUG a message for its developers, and SUPPRESSED a
+ * finding that the market of the validation suppresses
+ */
 export const ERROR: string = "(E)",
 	DEBUG: string = "(D)",
 	WARNING: string = "(W)",
@@ -45,43 +51,69 @@ type ErrorKeyType = {
 	count: number
 }
 
+/** a finding, as it is kept in the lists of an ErrorList (fatals, errors, warnings, informationals and suppressed) */
 export type ErrorType = {
+	/** its type: FATAL, ERROR, APPLICATION, WARNING, INFORMATION or SUPPRESSED */
 	type: string
+	/** its code, such as "SL005", which identifies the rule. The codes are stable: a code is never given another meaning */
 	code: string
+	/** what was found, in English */
 	message: string
+	/** the text of the element the finding is about (only kept by a list made with markup), or null when it is about no element */
 	element?: string | null
+	/** the line of the document the finding is about, when it is about one */
 	line?: number
 }
 
+/** the description of a code, and the clause of the specification it checks (ErrorList.errorDescriptions) */
 export type ErrorDescriptionType = {
+	/** the code described */
 	code: string
-	description?: string // a finding may give only its clause
+	/** a finding may give only its clause */
+	description?: string
+	/** the clause of the specification that the finding checks, such as "A177r8 clause 5.5.2, table 22". Several are separated by "; " */
 	clause?: string
-	url?: string // where the clause can be read
+	/** where the clause can be read */
+	url?: string
 }
 
+/** a finding as it is given to ErrorList.addError() */
 export type ReportedErrorType = {
+	/** its type (default ERROR) */
 	type?: string
+	/** its code, such as "SL005" */
 	code: string
+	/** what was found */
 	message: string
+	/** the category of the finding, counted in countsFatal, countsErr, countsWarn and countsInfo */
 	key?: string
+	/** the element the finding is about, or its text */
 	fragment?: string | XmlElement
+	/** the elements the finding is about: it is reported once for each */
 	fragments?: Array<string | XmlElement>
+	/** the elements the finding is about: it is reported once, and marked on each */
 	multiElementError?: Array<XmlElement | null>
+	/** the line the finding is about, when fragment is text or not given */
 	line?: number
+	/** a description of the code, kept in errorDescriptions */
 	description?: string
+	/** the clause of the specification that the finding checks, kept in errorDescriptions */
 	clause?: string
+	/** list the finding (default true). When false, it is only marked on the document */
 	reportInTable?: boolean
 }
 
 export type ErrorListOptions = {
-	markup?: boolean // keep a marked up copy of the document and the fragment text of each error
-	summaryOnly?: boolean // keep only the number of times each code is reported, not the individual messages
+	/** keep a marked up copy of the document and the fragment text of each error */
+	markup?: boolean
+	/** keep only the number of times each code is reported, not the individual messages */
+	summaryOnly?: boolean
 }
 
+/** the name of a list of findings of one severity */
 export type SeverityList = "fatals" | "errors" | "warnings" | "informationals" | "suppressed"
 
-// the number of times each code has been reported, in order of first report
+/** the number of times each code has been reported, in order of first report */
 export type CodeCounts = Record<SeverityList, Record<string, number>>
 
 type DebugMessageType = {
@@ -108,27 +140,47 @@ const onlyCode = (list: SeverityList, code: string): CodeCounts => {
 	return counts
 }
 
+/**
+ * the results of the validation of a document: its findings, in a list for each severity, the description and clause of each
+ * code reported, and the results of the documents it traversed into. A validation adds to the list it is given, so a new list
+ * is made for each document. Add to it only with addError() and addNested()
+ */
 export default class ErrorList {
+	/** the number of findings of each category (ReportedErrorType.key) that are fatal */
 	countsFatal: ErrorKeyType[]
+	/** the number of findings of each category that are errors */
 	countsErr: ErrorKeyType[]
+	/** the number of findings of each category that are warnings */
 	countsWarn: ErrorKeyType[]
+	/** the number of findings of each category that are information */
 	countsInfo: ErrorKeyType[]
 
+	/** the findings that stopped the validation of the document */
 	fatals: ErrorType[]
+	/** the errors: what the specification does not permit (and the problems of the validator itself, of type APPLICATION) */
 	errors: ErrorType[]
+	/** the warnings: what the specification permits but advises against, or what is likely to be a mistake */
 	warnings: ErrorType[]
+	/** the messages for the developers of the validator */
 	debugs: DebugMessageType[]
+	/** the information: what is worth knowing about the document, such as an out of date schema */
 	informationals: ErrorType[]
-	suppressed: ErrorType[] // the findings that the market suppresses, each with its type in A177 at the end of its message
+	/** the findings that the market suppresses, each with its type in A177 at the end of its message */
+	suppressed: ErrorType[]
 
+	/** the description and clause of each code reported, once for each code */
 	errorDescriptions: ErrorDescriptionType[]
 
+	/** the lines of the document, each with the findings about it, when the list is made with markup */
 	markupXML?: { value: string; ix: number; validationErrors?: string[] }[]
 
+	/** the results of the documents traversed into from this one, each a list that keeps only the count of each code */
 	nestedErrors: ErrorList[]
 
-	// when only a summary is kept (for traversed documents), the number of times each code is reported replaces the
-	// individual messages in fatals/errors/warnings/informationals, and no error descriptions or category counts are kept
+	/**
+	 * when only a summary is kept (for traversed documents), the number of times each code is reported replaces the
+	 * individual messages in fatals/errors/warnings/informationals, and no error descriptions or category counts are kept
+	 */
 	codeCounts?: CodeCounts
 
 	// true when a marked up copy of the document and the text of each error's fragment are kept. Only the document that a
@@ -136,28 +188,37 @@ export default class ErrorList {
 	// documents. Private fields are not included when the list is serialised to JSON
 	#keepMarkup: boolean
 
+	/** where the document came from: its URL or file name */
 	source?: string
+	/** the type of the document or request */
 	type?: string
+	/** a description of the document */
 	description?: string
 
-	// for a traversed document, the number of times its URL was referenced during the validation. It is only validated
-	// (and reported) once
+	/**
+	 * for a traversed document, the number of times its URL was referenced during the validation. It is only validated
+	 * (and reported) once
+	 */
 	references?: number
 
-	// for the document a validation was requested for: how long the validation took, and the retrievals it made
+	/** for the document a validation was requested for: how long the validation took, and the retrievals it made */
 	timing?: ValidationTiming
-	market?: { id: string; name: string } // the market the document was validated for (issue #119), if any
-	// the User-Agent of the requests made, if any were: its A177 revision, or "none", and the value of the header (issue #208)
+	/** the market the document was validated for (issue #119), if any */
+	market?: { id: string; name: string }
+	/** the User-Agent of the requests made, if any were: its A177 revision, or "none", and the value of the header (issue #208) */
 	userAgent?: { revision: string; value: string }
-	imageVariant?: string // the image_variant of the requests of the validation (issue #153), if any
-	// the checks that depend on the request and were not made, as the URL the document was requested with was not given (issue
-	// #271): for the document a validation was requested for, and only when one of them applies to it
+	/** the image_variant of the requests of the validation (issue #153), if any */
+	imageVariant?: string
+	/**
+	 * the checks that depend on the request and were not made, as the URL the document was requested with was not given (issue
+	 * #271): for the document a validation was requested for, and only when one of them applies to it
+	 */
 	checksNotMade?: string[]
 
-	// for a service list validated with traversal: the coverage of the schedule of each service (issue #122)
+	/** for a service list validated with traversal: the coverage of the schedule of each service (issue #122) */
 	scheduleCoverage?: ServiceCoverage[]
 
-	// the details of the images checked, including those of traversed documents, when they are asked for (issue #203)
+	/** the details of the images checked, including those of traversed documents, when they are asked for (issue #203) */
 	images?: ImageDetails[]
 
 	/**
@@ -195,10 +256,16 @@ export default class ErrorList {
 		this.description = description
 	}
 
+	/**
+	 * @param {string} sourceLoc  where the document came from (URL or file name)
+	 */
 	setLocation(sourceLoc: string) {
 		this.source = sourceLoc
 	}
 
+	/**
+	 * @param {string} sourceType  the type of the document or request
+	 */
 	setType(sourceType: string) {
 		this.type = sourceType
 	}
@@ -246,6 +313,12 @@ export default class ErrorList {
 		if (c) c.count++
 		else this.countsFatal.push({ key: key, count: 1 })
 	}
+	/**
+	 * count a finding of a category among the fatal findings (once added, a category is counted up by one each time)
+	 *
+	 * @param {string} key    the category
+	 * @param {number} value  its first count (default 1)
+	 */
 	setF(key: string, value: number = 1) {
 		if (this.codeCounts) return
 		const c = this.countsFatal.find((e) => e.key == key)
@@ -258,6 +331,12 @@ export default class ErrorList {
 		if (c) c.count++
 		else this.countsErr.push({ key: key, count: 1 })
 	}
+	/**
+	 * count a finding of a category among the errors (once added, a category is counted up by one each time)
+	 *
+	 * @param {string} key    the category
+	 * @param {number} value  its first count (default 1)
+	 */
 	set(key: string, value: number = 1) {
 		if (this.codeCounts) return
 		const c = this.countsErr.find((e) => e.key == key)
@@ -270,6 +349,12 @@ export default class ErrorList {
 		if (c) c.count++
 		else this.countsWarn.push({ key: key, count: 1 })
 	}
+	/**
+	 * count a finding of a category among the warnings (once added, a category is counted up by one each time)
+	 *
+	 * @param {string} key    the category
+	 * @param {number} value  its first count (default 1)
+	 */
 	setW(key: string, value: number = 1) {
 		if (this.codeCounts) return
 		const c = this.countsWarn.find((e) => e.key == key)
@@ -282,6 +367,12 @@ export default class ErrorList {
 		if (c) c.count++
 		else this.countsInfo.push({ key: key, count: 1 })
 	}
+	/**
+	 * count a finding of a category among the information (once added, a category is counted up by one each time)
+	 *
+	 * @param {string} key    the category
+	 * @param {number} value  its first count (default 1)
+	 */
 	setI(key: string, value: number = 1) {
 		if (this.codeCounts) return
 		const c = this.countsInfo.find((e) => e.key == key)
@@ -476,32 +567,41 @@ export default class ErrorList {
 		}
 	}
 
-	numFatals() {
+	/** @returns {number} the number of fatal findings */
+	numFatals(): number {
 		return this.#count("fatals")
 	}
-	numErrors() {
+	/** @returns {number} the number of errors (those of the traversed documents are in nestedErrors) */
+	numErrors(): number {
 		return this.#count("errors")
 	}
-	numWarnings() {
+	/** @returns {number} the number of warnings */
+	numWarnings(): number {
 		return this.#count("warnings")
 	}
-	numInformationals() {
+	/** @returns {number} the number of information */
+	numInformationals(): number {
 		return this.#count("informationals")
 	}
-	numSuppressed() {
+	/** @returns {number} the number of findings that the market suppresses */
+	numSuppressed(): number {
 		return this.#count("suppressed")
 	}
 
-	numCountsFatal() {
+	/** @returns {number} the number of categories of fatal findings counted */
+	numCountsFatal(): number {
 		return this.countsFatal.length
 	}
-	numCountsErr() {
+	/** @returns {number} the number of categories of errors counted */
+	numCountsErr(): number {
 		return this.countsErr.length
 	}
-	numCountsWarn() {
+	/** @returns {number} the number of categories of warnings counted */
+	numCountsWarn(): number {
 		return this.countsWarn.length
 	}
-	numCountsInfo() {
+	/** @returns {number} the number of categories of information counted */
+	numCountsInfo(): number {
 		return this.countsInfo.length
 	}
 
@@ -518,7 +618,12 @@ export default class ErrorList {
 		return Object.entries(counts)
 	}
 
-	compactSummary() {
+	/**
+	 * the codes reported, with the number of times of each above one: F("SL005"=2) E() W("SL010") I() S() D:0
+	 *
+	 * @returns {string} the summary
+	 */
+	compactSummary(): string {
 		const summary = (list: SeverityList) =>
 			this.codesReported(list)
 				.map(([code, count]) => `"${code}"${count > 1 ? `=${count}` : ""}`)
@@ -526,10 +631,21 @@ export default class ErrorList {
 		return `F(${summary("fatals")}) E(${summary("errors")}) W(${summary("warnings")}) I(${summary("informationals")}) S(${summary("suppressed")}) D:${this.debugs.length}`
 	}
 
-	countsSummary() {
+	/**
+	 * the number of findings of each severity: F:0 E:2 W:1 I:0 S:0 D:0
+	 *
+	 * @returns {string} the summary
+	 */
+	countsSummary(): string {
 		return `F:${this.numFatals()} E:${this.numErrors()} W:${this.numWarnings()} I:${this.numInformationals()} S:${this.numSuppressed()} D:${this.debugs.length} `
 	}
 
+	/**
+	 * the most severe type of finding in the list: 5 fatal, 4 error, 3 warning, 2 information, 1 debug, 0 none (the findings that
+	 * a market suppresses do not count)
+	 *
+	 * @returns {number} the severity
+	 */
 	severity(): number {
 		if (this.numFatals() > 0) return 5
 		else if (this.numErrors() > 0) return 4

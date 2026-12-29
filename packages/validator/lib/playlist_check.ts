@@ -58,13 +58,14 @@ export default class PlaylistCheck {
 	}
 
 	/**
-	 * validate the service list and record any errors
+	 * validate a playlist, and add the findings to errs
 	 *
-	 * @param {string}    PLtext      The play list text to be validated
-	 * @param {ErrorList} errs        Errors found in validaton
-	 * @param {PL_Validator_Options}    options
-	 *                      log_prefix            the first part of the logging location (or null if no logging)
-	 *                      report_schema_version report the state of the schema in the error/warning list
+	 * @param {string | Uint8Array} PLtext  the playlist: its bytes, which are decoded in the encoding that XML gives them
+	 * @param {ErrorList} errs              where the findings are added. Use a new list for each document
+	 * @param {PL_Validator_Options} options  the choices of the validation (ValidationOptions), and what is known about this
+	 *                                      document: documentUrl and documentResponse, and contentType, the content type that the
+	 *                                      service instance gives it
+	 * @returns {Promise<void>} once the document is validated
 	 */
 	/*public*/ async doValidatePlaylist(PLtext: string | Uint8Array, errs: ErrorList, options: PL_Validator_Options = {}): Promise<void> {
 		this.#numRequests++
