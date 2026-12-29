@@ -48,7 +48,7 @@ npm run typecheck         # tsc --noEmit
 npm test                  # testsuite/test-runner.ts runs all the test files
 npm run test-documents    # only the XML document tests (also: test-expressions, test-lookups, test-languages, test-app, test-revisions, test-traversal, test-images, test-signatures, test-query, test-limits, test-fuzz)
 npm run test-ui           # the web pages in Chromium, Firefox and WebKit (Playwright, not part of npm test; UI_BROWSERS=chromium for one)
-npm run knip              # unused files, exports and dependencies (knip.json; CI runs it)
+npm run knip              # unused files, exports and dependencies (knip.json; CI runs it), by tools/knip.ts without the raw transfer of its parser, whose 6 GiB buffer Windows cannot always commit
 npm run build             # build the packages for publishing (dist/ of each)
 npm run test-packages     # pack the packages, install them in an empty project and use them (tools/packages/pack-test.sh; CI runs it)
 npm run code-coverage     # the lines and branches of lib/ that the testsuite runs (c8, .c8rc.json), in coverage/

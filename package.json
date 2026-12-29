@@ -41,7 +41,7 @@
 		"start": "node --conditions=source all-in-one.ts",
 		"build": "npm run build --workspaces",
 		"lint": "eslint . && node tools/boundaries.ts",
-		"knip": "knip",
+		"knip": "node tools/knip.ts",
 		"lint:fix": "eslint . --fix ",
 		"format": "prettier --write \"**/*.{js,mjs,cjs,ts,mts,cts,json,css}\"",
 		"format:check": "prettier --check \"**/*.{js,mjs,cjs,ts,mts,cts,json,css}\"",
