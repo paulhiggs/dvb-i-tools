@@ -42,7 +42,7 @@ import { SERVICE_LIST_RM, SERVICE_RM, SERVICE_INSTANCE_RM, CONTENT_GUIDE_RM } fr
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 const isValidApplicationType = (type: string): boolean => validApplicationTypes.includes(type)
 

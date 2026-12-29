@@ -25,7 +25,7 @@ import { isHTTPURL } from "dvb-i-common/internal/pattern_checks.ts"
 import type { DocumentResponse } from "dvb-i-validator/internal/request_checks.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // a document to validate may be sent as the body of a POST, up to the largest document the server accepts (the setting
 // server.maxDocumentBytes, 10 MB by default, issue #147). A larger one is answered with 413

@@ -18,7 +18,7 @@
 import { escapeHTML } from "dvb-i-common/internal/utils.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * a fragment of HTML. It is an object rather than a string, so html`` can tell it from text that is to be escaped

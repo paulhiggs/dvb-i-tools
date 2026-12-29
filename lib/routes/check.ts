@@ -54,7 +54,7 @@ import { imageOptions } from "./image.ts"
 import { xmlBody } from "./validate.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 async function DVB_I_check(
 	req: express.Request,

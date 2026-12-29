@@ -40,7 +40,7 @@ import { restartWorkersOnExit } from "./cluster_restart.ts"
 import { commandLineOptions } from "./command_line.ts"
 import { ROBOTS_ROUTE, sendRobots } from "./robots.ts"
 
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 const numCPUs = cpus().length
 const pkg = JSON.parse(readFileSync(join(SERVER_ROOT, "package.json"), read_string_options).toString())

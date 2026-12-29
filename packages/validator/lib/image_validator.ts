@@ -27,7 +27,7 @@ import { withoutQueryParameter } from "./image_variants.ts"
 import type { StatsType } from "dvb-i-common/internal/globals.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 export const IMAGE_TYPE = "Image" // the type of the results of an image validated on its own
 

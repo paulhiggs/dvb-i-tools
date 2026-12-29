@@ -28,7 +28,7 @@ import { checkImagePixels, inlineDataOf } from "./image_checks.ts"
 import { reportNoRequest } from "./request_checks.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * the image variants that the market of the validation requires for service logos (parameter imageVariants.required,

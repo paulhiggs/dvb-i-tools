@@ -23,7 +23,7 @@ import type { ReportedErrorType } from "./error_list.ts"
 import ErrorList from "./error_list.ts"
 import { StandardStatus } from "dvb-i-common/internal/globals.ts"
 import { keys, parameterCheck } from "./common_errors.ts"
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 import { decodeXmlDocument, withUtf8Declaration } from "./document_encoding.ts"
 import type { EncodingProblem } from "./document_encoding.ts"
 

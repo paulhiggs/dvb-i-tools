@@ -24,7 +24,7 @@ import type PlaylistCheck from "./playlist_check.ts"
 import type { AIT_Reference } from "./ait_check.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * what the rules of a service list in other modules get from ServiceListCheck (issue #328): the classification schemes and

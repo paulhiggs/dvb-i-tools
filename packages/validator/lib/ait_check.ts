@@ -47,7 +47,7 @@ import type { StatsType, LoadOptions } from "dvb-i-common/internal/globals.ts"
 import { readmyfile } from "dvb-i-common/internal/utils.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // the choices of an XML AIT validation (see ValidationRequest), and for an AIT given by URL, the URL and the response it
 // came in (issue #172), which are values of this document

@@ -19,7 +19,7 @@ import type { A177Revision } from "dvb-i-common/internal/revisions.ts"
 import { a177versionFromURN, isA177specification_URN } from "./sl_data_versions.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // the values of a ServiceListOffering that the service list it refers to is compared with
 export type ServiceListOfferingValues = Readonly<{

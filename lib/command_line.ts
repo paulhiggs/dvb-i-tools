@@ -23,7 +23,7 @@ import type { SettingDefinition } from "./config_file.ts"
 import { CORSlibrary, CORSmanual, CORSnone } from "dvb-i-common/internal/globals.ts"
 import { SLR_Processing_Modes } from "dvb-i-slepr"
 
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // command-line-args Boolean options cannot be turned off, so options that default to true take an explicit value
 export function parseBooleanOption(value: string): boolean {

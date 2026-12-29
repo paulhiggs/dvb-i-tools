@@ -43,7 +43,7 @@ import { ValidateInstanceDescription } from "./cg_instance_description_checks.ts
 import { CG_SchemaVersion } from "./cg_check.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * the clause and table of A177r8 that profile the OnDemandProgram of a response (clause 6.10.8, issue #273)

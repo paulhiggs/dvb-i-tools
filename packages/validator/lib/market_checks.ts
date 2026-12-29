@@ -24,7 +24,7 @@ import { mhp } from "./MHP_definitions.ts"
 import { validOutScheduleHours, validServiceLogo } from "./sl_data_versions.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 const MARKET_KEY = "market"
 

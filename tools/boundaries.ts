@@ -15,7 +15,8 @@
  * (dvb-i-common/internal/globals.ts), and only of the packages that its package.json depends on: dvb-i-common imports none,
  * and the validator and the registry only dvb-i-common. Each package uses only the npm packages of its package.json, every
  * module of the validator is reached by createValidator(), and no module reaches into the folder of a package by a relative
- * path. An import of a type counts, as the declarations of a published package refer to it.
+ * path. An import of a type counts, as the declarations of a published package refer to it. A module imported for what it
+ * adds is imported with no list (import "x"), as the build leaves out an import of an empty list (import {} from "x").
  *
  * Run by `npm run lint`: node tools/boundaries.ts
  */
@@ -34,6 +35,7 @@ type PackageFile = { name: string; dependencies?: Record<string, string>; export
 type Imports = { modules: string[]; packages: string[]; problems: string[] }
 
 const BUILTIN = new Set(builtinModules)
+const EMPTY_IMPORT = /^\s*import\s*\{\s*\}\s*from\s*(["'][^"']+["'])/gm
 const IMPORT = /^\s*(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/gm
 const packageName = (specifier: string): string =>
 	specifier
@@ -65,7 +67,11 @@ function importsOf(module: string): Imports {
 	if (found) return found
 	found = { modules: [], packages: [], problems: [] }
 	const own = packageOf(module)
-	for (const match of readFileSync(join(ROOT, module), "utf8").matchAll(IMPORT)) {
+	const text = readFileSync(join(ROOT, module), "utf8")
+	// tsc leaves out an import of no names when it builds a package, as Node's type stripping does not: a module imported for
+	// what it adds (string_extensions.ts, libxml2-wasm-extensions.ts) is then not loaded by the published package
+	for (const empty of text.matchAll(EMPTY_IMPORT)) found.problems.push(`${module} imports ${empty[1]} with no names, which the build leaves out: import ${empty[1]}`)
+	for (const match of text.matchAll(IMPORT)) {
 		const specifier = match[1] ?? match[2]
 		if (specifier.startsWith(".")) {
 			const target = posixPath(relative(ROOT, resolve(ROOT, dirname(module), specifier)))

@@ -29,7 +29,7 @@ import { NO_REVISION, permittedUserAgentRevisions, userAgentNameProblem, userAge
 import type { UserAgentNames } from "./user_agent.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 // a schema that a market uses instead of the one of A177, for the documents of one revision
 export type MarketSchema = Readonly<{ filename: string; schema: XmlDocument }>

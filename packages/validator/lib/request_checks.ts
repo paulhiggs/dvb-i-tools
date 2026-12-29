@@ -24,7 +24,7 @@ import ErrorList, { WARNING } from "./error_list.ts"
 import { isOutermostDocument } from "./safe_fetch.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 export const REQUEST_KEY = "request"
 

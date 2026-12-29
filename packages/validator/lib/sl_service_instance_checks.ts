@@ -39,7 +39,7 @@ import { localizedSubscriptionPackage, SERVICE_INSTANCE_RM } from "./sl_common.t
 import type { ServiceListReferences } from "./sl_common.ts"
 
 // initialise string formatting extensions
-import {} from "dvb-i-common/internal/string_extensions.ts"
+import "dvb-i-common/internal/string_extensions.ts"
 
 /**
  * Construct an error message for missing <xxxDeliveryParameters>
