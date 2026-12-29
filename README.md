@@ -205,6 +205,26 @@ To go back, link `/opt/dvb-i-tools` to the previous folder and restart. Once the
 
 Occasionally, the language-subtag-registry file can be updated from https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
 
+##### Uninstalling
+
+Stop and remove the service, then the releases:
+
+```sh
+sudo systemctl disable --now dvb-i-tools
+sudo rm -rf /etc/systemd/system/dvb-i-tools.service /etc/systemd/system/dvb-i-tools.service.d
+sudo systemctl daemon-reload
+sudo rm -rf /opt/dvb-i-tools /opt/dvb-i-tools-*
+```
+
+The commands above keep the deployment's settings, key and certificate (`/etc/dvb-i-tools`), and its logs and archive (`/var/lib/dvb-i-tools`). Remove those too, and the user, only when they are no longer wanted:
+
+```sh
+sudo rm -rf /etc/dvb-i-tools /var/lib/dvb-i-tools
+sudo userdel dvb-i-tools
+```
+
+Run from the command line only (step 4), it has nothing outside its folder: remove the folder. Node.js, if it was installed for dvb-i-tools only, is removed as it was installed.
+
 #### From the repository (for development)
 
 To work on dvb-i-tools, or to run a commit that is not released yet:
@@ -262,6 +282,7 @@ The image:
 - **The service list registry** answered by `/query` is `registries/slepr-main.xml` of the image. A deployment with its own mounts its file read-only as `/usr/src/app/registries/slepr-main.xml`, or mounts it elsewhere and sets `slr.file`. `/reload` reads it again.
 - **Behind a reverse proxy** that terminates TLS, run with `-e SELF_SIGNED_TLS=false` and publish only 3030. The server takes the client's address from the first proxy (`X-Forwarded-For`), for the request log and the spam blocker.
 - **Updating:** a version tag (such as `1.13.108`) is only given to a release, and never changes, so a deployment stays on it until it chooses another. `1.13` moves to the newest 1.13 release, and `latest` to the newest of all. `main` is the newest commit, which may not be released yet. Pull the new image, then recreate the container (`docker compose pull && docker compose up -d`). The data in `/data` is kept.
+- **Removing:** `docker rm -f dvb-i-tools` (or `docker compose down`) removes the container, and `docker image rm ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools:<version>` the image. The volume, with the logs, the archive and the certificate, is kept until `docker volume rm dvb-i-tools-data`.
 - **Old images:** every release is kept. `sha-<commit>` tags, and images left without a tag (such as an earlier `main`), are deleted after 30 days (`cleanup-images.yml`), so use a version tag, not a `sha-` tag, to stay on an image.
 
 #### Stopping
