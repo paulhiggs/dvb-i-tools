@@ -21,8 +21,8 @@ import { languageRegistryInEffect } from "./safe_fetch.ts"
 import type { LanguageTagFinding } from "dvb-i-common/internal/language_tags.ts"
 
 // moved from IANA_languages.ts, which the service list registry (dvb-i-slepr) uses without the findings (issue #313)
-// return true is @lang is formatted according to BCP47 Language-Tag
-const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`)
+// return true is @lang is formatted according to BCP47 Language-Tag, in any case (clause 2.1.1, issue #375)
+const BCP47langaugetag_exp: RegExp = new RegExp(`^${BCP47_Language_Tag}$`, "i")
 const isValidLangFormat = (lang: string): boolean => BCP47langaugetag_exp.test(lang)
 
 /**
@@ -186,7 +186,7 @@ export function checkXMLLangs(elementName: string, elementLocation: string, node
 	const elementLanguages = new Set<string>()
 	node.forEachNamedChildElement(elementName, (child) => {
 		const lang = mlLanguage(child)
-		if (DuplicatedValue(elementLanguages, lang))
+		if (DuplicatedValue(elementLanguages, lang.toLowerCase()))
 			errs.addError({
 				code: `${errCode}-2`,
 				message: `${lang == NO_DOCUMENT_LANGUAGE ? "default language" : `xml:lang=${lang.quote()}`} already specifed for ${elementName.elementize()} in ${elementLocation}`,

@@ -161,11 +161,11 @@ function ValidateAVAttributes(refs: ContentGuideReferences, AVAttributes: XmlEle
 
 			const validLanguage = checkLanguage(audioLang, AudioLanguage, errs, "AV015", `the ${AudioLanguage.name.elementize()} value`)
 			if (validLanguage && validPurpose) {
-				if (audioCounts[audioLang] === undefined) audioCounts[audioLang] = [AudioLanguage]
-				else audioCounts[audioLang].push(AudioLanguage)
+				if (audioCounts[audioLang.toLowerCase()] === undefined) audioCounts[audioLang.toLowerCase()] = [AudioLanguage]
+				else audioCounts[audioLang.toLowerCase()].push(AudioLanguage)
 
 				// each <AudioAttributes> must differ in at least one of Coding, MixType, AudioLanguage and its @purpose
-				const combo = `${Coding_val ? Coding_val : "dflt"}!--!${MixType_href ? MixType_href : "dflt"}!--!${audioLang}!--!${AudioLanguage_purpose}`
+				const combo = `${Coding_val ? Coding_val : "dflt"}!--!${MixType_href ? MixType_href : "dflt"}!--!${audioLang.toLowerCase()}!--!${AudioLanguage_purpose}`
 				if (DuplicatedValue(foundAttributes, combo)) {
 					const unspecified = "not specified"
 					errs.addError({

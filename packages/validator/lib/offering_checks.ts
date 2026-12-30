@@ -69,11 +69,11 @@ export function checkAgainstOffering(ServiceList: XmlElement, offering: ServiceL
 
 	const listNames = new Map<string, string[]>()
 	ServiceList.forEachNamedChildElement(dvbi.e_Name, (Name) => {
-		const lang = mlLanguage(Name)
+		const lang = mlLanguage(Name).toLowerCase()
 		listNames.set(lang, [...(listNames.get(lang) ?? []), Name.content.trim()])
 	})
 	offering.names.forEach((offered) => {
-		const names = listNames.get(offered.lang)
+		const names = listNames.get(offered.lang.toLowerCase())
 		if (!names?.includes(offered.name))
 			errs.addError({
 				code: "SLO002",

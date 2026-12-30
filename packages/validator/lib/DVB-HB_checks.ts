@@ -57,7 +57,7 @@ export function checkHBServiceListEntryPoints(Extension: XmlElement, errs: Error
 		const languages = new Set<string>()
 		Entity.forEachNamedChildElement(name, (child) => {
 			const lang = mlLanguage(child)
-			if (DuplicatedValue(languages, lang))
+			if (DuplicatedValue(languages, lang.toLowerCase()))
 				errs.addError({
 					code: `${errCode}-2`,
 					message: `${lang == NO_DOCUMENT_LANGUAGE ? "default language" : `xml:lang=${lang.quote()}`} already specified for ${name.elementize()} of the DVB-HB Local Server`,
