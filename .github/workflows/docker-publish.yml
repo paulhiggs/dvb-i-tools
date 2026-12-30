@@ -1,10 +1,11 @@
 # The Docker image and the release (issues #297 and #276). For every pull request, the image is linted (hadolint), built for
 # linux/amd64 and linux/arm64 on runners of each architecture, tested (docker/smoke-test.sh) and scanned for vulnerabilities
 # (Trivy), and the release archive is made and tested. For a push to main, whose pull request had to pass the checks (the
-# ruleset of main), the image is then published to the GitHub Container Registry, tagged sha-<commit> and main. The commit of
-# a release, which changes the version of package.json, is also tagged with the version, its major.minor and latest, and
-# released (the release job). The image and the archives have build provenance and a GitHub artifact attestation (gh
-# attestation verify), and the image an SBOM.
+# ruleset of main), the image is only built, and then published to the GitHub Container Registry, when the commit is a release
+# of the server or of the npm packages (tools/release/release-of.sh, the image job), or when the workflow is run by hand. It is
+# tagged sha-<commit> and main. The commit of a release of the server, which changes the version of package.json, is also
+# tagged with the version, its major.minor and latest, and released (the release job). The image and the archives have build
+# provenance and a GitHub artifact attestation (gh attestation verify), and the image an SBOM.
 #
 # The workflow is started by the push itself, and checks out only the commit it was started for: a workflow started by
 # another (workflow_run) that checks out that run's commit is what CodeQL and OpenSSF Scorecard report as a dangerous
@@ -25,6 +26,35 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # whether the image is built: for every pull request, which tests it, for a release, and for a run started by hand
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.build.outputs.build }}
+      server: ${{ steps.release.outputs.server }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: What this commit releases
+        id: release
+        run: sh tools/release/release-of.sh | tee -a "$GITHUB_OUTPUT"
+        shell: bash # with pipefail, so that a failure to read the tags fails the job
+
+      - name: Is the image built
+        id: build
+        env:
+          RELEASE: ${{ steps.release.outputs.server == 'true' || steps.release.outputs.packages == 'true' }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "push" ] || [ "$RELEASE" = "true" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "not a release of the server or of the packages: no image" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -37,6 +67,8 @@ jobs:
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
 
   test:
+    needs: image
+    if: needs.image.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -103,8 +135,8 @@ jobs:
           exit-code: "1"
 
   publish:
-    needs: [lint, test]
-    # a push to main, or a run started by hand on main
+    needs: [image, lint, test]
+    # a release pushed to main, or a run started by hand on main (the test job is skipped, and so is this one, for another push)
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -120,6 +152,8 @@ jobs:
 
       - name: Version
         id: version
+        env:
+          SERVER: ${{ needs.image.outputs.server }}
         run: |
           version=$(node -p "require('./package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -127,17 +161,13 @@ jobs:
           echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/dvb-i-tools" >> "$GITHUB_OUTPUT"
-          # a release is made when a commit changes the version (the release job), so this commit is a release when the tag
-          # v<version> does not exist yet, or is this commit. Only a release has the version tags, which never move
-          tagged=$(git ls-remote origin "refs/tags/v$version" | cut -f1)
-          if [ -z "$tagged" ] || [ "$tagged" = "$(git rev-parse HEAD)" ]; then
-            echo "release=true" >> "$GITHUB_OUTPUT"
+          # only a release of the server has the version tags, which never move
+          if [ "$SERVER" = "true" ]; then
             echo "label=$version" >> "$GITHUB_OUTPUT"
-            echo "a release: v$version" >> "$GITHUB_STEP_SUMMARY"
+            echo "a release of the server: v$version" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "release=false" >> "$GITHUB_OUTPUT"
             echo "label=$version+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-            echo "not a release: v$version is released already, so only sha-$(git rev-parse --short HEAD) and main" >> "$GITHUB_STEP_SUMMARY"
+            echo "not a release of the server: v$version is released already, so only sha-$(git rev-parse --short HEAD) and main" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Tags and labels
@@ -146,9 +176,9 @@ jobs:
         with:
           images: ${{ steps.version.outputs.image }}
           tags: |
-            type=raw,value=${{ steps.version.outputs.version }},enable=${{ steps.version.outputs.release == 'true' }}
-            type=raw,value=${{ steps.version.outputs.minor }},enable=${{ steps.version.outputs.release == 'true' }}
-            type=raw,value=latest,enable=${{ steps.version.outputs.release == 'true' }}
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ needs.image.outputs.server == 'true' }}
+            type=raw,value=${{ steps.version.outputs.minor }},enable=${{ needs.image.outputs.server == 'true' }}
+            type=raw,value=latest,enable=${{ needs.image.outputs.server == 'true' }}
             type=raw,value=sha-${{ steps.version.outputs.sha }}
             type=raw,value=main
           labels: |
@@ -234,8 +264,8 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # the release v<version> of a commit on main, once its image is published, unless it exists already (every commit whose
-  # version is released already makes none). A release is decided by the work done, and its pull request changes the version
+  # the release v<version> of a commit on main, once its image is published, unless it exists already (a release of only
+  # the packages, or a run by hand, makes none). A release is decided by the work done, and its pull request changes the version
   # (CLAUDE.md). Its assets are the archives, their checksums, and the provenance of the archives (an attestation, also kept
   # by GitHub, and attached as <name>.intoto.jsonl for those who verify a release from its assets, as OpenSSF Scorecard
   # does). Its notes are made from the pull requests merged since the previous release
