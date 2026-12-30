@@ -1,6 +1,6 @@
 {
 	"name": "dvb-i-validator",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "Validators for DVB-I service lists, content guides, playlists, registry responses and XML AITs (DVB A177)",
 	"keywords": [
 		"DVB-I"
