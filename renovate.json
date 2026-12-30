@@ -36,6 +36,12 @@
 			"description": "Node.js in the Dockerfile, the workflows and the engines of package.json together, as the sources need its type stripping (>= 26.9)",
 			"matchPackageNames": ["node", "actions/node-versions"],
 			"groupName": "Node.js"
+		},
+		{
+			"description": "the server's own image in the example docker-compose.yml follows its latest release, so it is not pinned to a digest",
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["ghcr.io/paulhiggs/dvb-i-tools/dvb-i-tools"],
+			"pinDigests": false
 		}
 	]
 }
