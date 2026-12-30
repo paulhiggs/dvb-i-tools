@@ -67,12 +67,12 @@ export const validServiceIdentifier = (identifier: string) => isTAGURI(identifie
 export const validServiceListIdentifier = (identifier: string) => isTAGURI(identifier)
 
 /**
- * Create a label for the optional language and value provided
+ * Create a label for the optional language and value provided, with the language in lower case as language tags are compared without regard to case
  * @param {XmlElement} pkg
  * @param {string}     lang
  * @returns {string}
  */
-export const localizedSubscriptionPackage = (pkg: XmlElement, lang?: string): string => `${pkg.content}/lang=${lang ? lang : mlLanguage(pkg)}`
+export const localizedSubscriptionPackage = (pkg: XmlElement, lang?: string): string => `${pkg.content}/lang=${(lang ? lang : mlLanguage(pkg)).toLowerCase()}`
 
 /**
  * Construct	 an error message an unspecifed target region is used

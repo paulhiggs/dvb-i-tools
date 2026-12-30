@@ -192,7 +192,7 @@ function ValidateSynopsis(
 		if (synopsisLang && synopsisLength) {
 			switch (synopsisLength) {
 				case tva.SYNOPSIS_SHORT_LABEL:
-					if (DuplicatedValue(shortLangs, synopsisLang))
+					if (DuplicatedValue(shortLangs, synopsisLang.toLowerCase()))
 						errs.addError({
 							code: `${errCode}-16`,
 							clause,
@@ -203,7 +203,7 @@ function ValidateSynopsis(
 						})
 					break
 				case tva.SYNOPSIS_MEDIUM_LABEL:
-					if (DuplicatedValue(mediumLangs, synopsisLang))
+					if (DuplicatedValue(mediumLangs, synopsisLang.toLowerCase()))
 						errs.addError({
 							code: `${errCode}-17`,
 							clause,
@@ -214,7 +214,7 @@ function ValidateSynopsis(
 						})
 					break
 				case tva.SYNOPSIS_LONG_LABEL:
-					if (DuplicatedValue(longLangs, synopsisLang))
+					if (DuplicatedValue(longLangs, synopsisLang.toLowerCase()))
 						errs.addError({
 							code: `${errCode}-18`,
 							clause,
@@ -276,7 +276,7 @@ function ValidateKeyword(BasicDescription: XmlElement, minKeywords: number, maxK
 		checkAttributes(Keyword, [], [tva.a_lang, tva.a_type], tvaEA.Keyword, errs, `${errCode}-1`)
 
 		const keywordType: string = Keyword.attrAnyNsValueOr(tva.a_type, tva.DEFAULT_KEYWORD_TYPE)!
-		const keywordLang = GetNodeLanguage(Keyword, false, errs, `${errCode}-2`)
+		const keywordLang = GetNodeLanguage(Keyword, false, errs, `${errCode}-2`).toLowerCase()
 
 		if (counts[keywordLang] === undefined) counts[keywordLang] = [Keyword]
 		else counts[keywordLang].push(Keyword)
@@ -392,7 +392,7 @@ function ValidateParentalGuidance(refs: ContentGuideReferences, BasicDescription
 		node.forEachNamedChildElement(tva.e_ExplanatoryText, (child) => {
 			const length = child.attrAnyNsValueOr(tva.a_length, "long")!
 			const lang = mlLanguage(child)
-			const hash = `length=${length}/lang=${lang}`
+			const hash = `length=${length}/lang=${lang.toLowerCase()}`
 			if (DuplicatedValue(elementLanguages, hash))
 				errs.addError({
 					code: `${errCode}-2`,
@@ -818,7 +818,7 @@ function ValidateTitle(
 			})
 		switch (titleType) {
 			case mpeg7.TITLE_TYPE_MAIN:
-				if (mainTitles.find((e) => e.lang == titleLang))
+				if (mainTitles.find((e) => e.lang.toLowerCase() == titleLang.toLowerCase()))
 					errs.addError({
 						code: `${errCode}-12`,
 						clause,
@@ -829,7 +829,7 @@ function ValidateTitle(
 				break
 			case mpeg7.TITLE_TYPE_SECONDARY:
 				if (allowSecondary) {
-					if (secondaryTitles.find((e) => e.lang == titleLang))
+					if (secondaryTitles.find((e) => e.lang.toLowerCase() == titleLang.toLowerCase()))
 						errs.addError({
 							code: `${errCode}-13`,
 							clause,
@@ -858,7 +858,7 @@ function ValidateTitle(
 		}
 	})
 	secondaryTitles.forEach((title: TitleInfo) => {
-		if (!mainTitles.find((e) => e.lang == title.lang)) {
+		if (!mainTitles.find((e) => e.lang.toLowerCase() == title.lang.toLowerCase())) {
 			const tLoc = title.lang != DEFAULT_LANGUAGE ? ` for @xml:${tva.a_lang}=${title.lang.quote()}` : ""
 			errs.addError({
 				code: `${errCode}-16`,

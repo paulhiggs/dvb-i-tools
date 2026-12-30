@@ -161,11 +161,11 @@ function ValidateAVAttributes(refs: ContentGuideReferences, AVAttributes: XmlEle
 
 			const validLanguage = checkLanguage(audioLang, AudioLanguage, errs, "AV015", `the ${AudioLanguage.name.elementize()} value`)
 			if (validLanguage && validPurpose) {
-				if (audioCounts[audioLang] === undefined) audioCounts[audioLang] = [AudioLanguage]
-				else audioCounts[audioLang].push(AudioLanguage)
+				if (audioCounts[audioLang.toLowerCase()] === undefined) audioCounts[audioLang.toLowerCase()] = [AudioLanguage]
+				else audioCounts[audioLang.toLowerCase()].push(AudioLanguage)
 
 				// each <AudioAttributes> must differ in at least one of Coding, MixType, AudioLanguage and its @purpose
-				const combo = `${Coding_val ? Coding_val : "dflt"}!--!${MixType_href ? MixType_href : "dflt"}!--!${audioLang}!--!${AudioLanguage_purpose}`
+				const combo = `${Coding_val ? Coding_val : "dflt"}!--!${MixType_href ? MixType_href : "dflt"}!--!${audioLang.toLowerCase()}!--!${AudioLanguage_purpose}`
 				if (DuplicatedValue(foundAttributes, combo)) {
 					const unspecified = "not specified"
 					errs.addError({
@@ -529,7 +529,7 @@ export function ValidateInstanceDescription(refs: ContentGuideReferences, Verify
 			checkLanguage(SignLanguage.content, SignLanguage, errs, "ID031", `the ${SignLanguage.name.elementize()} value`)
 			FalseValue(SignLanguage, tva.a_closed, errs, "ID032", LEGACY_LANGUAGE_CLAUSE)
 			// check value is "sgn" according to ISO 639-2 or a sign language listed in ISO 639-3
-			if (SignLanguage.content != "sgn" && !refs.knownLanguages.isKnownSignLanguage(SignLanguage.content))
+			if (SignLanguage.content.toLowerCase() != "sgn" && !refs.knownLanguages.isKnownSignLanguage(SignLanguage.content))
 				errs.addError({
 					code: "ID033",
 					clause: LEGACY_LANGUAGE_CLAUSE,
