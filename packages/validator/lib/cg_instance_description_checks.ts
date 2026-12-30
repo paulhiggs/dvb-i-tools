@@ -529,7 +529,7 @@ export function ValidateInstanceDescription(refs: ContentGuideReferences, Verify
 			checkLanguage(SignLanguage.content, SignLanguage, errs, "ID031", `the ${SignLanguage.name.elementize()} value`)
 			FalseValue(SignLanguage, tva.a_closed, errs, "ID032", LEGACY_LANGUAGE_CLAUSE)
 			// check value is "sgn" according to ISO 639-2 or a sign language listed in ISO 639-3
-			if (SignLanguage.content != "sgn" && !refs.knownLanguages.isKnownSignLanguage(SignLanguage.content))
+			if (SignLanguage.content.toLowerCase() != "sgn" && !refs.knownLanguages.isKnownSignLanguage(SignLanguage.content))
 				errs.addError({
 					code: "ID033",
 					clause: LEGACY_LANGUAGE_CLAUSE,
