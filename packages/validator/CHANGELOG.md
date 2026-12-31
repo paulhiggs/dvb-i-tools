@@ -1,5 +1,11 @@
 # dvb-i-validator
 
+## 0.3.1
+
+### Patch Changes
+
+- [#378](https://github.com/paulhiggs/dvb-i-tools/pull/378) [`82c87d8`](https://github.com/paulhiggs/dvb-i-tools/commit/82c87d80e99db6d269a8f369807eb038b9f1c0e8) Thanks [@paulhiggs](https://github.com/paulhiggs)! - A language tag is accepted in any case (`de-at` as well as `de-AT`), as RFC 5646 clause 2.1.1 requires, and languages are compared without regard to case
+
 ## 0.3.0
 
 ### Minor Changes
